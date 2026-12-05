@@ -1,6 +1,6 @@
 (* Actual captured fresh-name loop with arbitrary changing/erroring stateful
    generators. Only a zero occurrence count permits a successful return. *)
-From Coq Require Import List String ZArith Bool Arith Lia.
+From Stdlib Require Import List String ZArith Bool Arith Lia.
 From Buri Require Import Native ObserverEffects OrderCallCorrect CheckedFileIO ObserverPipeline EffectContract.
 Import ListNotations.
 Module FreshSupply.

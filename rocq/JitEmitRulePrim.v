@@ -9,7 +9,7 @@
    the map and all lemmas of this file, which must stay TRANSPARENT (a `match` term, or `Defined`):
    JitEmitRel.Comp_ind' recurses through the *_all lemmas, and the guard checker unfolds them.
    Downstream proofs use Comp_ind' and never invert these inductives outside this file. *)
-From Coq Require Import List NArith.
+From Stdlib Require Import List NArith.
 From Buri Require Import KLSyntax KLValue JitBytecode JitLowerRel.
 Import ListNotations.
 Module JitEmitRulePrim.

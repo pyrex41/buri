@@ -1,6 +1,6 @@
 (* Source-linked first-order Shen fragment. Primitive operations have explicit
    mathematical contracts; this is not a proof of the host or define compiler. *)
-From Coq Require Import List String Ascii Bool Arith Lia.
+From Stdlib Require Import List String Ascii Bool Arith Lia.
 From Buri Require Import Wire.
 Import ListNotations.
 Open Scope string_scope.

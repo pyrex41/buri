@@ -1,6 +1,6 @@
 (* Canonical inert data transport. The parser and all correspondence claims
    are checked by Rocq; no generated source AST is trusted here. *)
-From Coq Require Import List Bool Arith Lia Ascii String.
+From Stdlib Require Import List Bool Arith Lia Ascii String.
 Import ListNotations.
 Open Scope list_scope.
 Module Wire.

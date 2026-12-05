@@ -1,5 +1,5 @@
 (* Named lexical arithmetic and a proved, shadowing-aware resolver. *)
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import NativeArithmetic.
 Import ListNotations.
 Open Scope Z_scope.

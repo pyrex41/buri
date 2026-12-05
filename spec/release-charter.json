@@ -1456,7 +1456,7 @@
    "id": "rocq",
    "component": "Rocq/Coq checker",
    "status": "pinned",
-   "value": "Coq 8.18.0, OCaml 4.14.1, packages per rocq-packages.lock, coqchk replay",
+   "value": "Rocq 9.3.0, OCaml 5.2.1, rocq-stdlib 9.2.0, rocqchk replay",
    "source": "toolchain.lock.json",
    "closure_package": "E2E-32",
    "note": "Checker execution and OCaml/OS remain trusted (E2E-32)."
@@ -1504,7 +1504,7 @@
    "value": null,
    "source": null,
    "closure_package": "E2E-03",
-   "note": "unpinned: no Linux AArch64 archive is pinned; scripts/bootstrap supports only Linux x86_64 and macOS arm64. The macOS-arm64 archive is not the target profile."
+   "note": "unpinned: no Linux AArch64 archive is pinned. On Linux aarch64, scripts/bootstrap installs the pinned linux-x64 archive and scripts/shen runs it under qemu-x86_64. That is a launch path, not an aarch64 pin."
   },
   {
    "id": "compiler-modes",
@@ -1567,7 +1567,7 @@
    "value": "Rocq 9.3.0, OCaml 5.2.1",
    "source": "spikes/rocq9-port/RESULTS.md",
    "closure_package": "E2E-37",
-   "note": "Separate from the 8.18 main gates; the same sources are compiled by both."
+   "note": "Same Rocq 9.3.0 as the main proof gate."
   }
  ],
  "excluded_extensions": [

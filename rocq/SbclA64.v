@@ -13,7 +13,7 @@
    Memory is a byte function, read only: no form here stores.
 
    Uses only the Coq standard library. *)
-From Coq Require Import ZArith List Bool Lia.
+From Stdlib Require Import ZArith List Bool Lia.
 Import ListNotations.
 Open Scope Z_scope.
 Module SbclA64.
@@ -97,7 +97,7 @@ Definition decode (w : Z) : option instr :=
 Fixpoint decode_all (ws : list Z) : option (list instr) :=
  match ws with
  | [] => Some []
- | w :: ws => match decode w, decode_all ws with Some i, Some is => Some (i :: is) | _, _ => None end end.
+ | w :: ws => match decode w, decode_all ws with Some i, Some is1 => Some (i :: is1) | _, _ => None end end.
 
 (* ---------------------------------------------------------------- semantics *)
 

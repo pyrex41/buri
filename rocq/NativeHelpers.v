@@ -1,4 +1,4 @@
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeRuntime Sealed EncoderFrontend.
 Import ListNotations.
 Open Scope string_scope.

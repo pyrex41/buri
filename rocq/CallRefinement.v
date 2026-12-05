@@ -1,6 +1,6 @@
 (* Fresh administrative let insertion for arbitrary operands and arbitrary
    remaining argument lists, including every modeled state and failure trace. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract CheckedFileIO.
 Import ListNotations.
 Module CallRefinement.

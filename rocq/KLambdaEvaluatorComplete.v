@@ -14,7 +14,7 @@
    budget decrement of the evaluator corresponds to at least one KLambda step;
    [unsupported closure-equality] cannot occur because the machine would go
    wrong, which a terminating run excludes. *)
-From Coq Require Import List String ZArith NArith Bool Lia Ascii.
+From Stdlib Require Import List String ZArith NArith Bool Lia Ascii.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory Native NativeComposition
  EqualityInductionOracle KLambdaEvaluatorCapture KLambdaEvaluatorEquations KLambdaEvaluatorPrimitives
  KLambdaEvaluatorRefinement KLambdaEvaluatorGlobal KLambdaEvaluatorExtended KLambdaEvaluatorForward.

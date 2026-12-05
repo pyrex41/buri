@@ -30,7 +30,7 @@
    rejects JitKRefCompatClo.call_rel, the call move this file uses.
 
    NOT proved here: fund_gen_statement, the fundamental property (JitKRefFund). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefPrim JitKRefCompatCtl.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

@@ -4,7 +4,7 @@
    trap-error bodies and the second operand of and/or are not tail positions in
    the agreed profile: their frames remain. A tail-recursive loop therefore
    diverges in bounded continuation space, even under a finite stack bound. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory.
 Import ListNotations.
 Module KLTail.

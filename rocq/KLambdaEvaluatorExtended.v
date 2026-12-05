@@ -11,7 +11,7 @@
    KLambda machine goes wrong at that call (reaches2 WUnsupported).
    KLambdaEvaluatorRefinement keeps the earlier, definition-table-free
    theorems for the pure subset. *)
-From Coq Require Import List String ZArith NArith Bool Lia Ascii.
+From Stdlib Require Import List String ZArith NArith Bool Lia Ascii.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory Native
  KLambdaEvaluatorCapture KLambdaEvaluatorEquations KLambdaEvaluatorPrimitives
  KLambdaEvaluatorRefinement KLambdaEvaluatorGlobal.

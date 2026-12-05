@@ -1,5 +1,5 @@
 (* Actual boolean-aware bootstrap tagging bodies, not a protocol-only proof. *)
-From Coq Require Import List String Ascii ZArith Arith Lia.
+From Stdlib Require Import List String Ascii ZArith Arith Lia.
 From Buri Require Import Wire EncoderFrontend CaptureTag Native NativeValidation NativeHelpers NativeComposition NativeSimulation NativeRuntime NativeCodec AdapterCorrect BootstrapInput.
 Import ListNotations.
 Module BootstrapCorrect.

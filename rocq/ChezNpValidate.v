@@ -8,7 +8,7 @@
    They are ground derivations: a universally quantified checker soundness
    theorem (ChezNpCore, ChezNpReloc) applied to that data.  None of them is a
    theorem about Chez on other programs or other parameters. *)
-From Coq Require Import String List Bool ZArith.
+From Stdlib Require Import String List Bool ZArith.
 From Buri Require Import ChezNpReader ChezNpCore ChezNpReloc ChezNpCaptureInput.
 Import ListNotations.
 Open Scope string_scope.

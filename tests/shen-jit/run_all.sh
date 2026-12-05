@@ -5,7 +5,7 @@ TAILN=8 bash /tmp/p1/c.sh JitFloat JitBytecode JitMeta 2>&1 | grep -vE "register
 ls -la --time-style=+%T /tmp/p1/*.vo | cut -c24-
 d=/tmp/p1/d; mkdir -p $d; cd $d
 cat /lps/p6/sj/tests/kl/ops.kl /buri/tests/shen-jit/ops-calls.kl > ops-all.kl
-sed "s/^From Coq Require/From Stdlib Require/" /buri/tests/shen-jit/JitDiffLib.v > JitDiffLib.v
+cp /buri/tests/shen-jit/JitDiffLib.v JitDiffLib.v
 rocq compile -Q /tmp/p1 Buri -Q . JitDiff JitDiffLib.v 2>&1 | grep -A8 "Error" | cut -c1-200
 for s in "ev /lps/p6/sj/tests/kl/eval-cases.kl kl" "ops $d/ops-all.kl kl" "ct /lps/p6/sj/contract/examples.shen contract"; do
   set -- $s

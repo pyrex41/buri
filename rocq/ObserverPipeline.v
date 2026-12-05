@@ -1,5 +1,5 @@
 (* Execute the captured three-form loader, not a separately written plan. *)
-From Coq Require Import List String ZArith Lia.
+From Stdlib Require Import List String ZArith Lia.
 From Buri Require Import Native ObserverEffects ObserverFormsInput CheckedFileIO.
 Import ListNotations.
 Module ObserverPipeline.

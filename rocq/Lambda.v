@@ -1,6 +1,6 @@
 (* Pure lexical KLambda fragment, using de Bruijn variables and exact integers.
    This formal model is not yet related by proof to shen/klambda.shen. *)
-From Coq Require Import List ZArith.
+From Stdlib Require Import List ZArith.
 Import ListNotations.
 Module Lexical.
 Inductive term :=

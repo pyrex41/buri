@@ -3,7 +3,7 @@
    resource failure, structured errors, environment events and evaluator budget
    exhaustion are distinct constructors; no later layer can merge them by
    choosing a smaller vocabulary, because refinement is defined over this one. *)
-From Coq Require Import List ZArith NArith.
+From Stdlib Require Import List ZArith NArith.
 Import ListNotations.
 Module Observation.
 

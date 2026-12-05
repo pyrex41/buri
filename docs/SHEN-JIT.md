@@ -21,7 +21,7 @@ Every claim is about this one build, and not about any upstream release.
 | Kernel | 43.4 (unchanged at 0.6, `tools/ci-deps.sh`), archive SHA-256 `15e7972e...`; Búri's shared lanes are on 43.1 with PR117 (`OB-JIT-KERNEL-43-2`; their move is [parked](KERNEL-43.4-PARKED.md)) |
 | SLJIT | `a0020dd49a21020434ff838fc308626c48cd8f05`, as vendored |
 | Process model | `theorem-labs/rocq-linux-process-semantics` `5e13f6b0f82936aa5d006438e07e265c5d9fcfc4` |
-| Prover | Rocq 9.3.0, OCaml 5.2.1 for the process model; the same `rocq/Jit*.v` sources under Coq 8.18.0 in `make prove` |
+| Prover | Rocq 9.3.0, OCaml 5.2.1. `make prove` compiles the same `rocq/Jit*.v` sources with that Rocq and replays them with `rocqchk` |
 
 **Excluded from the claim:** threads, FFI and pointers, `lib/native.shen` and hand-written code, the
 real and word registers and loops added at 0.3 (`lib/mmap.shen` and `lib/handle.shen` depend on them), the wide

@@ -50,7 +50,7 @@
    increasing order, each refines the partition of S strictly (ncls_strict), and the coarsest
    has at least two classes, so L + 2 <= |S| (count_thresholds). Hence cellcmp (|S| - 1) e_0
    gives the answer, one better than |S|. *)
-From Coq Require Import List Arith NArith Bool Lia.
+From Stdlib Require Import List Arith NArith Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitEqBudget.
 Import ListNotations.
 Module JitEqBudgetWalk.

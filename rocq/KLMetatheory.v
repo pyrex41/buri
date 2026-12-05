@@ -2,7 +2,7 @@
    closed system with an environment oracle, a fuel evaluator proved sound,
    monotone and complete for terminating runs, and the separation of fuel
    exhaustion from divergence. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics.
 Import ListNotations.
 Module KLMetatheory.

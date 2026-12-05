@@ -22,7 +22,7 @@
 
    NOT proved here: fund_gen_statement itself (the step needs the compatibility lemmas at every
    form; JitKRefFund owns it), and nothing closes KRef_refl_statement or fundamental_statement. *)
-From Coq Require Import List Bool Lia.
+From Stdlib Require Import List Bool Lia.
 From Buri Require Import KLSyntax KLValue KLSemantics JitKRef.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

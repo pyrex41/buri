@@ -1,6 +1,6 @@
 (* Transfer the captured Shen constructor's existing evaluator proofs to
    instruction execution. No duplicate hand-written constructor is used. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Native NativeRuntime NativeSimulation NativeHelpers ConstructorInput Sealed.
 Import ListNotations Native.Native NativeRuntime.NativeRuntime NativeSimulation.NativeSimulation NativeHelpers.NativeHelpers.
 Open Scope string_scope.

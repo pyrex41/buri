@@ -9,7 +9,17 @@ m=${GATE_DIR:-/tmp/p1mut}; diffout=${DIFF_OUT:-/tmp/p1}; gl=$m.log; expect() { #
 fresh() { rm -rf $m; mkdir -p $m/root; cd "$root"; tar cf - --exclude spikes --exclude .git --exclude _build . | tar xf - -C $m/root; chmod -R u+w $m/root; mkdir -p $m/root/spikes; }
 fresh; expect wrong-binary 3 env SHEN_JIT_BIN=/lps/runtime bash $m/root/scripts/check-shen-jit.sh
 fresh; sed -i 's/("hd",PHd,1)/("hd",PHd,2)/' $m/root/rocq/JitBytecode.v; expect table-drift 4 bash $m/root/scripts/check-shen-jit.sh
-fresh; sed -i "s|sed 's/^From Coq Require/From Stdlib Require/'|sed -e 's/^From Coq Require/From Stdlib Require/' -e 's/Definition next /Definition next_x /'|" $m/root/scripts/check-shen-jit.sh; expect spec-drift 5 env JIT_OUT=$m/o bash $m/root/scripts/check-shen-jit.sh
+fresh; python3 - "$m/root/scripts/check-shen-jit.sh" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+old = ": spec-copy\n"
+new = 'sed -i "s/Definition next /Definition next_x /" "$f.v"\n'
+if old not in text:
+    raise SystemExit("spec-copy marker missing")
+path.write_text(text.replace(old, new, 1))
+PY
+expect spec-drift 5 env JIT_OUT=$m/o bash $m/root/scripts/check-shen-jit.sh
 fresh; echo 19 > $m/root/rocq/audit.d/Audit_Jit.count; expect audit-count 7 env JIT_OUT=$m/o SKIP_DIFF=1 bash $m/root/scripts/check-shen-jit.sh
 # Since Phase 2, JitLowerPrim.p_hd rejects the hd mutant (exit 6) before the differential; the rounding mutant still exercises exit 10.
 fresh; sed -i 's/| PHd, \[v\] => match v with VPair a _ => ret a/| PHd, [v] => match v with VPair _ a => ret a/' $m/root/rocq/JitBytecode.v; expect model-mutant-hd 6 env JIT_OUT=$m/o bash $m/root/scripts/check-shen-jit.sh

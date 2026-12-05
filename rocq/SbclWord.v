@@ -10,7 +10,7 @@
    Evidence kinds: [sbcl_word_layout] is a ground derivation (a closed
    computation on the pinned constants); every other lemma is a universally
    quantified theorem. Uses only the Coq standard library. *)
-From Coq Require Import ZArith Lia.
+From Stdlib Require Import ZArith Lia.
 From Buri Require Import SbclLayout.
 Open Scope Z_scope.
 Module SbclWord.

@@ -19,7 +19,7 @@
    helpers (modeled from overwrite.lsp/compiler.shen text), the Shen package
    system-function table, compile-expression itself, bind-accessor-chains, and
    diagnostic text of Boolean errors. *)
-From Coq Require Import String List Bool Ascii Arith.
+From Stdlib Require Import String List Bool Ascii Arith.
 From Buri Require CLPortGuard CLPortCapture.
 Import ListNotations.
 Open Scope string_scope.

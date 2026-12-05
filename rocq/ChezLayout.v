@@ -2,7 +2,7 @@
    ports/repr/ (sha256 in ports/repr/SHA256SUMS). Do not edit. Every value is
    copied from a pinned file; nothing here is proved. Agreement between the
    different sources is checked by lemmas in ChezRepr.v. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 Open Scope Z_scope.
 Module ChezLayout.
 (* constants of the generated tarm64le equates.h *)

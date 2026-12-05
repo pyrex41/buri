@@ -20,7 +20,7 @@
    - The patched body returns, for EVERY string, #t for "true", #f for
      "false", and otherwise the symbol of that name, and it refines
      KLSemantics.rule_intern through SchemeWrappers.rep_s. *)
-From Coq Require Import String List ZArith Bool Ascii Lia.
+From Stdlib Require Import String List ZArith Bool Ascii Lia.
 From Buri Require Import Native ObserverEffects PortReader Prims2Sources KLSyntax KLValue KLSemantics SchemeWrappers.
 Import ListNotations.
 Module SchemeIntern.

@@ -4,7 +4,7 @@
    (KLambdaEvaluatorCapture). The definition table is the evaluator's own
    [[Name Params Body] ...] list (enc_defs). Each lemma unfolds one captured
    body once with the callee oracle abstracted, and reduces it with the VM. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native KLambdaEvaluatorCapture.
 Import ListNotations Native.Native.
 Module KLambdaEvaluatorGlobal.

@@ -17,7 +17,7 @@
    candidates one is absent (pigeonhole) and the fresh loop returns it; the
    input loop is structural on the argument list. All theorems are universal
    over the starting counter value and the input call. *)
-From Coq Require Import List String ZArith Bool Arith Lia DecimalString DecimalPos DecimalZ.
+From Stdlib Require Import List String ZArith Bool Arith Lia DecimalString DecimalPos DecimalZ.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep DecodeFacts
   OrderCallCorrect OrderCallPass OrderCallPreserve SchemeBranches SchemeCompose.
 Import ListNotations.

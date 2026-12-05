@@ -115,7 +115,7 @@ def multiply(out, dest):
         '   |shen-cl.multiply| (upstream primitives.lsp blob f9b11c8a with\n'
         '   ports/patches/shen-cl-primitives.diff applied; patched blob 3872f83e).\n'
         '   Nothing here is decoded. *)\n'
-        'From Coq Require Import String.\n'
+        'From Stdlib Require Import String.\n'
         'Open Scope string_scope.\n'
         'Definition patched_multiply_span : nat * nat := (%d, %d).\n'
         'Definition patched_multiply_source : string := "%s\n".\n' % (start, end, body))

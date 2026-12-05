@@ -2,7 +2,7 @@
    s/np-languages.ss (sha256 db2c01ecfff979bf6b6c2ea2c493c0e2fbe9049f414a5c938f7114b2d48c9f2e, tag v10.3.0, commit
    adfaf9e6d47a4238a9e5e4bf6a00f9d58792a3db) and the byte spans of its define-language forms.
    Packaging only: Rocq reads, counts and resolves these forms itself. *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 Import ListNotations.
 Open Scope string_scope.
 Set Warnings "-abstract-large-number".

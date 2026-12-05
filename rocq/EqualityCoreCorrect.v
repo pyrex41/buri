@@ -1,6 +1,6 @@
 (* The actual compiled Shen axiom-free congruence derivation implements
    Equality.check [] for all typed certificates, not just ground examples. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Equality Native NativeHelpers NativeComposition NativeSimulation NativeRuntime EqualityCoreInput.
 Import ListNotations.
 Module EqualityCoreCorrect.

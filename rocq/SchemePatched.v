@@ -12,7 +12,7 @@
    function (unbound-symbol?, prefix-op, ...) are ARBITRARY operations, and
    every theorem holds for all of them. Evidence kind: universal theorems
    about the captured patched definitions. *)
-From Coq Require Import List String ZArith Bool Ascii Arith Lia.
+From Stdlib Require Import List String ZArith Bool Ascii Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep DecodeFacts
   CallRefinement OrderCallInput OrderCallPass OrderCallPreserve CompilerBranchesPatchedInput
   KernelElementInput SchemeBranches SchemeCompose.

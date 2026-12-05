@@ -1,6 +1,6 @@
 (* Translation-validation target for actual Shen-Scheme output. This is a pure
    exact-integer fragment of KLambda and Scheme, not their full semantics. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 Open Scope Z_scope.
 Inductive kexpr :=
 | KLit : Z -> kexpr | KVar : nat -> kexpr

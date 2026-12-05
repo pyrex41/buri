@@ -24,7 +24,7 @@
    Proved here: Comp_ind' (closed), comp_embed (JitLowerRel's derivations embed, closed).
    Does NOT say: anything about the semantics of the code (JitEmitInv states that), or that
    lower.shen's output is accepted (the family checkers, emit-check, decide that per definition). *)
-From Coq Require Import List ZArith NArith PArith Bool String.
+From Stdlib Require Import List ZArith NArith PArith Bool String.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel JitEmitRuleEq JitEmitRuleStore JitEmitRulePrim JitEmitRuleDoFold JitEmitRuleClo JitEmitRuleApp JitEmitRuleTrap.
 Import ListNotations.
 Module JitEmitRel.

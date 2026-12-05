@@ -1,4 +1,4 @@
-From Coq Require Import String List ZArith.
+From Stdlib Require Import String List ZArith.
 From Buri Require Import Sealed Native NativeRuntime NativeHelpers Wire.
 Import ListNotations Native.Native.
 Open Scope string_scope.

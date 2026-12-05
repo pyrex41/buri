@@ -1,6 +1,6 @@
 (* Checked data-flow in the actual captured observer entry. This is a
    structural IO-plan proof, not a claim that native reads/writes are truthful. *)
-From Coq Require Import List String Arith.
+From Stdlib Require Import List String Arith.
 From Buri Require Import Native ObserverInput.
 Import ListNotations.
 Module ObserverIO.

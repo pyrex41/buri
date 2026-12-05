@@ -1,5 +1,5 @@
 (* Exact captured bytes. Semantic decoding/validation occurs inside Rocq. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Wire Resolve NativeValidation.
 Import ListNotations.
 Open Scope string_scope.

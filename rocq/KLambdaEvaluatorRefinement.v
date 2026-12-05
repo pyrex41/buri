@@ -7,7 +7,7 @@
    machine-side composition. [global], [freeze], [thaw] and function values
    are covered by KLambdaEvaluatorExtended; a run that reaches
    kl:shen.f-error has no Native value and is outside every theorem. *)
-From Coq Require Import List String ZArith NArith Bool Lia Ascii.
+From Stdlib Require Import List String ZArith NArith Bool Lia Ascii.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory Native
  KLambdaEvaluatorCapture KLambdaEvaluatorEquations KLambdaEvaluatorPrimitives.
 Import ListNotations.

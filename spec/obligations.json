@@ -49,7 +49,7 @@
    "status": "foundation",
    "boundary": "Chosen logic and ultimate checking root",
    "identity": "",
-   "statement": "The Rocq/Coq 8.18 logic (no custom axioms) and the ultimate checking root are accepted as the foundation.",
+   "statement": "The Rocq 9.3 logic (no custom axioms) and the ultimate checking root are accepted as the foundation.",
    "premises": [],
    "depends_on": [],
    "evidence": [
@@ -57,7 +57,7 @@
      "kind": "review",
      "ref": "docs/TRUST.md",
      "establishes": "model-proof",
-     "note": "coqchk replay; no custom axioms"
+     "note": "rocqchk replay; no custom axioms. The checker was renamed from coqchk when the main gate moved from Coq 8.18.0 to Rocq 9.3.0."
     }
    ],
    "completion_evidence": "Named in the final trust base; independent replay/diversification under E2E-32 narrows only its execution, not the logic.",
@@ -65,7 +65,13 @@
     "docs/TRUST.md",
     "spec/end-to-end-plan.json"
    ],
-   "history": [],
+   "history": [
+    {
+     "source": "toolchain.lock.json",
+     "recorded": "2026-12-05: the foundation statement names Rocq 9.3. The main gate checker is rocqchk, renamed from coqchk. Coq 8.18.0 deb extraction is retired. Status stays foundation.",
+     "reconciliation": "retire-818"
+    }
+   ],
    "foundation": "chosen logic and ultimate checking root"
   },
   {

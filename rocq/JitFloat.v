@@ -3,7 +3,7 @@
    Shen/JIT's semantic profile; it has not been related to Flocq or to the RISC-V
    model's Fpu.v (obligation OB-JIT-FLOAT-MODEL). Generated NaNs are the RISC-V
    canonical NaN. Formatting and parsing follow prims.c: format_real and decimal. *)
-From Coq Require Import List ZArith NArith Bool.
+From Stdlib Require Import List ZArith NArith Bool.
 Import ListNotations.
 Module JitFloat.
 Local Open Scope Z_scope.

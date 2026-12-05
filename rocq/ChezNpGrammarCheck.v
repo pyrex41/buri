@@ -3,7 +3,7 @@
    every (extends ...) delta itself, and obtains exactly the grammars from
    which rocq/ChezNpSyntax.v's inductive types were generated.  The generator
    (scripts/package-chez-np.py) is therefore not trusted for the grammars. *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 From Buri Require Import ChezNpReader ChezNpGrammar ChezNpLanguagesInput ChezNpSyntax.
 Import ListNotations.
 

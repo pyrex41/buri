@@ -2,7 +2,7 @@
    sources (the patched Shen-Scheme primitives.scm is upstream blob
    92b8875a with ports/patches/shen-scheme-primitives.diff applied).
    Exact definition bytes only; nothing here is decoded. *)
-From Coq Require Import String.
+From Stdlib Require Import String.
 Open Scope string_scope.
 Definition stock_intern_span : string * string * nat * nat := ("ports/upstream/primitives.scm", "92b8875a276848b473c59879f075f429ba44a7a0", 350, 640).
 Definition stock_intern_source : string := "(define (kl:intern name)

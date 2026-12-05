@@ -2,7 +2,7 @@
    explicit continuation. One transition function `next` is the rule table;
    `step` is its labeled graph. Every special form and every primitive has a
    named rule (rule_* definitions and the cases of eval_move/ret_move). *)
-From Coq Require Import List ZArith NArith String Ascii Bool Lia.
+From Stdlib Require Import List ZArith NArith String Ascii Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue.
 Import ListNotations.
 Module KLSemantics.

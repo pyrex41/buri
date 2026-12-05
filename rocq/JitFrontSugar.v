@@ -58,7 +58,7 @@
    definitions changes here: no norm-link judge runs these checkers on the stage 0 witnesses yet
    (the full-pipeline count is UNKNOWN).
    No axioms, nothing Admitted. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefPrim JitKRefCompatCtl JitKRefCompatCall JitKRefFv JitKRefFund JitLowerStage0 JitNorm JitNormStage0 JitFrontD.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

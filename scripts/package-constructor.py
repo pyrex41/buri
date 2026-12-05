@@ -6,7 +6,7 @@ source, destination = map(Path, sys.argv[1:])
 bits = source.read_bytes()
 if not bits or any(b not in b'01' for b in bits):
     raise SystemExit('Expected literal ASCII bits')
-destination.write_text('''From Coq Require Import List String.
+destination.write_text('''From Stdlib Require Import List String.
 From Buri Require Import Wire Native NativeHelpers Sealed.
 Import ListNotations Native.Native NativeHelpers.NativeHelpers.
 Open Scope string_scope.

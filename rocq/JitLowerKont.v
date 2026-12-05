@@ -1,6 +1,6 @@
 (* Shen/JIT Phase 2: the continuation relation behind the simulation in JitLowerSim.v, and what
    writes to the stack leave intact. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile JitLowerRel.
 Import ListNotations.
 Module JitLowerKont.

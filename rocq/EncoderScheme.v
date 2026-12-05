@@ -1,6 +1,6 @@
 (* A target semantics retaining sequential administrative lets. Primitive
    contracts are shared explicitly; this does not model arbitrary Scheme. *)
-From Coq Require Import List String Arith.
+From Stdlib Require Import List String Arith.
 From Buri Require Import Wire Encoder.
 Import ListNotations.
 Module EncoderScheme.

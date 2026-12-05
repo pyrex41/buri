@@ -6,7 +6,7 @@
    JitMeta.v states what that gives. Where the implementation's behavior depends
    on something this model does not carry, the machine stops with a named stuck
    reason rather than guessing. *)
-From Coq Require Import List ZArith NArith PArith Bool String Ascii.
+From Stdlib Require Import List ZArith NArith PArith Bool String Ascii.
 From Buri Require Import JitFloat.
 Import ListNotations.
 Module JitBytecode.

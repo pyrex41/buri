@@ -1,7 +1,7 @@
 (* E2E-05: KLambda values, store and semantic profile. Values are the agreed
    semantic profile, not a Scheme or CL representation; ports must prove a
    representation relation to them (docs/VALUE-MODEL.md, obligation matrix). *)
-From Coq Require Import List ZArith NArith String Ascii Bool DecimalString Lia.
+From Stdlib Require Import List ZArith NArith String Ascii Bool DecimalString Lia.
 From Buri Require Import Observation KLSyntax.
 Import ListNotations.
 Module KLValue.

@@ -31,14 +31,13 @@ mkdir -p "$out"; out=$(cd "$out" && pwd)
 [ -f "$rocq_dir/JitEmitCheck.vo" ] || { echo "NO_JITEMITCHECK in $rocq_dir"; exit 3; }
 if [ ! -f "$rocq_dir/$hook.vo" ]; then
   [ -f "$root/rocq/$hook.v" ] || { echo "NO_HOOK_MODULE $hook"; exit 3; }
-  sed 's/^From Coq Require/From Stdlib Require/' "$root/rocq/$hook.v" > "$rocq_dir/$hook.v"
+  cp "$root/rocq/$hook.v" "$rocq_dir/$hook.v"
   (cd "$rocq_dir" && $slot timeout 1800 rocq compile -Q . Buri "$hook.v" > "$hook.log" 2>&1) || { tail -20 "$rocq_dir/$hook.log"; echo "HOOK_ROCQ_FAILED $hook"; exit 4; }
 fi
 run_one() { # file
   local f=$1 id log c o h
   id=$(echo "$f" | tr - _)
   python3 "$here/stage0_to_rocq.py" --hooks "$s0" "$f" "$out/H_$id.v" "$hook" || { echo "READ_FAILED $f"; return 1; }
-  sed -i 's/^From Coq Require/From Stdlib Require/' "$out/H_$id.v"
   (cd "$out" && $slot timeout 1800 rocq compile -Q "$rocq_dir" Buri "H_$id.v" > "H_$id.log" 2>&1) || { tail -5 "$out/H_$id.log"; echo "ROCQ_FAILED $f"; return 1; }
   log=$(tr '\n' ' ' < "$out/H_$id.log")
   c=$(echo "$log" | grep -oE "hcount_$id = *\(*[0-9]+%?n?a?t?, [0-9]+%?n?a?t?, [0-9]+" | sed 's/.*= *(*//; s/%nat//g; s/,//g')

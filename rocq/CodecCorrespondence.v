@@ -1,7 +1,7 @@
 (* Translation validation of this exact source/KLambda/Scheme artifact chain.
    Universal in runtime data, not a theorem about all compiler inputs. The
    truthfulness of native reading, capture, installation and IO is separate. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Wire Encoder EncoderSource EncoderNames EncoderScheme
  EncoderFrontend ObservedEncoder ObservedCapture Sealed SealedInput SourceReader
  Native NativeRuntime NativeCodec AdapterCorrect.

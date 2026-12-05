@@ -18,7 +18,7 @@
    each template window holds arm64_set_abs of item 0, and the relocation
    offsets and targets equal the code object's own relocation table.  Every
    other byte must be identical.  Entries it does not model make it reject. *)
-From Coq Require Import String Ascii List Bool Arith ZArith.
+From Stdlib Require Import String Ascii List Bool Arith ZArith.
 From Buri Require Import ChezNpReader ChezNpCore.
 Import ListNotations.
 Open Scope string_scope.
@@ -32,7 +32,7 @@ Fixpoint digits_Z_acc (acc : Z) (s : string) : Z :=
 Definition z_of_atom (x : sexp) : option Z :=
   match x with
   | Atom (String c r as a) =>
-      if is c 45 then
+      if byte_is c 45 then
         if andb (negb (String.eqb r "")) (all_digits r) then Some (- digits_Z_acc 0 r)%Z else None
       else if all_digits a then Some (digits_Z_acc 0 a) else None
   | _ => None

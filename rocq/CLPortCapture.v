@@ -1,4 +1,4 @@
-From Coq Require Import String.
+From Stdlib Require Import String.
 From Buri Require Import CLPortGuard.
 Import CLPortGuard.CLPortGuard.
 Open Scope string_scope.

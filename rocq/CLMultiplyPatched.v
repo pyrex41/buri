@@ -14,7 +14,7 @@
    Theorems quantify over every host table satisfying the named SBCL
    contracts: CLWrappers.sbcl_arith_ops (unchanged) and the non-number
    classification contracts [sbcl_nonnumber_ops] below. *)
-From Coq Require Import String List ZArith Bool Lia.
+From Stdlib Require Import String List ZArith Bool Lia.
 From Buri Require Import PortReader PatchedPrimitiveSources KLSyntax KLValue KLSemantics.
 From Buri Require CLLowering CLWrappers.
 Import ListNotations.

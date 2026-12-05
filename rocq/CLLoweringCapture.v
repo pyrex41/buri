@@ -4,7 +4,7 @@
 (* span optimise-boolean-check bytes [4883, 6634) *)
 (* span optimise-boolean-sequence bytes [6636, 6777) *)
 (* span emit-if bytes [8117, 8439) *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 Import ListNotations.
 From Buri Require Import CLLowering.
 Open Scope string_scope.

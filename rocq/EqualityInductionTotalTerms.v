@@ -1,7 +1,7 @@
 (* BURI/EQ-1, obligation EQ1-TERM, part 2: termination of the captured
    substitution, rule lookup and kernel.shen leaf helpers on their domains
    (same technique as EqualityInductionTotalBase). *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native EqualityInductionOracle EqualityInductionModel EqualityInductionSpecs
  EqualityInductionHelpers EqualityInductionKernel EqualityInductionDrivers EqualityInductionRefinement
  EqualityInductionTrace EqualityInductionTotalBase.
@@ -88,18 +88,18 @@ Proof. intros C l r. tdef ltac:(intros ? ? R; exact (native_goal _ _ _ _ _ R)). 
 
 (* replace / replace-arg: structural on the path, then on the argument list. *)
 Definition Rp p := forall t a b, idata p = true -> okcall ("kl:buri.replace",[t;p;a;b],r_replace t p a b).
-Definition Ra is := forall args z a b, idata is = true -> okcall ("kl:buri.replace-arg",[args;Integer z;is;a;b],r_rarg args z is a b).
-Lemma pc_rarg : forall n args z is a b v, run n program "kl:buri.replace-arg" [args;Integer z;is;a;b] = Returned v ->
- v = r_rarg args z is a b.
-Proof. intros n args z is a b v R. apply run_ask in R. exact (d_rarg _ (drivers (S n)) _ _ _ _ _ _ R). Qed.
-Lemma ra_of : forall is, Rp is -> Ra is.
+Definition Ra is1 := forall args z a b, idata is1 = true -> okcall ("kl:buri.replace-arg",[args;Integer z;is1;a;b],r_rarg args z is1 a b).
+Lemma pc_rarg : forall n args z is1 a b v, run n program "kl:buri.replace-arg" [args;Integer z;is1;a;b] = Returned v ->
+ v = r_rarg args z is1 a b.
+Proof. intros n args z is1 a b v R. apply run_ask in R. exact (d_rarg _ (drivers (S n)) _ _ _ _ _ _ R). Qed.
+Lemma ra_of : forall is1, Rp is1 -> Ra is1.
 Proof.
- intros is P. unfold Rp in P. unfold Ra. vind_tac; intros args IH zz a0 b0 D;
+ intros is1 P. unfold Rp in P. unfold Ra. vind_tac; intros args IH zz a0 b0 D;
  tdef ltac:(intros ? ? R; exact (pc_rarg _ _ _ _ _ _ _ R)).
 Qed.
-Lemma rarg_of_rp : forall is args z a b, Rp is -> idata is = true ->
- okcall ("kl:buri.replace-arg",[args;Integer z;is;a;b],r_rarg args z is a b).
-Proof. intros is args z a b P D. exact (ra_of is P args z a b D). Qed.
+Lemma rarg_of_rp : forall is1 args z a b, Rp is1 -> idata is1 = true ->
+ okcall ("kl:buri.replace-arg",[args;Integer z;is1;a;b],r_rarg args z is1 a b).
+Proof. intros is1 args z a b P D. exact (ra_of is1 P args z a b D). Qed.
 #[local] Hint Resolve rarg_of_rp : tdb.
 Lemma ok_replacing : forall p, Rp p.
 Proof.
@@ -108,7 +108,7 @@ Proof.
 Qed.
 Lemma ok_replace : forall t p a b, idata p = true -> okcall ("kl:buri.replace",[t;p;a;b],r_replace t p a b).
 Proof. intros t p. exact (ok_replacing p t). Qed.
-Lemma ok_rarg : forall args z is a b, idata is = true -> okcall ("kl:buri.replace-arg",[args;Integer z;is;a;b],r_rarg args z is a b).
-Proof. intros args z is. exact (ra_of is (ok_replacing is) args z). Qed.
+Lemma ok_rarg : forall args z is1 a b, idata is1 = true -> okcall ("kl:buri.replace-arg",[args;Integer z;is1;a;b],r_rarg args z is1 a b).
+Proof. intros args z is1. exact (ra_of is1 (ok_replacing is1) args z). Qed.
 #[global] Hint Resolve ok_replace ok_rarg : tdb.
 End EqualityInductionTotalTerms.

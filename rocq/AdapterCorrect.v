@@ -1,7 +1,7 @@
 (* Correspondence for the captured Shen tagging functions, under a fixed
    private table containing their exact generated bodies and pinned helpers.
    The effectful metadata/IO exporter is deliberately excluded. *)
-From Coq Require Import List String Ascii ZArith Arith Lia.
+From Stdlib Require Import List String Ascii ZArith Arith Lia.
 From Buri Require Import Wire EncoderFrontend CaptureTag Native NativeHelpers NativeComposition NativeSimulation NativeRuntime NativeCodec AdapterInput.
 Import ListNotations.
 Module AdapterCorrect.

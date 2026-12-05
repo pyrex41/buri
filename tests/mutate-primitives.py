@@ -38,7 +38,7 @@ mutations = {
     # multiply returns 1 for a zero factor.
     'PrimCLMultiplyZero': ('cl', '((or (zerop x) (zerop y)) 0)', '((or (zerop x) (zerop y)) 1)'),
 }
-header = 'From Coq Require Import String List.\nFrom Buri Require Import SchemeWrappers CLWrappers.\nImport ListNotations.\nOpen Scope string_scope.\n'
+header = 'From Stdlib Require Import String List.\nFrom Buri Require Import SchemeWrappers CLWrappers.\nImport ListNotations.\nOpen Scope string_scope.\n'
 for name, (port, old, new) in mutations.items():
     text = scheme if port == 'scheme' else cl
     old_lit, new_lit = old.replace('"', '""'), new.replace('"', '""')

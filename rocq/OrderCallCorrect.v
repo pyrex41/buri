@@ -1,6 +1,6 @@
 (* Actual pinned call ordering helpers. Gensym is supplied by an explicit
    oracle; the captured loop still checks occurrence counts before accepting. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeHelpers OrderCallInput ObserverEffects CheckedFileIO.
 Import ListNotations.
 Module OrderCallCorrect.

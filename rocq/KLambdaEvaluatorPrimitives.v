@@ -1,7 +1,7 @@
 (* E2E-07: the captured buri.primitive and buri.literal? (shen/klambda.shen)
    under the Native oracle semantics, for every saturated primitive call of the
    KL-PURE-1 primitive table. Each lemma is about the decoded captured body. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native KLambdaEvaluatorCapture.
 Import ListNotations Native.Native.
 Module KLambdaEvaluatorPrimitives.

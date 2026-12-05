@@ -28,7 +28,7 @@
      returns a string whenever SBCL's CODE-CHAR yields a character (SBCL
      characters include the surrogate block, OB-REPR-SBCL-CHARS), where
      rule_n_to_string is a domain error. *)
-From Coq Require Import String List Bool Ascii Arith ZArith Lia.
+From Stdlib Require Import String List Bool Ascii Arith ZArith Lia.
 From Buri Require Import CLLowering PortReader Prims2Sources.
 From Buri Require KLSyntax KLValue KLSemantics CLWrappers CLContracts SchemeWrappers Native.
 Import ListNotations.

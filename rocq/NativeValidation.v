@@ -1,6 +1,6 @@
 (* Formal admitted grammar and generic validator for captured source/output
    data. Neither de Bruijn indices nor semantic claims come from an exporter. *)
-From Coq Require Import List ListDec String Ascii ZArith.
+From Stdlib Require Import List ListDec String Ascii ZArith.
 From Buri Require Import NativeArithmetic Wire Resolve Normalize.
 Import ListNotations.
 Open Scope string_scope.

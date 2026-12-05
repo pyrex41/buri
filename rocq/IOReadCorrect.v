@@ -1,7 +1,7 @@
 (* Pinned Shen-Scheme read override: discharge path construction/forwarding
    rather than assuming the complete Shen read function is truthful. Chez's
    read-file-as-string and the fixed home-directory lookup remain contracts. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Native ObserverEffects ObserverPipeline IOReadInput.
 Import ListNotations.
 Module IOReadCorrect.

@@ -67,7 +67,7 @@
      Comp rule reaches an IO primitive (C_prim goes through pmap), so nothing a call enters asks
      for IO; the analogue of JitEmitInv.env_ok_needed needs a family rule reaching get-time.
    - old_reflect_core_statement: truth UNKNOWN (JitEmitInv.old_reflect'_iff_core). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation JitEmitKont KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile
  JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefCompose JitKRefFund
  JitEmitRel JitEmitInv.

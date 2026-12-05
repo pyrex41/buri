@@ -1,6 +1,6 @@
 (* General first-order effect contract: immutable lexical environments,
    arbitrary external operations, explicit outcomes and left-to-right traces. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native ObserverEffects.
 Import ListNotations.
 Module EffectContract.

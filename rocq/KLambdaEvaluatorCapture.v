@@ -7,7 +7,7 @@
    semantics of EqualityInductionOracle, and the runtime-helper and buri.get
    specifications. KLambdaEvaluatorEquations states one equation per captured
    body; nothing here is a hand-written interpreter. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeHelpers EqualityInductionOracle
  EqualityInductionBaseInput EqualityInductionKernelInput KLambdaEvaluatorInput.
 Import ListNotations Native.Native.

@@ -6,7 +6,7 @@ script only writes text and decides nothing. It prints the mutant names.
 """
 from pathlib import Path
 
-header = '''From Coq Require Import List String ZArith.
+header = '''From Stdlib Require Import List String ZArith.
 From Buri Require Import Native KLambdaEvaluatorCapture KLambdaEvaluatorGlobal.
 Import ListNotations.
 Import KLambdaEvaluatorCapture.KLambdaEvaluatorCapture.

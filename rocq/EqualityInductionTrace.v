@@ -6,7 +6,7 @@
    call table [oref] (the reference functions of EqualityInductionModel,
    EqualityInductionKernel and EqualityInductionDrivers) and the domain
    predicates on which the captured code is total. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeSimulation NativeComposition EqualityInductionOracle EqualityInductionModel
  EqualityInductionSpecs EqualityInductionHelpers EqualityInductionKernel EqualityInductionDrivers.
 Import ListNotations Native.Native.
@@ -205,7 +205,7 @@ Definition oref (s : string) (vs : list value) : option value :=
  else if String.eqb s "kl:buri.instantiate" then match vs with [rl;sub;C] => Some (r_inst rl sub C) | _ => None end
  else if String.eqb s "kl:buri.substitution?" then match vs with [vars;sub;C] => Some (Boolean (r_substitution vars sub C)) | _ => None end
  else if String.eqb s "kl:buri.replace" then match vs with [t;p;a;b] => Some (r_replace t p a b) | _ => None end
- else if String.eqb s "kl:buri.replace-arg" then match vs with [args;Integer z;is;a;b] => Some (r_rarg args z is a b) | _ => None end
+ else if String.eqb s "kl:buri.replace-arg" then match vs with [args;Integer z;is1;a;b] => Some (r_rarg args z is1 a b) | _ => None end
  else if String.eqb s "kl:buri.goal?" then match vs with [C;l;r] => Some (Boolean (r_goal C l r)) | _ => None end
  else if String.eqb s "kl:buri.check-steps" then match vs with [l;r;steps;C;hs;ls;Integer n] => Some (r_steps l r steps C hs ls n) | _ => None end
  else if String.eqb s "kl:buri.check-step-result" then match vs with [e;path;dir;l;r;steps;C;hs;ls;Integer n] =>

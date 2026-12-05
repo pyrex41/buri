@@ -1,6 +1,6 @@
 (* Syntactic dependency closure for the actual lexical capsule. Library
    primitives and Chez lexical binding remain explicit native assumptions. *)
-From Coq Require Import List String Bool.
+From Stdlib Require Import List String Bool.
 From Buri Require Import Wire EncoderFrontend ObservedEncoder.
 Import ListNotations.
 Open Scope string_scope.

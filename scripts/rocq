@@ -3,12 +3,20 @@ set -eu
 # Literal observed captures exceed the default native OCaml parser stack.
 # This changes a resource limit, never the proof acceptance rules.
 ulimit -s 65536
-root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+# Never consult .tools/rocq. That tree was the retired Coq 8.18 deb extract.
 tool=${1:-coqc}
-shift
-if [ -x "$root/.tools/rocq/usr/bin/$tool" ]; then
-  export OCAMLFIND_CONF="$root/.tools/rocq/etc/ocamlfind.conf"
-  export OCAMLPATH="$root/.tools/rocq/usr/lib/ocaml"
-  exec "$root/.tools/rocq/usr/bin/$tool" -coqlib "$root/.tools/rocq/usr/lib/ocaml/coq" "$@"
+if [ "$#" -gt 0 ]; then shift; fi
+bindir=
+if [ -n "${BURI_ROCQ_BIN:-}" ] && [ -x "$BURI_ROCQ_BIN/$tool" ]; then
+  bindir=$BURI_ROCQ_BIN
+elif [ -n "${OPAM_SWITCH_PREFIX:-}" ] && [ -x "$OPAM_SWITCH_PREFIX/bin/$tool" ]; then
+  bindir=$OPAM_SWITCH_PREFIX/bin
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/.opam/lps/bin/$tool" ]; then
+  bindir=$HOME/.opam/lps/bin
+elif [ -x /root/.opam/lps/bin/$tool ]; then
+  bindir=/root/.opam/lps/bin
+fi
+if [ -n "$bindir" ]; then
+  exec "$bindir/$tool" "$@"
 fi
 exec "$tool" "$@"

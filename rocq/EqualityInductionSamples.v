@@ -1,7 +1,7 @@
 (* Ground derivations about the captured EQ-1 kernel (Native evaluator, vm
    checked) and its call-graph closure. These are ground facts and sampled
    agreement with the reference kernel, not universal refinement. *)
-From Coq Require Import List String ZArith Bool.
+From Stdlib Require Import List String ZArith Bool.
 From Buri Require Import Native EqualityInductionModel EqualityInductionSpecs EqualityInductionKernel.
 Import ListNotations Native.Native.
 Module EqualityInductionSamples.

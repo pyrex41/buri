@@ -1,5 +1,5 @@
 (* Generated from pinned Shen-Scheme compiler output. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 From Buri Require Import NativeArithmetic.
 Open Scope Z_scope.
 Theorem native_schema_0 : forall rho, keval rho (KAdd (KVar 0) (KVar 1)) = seval rho (SAdd (SVar 0) (SVar 1)).

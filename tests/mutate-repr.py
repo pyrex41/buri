@@ -16,8 +16,8 @@ repr_ = Path('rocq/ChezRepr.v').read_text()
 def inline_layout(old, new):
     """The generated layout as an inline module (path ChezLayout.ChezLayout)."""
     assert layout.count(old) == 1, old
-    body = layout.replace(old, new).replace('From Coq Require Import ZArith.\n', '')
-    return 'From Coq Require Import ZArith.\nModule ChezLayout.\n' + body + 'End ChezLayout.\n'
+    body = layout.replace(old, new).replace('From Stdlib Require Import ZArith.\n', '')
+    return 'From Stdlib Require Import ZArith.\nModule ChezLayout.\n' + body + 'End ChezLayout.\n'
 
 
 def swap(src, old, new):
@@ -35,7 +35,7 @@ def lemma(name):
 
 def repr_with(old, new, name):
     """One ground lemma of ChezRepr.v checked against a changed capture."""
-    return ('From Coq Require Import ZArith.\nFrom Buri Require Import ChezWord.\n' +
+    return ('From Stdlib Require Import ZArith.\nFrom Buri Require Import ChezWord.\n' +
             inline_layout(old, new) +
             'Open Scope Z_scope.\nImport ChezLayout.ChezLayout ChezWord.ChezWord.\n' + lemma(name))
 

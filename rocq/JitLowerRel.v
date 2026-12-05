@@ -5,7 +5,7 @@
    lowered it. JitLowerSim.v proves preservation over them; JitLowerCheck.v decides them on
    captured output. Inlining, sharing, closures, handlers, defun and eval-kl are not here: the
    ledger lists each one, under OB-JIT-LOWER. *)
-From Coq Require Import List ZArith NArith PArith Bool String.
+From Stdlib Require Import List ZArith NArith PArith Bool String.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile.
 Import ListNotations.
 Module JitLowerRel.

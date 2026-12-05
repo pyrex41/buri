@@ -1,4 +1,4 @@
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import Equality Native NativeRuntime NativeReverse NativeTests ObserverEffects
  EffectContract CallRefinement PureEffectBridge StockDivisionGeneral FreshSupply EqualityAdmission EqualityCoreCorrect ObserverPipeline ObserverTotal.
 Import ListNotations Native.Native.

@@ -32,7 +32,7 @@ count, names = {'bootstrap': (2, ['kl:buri.native-bytes', 'kl:buri.native-node']
                 # E2E-07: every definition of the KL-PURE-1 reference evaluator, in source order.
                 'e2e07_klambda': (33, ['kl:buri.literal?','kl:buri.expression?','kl:buri.saturated?','kl:buri.expressions?','kl:buri.definitions?','kl:buri.definitions-h?','kl:buri.definition-names','kl:buri.definition','kl:buri.evaluate','kl:buri.eval','kl:buri.lookup-value','kl:buri.eval-let','kl:buri.eval-if','kl:buri.eval-function','kl:buri.eval-argument','kl:buri.apply-value','kl:buri.apply-global','kl:buri.fewer?','kl:buri.apply-bound','kl:buri.eval-args','kl:buri.eval-args-first','kl:buri.eval-args-rest','kl:buri.eval-primitive','kl:buri.primitive','kl:buri.function-value?','kl:buri.equal','kl:buri.equal-pair','kl:buri.equal-leaf','kl:buri.equality-verdict','kl:buri.eval-raise','kl:buri.eval-trap','kl:buri.eval-handler','kl:buri.eval-thaw']),
                 'eq1_kernel': (22, ['kl:buri.check-bundle','kl:buri.bundle-h','kl:buri.bundle-next','kl:buri.goal?','kl:buri.check-theorem','kl:buri.check-cases','kl:buri.fresh?','kl:buri.zip','kl:buri.zip-h','kl:buri.variables','kl:buri.check-case-bound','kl:buri.induction-hyps','kl:buri.check-steps','kl:buri.resolve','kl:buri.instantiate','kl:buri.check-step-result','kl:buri.after-rewrite','kl:buri.replace','kl:buri.replace-arg','kl:buri.replace-head','kl:buri.replace-tail','kl:buri.replace-app'])}[kind]
-text = '''From Coq Require Import List String.
+text = '''From Stdlib Require Import List String.
 From Buri Require Import Wire Native.
 Import ListNotations Native.Native.
 Open Scope string_scope.

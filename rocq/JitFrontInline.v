@@ -46,7 +46,7 @@
    is NOT proved here (open under OB-JIT-LOWER-FRONT, spec/obligations.json).
 
    No axiom, no Admitted. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefPrim JitKRefCompatCtl JitKRefCompatCall JitKRefFv JitKRefFund JitLowerStage0 JitNorm JitNormStage0 JitFrontD.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

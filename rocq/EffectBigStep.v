@@ -2,7 +2,7 @@
    `conv F st out` says that some budget completes with exactly `out`. Budgets
    are monotone, so a completed outcome is unique; exhaustion is never a
    completed outcome and is never relabelled as success or divergence. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract CallRefinement.
 Import ListNotations.
 Module EffectBigStep.

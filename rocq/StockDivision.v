@@ -1,6 +1,6 @@
 (* Actual upstream wrapper, independently read from its exact Scheme source.
    Rounding is an external contract, deliberately not idealized as exact. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeHelpers SourceReader StockDivisionInput ObserverEffects CheckedFileIO.
 Import ListNotations.
 Module StockDivision.

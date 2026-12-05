@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='buri-gates-') as directory:
     count += 1
 
     shutil.copy(root / 'scripts/prove', tree / 'scripts/prove')
-    executable(tree / 'scripts/rocq', '#!/bin/sh\necho "The Coq Proof Assistant, version 8.18.0"\n')
+    executable(tree / 'scripts/rocq', '#!/bin/sh\necho "The Rocq Prover, version 9.3.0"\n')
     (tree / '_build/EquationBridge.v').write_text('stale previously accepted source')
     (tree / '_build/observed-encoder.bits').write_text('stale capture')
     (tree / '_build/ObservedCapture.v').write_text('stale proof')

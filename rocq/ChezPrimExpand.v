@@ -39,7 +39,7 @@
              the library code).
    Nothing here is about register allocation, instruction selection or the
    bytes; see docs/CHEZ-NANOPASS.md section 9 for what connects. *)
-From Coq Require Import String List Bool Arith ZArith Lia.
+From Stdlib Require Import String List Bool Arith ZArith Lia.
 From Buri Require Import ChezLayout ChezWord ChezNpReader ChezNpCore ChezPrimRaw.
 Import ListNotations.
 Open Scope string_scope.
@@ -71,7 +71,7 @@ Definition z_of_atom (x : sexp) : option Z :=
   | Atom a =>
       match a with
       | String c r =>
-          if is c 45 then option_map (fun n => Z.opp (Z.of_nat n)) (nat_of_atom (Atom r))
+          if byte_is c 45 then option_map (fun n => Z.opp (Z.of_nat n)) (nat_of_atom (Atom r))
           else option_map Z.of_nat (nat_of_atom x)
       | EmptyString => None
       end

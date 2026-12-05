@@ -1,6 +1,6 @@
 (* Typed transport specification. This proves the protocol, not execution of
    the Shen adapter or provenance of the syntax supplied to it. *)
-From Coq Require Import List String Ascii Arith Lia DecimalString.
+From Stdlib Require Import List String Ascii Arith Lia DecimalString.
 From Buri Require Import Wire EncoderFrontend.
 Import ListNotations.
 Open Scope string_scope.

@@ -1,6 +1,6 @@
 (* A separate, proved certificate checker for the equational core.
    This is not yet a proof that shen/kernel.shen implements this checker. *)
-From Coq Require Import List Arith.
+From Stdlib Require Import List Arith.
 Import ListNotations.
 
 Inductive term := Var : nat -> term | Const : nat -> term | App : term -> term -> term.

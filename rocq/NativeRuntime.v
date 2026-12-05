@@ -1,7 +1,7 @@
 (* An operational lexical machine for Native's actual decoded expression
    grammar. Concurrent global updates cannot mutate private code or frames.
    Chez-to-machine simulation is an explicit remaining native obligation. *)
-From Coq Require Import List String Relation_Operators.
+From Stdlib Require Import List String Relation_Operators.
 From Buri Require Import Native.
 Import ListNotations.
 Module NativeRuntime.

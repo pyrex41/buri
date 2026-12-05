@@ -1,6 +1,6 @@
 (* The unrestricted mathematical byte theorem does not assert unrestricted
    host division correctness. Record the finite domain needed by strings. *)
-From Coq Require Import List Arith Ascii Lia.
+From Stdlib Require Import List Arith Ascii Lia.
 From Buri Require Import Encoder.
 Import ListNotations.
 Module ByteDomain.

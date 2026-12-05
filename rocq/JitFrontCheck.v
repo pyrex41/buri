@@ -32,7 +32,7 @@
    front_scope_proved, front_anti_proved, same_sound and fchk_sound (FrontHyps and Forall
    rule_sound are their premises once the Section closes).
    Does NOT prove: any compat_* statement, KRef_refl, or any rule's soundness. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

@@ -6,7 +6,7 @@ the exact gate commands and flags, relevant environment variables and the
 produced proof objects. Comparing two manifests is IDENTITY evidence only:
 equal bytes from independent builds show the build is reproducible, never
 that any compiler, checker or runtime is correct. This script decides no
-theorem validity; Coq/coqchk under `make prove` does that.
+theorem validity; installed Rocq 9.3 / rocqchk under `make prove` does that.
 
 usage: build-manifest.py write OUT.json
        build-manifest.py compare A.json B.json
@@ -110,8 +110,7 @@ def launcher():
     return {'schema': 'buri-launcher-1', 'route': 'host-bootstrap',
             'loader': None, 'library_path': [],
             'shen_payload': str(host.resolve().parents[1]),
-            'shen_executable': str(host.resolve()),
-            'rocq_payload': str((root / '.tools/rocq').resolve())}
+            'shen_executable': str(host.resolve())}
 
 
 def elf_interpreter(path):
@@ -146,43 +145,34 @@ def runtime_libraries(launch, executable):
 
 def tool_identity(launch):
     shen_payload = pathlib.Path(launch['shen_payload'])
-    rocq_payload = pathlib.Path(launch['rocq_payload'])
     shen_files = tree(shen_payload)
-    rocq_files = tree(rocq_payload)
-    lock = (root / 'rocq-packages.lock').read_text().split()
+    declared = json.loads((root / 'toolchain.lock.json').read_text())
     host_path = (root / '.tools/host-path').read_text().strip()
     host_launcher = pathlib.Path(host_path if host_path.startswith('/') else root / host_path)
-    coq_executables = {name: value for name, value in rocq_files.items()
-                       if name.startswith('usr/bin/')}
+    version = run([str(root / 'scripts/rocq'), 'rocq', '--version'])
     return {
         'shen_scheme': {
             'kind': 'prebuilt-binary-pinned-by-archive-hash',
-            'archive_sha256_declared': json.loads(
-                (root / 'toolchain.lock.json').read_text())['host_archive_sha256'],
+            'archive_sha256_declared': declared['host_archive_sha256'],
             'payload_tree_sha256': tree_digest(shen_files),
             'payload_files': shen_files,
         },
         'kernel_overlay': {'path': '.tools/t-star-pr117.shen',
                            'sha256': digest(root / '.tools/t-star-pr117.shen')},
-        'coq': {
-            'kind': 'ubuntu-snapshot-debs-extracted-unmodified',
-            'debs_declared': dict(zip(lock[1::2], lock[0::2])),
-            'payload_tree_sha256': tree_digest(rocq_files),
-            'payload_file_count': len(rocq_files),
-            'payload_files': rocq_files,
-            'executables': coq_executables,
+        'rocq': {
+            'kind': 'installed-rocq',
+            'declared': declared['rocq'],
+            'version_command': version,
         },
         'self_report': {
-            'coqc_version': run([str(root / 'scripts/rocq'), 'coqc', '--version']).get('stdout'),
+            'rocq_version': version.get('stdout'),
         },
         '_launch': {
             'route': launch['route'],
             'shen_launcher': {'path': str(host_launcher), 'sha256': entry(host_launcher),
                               'is_elf': elf_interpreter(host_launcher) is not None},
-            'coqc_launcher_is_elf': elf_interpreter(root / '.tools/rocq/usr/bin/coqc') is not None,
             'shen_runtime': runtime_libraries(launch, launch['shen_executable']),
-            'coqc_runtime': runtime_libraries(launch, rocq_payload / 'usr/bin/coqc'),
-            'payload_roots': {'shen': str(shen_payload), 'coq': str(rocq_payload)},
+            'payload_roots': {'shen': str(shen_payload)},
             'nixpkgs_revision': launch.get('nixpkgs_revision'),
         },
     }

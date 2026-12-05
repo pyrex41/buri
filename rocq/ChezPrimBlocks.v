@@ -19,7 +19,7 @@
    references: labels are numbered in printing order, and the entry list,
    which defines every block, is printed before the block list, so equal
    prefixes give equal numbering. *)
-From Coq Require Import String List Bool Arith Sorting.Permutation.
+From Stdlib Require Import String List Bool Arith Sorting.Permutation.
 From Buri Require Import ChezNpReader.
 Import ListNotations.
 Open Scope string_scope.

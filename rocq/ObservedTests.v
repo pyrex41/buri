@@ -1,4 +1,4 @@
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Encoder EncoderNames EncoderFrontend ObservedEncoder.
 Import ListNotations.
 Open Scope string_scope.

@@ -1,7 +1,7 @@
 (* Fuel-independent facts about the existing Scheme syntax reader `decode`:
    the default (application) branch for every non-keyword head symbol, and
    monotonicity in the reader budget. No new syntax meaning is introduced. *)
-From Coq Require Import List String Ascii Bool Arith Lia.
+From Stdlib Require Import List String Ascii Bool Arith Lia.
 From Buri Require Import Native ObserverEffects.
 Import ListNotations.
 Module DecodeFacts.

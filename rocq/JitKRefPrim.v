@@ -48,7 +48,7 @@
    (shen-jit.hash, dict-find, dict-put, dict-remove) take the environment's hash of the heap and a
    value, so their proof would need that hash invariant under the world's bijection (not proved; no
    counterexample is checked here). Nor eval-kl's evaluation of the parsed expression (kref-fund). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitProfile JitKRef JitKRefGround
  JitKRefBase JitLowerEquiv JitEqBudget JitEqBudgetStep JitEqBudgetCore.
 Import ListNotations.

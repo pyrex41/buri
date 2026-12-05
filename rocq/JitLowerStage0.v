@@ -2,7 +2,7 @@
    (<file>.forms) and its code object (<file>.sbc) are decoded here from generic trees, and
    JitLowerCheck decides whether the code is related to the definition. The trees come from a
    trusted tokenizer (tests/shen-jit/stage0_to_rocq.py, OB-JIT-LOWER-READER). *)
-From Coq Require Import List ZArith NArith PArith Bool String Ascii.
+From Stdlib Require Import List ZArith NArith PArith Bool String Ascii.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics JitBytecode JitLowerRel JitLowerCheck.
 Import ListNotations.
 Module JitLowerStage0.

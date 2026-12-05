@@ -2,7 +2,7 @@
    ports/repr/ (sha256 in ports/repr/SHA256SUMS). Do not edit. Every value is
    copied from a pinned file; nothing here is proved. Agreement between the
    different sources is checked by lemmas in SbclRepr.v. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 Open Scope Z_scope.
 Module SbclLayout.
 (* SBCL build features used to resolve #+/#- (from the image capture) *)

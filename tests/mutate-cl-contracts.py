@@ -7,7 +7,7 @@ script decides nothing. It prints the mutant names.
 """
 from pathlib import Path
 
-header = ('From Coq Require Import String List.\n'
+header = ('From Stdlib Require Import String List.\n'
           'From Buri Require Import CLLowering CLContracts.\n'
           'Import ListNotations.\nOpen Scope string_scope.\n')
 world = 'CLContracts.CLContracts.captured_prim St h kern other'

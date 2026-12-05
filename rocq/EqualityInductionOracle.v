@@ -3,7 +3,7 @@
    oracle built from the same decoded bodies; primitives keep Native.external.
    Theorem [eval_oracle]: every value the actual Native evaluator returns is the
    value this semantics returns. No program-specific claim is made here. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native NativeSimulation.
 Import ListNotations.
 Module EqualityInductionOracle.

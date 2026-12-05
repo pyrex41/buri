@@ -1,7 +1,7 @@
 (* The functional evaluator and instruction machine agree on every successful
    evaluation, for arbitrary private programs, environments and continuations.
    This is a theorem about Buri's semantics, not about the Chez compiler. *)
-From Coq Require Import List String Relation_Operators.
+From Stdlib Require Import List String Relation_Operators.
 From Buri Require Import Native NativeRuntime.
 Import ListNotations.
 Module NativeSimulation.

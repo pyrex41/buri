@@ -14,7 +14,7 @@ raw = {}
 for m in item.finditer(capture):
     raw.setdefault(m.group(1), m.group(3))  # Rocq-escaped raw text, first section of each name
 
-HEAD = ('From Coq Require Import String List Bool ZArith.\n'
+HEAD = ('From Stdlib Require Import String List Bool ZArith.\n'
         'From Buri Require Import ChezNpReader ChezNpCore ChezPrimRaw ChezPrimExpand ChezPrimBlocks '
         'ChezPrimValidate.\n'
         'Import ListNotations.\nOpen Scope string_scope.\n')

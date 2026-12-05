@@ -24,7 +24,7 @@
    the pinned sources: for every header widetag value of the early-objdef
    enumeration (17 + 4k, k < 60) the captured header test agrees with
    membership in the define-type-vop type-code list. *)
-From Coq Require Import ZArith List Bool Lia.
+From Stdlib Require Import ZArith List Bool Lia.
 From Buri Require Import SbclLayout SbclA64 SbclTypeTests.
 Import ListNotations.
 Open Scope Z_scope.

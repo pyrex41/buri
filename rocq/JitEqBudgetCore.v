@@ -26,7 +26,7 @@
    excluded middle is used. The goal of `settled` at a given budget and answer is an equation on
    option bool, which is decidable; if it fails, any true pair met leads, through the step and
    the induction hypothesis, back to the goal, so the case without true pairs is the walk bound. *)
-From Coq Require Import List Arith Bool Lia.
+From Stdlib Require Import List Arith Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitProfile JitLowerEquiv
  JitEqBudget JitEqBudgetStep JitEqBudgetWalk.
 Import ListNotations.

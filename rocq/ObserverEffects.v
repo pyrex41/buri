@@ -1,6 +1,6 @@
 (* Stateful semantics for the captured installer's first-order effectful code.
    Effects have explicit responses: no claim that a host response is truthful. *)
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import Native ObserverInput.
 Import ListNotations.
 Module ObserverEffects.

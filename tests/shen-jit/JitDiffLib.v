@@ -1,6 +1,6 @@
 (* Differential harness for rocq/JitBytecode.v: runs generated cases and compares the
    canonical text of each result with what the pinned binary did. Test evidence only. *)
-From Coq Require Import List ZArith NArith PArith Bool String Ascii.
+From Stdlib Require Import List ZArith NArith PArith Bool String Ascii.
 From Buri Require Import JitFloat JitBytecode.
 Import ListNotations.
 Module JitDiffLib.

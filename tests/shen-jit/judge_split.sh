@@ -34,7 +34,6 @@ run_one() { # variant file
   local variant=$1 f=$2 d="$out/$1" id
   id=$(echo "$f" | tr - _)
   python3 "$here/stage0_to_rocq.py" "$d/in" "$f" "$d/S0_$id.v" || { echo "READ_FAILED $variant $f"; return 1; }
-  sed -i 's/^From Coq Require/From Stdlib Require/' "$d/S0_$id.v"
   cat >> "$d/S0_$id.v" <<EOF
 Definition codes_$id := Eval vm_compute in
   map (fun v => match v with Accepted _ => 1%nat | Rejected _ => 2%nat | Unparsed => 0%nat end)

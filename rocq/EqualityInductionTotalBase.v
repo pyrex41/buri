@@ -4,7 +4,7 @@
    returning its reference value. One traced symbolic run per captured body
    (EqualityInductionTrace); recursion by structural induction on the
    decreasing argument (list tail, term structure, string length). *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native EqualityInductionOracle EqualityInductionModel EqualityInductionSpecs
  EqualityInductionHelpers EqualityInductionKernel EqualityInductionDrivers EqualityInductionRefinement
  EqualityInductionTrace.

@@ -9,7 +9,7 @@
    Evidence kinds: `chez_fixnum_layout` and `chez_word_layout` are ground
    derivations (closed computations on the pinned constants); every other
    lemma is a universally quantified theorem. *)
-From Coq Require Import ZArith Lia.
+From Stdlib Require Import ZArith Lia.
 From Buri Require Import ChezLayout.
 Open Scope Z_scope.
 Module ChezWord.

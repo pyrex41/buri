@@ -61,7 +61,7 @@ def main(trace, out):
         '   cut at each tracer header "output of NAME:" and at the patched tracer\'s\n'
         '   "raw output:" line; scripts/check-chez-prim-package.py checks that the pieces\n'
         '   reassemble the trace byte for byte. *)\n'
-        'From Coq Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
+        'From Stdlib Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
         'Definition raw_parameters : string := ' + coq_string(params) + '.\n'
         'Definition raw_sections : list (string * string * option string) := [\n' +
         ';\n'.join(' (' + coq_string(n) + ', ' + coq_string(p) + ', ' + opt(r) + ')' for n, p, r in secs)

@@ -10,7 +10,7 @@
    derivations, which Comp_ind' supplies through Rule_Dummy_all.
    Does NOT say: anything about JitEmitRel itself, whose rules stay empty here; Rule_Dummy is no
    family and means nothing. *)
-From Coq Require Import List ZArith NArith PArith Bool String.
+From Stdlib Require Import List ZArith NArith PArith Bool String.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel.
 Import ListNotations.
 Module JitEmitNestTest.

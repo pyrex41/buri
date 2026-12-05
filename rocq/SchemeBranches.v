@@ -11,7 +11,7 @@
    results are exact denotations: for every input, every completed outcome
    (value, raised error, unsupported), final state and compile-time trace of a
    captured emitter equals a stated sequencing of its sub-compilations. *)
-From Coq Require Import List String ZArith Bool Ascii Arith Lia.
+From Stdlib Require Import List String ZArith Bool Ascii Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep
   CallRefinement OrderCallInput OrderCallPass CompilerBranchesInput KernelElementInput.
 Import ListNotations.

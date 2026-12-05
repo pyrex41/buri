@@ -15,7 +15,7 @@
    owned by E2E-21/E2E-24 (docs/PRIMITIVES.md). cf-vectors is captured but
    not admitted for evaluation: its LOOP body is outside the model and the
    vector branch of absequal is not reached on the data domain proved here. *)
-From Coq Require Import String List ZArith Bool Ascii Lia DecimalString DecimalZ DecimalPos.
+From Stdlib Require Import String List ZArith Bool Ascii Lia DecimalString DecimalZ DecimalPos.
 From Buri Require Import Native PortReader PrimitiveSources Observation KLSyntax KLValue KLSemantics.
 From Buri Require CLLowering.
 Import ListNotations.

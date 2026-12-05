@@ -31,7 +31,7 @@
    KRef's treatment of the = budget is unchanged: = is prim_compat's case, from
    eq_budget_closed over the world-reachable cells; there is no fallback.
    No axiom, no Admitted. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefPrim JitKRefCompatCtl JitKRefCompatCall JitKRefFv JitKRefCompose.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

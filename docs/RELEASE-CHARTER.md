@@ -35,10 +35,10 @@ The table states its status honestly:
 | Chez Scheme | identity-only | Bytes are fixed by the archive hash. **The Chez version/revision is unrecorded** |
 | Shen-CL source | pinned | `4844072d…`, for the guard capture gate only. Not in `toolchain.lock.json`; no CL binary is pinned |
 | SBCL | **unpinned** | Must be selected by E2E-03/E2E-23. The gate uses whatever SBCL is on `PATH` |
-| Rocq | pinned | Coq 8.18.0, OCaml 4.14.1, `rocq-packages.lock` |
+| Rocq | pinned | Rocq 9.3.0, OCaml 5.2.1, `rocq-stdlib` 9.2.0, `rocqchk` replay |
 | ARM architecture revision, ABI, CPU features | **unpinned** | Must be selected by E2E-20 |
 | OS/runtime profile | **unpinned** | Must be selected by E2E-20/E2E-31 |
-| Linux AArch64 host archive | **unpinned** | `scripts/bootstrap` supports only Linux x86_64 and macOS arm64. The macOS-arm64 archive is not the target profile |
+| Linux AArch64 host archive | **unpinned** | No Linux AArch64 archive is pinned. On Linux aarch64, `scripts/bootstrap` installs the pinned linux-x64 archive and `scripts/shen` runs it under `qemu-x86_64`. That launch path is not an aarch64 pin |
 | Compiler modes (Chez optimize/safety, SBCL policy, boot flags) | **unpinned** | Must be recorded by E2E-03 |
 
 The checker rejects an `unpinned` record that carries a value

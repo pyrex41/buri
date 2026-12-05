@@ -1,7 +1,7 @@
 (* Shen/JIT Phase 2: one step of the simulation. From a related pair, the source takes steps and the
    bytecode keeps up, or both finish with related results. See JitLowerRel.v for what the relation
    admits. Nothing here concerns machine code, the image, or how the code was produced. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile JitLowerRel JitLowerKont JitLowerStable JitLowerPrim.
 Import ListNotations.
 Module JitLowerStep.

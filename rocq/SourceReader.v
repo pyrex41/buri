@@ -1,7 +1,7 @@
 (* Independent, rejecting reader for the closed source profile used by the
    encoder. No comments, escapes, improper lists, reader macros or eval. This
    validates this source artifact; it is not a proof of Shen's native reader. *)
-From Coq Require Import List String Ascii Bool.
+From Stdlib Require Import List String Ascii Bool.
 From Buri Require Import EncoderFrontend EncoderSource Encoder.
 Import ListNotations.
 Module SourceReader.

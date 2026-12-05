@@ -195,7 +195,7 @@
    cblk_reject, D_why_spec (r1-d00-merge); and Examples pinning the checkers and harnesses (tests,
    not evidence of anything general).
    No axioms, nothing Admitted. *)
-From Coq Require Import List ZArith NArith PArith Bool String.
+From Stdlib Require Import List ZArith NArith PArith Bool String.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitLowerCheck JitKRef JitLowerStage0 JitNorm JitNormStage0.
 Import ListNotations.
 Module JitFrontD.

@@ -11,7 +11,7 @@
      quote-d           quote             strings   double-quoted, backslash escapes
      ; ...             comments          atoms     everything else
    Anything else makes [read_one] fail; the reader never evaluates. *)
-From Coq Require Import String Ascii List Bool Arith ZArith.
+From Stdlib Require Import String Ascii List Bool Arith ZArith.
 Import ListNotations.
 Open Scope string_scope.
 
@@ -38,14 +38,14 @@ Lemma sexp_eqb_true : forall x y, sexp_eqb x y = true -> x = y.
 Proof. unfold sexp_eqb; intros x y; destruct (sexp_eq_dec x y); congruence. Qed.
 
 Definition chr (n : nat) : ascii := ascii_of_nat n.
-Definition is (c : ascii) (n : nat) : bool := Nat.eqb (nat_of_ascii c) n.
+Definition byte_is (c : ascii) (n : nat) : bool := Nat.eqb (nat_of_ascii c) n.
 
 Definition is_space (c : ascii) : bool :=
-  is c 32 || is c 10 || is c 9 || is c 13 || is c 12.
+  byte_is c 32 || byte_is c 10 || byte_is c 9 || byte_is c 13 || byte_is c 12.
 
 (* parentheses, brackets, double quote, semicolon, single quote *)
 Definition is_delim (c : ascii) : bool :=
-  is_space c || is c 40 || is c 41 || is c 91 || is c 93 || is c 34 || is c 59 || is c 39.
+  is_space c || byte_is c 40 || byte_is c 41 || byte_is c 91 || byte_is c 93 || byte_is c 34 || byte_is c 59 || byte_is c 39.
 
 Definition is_digit (c : ascii) : bool :=
   Nat.leb 48 (nat_of_ascii c) && Nat.leb (nat_of_ascii c) 57.
@@ -54,14 +54,14 @@ Fixpoint skip_ws (s : string) : string :=
   match s with
   | String c r =>
       if is_space c then skip_ws r
-      else if is c 59 then skip_comment r
+      else if byte_is c 59 then skip_comment r
       else s
   | EmptyString => s
   end
 with skip_comment (s : string) : string :=
   match s with
   | EmptyString => EmptyString
-  | String c r => if is c 10 then skip_ws r else skip_comment r
+  | String c r => if byte_is c 10 then skip_ws r else skip_comment r
   end.
 
 Fixpoint take_atom (s : string) : string * string :=
@@ -77,7 +77,7 @@ Fixpoint take_until (stop : nat) (s : string) : option (string * string) :=
   match s with
   | EmptyString => None
   | String c r =>
-      if is c stop then Some (EmptyString, r)
+      if byte_is c stop then Some (EmptyString, r)
       else match take_until stop r with
            | Some (a, rest) => Some (String c a, rest)
            | None => None
@@ -88,8 +88,8 @@ Fixpoint take_string (s : string) : option (string * string) :=
   match s with
   | EmptyString => None
   | String c r =>
-      if is c 34 then Some (EmptyString, r)
-      else if is c 92 then
+      if byte_is c 34 then Some (EmptyString, r)
+      else if byte_is c 92 then
         match r with
         | String c2 r2 =>
             match take_string r2 with
@@ -127,48 +127,48 @@ Fixpoint read_one (fuel : nat) (s : string) : option (sexp * string) :=
       match skip_ws s with
       | EmptyString => None
       | String c r =>
-          if is c 40 then
+          if byte_is c 40 then
             match read_seq f 41 true r with
             | Some (xs, None, rest) => Some (Lst xs, rest)
             | Some (xs, Some t, rest) => Some (Dot xs t, rest)
             | None => None
             end
-          else if is c 91 then
+          else if byte_is c 91 then
             match read_seq f 93 true r with
             | Some (xs, None, rest) => Some (Lst xs, rest)
             | Some (xs, Some t, rest) => Some (Dot xs t, rest)
             | None => None
             end
-          else if is c 41 || is c 93 then None
-          else if is c 39 then
+          else if byte_is c 41 || byte_is c 93 then None
+          else if byte_is c 39 then
             match read_one f r with
             | Some (x, rest) => Some (Lst [Atom "quote"; x], rest)
             | None => None
             end
-          else if is c 34 then
+          else if byte_is c 34 then
             match take_string r with
             | Some (t, rest) => Some (Str t, rest)
             | None => None
             end
-          else if is c 35 then
+          else if byte_is c 35 then
             match r with
             | String c2 r2 =>
-                if is c2 91 then
+                if byte_is c2 91 then
                   match read_seq f 93 false r2 with
                   | Some (xs, None, rest) => Some (Rec xs, rest)
                   | _ => None
                   end
-                else if is c2 40 then
+                else if byte_is c2 40 then
                   match read_seq f 41 false r2 with
                   | Some (xs, None, rest) => Some (Vec xs, rest)
                   | _ => None
                   end
-                else if is c2 123 then
+                else if byte_is c2 123 then
                   match take_until 125 r2 with
                   | Some (a, rest) => Some (Atom ("#{" ++ a ++ "}"), rest)
                   | None => None
                   end
-                else if is c2 60 then
+                else if byte_is c2 60 then
                   match take_until 62 r2 with
                   | Some (a, rest) => Some (Atom ("#<" ++ a ++ ">"), rest)
                   | None => None
@@ -177,12 +177,12 @@ Fixpoint read_one (fuel : nat) (s : string) : option (sexp * string) :=
                   let (ds, r3) := take_digits r in
                   match r3 with
                   | String c3 r4 =>
-                      if is c3 61 then
+                      if byte_is c3 61 then
                         match read_one f r4 with
                         | Some (x, rest) => Some (Def (digits_nat ds) x, rest)
                         | None => None
                         end
-                      else if is c3 35 then Some (Ref (digits_nat ds), r4)
+                      else if byte_is c3 35 then Some (Ref (digits_nat ds), r4)
                       else None
                   | EmptyString => None
                   end
@@ -206,16 +206,16 @@ with read_seq (fuel : nat) (close : nat) (dots : bool) (s : string)
       match skip_ws s with
       | EmptyString => None
       | String c r =>
-          if is c close then Some ([], None, r)
+          if byte_is c close then Some ([], None, r)
           else
             let dot_here :=
-              dots && is c 46 &&
+              dots && byte_is c 46 &&
               match r with String c2 _ => is_delim c2 | EmptyString => false end in
             if dot_here then
               match read_one f r with
               | Some (t, rest) =>
                   match skip_ws rest with
-                  | String c3 rest2 => if is c3 close then Some ([], Some t, rest2) else None
+                  | String c3 rest2 => if byte_is c3 close then Some ([], Some t, rest2) else None
                   | EmptyString => None
                   end
               | None => None
@@ -256,7 +256,7 @@ Fixpoint split_lines_acc (cur : list ascii) (s : string) : list string :=
   match s with
   | EmptyString => [string_of_rev EmptyString cur]
   | String c r =>
-      if is c 10 then string_of_rev EmptyString cur :: split_lines_acc [] r
+      if byte_is c 10 then string_of_rev EmptyString cur :: split_lines_acc [] r
       else split_lines_acc (c :: cur) r
   end.
 

@@ -6,7 +6,7 @@
 (* span emit-cond bytes [8477, 8562) *)
 (* span emit-cond-clauses bytes [8564, 9216) *)
 (* span stock emit-cond-clauses bytes [8528, 9106) *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 Import ListNotations.
 From Buri Require Import CLLowering CLLoweringPatch.
 Open Scope string_scope.

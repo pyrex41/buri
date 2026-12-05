@@ -53,7 +53,7 @@ for name,file,old,new in variants:
                           'Definition count_result candidate (used:value) :=')
  if name=='ReverseDroppedArgument':
   mutated=mutated.replace('Lemma finish_exhausted', '''Module ReverseMutationCheck.
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 Open Scope string_scope.
 Example argument_value_is_retained :
  finish 1 (fun _=>None) [Arguments (fun _=>None) "cons" [Lit (Integer 2)] []]

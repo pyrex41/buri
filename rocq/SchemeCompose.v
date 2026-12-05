@@ -14,7 +14,7 @@
    3. Equality: the eqv? lowering is related to KLambda = only for exact
       integers; mixed exactness is outside the numeric model and the native
       disagreement is recorded as a refuted obligation. *)
-From Coq Require Import List String ZArith Bool Arith Lia.
+From Stdlib Require Import List String ZArith Bool Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep DecodeFacts
   OrderCallCorrect OrderCallPass OrderCallPreserve SchemeBranches.
 Import ListNotations.

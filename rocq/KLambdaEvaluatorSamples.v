@@ -2,7 +2,7 @@
    klambda.shen program on concrete inputs (vm-checked), and the universal
    refinement theorem instantiated on them, so the premises are inhabited.
    These are ground evidence, not universal claims. *)
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics Native KLambdaEvaluatorCapture
  KLambdaEvaluatorRefinement.
 Import ListNotations.

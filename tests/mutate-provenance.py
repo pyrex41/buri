@@ -34,7 +34,7 @@ for kind, capture, variants, proof_file, removed_import in [
    proof=Path('rocq',proof_file).read_text().replace(removed_import,'.')
   else:
    proof='''
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 From Buri Require Import ObserverEffects.
 Import ObserverEffects.ObserverEffects.
 Example actual_installer_must_activate_and_publish :

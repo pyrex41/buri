@@ -10,7 +10,7 @@ rm -f _build/EquationBridge.v _build/NativeOutput.v _build/compiler-output.sexp 
  _build/CompilerBranchesInput.v _build/compiler-branches.bits _build/compiler-branches.bits.source _build/compiler-branches.bits.sexp _build/KernelElementInput.v _build/kernel-element.bits _build/kernel-element.bits.source _build/kernel-element.bits.sexp _build/PrimitiveSources.v _build/KLambdaEvaluatorInput.v _build/e2e07-klambda.bits _build/e2e07-klambda.bits.source _build/e2e07-klambda.bits.sexp \
  _build/CompilerBranchesPatchedInput.v _build/compiler-branches-patched.bits _build/compiler-branches-patched.bits.source _build/compiler-branches-patched.bits.sexp
 scripts/rocq coqc --version > _build/rocq-version.log
-grep -q 'version 8.18.0' _build/rocq-version.log || { cat _build/rocq-version.log; exit 1; }
+grep -q 'version 9.3.0' _build/rocq-version.log || { cat _build/rocq-version.log; exit 1; }
 # Require a fresh image and regenerate the bridge from actual loaded equations.
 scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-rocq.shen \
  -e '(buri.export-rocq "_build/EquationBridge.v")' -e '(output "BURI_EXPORT_OK~%")' > _build/export.log 2>&1
@@ -225,5 +225,5 @@ for a in $audits; do
   }
   total=$((total + expected))
 done
-"$root/scripts/rocq" coqchk -silent -Q . Buri $(for m in $all; do printf 'Buri.%s ' "$m"; done)
-printf 'BURI_ROCQ_OK %s audited theorems; 18 equation bridges; 12 native compiler schemas; raw capture validated; coqchk replay passed\n' "$total"
+"$root/scripts/rocq" rocqchk -silent -Q . Buri $(for m in $all; do printf 'Buri.%s ' "$m"; done)
+printf 'BURI_ROCQ_OK %s audited theorems; 18 equation bridges; 12 native compiler schemas; raw capture validated; rocqchk replay passed\n' "$total"

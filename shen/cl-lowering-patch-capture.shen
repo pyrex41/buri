@@ -24,7 +24,7 @@
                               (buri.cll-nl) StockBlob (buri.cll-nl) PatchedBlob (buri.cll-nl))
             (cn (buri.cll-spans (buri.cllp-wanted) Spanned)
             (cn (buri.cll-span-line "stock emit-cond-clauses" StockSpanned)
-            (cn (make-string "From Coq Require Import String List.~AImport ListNotations.~AFrom Buri Require Import CLLowering CLLoweringPatch.~AOpen Scope string_scope.~A" (buri.cll-nl) (buri.cll-nl) (buri.cll-nl) (buri.cll-nl))
+            (cn (make-string "From Stdlib Require Import String List.~AImport ListNotations.~AFrom Buri Require Import CLLowering CLLoweringPatch.~AOpen Scope string_scope.~A" (buri.cll-nl) (buri.cll-nl) (buri.cll-nl) (buri.cll-nl))
             (cn (buri.cll-def-line "patched_package" Header)
             (cn (buri.cll-defs (buri.cllp-names) Defs)
             (cn (buri.cll-def-line "stock_emit_cond_clauses" StockCond)

@@ -46,7 +46,7 @@ assert int(CCMP_EQ) == 0xFA5A0164 and int(CCMP_NE) == 0xFA5A1164
 code_line = [l for l in gen.split('\n') if l.startswith('Definition code_consp :')][0]
 mut_gen = swap(gen, code_line, code_line.replace(CCMP_EQ, CCMP_NE))
 body = mut_gen[mut_gen.index('Module SbclTypeTests.'):]
-inline = ('From Coq Require Import ZArith List.\nFrom Buri Require Import SbclLayout.\nImport ListNotations.\n'
+inline = ('From Stdlib Require Import ZArith List.\nFrom Buri Require Import SbclLayout.\nImport ListNotations.\n'
           'Open Scope Z_scope.\nModule SbclTypeTests.\n' + body + 'End SbclTypeTests.\n')
 t = swap(tests, 'From Buri Require Import SbclLayout SbclA64 SbclTypeTests.\n',
          'From Buri Require Import SbclLayout SbclA64.\n' + inline)

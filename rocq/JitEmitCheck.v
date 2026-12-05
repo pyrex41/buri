@@ -31,7 +31,7 @@
    a hook module given as an argument, and compares it with JitLowerStage0's judge per definition.
    Does NOT say: that the checker accepts every lowering (rejection proves nothing), or anything
    about the semantics of accepted code (JitEmitInv's business). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel JitLowerCheck JitLowerStage0
  JitEmitRuleEq JitEmitRuleStore JitEmitRulePrim JitEmitRuleDoFold JitEmitRuleClo JitEmitRuleApp JitEmitRuleTrap JitEmitRel.
 Import ListNotations.

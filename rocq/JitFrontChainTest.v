@@ -12,7 +12,7 @@
    rejects it when either is removed; each verdict is closed by vm_compute. chain_kref turns the
    acceptance into KRef under FrontHyps.
    Synthetic: these rules are not lower.shen's and gate no stage 0 count. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitFrontCheck.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

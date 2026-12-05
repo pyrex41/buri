@@ -5,7 +5,7 @@
    as the empty list. Nothing is evaluated: #. and #' are inert atom text.
    It validates these source excerpts; it is not a proof of the Chez or SBCL
    reader (those remain named host contracts, docs/PRIMITIVES.md). *)
-From Coq Require Import String Ascii List Bool.
+From Stdlib Require Import String Ascii List Bool.
 From Buri Require CLLowering.
 Import ListNotations.
 Open Scope string_scope.

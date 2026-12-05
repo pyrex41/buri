@@ -20,7 +20,7 @@
      arbitrary order policy; every theorem below holds for every policy.
    * Primitive behaviour is an arbitrary parameter [prim] over an arbitrary
      world type; theorems hold for every primitive semantics. *)
-From Coq Require Import String List Bool Arith ZArith.
+From Stdlib Require Import String List Bool Arith ZArith.
 From Buri Require Import ChezNpReader.
 Import ListNotations.
 Open Scope string_scope.
@@ -63,7 +63,7 @@ Fixpoint uvar_suffix (s : string) : bool :=
   match s with
   | EmptyString => false
   | String c r =>
-      (is c 46 && negb (String.eqb r "") && all_digits r) || uvar_suffix r
+      (byte_is c 46 && negb (String.eqb r "") && all_digits r) || uvar_suffix r
   end.
 
 Definition is_uvar_atom (x : sexp) : option string :=

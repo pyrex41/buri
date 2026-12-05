@@ -5,7 +5,7 @@
    already forward) they let KLambdaEvaluatorComplete construct the
    evaluator's answer. Every lemma unfolds one captured body once and reduces
    it with the VM; callee results are supplied by rewriting single sites. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native EqualityInductionOracle KLambdaEvaluatorCapture KLambdaEvaluatorPrimitives
  KLambdaEvaluatorGlobal.
 Import ListNotations Native.Native.

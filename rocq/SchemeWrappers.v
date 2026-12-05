@@ -9,7 +9,7 @@
    owned by E2E-21/E2E-24 (docs/PRIMITIVES.md). The vector branch of kl:=
    (vector=?, a do loop) is captured but not decoded: it is unreachable on the
    first-order data domain proved here and remains open for the heap model. *)
-From Coq Require Import String List ZArith Bool Ascii Lia.
+From Stdlib Require Import String List ZArith Bool Ascii Lia.
 From Buri Require Import Native ObserverEffects PortReader PrimitiveSources Observation KLSyntax KLValue KLSemantics.
 From Buri Require CLLowering.
 Import ListNotations.

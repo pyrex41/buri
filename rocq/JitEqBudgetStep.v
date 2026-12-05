@@ -36,7 +36,7 @@
 
    Not here: the base case (no two distinct cells of cs compare true) and the assembly of
    eq_core_statement from the base and this step. OB-JIT-EQ-BUDGET-CORE stays open. *)
-From Coq Require Import List Arith NArith Bool Lia.
+From Stdlib Require Import List Arith NArith Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLPort JitEqBudget.
 Import ListNotations.
 Module JitEqBudgetStep.

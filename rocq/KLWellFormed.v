@@ -3,7 +3,7 @@
    allocated. Each step, and each IO step for every environment response,
    preserves this invariant; consequently well-formed runs never reach the
    dangling-location Wrong states. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics.
 Import ListNotations.
 Module KLWellFormed.

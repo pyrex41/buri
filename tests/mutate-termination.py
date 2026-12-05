@@ -12,7 +12,7 @@ TermCounterStuck: a gensym counter that does not advance; the progress proof
 from pathlib import Path
 out = Path('_build/mutations')
 out.mkdir(parents=True, exist_ok=True)
-header = '''From Coq Require Import List String ZArith Bool Lia.
+header = '''From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native EqualityInductionModel EqualityInductionSpecs EqualityInductionDrivers
  EqualityInductionRefinement EqualityInductionTrace EqualityInductionTotalBase EqualityInductionTermination.
 Import ListNotations Native.Native EqualityInductionModel.EqualityInductionModel EqualityInductionSpecs.EqualityInductionSpecs

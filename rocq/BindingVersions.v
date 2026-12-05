@@ -1,5 +1,5 @@
 (* Abstract version vectors, not a refinement proof of native procedure identity. *)
-From Coq Require Import List Arith ListDec.
+From Stdlib Require Import List Arith ListDec.
 Module BindingVersions.
 Definition current (sealed live : list nat) :=
  if list_eq_dec Nat.eq_dec sealed live then true else false.

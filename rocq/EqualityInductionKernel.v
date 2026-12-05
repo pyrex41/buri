@@ -7,7 +7,7 @@
    structural induction over expr. That the captured Shen-Scheme drivers
    compute this function is the open obligation EQ1-DRIVERS (docs/EQ1.md);
    their leaf helpers are proved in EqualityInductionSpecs/Helpers. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Arithmetic Native EqualityInductionModel.
 Import ListNotations Native.Native.
 Module EqualityInductionKernel.

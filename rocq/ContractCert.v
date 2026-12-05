@@ -23,7 +23,7 @@
    (sampled agreement only, tests/contracts.shen). The fingerprint is a
    tamper-evidence aid (polynomial hash modulo 2^61-1), not a cryptographic
    commitment. *)
-From Coq Require Import List ZArith NArith String Bool Lia DecimalString.
+From Stdlib Require Import List ZArith NArith String Bool Lia DecimalString.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics.
 Import ListNotations.
 Module ContractCert.

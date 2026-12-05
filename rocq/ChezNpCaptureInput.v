@@ -5,7 +5,7 @@
    the headers and bodies reassemble the trace byte for byte.
    arm_code_hex / arm_code_relocs: ports/arm/chez/chez1030-buri-arm-add.{hex,relocs}
    (sha256 5bdd00241d813fa29531bc11d208eeba29cb78995006ab2ced1a803d1d995a4a / e44936d1575646c29d880ab5e8b70bb6d959633b6766e4d5b5b4e986cfe6030c). *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 Import ListNotations.
 Open Scope string_scope.
 Definition np_parameters : string := "((scheme-version ""Chez Scheme Version 10.3.0"")

@@ -5,7 +5,7 @@
    wherever the bytecode does (KLPort.step_r_resource, a broad permission: OB-JIT-RESOURCES).
    This is about accepted code. Whether lower.shen's output is accepted is checked per definition
    (JitLowerCheck.v), and proving it for every input is OB-JIT-LOWER-GENERAL. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia Wf_nat.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia Wf_nat.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile JitLowerRel JitLowerKont JitLowerStable JitLowerPrim JitLowerStep.
 Import ListNotations.
 Module JitLowerThm.

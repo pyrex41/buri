@@ -4,7 +4,7 @@
    below holds for every generator, including the real counter-based one.
    Only kl:=, kl:_scm.assert-boolean and Scheme list primitives remain
    primitive contracts (from the pinned src/primitives.scm). *)
-From Coq Require Import List String ZArith Bool Arith Lia.
+From Stdlib Require Import List String ZArith Bool Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep
   OrderCallInput KernelListInput OrderCallCorrect.
 Import ListNotations.

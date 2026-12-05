@@ -2,7 +2,7 @@
    computes the reference functions of EqualityInductionModel: every value the
    actual Native evaluator returns for these definitions is the reference
    value. Partial correctness, by induction on oracle fuel. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeHelpers EqualityInductionOracle EqualityInductionModel
  EqualityInductionBaseInput EqualityInductionEquationsInput EqualityInductionTheoryInput EqualityInductionKernelInput.
 Import ListNotations Native.Native.

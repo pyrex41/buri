@@ -1,6 +1,6 @@
 (* Independent foundational model. No axioms, admitted proofs, extraction, or
-   native computation trusted by the kernel. Compatible with Coq 8.18. *)
-From Coq Require Import List Arith.
+   native computation trusted by the kernel. Compatible with Rocq 9.3. *)
+From Stdlib Require Import List Arith.
 Import ListNotations.
 
 Inductive expr : Type :=

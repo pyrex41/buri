@@ -1,6 +1,6 @@
 (* Adversarial examples complement the generic proofs; they do not discharge
    implementation preservation for a Shen port. *)
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import NativeArithmetic Wire Resolve Normalize NativeValidation.
 Import ListNotations.
 Import Wire.Wire Resolve.Resolve NativeValidation.NativeValidation.

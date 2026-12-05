@@ -1,7 +1,7 @@
 (* First-order pure Scheme execution for captured constructors and private
    helpers. Library operations are explicit mathematical contracts, not a
    theorem about the Chez implementation of those operations. *)
-From Coq Require Import List String ZArith Bool Ascii DecimalString.
+From Stdlib Require Import List String ZArith Bool Ascii DecimalString.
 From Buri Require Import Wire NativeValidation EncoderFrontend.
 Import ListNotations.
 Open Scope string_scope.

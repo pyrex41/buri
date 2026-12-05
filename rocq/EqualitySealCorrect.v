@@ -1,6 +1,6 @@
 (* The actual Shen capsule builder supplies exactly the proved private table.
    Native activation still rests on the named Chez eval/environment contract. *)
-From Coq Require Import List String ZArith Bool Arith Lia.
+From Stdlib Require Import List String ZArith Bool Arith Lia.
 From Buri Require Import Native NativeHelpers NativeRuntime NativeSimulation EqualityCoreInput
  EqualityCoreCorrect EqualityAdmission EqualitySealInput ObserverEffects Equality.
 Import ListNotations Native.Native.

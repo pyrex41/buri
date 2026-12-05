@@ -24,7 +24,7 @@
    conses, () and vectors), so no symbol spelling rule is guessed. The
    interpreter extends CLLowering's with Shen let (sequential, lexical) and
    that symbol? oracle; everything else is CLLowering.apply_builtin. *)
-From Coq Require Import String List Bool Ascii Arith.
+From Stdlib Require Import String List Bool Ascii Arith.
 From Buri Require Import CLLowering CLWrappers.
 Import ListNotations.
 Open Scope string_scope.

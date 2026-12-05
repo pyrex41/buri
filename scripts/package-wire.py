@@ -7,7 +7,7 @@ if not bits or any(b not in b'01' for b in bits):
     raise SystemExit('Capture must contain only ASCII 0 and 1 bytes')
 text = bits.decode('ascii')
 preamble = '''(* Exact captured bytes. Semantic decoding/validation occurs inside Rocq. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Wire Resolve NativeValidation.
 Import ListNotations.
 Open Scope string_scope.

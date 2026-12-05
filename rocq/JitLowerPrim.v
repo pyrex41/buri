@@ -1,7 +1,7 @@
 (* Shen/JIT Phase 2: the admitted primitives give related results on related arguments, or both
    raise. Messages are not related, except that simple-error's text is the message
    (docs/semantics.md section 8; OB-JIT-ERROR-TEXT). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel.
 Import ListNotations.
 Module JitLowerPrim.

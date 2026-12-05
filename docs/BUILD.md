@@ -3,8 +3,8 @@
 **What this shows and what it doesn't.** Reproducibility gives *identity* evidence:
 independent builds from the same pinned inputs produce the same bytes. It does
 not show that Shen-Scheme, Chez, Coq, OCaml, glibc or any other tool preserves
-semantics. Theorem validity comes only from `coqc`/`coqchk` running under
-`make prove`. Python and Nix orchestrate the builds and package the bytes. Neither
+semantics. Theorem validity comes only from the installed Rocq 9.3.0
+(`coqc` / `rocqchk`) running under `make prove`. Python and Nix orchestrate the builds and package the bytes. Neither
 decides whether a theorem holds. Steps 20–32 of END-TO-END-PLAN.md still have to
 close the semantic gap.
 
@@ -12,9 +12,9 @@ close the semantic gap.
 
 | Route | Command | Toolchain | Hermetic |
 |---|---|---|---|
-| Bootstrap (canonical, host) | `make bootstrap test prove manifest` | `scripts/bootstrap`, `scripts/bootstrap-rocq` download and check the pinned archives into `.tools/` | No. Uses the host's `/lib64` loader, glibc, libgmp, `/bin/sh`, python3 and make |
-| Nix | `nix build .#gates` (also `nix flake check`) | `flake.nix` with nixpkgs pinned in `flake.lock` | Yes. Non-fixed-output steps run in the Nix sandbox with no network, no `/usr`, no `/lib64` and no `/home` (probe result below) |
-| Earthly | `earthly -P +gates`, `+test`, `+host`, `+compare` | `Earthfile`, base images pinned by digest | `+gates` and `+test` call the Nix route. `+host` runs the bootstrap route on Ubuntu 24.04 and needs network. Only `+test` has been executed (see Results) |
+| Bootstrap (canonical, host) | `make bootstrap test prove manifest` | `scripts/bootstrap` checks the pinned Shen archive into `.tools/`. `scripts/bootstrap-rocq` checks that Rocq 9.3.0 is already installed | No. Uses the host loader, glibc, libgmp, `/bin/sh`, python3 and make, and the installed Rocq |
+| Nix | `nix build .#test` (`.#gates` is the same Shen test) | `flake.nix` with nixpkgs pinned in `flake.lock` | Yes for the Shen tests. The sandbox does not contain Rocq. `make prove` is not a Nix target |
+| Earthly | `earthly -P +gates`, `+test`, `+host`, `+compare` | `Earthfile`, base images pinned by digest | `+gates` and `+test` call the Nix Shen test. `+host` bootstraps Shen on Ubuntu 24.04 and needs network. None of these install Rocq 9.3. Only `+test` has been executed (see Results) |
 
 `nix develop` gives a shell with the same pinned tools and links `.tools` to the
 Nix tool tree. It does this only when `.tools` is missing or is already a link,
@@ -28,8 +28,7 @@ so an existing bootstrap directory is never overwritten.
   `narHash sha256-EjLqzTANsT+CbWv85OOvz6B6C/B/Oj2tS3WBQNHmNKE=`. The proxy here
   blocks the GitHub API and archive endpoints for NixOS/nixpkgs, so the channel
   tarball is used instead. nixpkgs provides only the launcher and runtime pieces
-  (glibc 2.40, gmp 6.3.0, bash, coreutils, make and python3), plus `dpkg` for
-  unpacking.
+  (glibc 2.40, gmp 6.3.0, bash, coreutils, make and python3).
 * **Shen-Scheme v0.52 linux-x64:** a *prebuilt binary*, pinned by the archive
   sha256 `aa711f57…d8c9`. This digest is the one in `scripts/bootstrap` and in
   `toolchain.lock.json`. The flake fails to evaluate if either copy disagrees.
@@ -38,11 +37,12 @@ so an existing bootstrap directory is never overwritten.
 * **PR 117 typechecker overlay:** `t-star.shen` from shen-sources
   `ec16a9fa4fc2e87e2aa336fb1ae30e8ac2266394`, sha256 `480e26c6…9168`. This matches
   `scripts/bootstrap` and is checked again by `scripts/shen` at every launch.
-* **Coq 8.18.0 / OCaml 4.14.1:** the six Ubuntu snapshot `.deb` files listed in
-  `rocq-packages.lock`. The flake reads that file directly, so the list exists in
-  one place only. Each `.deb` is a fixed-output fetch from
-  `snapshot.ubuntu.com/ubuntu/20260828T000000Z`, extracted unmodified with
-  `dpkg-deb -x`.
+* **Rocq 9.3.0 / OCaml 5.2.1:** installed, not fetched by this repository.
+  `toolchain.lock.json` records `rocq-core` 9.3.0, `rocq-runtime` 9.3.0,
+  `rocq-stdlib` 9.2.0, `coq-core` 9.3.0 and `dune` 3.24.2 as measured on the
+  buri-lps opam switch `lps`. `scripts/rocq` runs that install. Replay is
+  `rocqchk`. Nix and Earthly do not supply this prover. The Coq 8.18.0 Ubuntu
+  deb pin is retired.
 
 ### How pinned binaries are launched under Nix
 
@@ -56,23 +56,19 @@ identical to the bootstrap route. Two details:
   explicit loader, `/proc/self/exe` names the loader, so the Shen launcher sets
   `SHEN_SCHEME_HOME` to the pinned `lib/shen-scheme` directory. A host install
   finds that same directory relative to its own binary.
-* `scripts/shen` and `scripts/rocq` are unchanged. `.tools` is a link to the Nix
-  derivation `dotTools`, which has the same layout: `host-path`,
-  `t-star-pr117.shen`, `rocq/usr/bin/*`, `rocq/usr/lib`, `rocq/etc`. It also
-  contains a `launcher.json` that tells the manifest where the payloads are.
+* `.tools` is a link to the Nix derivation `dotTools`: `host-path`,
+  `t-star-pr117.shen` and `launcher.json`. It does not contain a Rocq tree.
+  `scripts/rocq` never reads `.tools/rocq`.
 
 The runtime libraries do differ between routes: host Ubuntu glibc 2.39 and
 libgmp versus nixpkgs glibc 2.40 and gmp 6.3.0. The manifest records the loader
 and every resolved library with its hash.
 
-### nixpkgs Coq is a different binary
+### Nix does not build the proof gate
 
-`.#coq-nixpkgs` (nixpkgs `coq_8_18`) reports `8.18.0 compiled with OCaml
-4.14.2`. The deb build reports OCaml 4.14.1. Tested on the same input files
-(`Arithmetic.v`, `Equality.v`, `Lambda.v`), it produces different `.vo` bytes
-from the deb Coq. Its standard library `.vo` files are separate builds as well.
-It cannot be made byte-identical, so it is offered for comparison only and no
-gate uses it. The deb route is canonical.
+The proof gate is the installed Rocq 9.3.0. Nix does not fetch or build it.
+The earlier nixpkgs `coq_8_18` comparison against the Ubuntu 8.18 debs is
+historical and is recorded under Results. No current gate uses a Nix Coq.
 
 ## Build manifest
 
@@ -82,11 +78,11 @@ derivation writes the manifest inside the sandbox. A manifest records:
 
 * `sources`: the sha256 of every file in the tree, excluding `.git`, `.tools`,
   `_build`, `result*` and ignored build products;
-* `tools`: per-file hashes and a tree digest for the Shen-Scheme payload and the
-  extracted Coq payload, the overlay hash, the declared archive and deb hashes,
-  and `coqc --version`;
-* `tools._launch`: the route, the launcher files, and the dynamic loader and
-  shared libraries actually resolved for `shen-scheme` and `coqc`, with hashes;
+* `tools`: per-file hashes and a tree digest for the Shen-Scheme payload, the
+  overlay hash, the declared archive hashes, the Rocq object declared in
+  `toolchain.lock.json`, and `scripts/rocq rocq --version`;
+* `tools._launch`: the route, the Shen launcher, and the dynamic loader and
+  shared libraries actually resolved for `shen-scheme`, with hashes;
 * `commands`: `make -n test prove`, each `scripts/rocq` invocation (with flags)
   in `scripts/prove`, and the `ulimit`/`export`/`exec` lines of `scripts/rocq`
   and `scripts/shen`;
@@ -107,6 +103,10 @@ environment, not a capture taken during the gates. The Nix route writes the
 manifest in the same build environment as the gates.
 
 ## Results
+
+Runs 1 and 2 below measured the retired Coq 8.18.0 deb route. They are not the
+current proof gate. The current gate is the installed Rocq 9.3.0, and a result
+for it is recorded only when `make report` is run and its log hash is cited.
 
 **Sandbox probe** (a derivation built with the pinned nixpkgs on this machine):
 inside the build there was no `/home`, no `/usr/lib/x86_64-linux-gnu`, no
@@ -206,10 +206,11 @@ difference is the likely cause, but this has not been isolated. `+gates`,
 ## Target systems
 
 The flake declares `lib.targetSystems = { x86_64-linux = "pinned-binaries";
-aarch64-linux = "declared-unbuilt"; }`. On aarch64-linux it currently has only a
+aarch64-linux = "declared-unbuilt"; }`. On aarch64-linux Nix currently has only a
 dev shell (python3 and make, for the manifest tooling). No pinned Shen-Scheme
-linux-arm64 release asset exists, and `rocq-packages.lock` pins amd64 debs only.
-ARM work is kept separately under `nix/arm/`.
+linux-arm64 release asset exists. Host bootstrap on Linux aarch64 installs the
+pinned linux-x64 archive and runs it with `qemu-x86_64`. ARM model work is kept
+separately under `nix/arm/`.
 
 ## Open obligations (E2E-03 is not complete)
 
@@ -220,9 +221,9 @@ ARM work is kept separately under `nix/arm/`.
    commits after the tag (first released in v0.53) and changes
    `compiler.shen`, `primitives.scm`, `overrides.shen` and `chez-prelude.scm`.
    That diff must also be reviewed for its effect on the proved captures. Today the binary is an input trusted by hash.
-2. Rebuild Coq 8.18.0 / OCaml 4.14.1 from source, or reproduce the Ubuntu deb
-   build. Pin the runtime libc and libgmp debs from the same snapshot so that
-   the two routes' runtimes match.
+2. Rebuild Rocq 9.3.0 / OCaml 5.2.1 from source and pin the opam archive
+   hashes. The proof gate currently trusts the installed switch recorded in
+   `toolchain.lock.json`. The Coq 8.18.0 deb route is retired.
 3. Pin `/bin/sh`. The Nix sandbox's `/bin/sh` comes from the host `nix.conf`
    (`sandbox-paths`, busybox 1.36.1). The repository scripts use `#!/bin/sh`,
    and patching their shebangs would change the hashed sources.

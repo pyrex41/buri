@@ -11,7 +11,7 @@
    It says NOTHING about whether the witness is the normal form of the source body, or equivalent
    to it: every accepted verdict carries `FrontEndUnchecked`, and that is wave 2's obligation
    (share and norm preserve meaning). Rejection proves nothing either way. *)
-From Coq Require Import List ZArith NArith PArith Bool String Ascii.
+From Stdlib Require Import List ZArith NArith PArith Bool String Ascii.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics JitBytecode JitLowerRel JitLowerCheck JitLowerStage0 JitNorm.
 Import ListNotations.
 Module JitNormStage0.

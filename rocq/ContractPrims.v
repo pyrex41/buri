@@ -6,7 +6,7 @@
    rec_total. A contract for any name that is not a KLambda primitive (a host
    operation) has no such theorem: it stays a premise of the soundness
    theorems (ctx_at). *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory ContractLogic.
 Import ListNotations.
 Module ContractPrims.

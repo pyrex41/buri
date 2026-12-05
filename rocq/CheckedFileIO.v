@@ -1,6 +1,6 @@
 (* Exact captured read-back checking wrapper. A write may lie, be hushed, or
    partially mutate its world. Success is checked against a truthful read. *)
-From Coq Require Import List String Bool.
+From Stdlib Require Import List String Bool.
 From Buri Require Import Native NativeHelpers ObserverEffects CheckedIOInput.
 Import ListNotations.
 Module CheckedFileIO.

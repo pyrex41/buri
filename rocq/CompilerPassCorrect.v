@@ -1,6 +1,6 @@
 (* Generic preservation for a real upstream Shen-Scheme compiler pass.
    The extracted pass body is captured after actual Shen compilation. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Native NativeComposition NativeSimulation NativeRuntime ObserverEffects CompilerPassInput.
 Import ListNotations.
 Module CompilerPassCorrect.

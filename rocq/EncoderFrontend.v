@@ -1,6 +1,6 @@
 (* Admission and translation validation for captured registered KLambda.
    Semantic decoding happens here, never in the Shen capture adapter. *)
-From Coq Require Import List String Ascii ZArith Bool.
+From Stdlib Require Import List String Ascii ZArith Bool.
 From Buri Require Import Wire NativeValidation Encoder EncoderNames.
 Import ListNotations.
 Open Scope string_scope.

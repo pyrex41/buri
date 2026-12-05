@@ -26,7 +26,7 @@
    object loaded from Code (JitBytecode.build_code, the model of the loader) equals the decoded code
    of F's function cell. `check_def_sound` states what that gives. It says nothing about global
    values, the property vector or anything else initialisation built: see docs/SHEN-JIT-IMAGE.md. *)
-From Coq Require Import List ZArith NArith PArith Bool String Ascii.
+From Stdlib Require Import List ZArith NArith PArith Bool String Ascii.
 From Buri Require Import JitBytecode JitLowerStage0.
 From Buri Require KLSyntax KLSemantics JitLowerStep.
 Import ListNotations.

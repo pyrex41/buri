@@ -19,10 +19,11 @@ rejected on logical grounds. Maintaining both would add another correspondence
 boundary before either is connected to the real Shen runtime. We choose one.
 https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/
 
-The initial reproducible toolchain uses Coq 8.18.0, a pre-rename release of Rocq,
-because its binaries and dependencies can be pinned and independently replayed
-here. This is a tested compatibility pin, not a claim that it is the latest
-release. Future upgrades must replay all proofs and the assumption audit.
+The proof gate is Rocq 9.3.0, compiled with OCaml 5.2.1, replayed with `rocqchk`.
+The standard library in the measured install is `rocq-stdlib` 9.2.0. The install
+is the opam switch `lps`, recorded in `toolchain.lock.json`. Nix does not supply
+this prover. The earlier Coq 8.18.0 Ubuntu deb pin is retired. An upgrade still
+has to replay all proofs and the assumption audit.
 
 ## What this does and does not buy
 
@@ -57,7 +58,7 @@ not permission to leave the bridge implicit in a future release.
   closed theorems. Explicit environmental premises are allowed and must appear
   in the claim, not be hidden in an assumed lemma.
 - Audit exact theorem types and `Print Assumptions` outputs. Recheck `.vo` files
-  with `coqchk` in addition to compiling proof scripts.
+  with `rocqchk` in addition to compiling proof scripts.
 - Source/definition changes invalidate affected bridge results and admissions.
 - Re-prove optimizations and compiler transformations against the same semantics.
 - Keep the business specification in Vör. Búri formalizes the language machinery

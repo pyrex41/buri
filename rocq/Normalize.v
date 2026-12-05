@@ -1,6 +1,6 @@
 (* Eliminate administrative lets by symbolic interpretation. The theorem is
    for total exact-integer expressions; effects/errors are outside this profile. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 From Buri Require Import NativeArithmetic.
 Module Normalize.
 Inductive arithmetic :=

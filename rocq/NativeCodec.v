@@ -1,7 +1,7 @@
 (* Universal codec correctness for the exact decoded sealed Scheme program.
    The native representation boundary is finite pairs, exact integers and
    byte-spelled symbols. Chez primitive implementation is not assumed proved. *)
-From Coq Require Import List String Ascii ZArith Arith Lia.
+From Stdlib Require Import List String Ascii ZArith Arith Lia.
 From Buri Require Import Native NativeComposition NativeSimulation NativeRuntime NativeHelpers SealedInput Encoder Wire.
 Import ListNotations.
 Module NativeCodec.

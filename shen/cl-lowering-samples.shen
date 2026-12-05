@@ -85,7 +85,7 @@
              "   Outputs were produced by executing Shen-CL 4844072 src/compiler.shen on the"
              "   Shen host used by Buri (not SBCL); Rocq checks that interpreting the admitted"
              "   capture yields the same data. Not a universal theorem. *)"
-             "From Coq Require Import String List."
+             "From Stdlib Require Import String List."
              "Import ListNotations."
              "From Buri Require Import CLLowering CLLoweringCapture."
              "Open Scope string_scope."])

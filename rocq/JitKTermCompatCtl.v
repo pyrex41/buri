@@ -38,7 +38,7 @@
    Does NOT prove: compat_lambda, freeze, app, call (JitKTermCompatClo), prim_compat_statement
    (JitKTermPrim; used here, not proved here), fund_gen_statement, the fundamental property or
    compat_trap_statement unconditionally (JitKTermFund). *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKTerm JitKTermGround JitKTermBase JitKTermPrim.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

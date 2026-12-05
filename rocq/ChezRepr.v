@@ -14,7 +14,7 @@
 
    This is a relation about the reference representation of Shen-Scheme on
    Chez tarm64le. It is not a theorem that Shen-Scheme preserves it. *)
-From Coq Require Import ZArith List Lia Bool.
+From Stdlib Require Import ZArith List Lia Bool.
 From Buri Require Import Observation KLSyntax KLValue ChezLayout ChezWord.
 Import ListNotations.
 Open Scope Z_scope.

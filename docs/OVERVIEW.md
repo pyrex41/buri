@@ -122,7 +122,11 @@ checker's implementation.
 
 ## Run
 
-On Linux x86_64 (tested with Ubuntu 24.04-compatible libraries):
+The proof gate is an installed Rocq 9.3.0. `scripts/bootstrap-rocq` checks that
+version and does not download a prover. Replay is `rocqchk`. On Linux x86_64
+and macOS arm64, `scripts/bootstrap` installs the pinned Shen-Scheme v0.52
+archive. On Linux aarch64 it installs the same linux-x64 archive and
+`scripts/shen` runs it under `qemu-x86_64`.
 
 ```sh
 make bootstrap
@@ -131,16 +135,13 @@ make report
 make demo
 ```
 
-Bootstrap verifies pinned SHA-256 downloads and installs entirely under `.tools/`.
-It uses Shen-Scheme v0.52, Shen 43.1, the exact PR #117 typechecker overlay, and
-Coq 8.18.0 (the pre-rename Rocq release). No sudo is needed. The Rocq launcher
-also supports an already installed `coqc`/`coqchk`; use version 8.18.0 for this
-release. Shen bootstrap also supports macOS arm64, but that combination has not
-been tested here. See [toolchain provenance](../toolchain.lock.json).
+Bootstrap verifies the pinned Shen SHA-256 downloads and installs them under
+`.tools/`. It uses Shen-Scheme v0.52, Shen 43.1, and the exact PR #117
+typechecker overlay. See [toolchain provenance](../toolchain.lock.json).
 
 `make test` runs the Shen tests. `make prove` regenerates the equation bridge,
 checks all proofs, audits theorem dependencies for custom axioms, independently
-replays compiled proof objects with `coqchk`, and rejects broken variants.
+replays compiled proof objects with `rocqchk`, and rejects broken variants.
 `make conformance` executes the Shen-Scheme comparison corpus.
 
 `make check-shen-jit` runs the opt-in Shen/JIT lane: its Rocq 9 proofs and the comparison with the named
@@ -296,8 +297,9 @@ mutants; 153 Shen/JIT mutants), so the audited total in `rocq/audit.d` is 1,847;
 measured by `make report` (not rerun: UNKNOWN).
 
 On 2026-11-12 the main session merged `p2/r21-sms-fresh-fix` into `p2/int` (the `Fresh m` repair Reuben approved, item 10): the Shen/JIT audit module is 915 statements and the pin 306, by arithmetic until the lane and `make report` re-run.
-Reports are unsigned. GitHub Actions jobs now start, but they exceed the workflow's 20-minute limit, so
-for current evidence run `make report` yourself.
+Reports are unsigned. The GitHub Actions workflow installs Rocq 9.3.0 and runs `make report` with a
+360-minute limit. That job has not been measured here (UNKNOWN). For evidence, run `make report` on the
+installed Rocq 9.3.
 
 | Gate | Result |
 |---|---|

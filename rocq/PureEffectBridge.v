@@ -1,5 +1,5 @@
 (* Exact erasure of the effect evaluator to the existing pure evaluator. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native NativeSimulation ObserverEffects EffectContract CallRefinement.
 Import ListNotations.
 Module PureEffectBridge.

@@ -20,7 +20,7 @@ def body(text):
 
 
 def with_capture(mutated_capture, theorem_tail):
-    head = 'From Coq Require Import String List Bool ZArith.\n' \
+    head = 'From Stdlib Require Import String List Bool ZArith.\n' \
            'From Buri Require Import ChezNpReader ChezNpCore ChezNpReloc.\n' \
            'Import ListNotations.\n'
     return head + body(mutated_capture) + '\n' + body(validate).split('(* ---- np-recognize-mrvs')[0] + theorem_tail
@@ -50,7 +50,7 @@ old = '(Lst [(Atom "asm-return")])'
 assert old in syntax
 i = syntax.index('Definition grammar_L16')
 mut = syntax[:i] + syntax[i:].replace(old, '(Lst [(Atom "asm-returns")])', 1)
-head = 'From Coq Require Import String List.\n' \
+head = 'From Stdlib Require Import String List.\n' \
        'From Buri Require Import ChezNpReader ChezNpGrammar ChezNpLanguagesInput.\n'
 Path(out / 'ChezNpWrongGrammar.v').write_text(head + body(mut) + '\n' + body(check))
 names.append('ChezNpWrongGrammar')

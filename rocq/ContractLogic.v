@@ -26,7 +26,7 @@
    that strictly decreases at every recursive call); every other contract in
    the context -- primitive or host -- is a named premise of the soundness
    theorems (ctx_at), never assumed. No completeness claim is made. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory.
 Import ListNotations.
 Module ContractLogic.

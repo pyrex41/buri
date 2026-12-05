@@ -14,7 +14,7 @@
    leaves are listed at the end of this file and in docs/SHEN-JIT.md ("Pass split: the normal
    form"). Nothing here says the normal form is related to the source definition: that is the
    front end's equivalence (wave 2). No axioms. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitLowerRel JitLowerCheck.
 Import ListNotations.
 Module JitNorm.

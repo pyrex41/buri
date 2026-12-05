@@ -77,7 +77,7 @@
    functional walk. Without that, the walk around two coprime cycles can run up to their
    product. Transitivity alone is not enough: a search also found transitive, non-symmetric
    equalities that need more than S (length h). *)
-From Coq Require Import List ZArith NArith Bool Lia.
+From Stdlib Require Import List ZArith NArith Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitFloat JitProfile JitLowerEquiv.
 Import ListNotations.
 Module JitEqBudget.

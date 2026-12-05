@@ -9,7 +9,7 @@
    are all removed disappears.  Any form this file does not model (-> pretty
    procedures, prefix => forms, an unknown base language, removing something
    absent, adding a duplicate) makes resolution fail with None. *)
-From Coq Require Import String List Bool Arith.
+From Stdlib Require Import String List Bool Arith.
 From Buri Require Import ChezNpReader.
 Import ListNotations.
 Open Scope string_scope.

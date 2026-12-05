@@ -45,7 +45,7 @@
      (JitEmitInv, on p2/emit-spec and not on p2/int) is open, and recorded as such in the
      OB-JIT-LOWER-TERM ledger entry; no statement for it is written here, because the invariant it
      would name is not on this branch. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKTerm JitKTermGround.
 Import ListNotations.
 Module JitKRefTerm.

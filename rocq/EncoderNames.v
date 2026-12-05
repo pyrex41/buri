@@ -1,5 +1,5 @@
 (* Named semantics for the admitted first-order encoder fragment. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Wire Resolve Encoder.
 Import ListNotations.
 Module EncoderNames.

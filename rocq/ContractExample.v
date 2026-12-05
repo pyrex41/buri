@@ -22,7 +22,7 @@
    All theorems are universal (every integer list, every profile, every
    resource policy covering the profile's limits, every deterministic
    environment); nothing here is a ground derivation. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory
  KLambdaEvaluatorCapture KLambdaEvaluatorRefinement ContractLogic ContractPrims.
 Import ListNotations.

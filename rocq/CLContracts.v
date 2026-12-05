@@ -29,7 +29,7 @@
    host condition is a function of the arguments (fresh condition identity is
    quotiented); VObj values are host objects that are not numbers, symbols,
    strings or conses; VNum spellings never denote NaN. *)
-From Coq Require Import String List Bool Ascii Arith ZArith Lia.
+From Stdlib Require Import String List Bool Ascii Arith ZArith Lia.
 From Buri Require Import CLLowering.
 From Buri Require KLSyntax KLValue KLSemantics CLWrappers CLLoweringCapture.
 Import ListNotations.

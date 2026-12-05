@@ -1,7 +1,7 @@
 (* Ground derivations of the KLambda semantics under one concrete profile and
    concrete environments. These are executions of the Rocq rule table, not
    universal theorems and not evidence about any port. *)
-From Coq Require Import List ZArith NArith String Bool.
+From Stdlib Require Import List ZArith NArith String Bool.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory.
 Import ListNotations.
 Module KLExamples.

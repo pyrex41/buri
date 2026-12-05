@@ -1,7 +1,7 @@
 (* E2E-07: one equation per captured evaluator body and input shape, about the
    fuel-free oracle semantics of the captured program (KLambdaEvaluatorCapture).
    Each is proved by reducing the decoded captured body; none mentions TLambda. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native KLambdaEvaluatorCapture.
 Import ListNotations Native.Native.
 Module KLambdaEvaluatorEquations.

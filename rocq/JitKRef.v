@@ -91,7 +91,7 @@
      shen-jit.arity?, which the KLambda store does not define;
    - open-call inlining guarded by shen-jit.inlined?, which the store does not define;
    - eval-kl to a call of shen-jit.eval-kl, which the store does not define. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck.
 Import ListNotations.
 Module JitKRef.

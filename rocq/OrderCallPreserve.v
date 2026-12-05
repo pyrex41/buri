@@ -5,7 +5,7 @@
    states: every completed outcome -- value, raised error, unsupported --
    together with its final state and full left-to-right event trace is the
    same, and neither side completes when the other does not. *)
-From Coq Require Import List String ZArith Bool Arith Lia.
+From Stdlib Require Import List String ZArith Bool Arith Lia.
 From Buri Require Import Native ObserverEffects EffectContract EffectBigStep DecodeFacts
   OrderCallCorrect OrderCallPass.
 Import ListNotations.

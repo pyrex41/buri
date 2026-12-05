@@ -3,7 +3,7 @@
    admits, on the primitives pmap names, with no handlers and no closures. It holds for any code
    the relation accepts, so it is a theorem about accepted code, not about the lowerer: tying
    the two together is OB-JIT-LOWER-GENERAL. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile JitLowerRel JitLowerKont.
 Import ListNotations.
 Module JitLowerStable.

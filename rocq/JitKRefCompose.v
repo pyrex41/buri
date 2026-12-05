@@ -4,7 +4,7 @@
    Variables and local notations, and one local abbreviation per JitKRef or JitKRefGround constant
    that takes `sealed`, `D`, `E` or `pt`, so that after the Sections close each theorem has exactly
    its old type and argument order. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

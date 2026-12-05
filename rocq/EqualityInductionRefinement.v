@@ -5,7 +5,7 @@
    inherits check_bundle_sound. The trap-error guard of check-bundle is
    modelled by an explicit stated contract ([guard_model], EQ1-GUARD); the
    Chez-to-Native gap is not addressed here. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeSimulation EqualityInductionOracle EqualityInductionModel
  EqualityInductionSpecs EqualityInductionHelpers EqualityInductionKernel EqualityInductionDrivers.
 Import ListNotations Native.Native.
@@ -46,7 +46,7 @@ Record drivers_ok k : Prop := {
  d_inst : forall rl sub C u, ask k "kl:buri.instantiate" [rl;sub;C] = Some u -> u = r_inst rl sub C;
  d_substn : forall vars sub C u, ask k "kl:buri.substitution?" [vars;sub;C] = Some u -> u = Boolean (r_substitution vars sub C);
  d_replace : forall t p a b u, ask k "kl:buri.replace" [t;p;a;b] = Some u -> u = r_replace t p a b;
- d_rarg : forall args z is a b u, ask k "kl:buri.replace-arg" [args;Integer z;is;a;b] = Some u -> u = r_rarg args z is a b;
+ d_rarg : forall args z is1 a b u, ask k "kl:buri.replace-arg" [args;Integer z;is1;a;b] = Some u -> u = r_rarg args z is1 a b;
  d_str : forall z u, ask k "kl:str" [Integer z] = Some u -> u = Text (spelling z);
  d_digits : forall s u, ask k "kl:buri.digits?" [Text s] = Some u -> u = Boolean (alldig s);
  d_unsigned : forall s u, ask k "kl:buri.unsigned-spelling?" [Text s] = Some u -> u = Boolean (unsigned s);

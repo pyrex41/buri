@@ -40,7 +40,7 @@ suite_counts = {name: int(n) for name, n in rows}
 assert len(rows) == 27 and set(suite_counts) == {'contracts', 'primitives', 'representation', 'scheme-port-order', 'observation', 'ledger', 'kernel', 'evaluator', 'wire', 'frontend', 'trust', 'observed', 'bindings', 'sealed', 'constructor', 'adapter', 'bootstrap', 'compilerpass', 'checkedio', 'correctness', 'stages', 'equalityseal', 'conformance', 'scheme-port-merge', 'cl-port-guard', 'cl-lowering-capture', 'scheme-compose'}, 'Incomplete suite gates'
 audit_counts = {f.stem: int(f.read_text().strip()) for f in sorted((root / 'rocq/audit.d').glob('*.count'))}
 audited_total = sum(audit_counts.values())
-assert f'BURI_ROCQ_OK {audited_total} audited theorems; 18 equation bridges; 12 native compiler schemas; raw capture validated; coqchk replay passed' in checks
+assert f'BURI_ROCQ_OK {audited_total} audited theorems; 18 equation bridges; 12 native compiler schemas; raw capture validated; rocqchk replay passed' in checks
 assert checks.count('Rejected proof mutation:') == 306
 assert re.findall(r'^BURI_GATE_TESTS_OK (\d+)$', checks, re.M) == ['27']
 ledger = json.loads((root / 'spec/six-stages.json').read_text())
@@ -62,7 +62,7 @@ report = {
     'host_sha256': host_files,
     'toolchain': json.loads((root / 'toolchain.lock.json').read_text()),
     'formal_model_proofs': {
-        'checker': 'Coq 8.18.0 / coqchk',
+        'checker': 'Rocq 9.3.0 / rocqchk',
         'audit_log_sha256': digest(root / '_build/rocq/Audit.log'),
         'audit_log': '_build/rocq/Audit.log',
         'audit_logs_sha256': {name: digest(root / f'_build/rocq/{name}.log') for name in audit_counts},

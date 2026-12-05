@@ -3,7 +3,7 @@
    to agree with them in EqualityInductionCorrect), the standard model of the
    BURI/ARITH-1 theory, and the semantic facts used for soundness: sorting,
    substitution, positional replacement and structural induction over expr. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Arithmetic Native.
 Import ListNotations Native.Native.
 Module EqualityInductionModel.
@@ -162,21 +162,21 @@ Definition r_rapp f x := match tagged "replaced-args" x with
  | Some ts => L [sym "replaced";Pair f ts] | None => mismatch end.
 Fixpoint r_replace t path a b {struct path} := match path with
  | Nil => if same t a then L [sym "replaced";b] else mismatch
- | Pair i is => match var_of t with
+ | Pair i is1 => match var_of t with
    | Some _ => mismatch
    | None => match t,i with
      | Pair f args,Integer z => if Z.leb 0 z then r_rapp f ((fix rarg args z := match args with
-       | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is a b) xs else r_tail x (rarg xs (z-1)%Z)
+       | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is1 a b) xs else r_tail x (rarg xs (z-1)%Z)
        | _ => mismatch end) args z) else mismatch
      | _,_ => mismatch end end
  | _ => mismatch end.
-Fixpoint r_rarg args z is a b := match args with
- | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is a b) xs else r_tail x (r_rarg xs (z-1)%Z is a b)
+Fixpoint r_rarg args z is1 a b := match args with
+ | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is1 a b) xs else r_tail x (r_rarg xs (z-1)%Z is1 a b)
  | _ => mismatch end.
-Lemma r_replace_step : forall t i is a b, r_replace t (Pair i is) a b = match var_of t with
+Lemma r_replace_step : forall t i is1 a b, r_replace t (Pair i is1) a b = match var_of t with
  | Some _ => mismatch
  | None => match t,i with
-   | Pair f args,Integer z => if Z.leb 0 z then r_rapp f (r_rarg args z is a b) else mismatch
+   | Pair f args,Integer z => if Z.leb 0 z then r_rapp f (r_rarg args z is1 a b) else mismatch
    | _,_ => mismatch end end.
 Proof.
  intros. cbn [r_replace]. destruct (var_of t); [reflexivity|]. destruct t; try reflexivity.

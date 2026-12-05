@@ -6,7 +6,7 @@
    ChezPrimBlocks) to this one artifact.  None is a theorem about Chez on
    other programs, and none is about the dumping tool's faithfulness
    (OB-CHEZ-NP-RAW-DUMP). *)
-From Coq Require Import String List Bool ZArith.
+From Stdlib Require Import String List Bool ZArith.
 From Buri Require Import ChezLayout ChezWord ChezNpReader ChezNpCore ChezPrimRawInput ChezPrimRaw
   ChezPrimExpand ChezPrimBlocks.
 Import ListNotations.

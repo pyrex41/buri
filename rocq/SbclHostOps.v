@@ -33,7 +33,7 @@
    answer on represented values has exactly those two properties, and
    [eq_fresh] (true only on identical symbols and NIL) is one admissible
    choice, used in the corollaries without the [e] premise. *)
-From Coq Require Import String List Bool Ascii ZArith Lia NArith.
+From Stdlib Require Import String List Bool Ascii ZArith Lia NArith.
 From Buri Require Import CLLowering.
 From Buri Require Native KLSyntax CLWrappers CLContracts CLLoweringCapture SbclLayout SbclWord SbclA64
   SbclTests SbclValues.

@@ -357,7 +357,7 @@ def languages(src, out_input, out_json, out_syntax):
         '   ' + UPSTREAM['file'] + ' (sha256 ' + digest + ', tag ' + UPSTREAM['git_tag'] + ', commit\n'
         '   ' + UPSTREAM['git_commit'] + ') and the byte spans of its define-language forms.\n'
         '   Packaging only: Rocq reads, counts and resolves these forms itself. *)\n'
-        'From Coq Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
+        'From Stdlib Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
         'Set Warnings "-abstract-large-number".\n'
         'Definition np_languages_sha256 : string := "' + digest + '".\n'
         'Definition np_languages_source : string := ' + coq_string(text) + '.\n'
@@ -385,7 +385,7 @@ def languages(src, out_input, out_json, out_syntax):
            '   language with every extends delta resolved; terminals are uninterpreted sexp data.\n'
            '   The grammar_* data below is checked against Rocq\'s own resolution of the packaged\n'
            '   source in ChezNpGrammarCheck.v. *)',
-           'From Coq Require Import String List.',
+           'From Stdlib Require Import String List.',
            'From Buri Require Import ChezNpReader ChezNpGrammar.',
            'Import ListNotations.', 'Open Scope string_scope.', '']
     for nm in order:
@@ -414,7 +414,7 @@ def capture(trace, hexfile, relocs, out):
         '   arm_code_hex / arm_code_relocs: ports/arm/chez/chez1030-buri-arm-add.{hex,relocs}\n'
         '   (sha256 ' + hashlib.sha256(Path(hexfile).read_bytes()).hexdigest() + ' / '
         + hashlib.sha256(Path(relocs).read_bytes()).hexdigest() + '). *)\n'
-        'From Coq Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
+        'From Stdlib Require Import String List.\nImport ListNotations.\nOpen Scope string_scope.\n'
         'Definition np_parameters : string := ' + coq_string(params) + '.\n'
         'Definition np_sections : list (string * string) := [\n' +
         ';\n'.join(' (' + coq_string(n) + ', ' + coq_string(b) + ')' for n, b in sections) + '].\n'

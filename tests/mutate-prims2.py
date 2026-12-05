@@ -50,7 +50,7 @@ assert intern.count(old) == 1
 emit('Prims2PatchedAsStockAst', intern.replace(old, 'Definition patched_body := stock_body.'))
 
 # 3. Stock kl:intern claimed to return the symbol 12 on the sampled host answer.
-emit('Prims2StockTwelveSymbol', '''From Coq Require Import String List ZArith.
+emit('Prims2StockTwelveSymbol', '''From Stdlib Require Import String List ZArith.
 From Buri Require Import Native ObserverEffects SchemeIntern.
 Import ListNotations Native.Native ObserverEffects.ObserverEffects SchemeIntern.SchemeIntern.
 Open Scope string_scope.
@@ -68,7 +68,7 @@ emit('Prims2CLTlstrNoGuard', with_sources(strings, 'CLStrings',
      '(and (stringp x) (plusp (length x)))', '(stringp x)'))
 
 # 6. |string->n| claimed to refine rule_string_to_n on every string.
-emit('Prims2CLStringToNAll', '''From Coq Require Import String List.
+emit('Prims2CLStringToNAll', '''From Stdlib Require Import String List.
 From Buri Require Import CLLowering CLStrings.
 From Buri Require CLWrappers CLContracts KLSemantics.
 Import ListNotations CLStrings.CLStrings.
@@ -80,7 +80,7 @@ Definition mutant : forall h chr cchar, CLContracts.CLContracts.cl_host_ops h ->
 
 # 7. |n->string| claimed to refine rule_n_to_string on every represented
 #    argument, surrogates included.
-emit('Prims2CLNToStringAll', '''From Coq Require Import String List.
+emit('Prims2CLNToStringAll', '''From Stdlib Require Import String List.
 From Buri Require Import CLLowering CLStrings.
 From Buri Require CLWrappers CLContracts KLSemantics.
 Import ListNotations CLStrings.CLStrings.

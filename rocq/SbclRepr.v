@@ -8,7 +8,7 @@
    ground derivations: closed computations checking that the source-derived
    values and the image capture agree, plus layout facts the CL relation
    will rely on. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 From Buri Require Import SbclLayout.
 Open Scope Z_scope.
 Module SbclRepr.

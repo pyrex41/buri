@@ -1,5 +1,5 @@
 (* Compositional successful execution for the actual Native evaluator. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native NativeSimulation.
 Import ListNotations.
 Module NativeComposition.

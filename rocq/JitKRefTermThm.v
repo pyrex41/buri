@@ -19,7 +19,7 @@
      calls it, the target has its body) and _app_lam are the KRef anti-reductions' counterparts,
      and KTerm_lambda_app is norm's ((lambda X B) A) to (let X A B) for an atomic A, as a
      compatibility-style rule with no transitivity. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKTerm JitKTermGround JitKTermBase JitKTermPrim JitKTermCompatCtl JitKTermCompatClo JitKTermCompatCall JitKTermFv JitKTermFund JitKRefTerm.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

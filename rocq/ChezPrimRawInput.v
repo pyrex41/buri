@@ -4,7 +4,7 @@
    cut at each tracer header "output of NAME:" and at the patched tracer's
    "raw output:" line; scripts/check-chez-prim-package.py checks that the pieces
    reassemble the trace byte for byte. *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 Import ListNotations.
 Open Scope string_scope.
 Definition raw_parameters : string := "((scheme-version ""Chez Scheme Version 10.3.0"")

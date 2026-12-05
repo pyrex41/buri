@@ -1,6 +1,6 @@
 (* Reverse result correspondence for the existing first-order instruction
    machine. Machine fuel and evaluator depth are existentially related. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native NativeRuntime NativeSimulation PureEffectBridge.
 Import ListNotations.
 Module NativeReverse.

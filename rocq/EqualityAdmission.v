@@ -1,6 +1,6 @@
 (* Rejecting typed admission for inert, axiom-free certificate data. The
    reader never evaluates source, names, rules, macros, or native procedures. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Equality Native NativeRuntime EqualityCoreCorrect.
 Import ListNotations.
 Module EqualityAdmission.

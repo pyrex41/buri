@@ -5,7 +5,7 @@
    steps with the caller's continuation and store unchanged. Premises: the
    function namespace binds `+` to the primitive (redefinition would change the
    meaning), and the profile has no stack bound (Lambda.v has none). *)
-From Coq Require Import List ZArith NArith String Bool Lia Relation_Operators.
+From Stdlib Require Import List ZArith NArith String Bool Lia Relation_Operators.
 From Buri Require Import Lambda Observation KLSyntax KLValue KLSemantics.
 Import ListNotations.
 Module KLBridge.

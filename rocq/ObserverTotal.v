@@ -1,6 +1,6 @@
 (* Exact success/failure summary of every stage of the actual three-form
    loader, including all frontend/backend/activation failure positions. *)
-From Coq Require Import List String ZArith.
+From Stdlib Require Import List String ZArith.
 From Buri Require Import Native ObserverEffects ObserverPipeline EffectContract.
 Import ListNotations.
 Module ObserverTotal.

@@ -4,7 +4,7 @@
    abbreviation per JitKRef constant that takes `sealed` or `D`, so that after the Section closes each
    theorem has exactly its old type and argument order. Tactic arguments name the JitKRef constants
    themselves (unfold, cbn), never the abbreviations. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

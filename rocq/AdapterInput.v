@@ -1,4 +1,4 @@
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Wire Native NativeHelpers.
 Import ListNotations Native.Native.
 Open Scope string_scope.

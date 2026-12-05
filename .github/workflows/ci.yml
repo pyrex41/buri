@@ -5,10 +5,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
-      - name: Bootstrap pinned Shen and Rocq toolchains
+      - name: Install pinned Rocq 9.3.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends opam bubblewrap pkg-config libgmp-dev libgmp10
+          opam init --disable-sandboxing --bare -y
+          opam switch create lps ocaml-base-compiler.5.2.1
+          eval "$(opam env --switch=lps)"
+          opam install -y rocq-core.9.3.0 rocq-stdlib.9.2.0
+          echo "$HOME/.opam/lps/bin" >> "$GITHUB_PATH"
+      - name: Bootstrap pinned Shen and confirm Rocq
         run: make bootstrap
       - name: Replay proofs, reject mutations, and compare native execution
         run: make report

@@ -32,7 +32,7 @@
    indices and the primitives' compatibility: compat_app_of_fund takes fund_gen_statement and
    prim_compat_statement (JitKRefFund and JitKRefPrim own them) as premises. compat_call and
    compat_defun are not in this file. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

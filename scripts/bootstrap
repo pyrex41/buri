@@ -12,7 +12,12 @@ case "$(uname -s):$(uname -m)" in
     asset=macOS-arm64
     expected=44e980d192d156859d06374e554813e1dc1e81210b95e9b1e23eb5e85276106b
     directory=shen-scheme-v0.52-macOS-bin ;;
-  *) echo 'Pinned binaries support Linux x86_64 and macOS arm64.' >&2; exit 2 ;;
+  Linux:aarch64|Linux:arm64)
+    # No linux-arm64 Shen-Scheme asset is pinned. Use the linux-x64 archive.
+    asset=linux-x64
+    expected=aa711f576ea0ec96d86b0120eeba875153317a9af9e6a69f9c6ef4c00a4ad8c9
+    directory=shen-scheme-v0.52-linux-bin ;;
+  *) echo 'Pinned binaries support Linux x86_64, Linux aarch64 (the x64 archive under qemu-x86_64) and macOS arm64.' >&2; exit 2 ;;
 esac
 hash() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d ' ' -f 1

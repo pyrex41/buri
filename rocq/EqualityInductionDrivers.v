@@ -11,7 +11,7 @@
    outcome; callee results are replaced by their contracts; name
    comparisons stay folded and a successful comparison with a literal
    substitutes it. No proof search is involved in any acceptance path. *)
-From Coq Require Import List String Ascii ZArith Bool Lia DecimalString.
+From Stdlib Require Import List String Ascii ZArith Bool Lia DecimalString.
 From Buri Require Import Native EqualityInductionOracle EqualityInductionModel EqualityInductionSpecs
  EqualityInductionHelpers EqualityInductionKernel.
 Import ListNotations Native.Native.
@@ -115,19 +115,19 @@ Proof. reflexivity. Qed.
    reference-kernel function. *)
 Definition rep1 t p a b := match p with
  | Nil => if same t a then L [sym "replaced";b] else mismatch
- | Pair i is => match var_of t with
+ | Pair i is1 => match var_of t with
    | Some _ => mismatch
    | None => match t,i with
-     | Pair f args,Integer z => if Z.leb 0 z then r_rapp f (r_rarg args z is a b) else mismatch
+     | Pair f args,Integer z => if Z.leb 0 z then r_rapp f (r_rarg args z is1 a b) else mismatch
      | _,_ => mismatch end end
  | _ => mismatch end.
 Lemma rep1_replace : forall t p a b, rep1 t p a b = r_replace t p a b.
 Proof. intros t p a b; destruct p; try reflexivity. rewrite r_replace_step. reflexivity. Qed.
-Definition rarg1 args z is a b := match args with
- | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is a b) xs else r_tail x (r_rarg xs (z-1)%Z is a b)
+Definition rarg1 args z is1 a b := match args with
+ | Pair x xs => if Z.eqb 0 z then r_head (r_replace x is1 a b) xs else r_tail x (r_rarg xs (z-1)%Z is1 a b)
  | _ => mismatch end.
-Lemma rarg1_rarg : forall args z is a b, rarg1 args z is a b = r_rarg args z is a b.
-Proof. intros args z is a b; destruct args; reflexivity. Qed.
+Lemma rarg1_rarg : forall args z is1 a b, rarg1 args z is1 a b = r_rarg args z is1 a b.
+Proof. intros args z is1 a b; destruct args; reflexivity. Qed.
 Definition after1 x r steps C hs ls n := match tagged "replaced" x with
  | Some l' => r_steps l' r steps C hs ls (n-1) | None => rejected "rewrite-does-not-match" end.
 Definition csr1 e path dir l r steps C hs ls n := match equation_parts e,direction dir with
@@ -233,7 +233,7 @@ Hypothesis h_after : forall x r steps C hs ls n u, o "kl:buri.after-rewrite" [x;
 Hypothesis h_inst : forall rl sub C u, o "kl:buri.instantiate" [rl;sub;C] = Some u -> u = r_inst rl sub C.
 Hypothesis h_substn : forall vars sub C u, o "kl:buri.substitution?" [vars;sub;C] = Some u -> u = Boolean (r_substitution vars sub C).
 Hypothesis h_replace : forall t p a b u, o "kl:buri.replace" [t;p;a;b] = Some u -> u = r_replace t p a b.
-Hypothesis h_rarg : forall args z is a b u, o "kl:buri.replace-arg" [args;Integer z;is;a;b] = Some u -> u = r_rarg args z is a b.
+Hypothesis h_rarg : forall args z is1 a b u, o "kl:buri.replace-arg" [args;Integer z;is1;a;b] = Some u -> u = r_rarg args z is1 a b.
 
 Hypothesis h_member : forall x ys u, o "kl:buri.member?" [x;ys] = Some u -> u = Boolean (r_mem x ys).
 Hypothesis h_str : forall z u, o "kl:str" [Integer z] = Some u -> u = Text (spelling z).
@@ -402,8 +402,8 @@ Lemma body_substn : forall vars sub C w,
 Proof. intros until w. body b_substn. Qed.
 Lemma body_replace : forall t p a b w, O.step kl o (arguments p_replace [t;p;a;b]) b_replace = Some w -> w = r_replace t p a b.
 Proof. intros until w. rewrite <- rep1_replace. body b_replace. Qed.
-Lemma body_rarg : forall args z is a b w,
- O.step kl o (arguments p_rarg [args;Integer z;is;a;b]) b_rarg = Some w -> w = r_rarg args z is a b.
+Lemma body_rarg : forall args z is1 a b w,
+ O.step kl o (arguments p_rarg [args;Integer z;is1;a;b]) b_rarg = Some w -> w = r_rarg args z is1 a b.
 Proof. intros until w. rewrite <- rarg1_rarg. body b_rarg. Qed.
 Lemma body_str : forall z w, O.step kl o (arguments p_str [Integer z]) b_str = Some w -> w = Text (spelling z).
 Proof. intros until w. body_n b_str. Qed.

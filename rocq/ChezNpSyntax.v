@@ -3,7 +3,7 @@
    language with every extends delta resolved; terminals are uninterpreted sexp data.
    The grammar_* data below is checked against Rocq's own resolution of the packaged
    source in ChezNpGrammarCheck.v. *)
-From Coq Require Import String List.
+From Stdlib Require Import String List.
 From Buri Require Import ChezNpReader ChezNpGrammar.
 Import ListNotations.
 Open Scope string_scope.

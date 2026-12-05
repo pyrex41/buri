@@ -16,7 +16,7 @@
      ([check_raw_sound]) and [opaque_atoms] bookkeeping;
    * ground derivations: every statement about [raw_sections].
    The semantic core ([ChezNpCore.eval]) is Wave C's, unchanged. *)
-From Coq Require Import String List Bool Arith ZArith.
+From Stdlib Require Import String List Bool Arith ZArith.
 From Buri Require Import ChezNpReader ChezNpCore ChezNpCaptureInput ChezNpValidate ChezPrimRawInput.
 Import ListNotations.
 Open Scope string_scope.

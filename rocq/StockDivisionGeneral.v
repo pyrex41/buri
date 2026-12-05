@@ -1,6 +1,6 @@
 (* Source-linked wrapper contract for all values and all signed exact
    denominators. Chez division/classification/rounding remain named contracts. *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native ObserverEffects StockDivision CheckedFileIO.
 Import ListNotations.
 Module StockDivisionGeneral.

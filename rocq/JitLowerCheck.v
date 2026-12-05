@@ -3,7 +3,7 @@
    src/lowerer/lower.shen's emission, so it accepts the code the lowerer makes for the constructs
    the relation admits, and rejects the rest; rejection says nothing either way.
    `check_fn_sound` makes acceptance a proof of CompFn, so JitLowerThm applies to accepted code. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitLowerRel.
 Import ListNotations.
 Module JitLowerCheck.

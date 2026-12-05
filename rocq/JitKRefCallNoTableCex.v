@@ -29,7 +29,7 @@
    mutant's own call_rel may hold vacuously there; that expectation is an informal argument, not
    checked here. The mutant therefore stays a rejected proof, and this file is the separate Rocq
    evidence that the table clause carries call_rel. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefPrim JitKRefCompatCtl JitKRefCompatCall JitKRefFv JitKRefFund JitLowerStage0 JitNorm JitNormStage0 JitFrontD JitFrontProlog.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".

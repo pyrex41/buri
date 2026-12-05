@@ -2,7 +2,7 @@
    |shen-cl.multiply| (upstream primitives.lsp blob f9b11c8a with
    ports/patches/shen-cl-primitives.diff applied; patched blob 3872f83e).
    Nothing here is decoded. *)
-From Coq Require Import String.
+From Stdlib Require Import String.
 Open Scope string_scope.
 Definition patched_multiply_span : nat * nat := (29035, 29386).
 Definition patched_multiply_source : string := "(defun |shen-cl.multiply| (x y)

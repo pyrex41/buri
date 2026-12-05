@@ -32,10 +32,7 @@ ulimit -s 1048576 2>/dev/null || ulimit -s 65536
 mkdir -p "$out"; cd "$out"
 FILES="Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel JitLowerCheck JitLowerStage0 JitNorm JitNormStage0"
 for f in $FILES; do
-  sed 's/^From Coq Require/From Stdlib Require/' "$root/rocq/$f.v" > "$f.v"
-  d=$(diff "$root/rocq/$f.v" "$f.v" || true)
-  other=$(printf '%s\n' "$d" | grep -E '^[<>]' | grep -vE '^[<>] From (Coq|Stdlib) Require' || true)
-  [ -z "$other" ] || { echo "SPEC_DRIFT $f"; exit 5; }
+  cp "$root/rocq/$f.v" "$f.v"
   rm -f "$f.vo"
   timeout 1800 rocq compile -Q . Buri "$f.v" > "$f.log" 2>&1 || { tail -20 "$f.log"; echo "ROCQ_FAILED $f"; exit 6; }
 done
@@ -62,7 +59,6 @@ for f in $(cd "$src/build/stage0" && ls *.forms | sed 's/\.forms$//'); do
   id=$(echo "$f" | tr - _)
   [ -f "$norm/$f.norm" ] || { echo "NORM_MISSING $f"; exit 11; }
   python3 "$root/tests/shen-jit/stage0_to_rocq.py" --norm "$src/build/stage0" "$norm" "$f" "$n0/N0_$id.v" || { echo "NORM_READ_FAILED $f"; exit 11; }
-  sed -i 's/^From Coq Require/From Stdlib Require/' "$n0/N0_$id.v"
   (cd "$n0" && timeout 1800 rocq compile -Q "$out" Buri "N0_$id.v" > "N0_$id.log" 2>&1) || { tail -5 "$n0/N0_$id.log"; echo "NORM_ROCQ_FAILED $f"; exit 11; }
   r=$(tr '\n' ' ' < "$n0/N0_$id.log" | tr -s ' ')
   num() { printf '%s' "$r" | grep -oE "$1 := [0-9]+" | head -1 | grep -oE '[0-9]+$'; }

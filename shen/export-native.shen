@@ -41,7 +41,7 @@ Print Assumptions " (cn TheoremName ".
 (define buri.export-native Path Log ->
   (let Out (open Path out) Transcript (open Log out)
     (do (pr "(* Generated from pinned Shen-Scheme compiler output. *)
-From Coq Require Import ZArith.
+From Stdlib Require Import ZArith.
 From Buri Require Import NativeArithmetic.
 Open Scope Z_scope.
 " Out)

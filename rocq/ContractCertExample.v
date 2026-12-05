@@ -4,7 +4,7 @@
    ContractCert.check (vm_compute): ground evidence, not universal. The same
    cases, with the same data and the same fingerprints, are run against the
    Shen checker in tests/contracts.shen (sampled agreement). *)
-From Coq Require Import List ZArith NArith String Bool.
+From Stdlib Require Import List ZArith NArith String Bool.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLambdaEvaluatorRefinement
  ContractExample ContractTransport ContractCert.
 Import ListNotations.

@@ -20,7 +20,7 @@
    these are statements about buri.eval; Chez-to-Native simulation,
    E2E07-NATIVE, remains open). The mutable-counter instance cannot be
    transported: KL-PURE-1 has no set/value/absvector (CONTRACT-TRANSPORT-MUT). *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLMetatheory Native
  KLambdaEvaluatorCapture KLambdaEvaluatorPrimitives KLambdaEvaluatorRefinement KLambdaEvaluatorGlobal
  KLambdaEvaluatorExtended KLambdaEvaluatorComplete ContractLogic ContractPrims ContractExample.

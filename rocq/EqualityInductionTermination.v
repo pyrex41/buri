@@ -18,7 +18,7 @@
    guard semantics (EQ1-GUARD, still the stated [guard_model]), and inputs
    containing non-integer numbers (outside the Native numeric model; see
    [fraction_budget_unsupported]). *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeComposition EqualityInductionOracle EqualityInductionModel EqualityInductionSpecs
  EqualityInductionHelpers EqualityInductionKernel EqualityInductionDrivers EqualityInductionRefinement
  EqualityInductionTrace EqualityInductionTotalBase EqualityInductionTotalTerms.

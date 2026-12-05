@@ -1,6 +1,6 @@
 (* Admission of the actual paired KLambda/Scheme load record. Syntax is inert;
    unsupported forms fail closed. Composite primitive contracts are explicit. *)
-From Coq Require Import List String Bool.
+From Stdlib Require Import List String Bool.
 From Buri Require Import Wire Encoder EncoderNames EncoderFrontend EncoderScheme.
 Import ListNotations.
 Open Scope string_scope.

@@ -7,7 +7,7 @@
 
    A port's options are part of the claim made about it. Nothing here relates any port to this
    semantics: that is what its refinement theorem has to do. *)
-From Coq Require Import List ZArith NArith String Bool Lia.
+From Stdlib Require Import List ZArith NArith String Bool Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics.
 Import ListNotations.
 Module KLPort.

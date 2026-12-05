@@ -1,6 +1,6 @@
 (* Full binding-list preservation for the captured upstream merge pass.
    Syntax admission is explicit and reusable at every sufficient reader depth. *)
-From Coq Require Import List String Arith Lia.
+From Stdlib Require Import List String Arith Lia.
 From Buri Require Import Native NativeComposition NativeRuntime NativeSimulation ObserverEffects CompilerPassCorrect.
 Import ListNotations.
 Module CompilerBindings.

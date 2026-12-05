@@ -3,7 +3,7 @@
    not that of a call) and 36 are ordinary primitive functions. Each has a
    constructor below; `all_prims_complete` and `all_specials_complete` check that
    the enumerations are exhaustive, so no primitive can be silently absent. *)
-From Coq Require Import List ZArith NArith String Ascii Bool.
+From Stdlib Require Import List ZArith NArith String Ascii Bool.
 From Buri Require Import Observation.
 Import ListNotations.
 Module KLSyntax.

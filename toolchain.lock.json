@@ -16,13 +16,20 @@
   "kernel_version": "43.1",
   "kernel_base_tag": "shen-43.1",
   "rocq": {
-    "implementation": "Coq (pre-rename Rocq)",
-    "version": "8.18.0",
-    "ocaml_version": "4.14.1",
-    "packages": "rocq-packages.lock",
-    "snapshot": "https://snapshot.ubuntu.com/ubuntu/20260828T000000Z",
-    "proof_replay": "coqchk",
-    "custom_axioms": false
+    "implementation": "Rocq",
+    "version": "9.3.0",
+    "ocaml_version": "5.2.1",
+    "opam_switch": "lps",
+    "packages": {
+      "rocq-core": "9.3.0",
+      "rocq-runtime": "9.3.0",
+      "rocq-stdlib": "9.2.0",
+      "coq-core": "9.3.0",
+      "dune": "3.24.2"
+    },
+    "proof_replay": "rocqchk",
+    "custom_axioms": false,
+    "note": "Installed Rocq 9.3.0 is the proof gate. Nix and Earthly do not supply it. The Coq 8.18.0 Ubuntu deb pin is retired. rocq-stdlib in the measured switch is 9.2.0."
   },
   "port_sources": {
     "src/compiler.shen": "42ac753b8f305c578998b74693fc85b28112a814",

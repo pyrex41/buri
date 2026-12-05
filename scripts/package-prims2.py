@@ -56,7 +56,7 @@ def render(patched_out):
              '   sources (the patched Shen-Scheme primitives.scm is upstream blob',
              '   92b8875a with ports/patches/shen-scheme-primitives.diff applied).',
              '   Exact definition bytes only; nothing here is decoded. *)',
-             'From Coq Require Import String.',
+             'From Stdlib Require Import String.',
              'Open Scope string_scope.']
     for name, key, opening in EXCERPTS:
         path, b, text = texts[key]

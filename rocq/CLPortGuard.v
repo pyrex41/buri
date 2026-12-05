@@ -1,6 +1,6 @@
 (* The supported CL reader AST, not a claim about arbitrary Common Lisp.
    Source provenance and native execution are tested by check-cl-port.sh. *)
-From Coq Require Import String List Bool Arith.
+From Stdlib Require Import String List Bool Arith.
 Import ListNotations.
 Open Scope string_scope.
 Module CLPortGuard.

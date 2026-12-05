@@ -174,7 +174,7 @@ def main():
            '   instruction words are copied from the image capture; type-code lists and',
            '   flags from the pinned SBCL 2.6.8 sources. Nothing here is proved; the',
            '   Rocq modules SbclA64, SbclTests and SbclHostOps decode and check them. *)',
-           'From Coq Require Import ZArith List.',
+           'From Stdlib Require Import ZArith List.',
            'From Buri Require Import SbclLayout.',
            'Import ListNotations.',
            'Open Scope Z_scope.',

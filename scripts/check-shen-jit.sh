@@ -1,6 +1,5 @@
 #!/bin/bash
-# Opt-in Shen/JIT lane gate (E2E-37), at the frozen pin; ports/shen-jit/build.sh makes the binary. NOT part of `make prove`, whose 8.18 run compiles the
-# same rocq/Jit*.v sources. This run needs the Rocq in toolchain.lock.json's shen_jit entry
+# Opt-in Shen/JIT lane gate (E2E-37), at the frozen pin; ports/shen-jit/build.sh makes the binary. NOT part of `make prove`, which compiles the same rocq/Jit*.v sources with Rocq 9.3. This run needs the Rocq in toolchain.lock.json's shen_jit entry
 # and qemu-riscv64, so it runs in the container from spikes/jit-in-model/setup.sh.
 #
 #   SHEN_JIT_SRC  checkout of the pinned Shen/JIT, with build/stage0 (default /lps/p6/sj)
@@ -66,10 +65,9 @@ eval "$(opam env --switch=lps --set-switch)" 2>/dev/null
 mkdir -p "$out"; cd "$out"
 FILES="Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitMeta JitProfile JitLowerRel JitLowerKont JitLowerStable JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitKRef JitKRefGround JitKRefBase JitKRefCompatClo JitKRefCompose JitLowerEquiv JitEqBudget JitEqBudgetStep JitEqBudgetWalk JitEqBudgetCore JitKRefPrim JitKRefCompatCtl JitKRefCompatCall JitLowerStage0 JitKRefFv JitKRefFund JitKTerm JitKTermGround JitKTermBase JitKTermCompatClo JitKTermPrim JitKTermCompatCtl JitKTermCompatCall JitKTermFv JitKTermFund JitKRefTerm JitKRefTermThm JitNorm JitNormStage0 JitFrontD JitFrontSugar JitFrontProlog JitImage JitEmitRuleEq JitEmitRuleStore JitEmitRulePrim JitEmitRuleDoFold JitEmitRuleClo JitEmitRuleApp JitEmitRuleTrap JitEmitRel JitEmitNestTest JitEmitKont JitEmitInv JitEmitSim JitKRefCallNoTableCex JitEmitCheck JitFrontCheck JitFrontChainTest JitFrontShare JitFrontInline JitFrontCopyFold Audit_Jit"
 for f in $FILES; do
-  sed 's/^From Coq Require/From Stdlib Require/' "$root/rocq/$f.v" > "$f.v"
-  d=$(diff "$root/rocq/$f.v" "$f.v" || true)   # diff exits 1 when the files differ
-  other=$(printf '%s\n' "$d" | grep -E '^[<>]' | grep -vE '^[<>] From (Coq|Stdlib) Require' || true)
-  [ -z "$other" ] || { echo "SPEC_DRIFT $f"; exit 5; }
+  cp "$root/rocq/$f.v" "$f.v"
+  : spec-copy
+  cmp -s "$root/rocq/$f.v" "$f.v" || { echo "SPEC_DRIFT $f"; exit 5; }
   rm -f "$f.vo"
   rocq compile -Q . Buri "$f.v" > "$f.log" 2>&1 || { tail -20 "$f.log"; echo "ROCQ_FAILED $f"; exit 6; }
   [ -s "$f.vo" ] || { echo "NO_OUTPUT $f"; exit 6; }
@@ -129,7 +127,6 @@ if [ -z "${SKIP_STAGE0:-}" ]; then
   for f in $(cd "$src/build/stage0" && ls *.forms | sed 's/\.forms$//'); do
     id=$(echo "$f" | tr - _)
     python3 "$root/tests/shen-jit/stage0_to_rocq.py" "$src/build/stage0" "$f" "$s0/S0_$id.v" || { echo "STAGE0_READ_FAILED $f"; exit 11; }
-    sed -i 's/^From Coq Require/From Stdlib Require/' "$s0/S0_$id.v"
     (cd "$s0" && rocq compile -Q "$out" Buri "S0_$id.v" > "S0_$id.log" 2>&1) || { tail -5 "$s0/S0_$id.log"; echo "STAGE0_ROCQ_FAILED $f"; exit 11; }
     c=$(tr '\n' ' ' < "$s0/S0_$id.log" | grep -oE "result_$id = *\([0-9]+, [0-9]+, [0-9]+" | sed 's/.*(//; s/,//g')
     [ -n "$c" ] || { echo "STAGE0_NO_RESULT $f"; exit 11; }
@@ -147,7 +144,6 @@ else echo "stage0: NOT RUN (SKIP_STAGE0 set)"; fi
 # compared with tests/shen-jit/image-facts.txt. Needs the stage 0 step's modules.
 if [ -z "${SKIP_STAGE0:-}" ] && [ -z "${SKIP_IMAGE:-}" ]; then
   python3 "$root/tests/shen-jit/stage0_to_rocq.py" --image "$bin" "$s0/Img.v" || { echo "IMAGE_READ_FAILED"; exit 13; }
-  sed -i 's/^From Coq Require/From Stdlib Require/' "$s0/Img.v"
   (cd "$s0" && rocq compile -Q "$out" Buri Img.v > Img.log 2>&1) || { tail -20 "$s0/Img.log"; echo "IMAGE_ROCQ_FAILED"; exit 13; }
   # image_code_ok and image_mutants_caught must each print "Closed under the global context": no
   # axiom, parameter or primitive. Anything else before image_facts fails.
@@ -160,7 +156,7 @@ else echo "image: NOT RUN (SKIP_STAGE0 or SKIP_IMAGE set)"; fi
 if [ -n "${SKIP_DIFF:-}" ]; then echo "differential: NOT RUN (SKIP_DIFF set)"; exit 0; fi
 d="$out/d"; mkdir -p "$d"; cd "$d"
 cat "$src/tests/kl/ops.kl" "$root/tests/shen-jit/ops-calls.kl" > ops-all.kl
-sed 's/^From Coq Require/From Stdlib Require/' "$root/tests/shen-jit/JitDiffLib.v" > JitDiffLib.v
+cp "$root/tests/shen-jit/JitDiffLib.v" JitDiffLib.v
 rm -f JitDiffLib.vo; rocq compile -Q "$out" Buri -Q . JitDiff JitDiffLib.v > lib.log 2>&1 || { tail lib.log; exit 9; }
 SJ_BIN=$bin STAGE0=$src/build/stage0 bash "$root/tests/shen-jit/run_case.sh" ev "$src/tests/kl/eval-cases.kl" kl > log_ev.txt 2>&1 &
 SJ_BIN=$bin STAGE0=$src/build/stage0 bash "$root/tests/shen-jit/run_case.sh" ops "$d/ops-all.kl" kl > log_ops.txt 2>&1 &

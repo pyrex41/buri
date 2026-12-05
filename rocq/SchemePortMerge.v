@@ -1,6 +1,6 @@
 (* Preservation for the actual captured Shen-Scheme merge-nested-lets pass.
    Unlike the earlier two-binding instance, the tail is arbitrary syntax. *)
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 From Buri Require Import Native NativeComposition NativeSimulation NativeRuntime
   ObserverEffects CompilerPassInput CompilerPassCorrect.
 Import ListNotations.

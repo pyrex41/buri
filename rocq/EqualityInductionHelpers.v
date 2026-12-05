@@ -6,7 +6,7 @@
    buri.replace/replace-arg, and the recursive kernel drivers
    (check-steps, check-step-result, after-rewrite, check-cases,
    check-case-bound, check-theorem, bundle-h, bundle-next, check-bundle). *)
-From Coq Require Import List String ZArith Bool Lia.
+From Stdlib Require Import List String ZArith Bool Lia.
 From Buri Require Import Native NativeHelpers EqualityInductionOracle EqualityInductionModel EqualityInductionSpecs
  EqualityInductionKernelInput.
 Import ListNotations Native.Native.

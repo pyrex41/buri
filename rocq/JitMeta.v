@@ -1,6 +1,6 @@
 (* Shen/JIT Phase 1: basic metatheory of the bytecode semantics. These are theorems
    about the model in JitBytecode.v only; they say nothing about the binary. *)
-From Coq Require Import List ZArith NArith PArith Bool Lia String.
+From Stdlib Require Import List ZArith NArith PArith Bool Lia String.
 From Buri Require Import JitFloat JitBytecode.
 Import ListNotations.
 Module JitMeta.

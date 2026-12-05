@@ -39,7 +39,7 @@
    Does NOT say: that these frames are enough for the families' simulations (each family's
    sim_X_statement in JitEmitInv is where that is proved), or anything about stability under
    writes, which JitLowerStable proves for the old frames and emit-sim must prove for these. *)
-From Coq Require Import List ZArith NArith PArith Bool String Lia.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode JitProfile JitLowerRel JitLowerKont JitLowerCheck JitEmitRel.
 Import ListNotations.
 Module JitEmitKont.

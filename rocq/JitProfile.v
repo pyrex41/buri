@@ -1,7 +1,7 @@
 (* Shen/JIT Phase 1: the Shen/JIT semantic profile, in the slots of KLValue.profile, its
    options in KLPort.port_rules, and the table of where each deviation is stated. Stating them
    does not show the port refines the semantics under them: that is Phase 2 onward. *)
-From Coq Require Import List ZArith NArith String Bool.
+From Stdlib Require Import List ZArith NArith String Bool.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitFloat JitBytecode.
 Import ListNotations.
 Module JitProfile.
