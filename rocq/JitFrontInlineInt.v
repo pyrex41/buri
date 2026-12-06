@@ -17,6 +17,9 @@
      readings of inl_eq's rows.
    - kref_sint : KRef for (let p (ENum z) (EVar p)) against (ENum z), the let form of SInt.
      kref_sint_of_inl reads that off an accepting inl_eq SInt row.
+   - srun_fold_add : a call of + on two small numerals, + being PAdd in the store, reaches
+     the sum in silent steps.
+   - kref_fold_add : that call refines to the numeral sum. Literal arguments only.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -200,6 +203,40 @@ Proof.
    rewrite (small_op_in_range sealed Z.add x y small_add_abs Hx Hy).
    cbn. reflexivity.
  - apply (JitKRefBase.JitKRefBase.srun_refl sealed).
+Qed.
+
+Theorem kref_fold_add : forall sealed D g x y,
+ K.D_wf sealed D -> In (F.plus_name, FPrim PAdd) D ->
+ F.small x = true -> F.small y = true ->
+ K.KRef sealed D g (ECall F.plus_name [ENum (NInt x); ENum (NInt y)]) (ENum (NInt (x + y))).
+Proof.
+ intros sealed D g x y Dw Hin Hx Hy k w rho0 rho Ww HE.
+ apply (proj2 (JitKRefBase.JitKRefBase.ERel_iff sealed D k w rho0
+   (ECall F.plus_name [ENum (NInt x); ENum (NInt y)]) rho (ENum (NInt (x + y))))).
+ intros j Lj w' We K0 Kt HK s0 st HS.
+ destruct j as [|j].
+ - apply (JitKRefBase.JitKRefBase.ObsT_0 sealed).
+ - apply (JitKRefBase.JitKRefBase.ObsT_running sealed j w'
+     (Cfg (Eval rho0 (ECall F.plus_name [ENum (NInt x); ENum (NInt y)])) K0 s0)
+     (Cfg (Eval rho (ENum (NInt (x + y)))) Kt st)).
+   + reflexivity.
+   + cbn. exact I.
+   + intros ex. cbn [kont mem].
+     eapply JitKRefBase.JitKRefBase.KRel_throw.
+     * eapply JitKRefBase.JitKRefBase.KRel_down; [|exact HK]. lia.
+     * eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+   + intros c1 Hn.
+     cbn in Hn. injection Hn as <-.
+     pose proof HS as HS0.
+     destruct HS0 as [_ [Has0 _]].
+     eexists. split.
+     * apply (srun_fold_add sealed rho0 K0 s0 x y (Has0 _ _ Hin) Hx Hy).
+     * eapply JitKRefBase.JitKRefBase.KRel_ret.
+       -- eapply JitKRefBase.JitKRefBase.KRel_down; [|exact HK]. lia.
+       -- apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j w'
+            (ENum (NInt (x + y))) (VNum (NInt (x + y))) eq_refl).
+       -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+   + intros q kk r Hio. cbn in Hio. discriminate Hio.
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
