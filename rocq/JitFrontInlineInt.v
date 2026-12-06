@@ -14,7 +14,9 @@
 
    PROVED HERE:
    - inl_sint_num, inl_fold_sval, inl_letdo_parts, inl_depth_cut_shape : boolean
-     readings of inl_eq's SInt, fold, letdo and depth-cut rows. None is a KRef fact.
+     readings of inl_eq's rows.
+   - kref_sint : KRef for (let p (ENum z) (EVar p)) against (ENum z), the let form of SInt.
+     kref_sint_of_inl reads that off an accepting inl_eq SInt row.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -35,7 +37,7 @@
 
    No Axiom command. Exactly one Admitted (subst_int_lets_gap), with its gap in one line. *)
 From Stdlib Require Import List ZArith NArith PArith Bool String.
-From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitFrontD JitFrontInline.
+From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitKRefBase JitKRefCompatCtl JitFrontD JitFrontInline JitFrontChainTest.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".
 Module JitFrontInlineInt.
@@ -110,6 +112,38 @@ Lemma inl_sint_num : forall fuel fold letdo D sg rn p z z',
 Proof.
  intros fuel fold letdo D sg rn p z z' Hf Hl H.
  simpl in H. rewrite Hf, Hl in H. apply Z.eqb_eq. exact H.
+Qed.
+
+(* SInt as KRef, in the shape already proved for a literal let: (let p z p) refines to the
+   numeral. inl_eq accepts the bare variable only because the site has already decided p is
+   that integer; a bare EVar p does not refine to one numeral in every environment related
+   on g. *)
+Theorem kref_sint : forall sealed D g p z, K.D_wf sealed D ->
+ K.KRef sealed D g (ELet p (ENum (NInt z)) (EVar p)) (ENum (NInt z)).
+Proof.
+ intros sealed D g p z Dw k w rho0 rho W HE.
+ pose proof (JitKRefCompatCtl.JitKRefCompatCtl.compat_lit sealed D g (ENum (NInt z)) (VNum (NInt z)) eq_refl
+   k w rho0 rho W HE) as He.
+ apply (JitKRefBase.JitKRefBase.ERel_anti_let sealed D k w p (ENum (NInt z)) (EVar p) (VNum (NInt z)) rho0 rho (ENum (NInt z))); [reflexivity|].
+ unfold K.ERel in *.
+ intros j L w' Ww K0 K HK s0 s HS. specialize (He j L w' Ww K0 K HK s0 s HS).
+ apply (JitFrontChainTest.JitFrontChainTest.obs_same_next sealed j w'
+   (Cfg (Eval ((p, VNum (NInt z)) :: rho0) (EVar p)) K0 s0)
+   (Cfg (Eval rho0 (ENum (NInt z))) K0 s0)
+   (Cfg (Eval rho (ENum (NInt z))) K s)); try reflexivity.
+ - cbn. rewrite text_eqb_refl. reflexivity.
+ - intros v' s' Eq. discriminate.
+ - exact He.
+Qed.
+
+Corollary kref_sint_of_inl : forall sealed D g fuel fold letdo sg rn p z z',
+ K.D_wf sealed D -> F.free_in rn p = true -> lookup p sg = Some (F.SInt z) ->
+ F.inl_eq (S fuel) fold letdo D sg rn (EVar p) (ENum (NInt z')) = true ->
+ K.KRef sealed D g (ELet p (ENum (NInt z)) (EVar p)) (ENum (NInt z')).
+Proof.
+ intros sealed D g fuel fold letdo sg rn p z z' Dw Hf Hl Hi.
+ rewrite (inl_sint_num fuel fold letdo D sg rn p z z' Hf Hl Hi).
+ exact (kref_sint sealed D g p z' Dw).
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
