@@ -14,8 +14,8 @@
 
    - compat_defun: both sides take the same branch (jit_rules' defun_allowed ignores the store),
      add the same entry to gfuns, and return the same symbol. StoreHas of the new store is
-     storehas_stable (JitKRefBase), which rests on sealed_step: D_wf puts every D name in sealed,
-     and defun refuses a sealed name.
+     storehas_stable (JitKRefBase), which rests on sealed_step for sealed D names and on
+     fixed_step for D_wf's two fixed FPrim entries (+ and -): defun refuses both kinds.
    - trap. The handler is applied to the exception through KTrap's throw_move and KApply. Applying
      a VRel-related function value to (VExn x) (AppExn) needs: for a lambda, VBody's own clause;
      for a partial application of a user function, the fundamental property one index lower

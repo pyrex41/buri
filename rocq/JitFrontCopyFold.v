@@ -23,10 +23,10 @@
      returning its first argument. JitFrontD's interface item 2 says a D built by D_of never holds
      + or - (they are not in stage 0's sealed list), so on real D stores fold-arith (and the 6
      folding `vector` inline sites) is accepted only once that item is settled (OB-JIT-LOWER-FRONT);
-     Example cf_fold_no_prim pins the rejection. A candidate fix, outside this file: + and - are
-     fixed names (JitProfile.is_fixed_name; defun of one raises, jit_defun_fixed_refused), so a
-     store reachable under jit_rules keeps their primitive binding; K.D_wf (every D name sealed)
-     would have to admit fixed-name FPrim entries, with a fixed_stable lemma like sealed_stable.
+     Example cf_fold_no_prim pins the rejection. Settled by decision item 9 (paint,
+     docs/paint/fixed-names.md): K.D_wf now admits the (+, FPrim PAdd) and (-, FPrim PSub)
+     entries, with JitKRefBase.fixed_stable (is_fixed_name's defun refusal) beside sealed_stable;
+     a D_of store still builds no such entries, so the real-data gate above is unchanged.
    - dynamic application: norm-apply turns (F A B) into ((F A) B). Erased, the source is
      EApp F [A; B] and the witness EApp (EApp F [A]) [B]. This is NOT a KRef refinement:
      uncurry_not_kref proves, with no premise, that for F bound to a partial application

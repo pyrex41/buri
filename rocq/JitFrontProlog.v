@@ -1400,7 +1400,7 @@ Theorem deref_eq_unsound : ~ JitKRef.JitKRef.KRef dx_sealed dx_D [] dx_src dx_tg
 Proof.
  intros H.
  assert (Dw : JitKRef.JitKRef.D_wf dx_sealed dx_D).
- { split; [apply Forall_forall; intros p I; apply in_map; exact I|vm_compute; repeat constructor; cbn; intuition discriminate]. }
+ { split; [apply Forall_forall; intros p I; left; apply in_map; exact I|vm_compute; repeat constructor; cbn; intuition discriminate]. }
  assert (Wf : wf_world []) by (split; constructor).
  specialize (H (S dx_tgt_steps) [] [] [] Wf (fun x I => match I with end)).
  assert (SH : JitKRef.JitKRef.StoreHas dx_D dx_st).

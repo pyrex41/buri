@@ -1214,11 +1214,40 @@ Proof.
  induction H as [c|c l c1 t c2 St H IH]; [reflexivity|]. rewrite IH. eapply sealed_step; eauto.
 Qed.
 
+(* The same for a fixed name: jit_rules' defun_allowed refuses every is_fixed_name, sealed or
+   not, so no step changes its function either. This is what the + and - entries D_wf now
+   admits (decision item 9) rest on: they need not be in sealed. *)
+Theorem fixed_step : forall c l c' f, step_r R P c l c' -> is_fixed_name f = true ->
+ lookup f (gfuns (mem c')) = lookup f (gfuns (mem c)).
+Proof.
+ intros c l c' f H Fx. destruct (step_gfd _ _ _ H) as [E|(g & d & Da & E)]; rewrite E; [reflexivity|].
+ cbn [lookup]. destruct (text_eqb f g) eqn:T; [|reflexivity]. exfalso. apply text_eqb_eq in T. subst g.
+ change (negb (is_fixed_name f || existsb (text_eqb f) sealed) = true) in Da.
+ apply negb_true_iff, orb_false_iff in Da as [Da _]. congruence.
+Qed.
+
+Theorem fixed_stable : forall c t c' f, srun c t c' -> is_fixed_name f = true ->
+ lookup f (gfuns (mem c')) = lookup f (gfuns (mem c)).
+Proof.
+ intros c t c' f H Fx. unfold JitKRef.JitKRef.srun in H.
+ induction H as [c|c l c1 t c2 St H IH]; [reflexivity|]. rewrite IH. eapply fixed_step; eauto.
+Qed.
+
+Lemma plus_fixed : is_fixed_name (of_string "+") = true.
+Proof. reflexivity. Qed.
+
+Lemma minus_fixed : is_fixed_name (of_string "-") = true.
+Proof. reflexivity. Qed.
+
 Theorem storehas_stable : storehas_stable_statement.
 Proof.
- intros c t c' [Fs _] H SH f d I. rewrite (sealed_stable c t c' f H).
- - apply SH; exact I.
- - rewrite Forall_forall in Fs. exact (Fs (f, d) I).
+ intros c t c' [Fs _] H SH f d I. rewrite Forall_forall in Fs.
+ destruct (Fs (f, d) I) as [Hs|[Ep|Ep]].
+ - rewrite (sealed_stable c t c' f H Hs). apply SH; exact I.
+ - apply pair_equal_spec in Ep as [-> ->].
+   rewrite (fixed_stable c t c' _ H plus_fixed). apply SH; exact I.
+ - apply pair_equal_spec in Ep as [-> ->].
+   rewrite (fixed_stable c t c' _ H minus_fixed). apply SH; exact I.
 Qed.
 End Equiv.
 

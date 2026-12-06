@@ -336,11 +336,16 @@ Fixpoint binders (e : expr) : list name := match e with
  | _ => [] end.
 Definition no_keyword_binders (e : expr) : bool := forallb (fun x => negb (keyword x)) (binders e).
 
-(* D names only sealed functions, each once, so no defun can replace them during a run. KRel and
+(* D names only sealed functions, each once, so no defun can replace them during a run, plus the
+   two fixed arithmetic primitives + and - as FPrim entries (decision item 9: D_prims_fold's store,
+   JitFrontD): defun refuses them too, as is_fixed_name already lists every prim_table name, so a
+   store meeting D keeps them for a whole run (JitKRefBase.fixed_stable). KRel and
    SRel make promises only about stores meeting D, so every statement whose proof runs store code
    (a call, eval-kl, a partial application, a stored closure, a defun) takes D_wf: without it a
    defun of a D name mid-run leaves the stores outside those promises. *)
-Definition D_wf : Prop := Forall (fun p => In (fst p) sealed) D /\ NoDup (map fst D).
+Definition D_wf : Prop :=
+ Forall (fun p => In (fst p) sealed \/ p = (of_string "+", FPrim PAdd) \/ p = (of_string "-", FPrim PSub)) D /\
+ NoDup (map fst D).
 
 (* Every user definition in D is code the emission relation accepts, given a code object for it:
    what lets a store meeting D also meet Com's FunRel. Decided by JitLowerCheck.check_fn. *)

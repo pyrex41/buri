@@ -166,10 +166,11 @@
       fresh_front: b0 plus the callees' SOURCE bodies (inlining brings their names in, as source).
       The D_bodies form of the premise is not that premise; whoever states the final theorem must
       take fresh_front (or b0 alone, if alpha makes callee names irrelevant).
-   2. prims in D. D_wf asks every D name to be in `sealed`; stage 0's sealed list is the 955
-      names it defines, which has no primitive. D_prims_fold therefore needs `sealed` to also list
-      + and - (jit_rules' defun refusal is unchanged by that, as is_fixed_name already refuses
-      them, but only pointwise), or SRel to carry a primitive-resolution invariant.
+   2. prims in D. Settled by decision item 9 (paint, docs/paint/fixed-names.md): JitKRef.D_wf now
+      admits (+, FPrim PAdd) and (-, FPrim PSub) beside sealed names, resting on is_fixed_name's
+      defun refusal (JitKRefBase.fixed_stable), not on adding + and - to `sealed`. D_of still
+      builds no such entries (stage 0 has no primitive row), so D_prims_fold still never holds
+      of a D_of store until a builder adds them.
    3. Depth cut runs the call on the target side and the inlined region on the source side, so its
       soundness uses aeq_sound_statement with the region's body as e0 and e_G as e (inl_eq checks
       the body scoped in G's parameters), and the call in the store, which D_has_inline_callee
@@ -694,7 +695,7 @@ Qed.
 Theorem D_of_wf : forall sealed rows f D, incl (map r_name rows) sealed -> D_of rows f = Some D -> K.D_wf sealed D.
 Proof.
  intros sealed rows f D Inc H. split; [|eapply D_of_nodup; eauto].
- apply Forall_forall. intros p Ip. apply Inc.
+ apply Forall_forall. intros p Ip. left. apply Inc.
  unfold D_of in H. destruct (find_row rows f) as [r|]; [|discriminate].
  eapply D_low_found; [exact H|]. apply in_map. exact Ip.
 Qed.
