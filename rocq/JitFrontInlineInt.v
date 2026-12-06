@@ -19,8 +19,8 @@
      kref_sint_of_inl reads that off an accepting inl_eq SInt row.
    - srun_fold_add : a call of + on two small numerals, + being PAdd in the store, reaches
      the sum in silent steps.
-   - kref_fold_add, kref_fold_sub : those calls refine to the numeral sum and difference.
-     Literal arguments only.
+   - kref_frozen : (freeze e) applied to nothing refines to e, when e is scoped, id_key is
+     outside that scope, and id_key is not free in e. The thaw allocates one source cell.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -41,7 +41,7 @@
 
    No Axiom command. Exactly one Admitted (subst_int_lets_gap), with its gap in one line. *)
 From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
-From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitKRefBase JitKRefCompatCtl JitFrontD JitFrontInline JitFrontChainTest.
+From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitKRefBase JitKRefCompatCtl JitKRefFund JitFrontD JitFrontInline JitFrontChainTest.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".
 Module JitFrontInlineInt.
@@ -295,6 +295,60 @@ Proof.
             (ENum (NInt (x - y))) (VNum (NInt (x - y))) eq_refl).
        -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
    + intros q kk r Hio. cbn in Hio. discriminate Hio.
+Qed.
+
+(* Thaw on the source only: (freeze e) applied to no arguments steps to e in the
+   identity-extended environment, allocating one cell the target does not have. *)
+Lemma ERel_anti_app_frz : forall sealed D k w b rho0 rho e,
+ (forall l, K.ERel sealed D k w ((id_key, VVec l) :: rho0) b rho e) ->
+ K.ERel sealed D k w rho0 (EApp (EFreeze b) []) rho e.
+Proof.
+ intros sealed D k w b rho0 rho e He.
+ apply (JitKRefBase.JitKRefBase.ERel_anti sealed D).
+ intros j w' K0 s0 s Lj W HS.
+ exists ((id_key, VVec (List.length (heap s0))) :: rho0), b, (with_cell s0).
+ split; [|split].
+ - eapply JitKRefBase.JitKRefBase.srun_tau; [reflexivity|].
+   eapply JitKRefBase.JitKRefBase.srun_tau; [reflexivity|].
+   eapply JitKRefBase.JitKRefBase.srun_tau; [reflexivity|].
+   apply (JitKRefBase.JitKRefBase.srun_refl sealed).
+ - apply (JitKRefBase.JitKRefBase.SRel_with_cell sealed D j w' s0 s HS).
+ - eapply JitKRefBase.JitKRefBase.ERel_mono; [exact Lj|exact W|apply He].
+Qed.
+
+Lemma text_eqb_sym : forall a b, text_eqb a b = text_eqb b a.
+Proof.
+ induction a as [|n a IH]; intros [|m b]; cbn; try reflexivity.
+ rewrite N.eqb_sym, IH. reflexivity.
+Qed.
+
+Lemma envrel_cons_unread : forall sealed D k w g x v rho0 rho,
+ bound g x = false ->
+ K.EnvRel_with (K.VRel sealed D k) w g rho0 rho ->
+ K.EnvRel_with (K.VRel sealed D k) w g ((x, v) :: rho0) rho.
+Proof.
+ intros sealed D k w g x v rho0 rho Hb HE y Iy.
+ destruct (HE y Iy) as (v0 & v1 & E0 & E1 & HV).
+ exists v0, v1. split; [|split; [exact E1|exact HV]].
+ cbn. destruct (text_eqb x y) eqn:Eq.
+ - apply text_eqb_eq in Eq. subst y. unfold bound in Hb.
+   assert (existsb (text_eqb x) g = true) as Et.
+   { apply (proj2 (existsb_exists (text_eqb x) g)). exists x. split; [exact Iy|apply text_eqb_refl]. }
+   rewrite Et in Hb. discriminate Hb.
+ - rewrite (text_eqb_sym x y) in Eq. rewrite Eq. exact E0.
+Qed.
+
+Theorem kref_frozen : forall sealed D g e,
+ K.D_wf sealed D -> K.scoped g e = true -> bound g id_key = false ->
+ bound (K.fv e) id_key = false ->
+ K.KRef sealed D g (EApp (EFreeze e) []) e.
+Proof.
+ intros sealed D g e Dw Hs Hg Hf k w rho0 rho Ww HE.
+ apply (ERel_anti_app_frz sealed D k w e rho0 rho e).
+ intros l.
+ eapply JitKRefBase.JitKRefBase.ERel_down; [apply le_n|].
+ apply (JitKRefFund.JitKRefFund.KRef_refl sealed D g e Dw Hs k w ((id_key, VVec l) :: rho0) rho Ww).
+ apply envrel_cons_unread; assumption.
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
