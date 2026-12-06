@@ -1,0 +1,164 @@
+(* Shen/JIT Phase 2, paint (inline-int-arg experiment): a proved checker for lower.shen's
+   substitution of INTEGER arguments into an inlined callee body -- the SInt case of
+   JitFrontD.inl_eq / JitFrontD.peel (inline-numbers), isolated from SFrozen (thaw-with),
+   from folding (fold = true) and from the depth cut, which this checker rejects by
+   construction: it has no case for them.
+
+   Where this sits. JitFrontD.inl_site decides a whole inline site (5360 alpha / 24 integer /
+   22 thaw / 18 cut / 6 fold-only on the D00 census, a count, not proof), and
+   JitFrontD.inline_site_sound_statement is NOT proved: JitFrontInline refutes it as written
+   (inline_site_unsound; a frozen argument reading KLPort.id_key). Integer arguments carry no
+   term, hence no free name and no id_key, so the integer-only fragment does not meet that
+   counterexample. This file proves the body-level half of it and names the other half as
+   one gap (subst_int_lets_gap below).
+
+   PROVED HERE:
+   - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
+     every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
+     substituted body: the checker's own work is subst_int (below), the alpha check is
+     JitFrontD.aeq, already proved. No transitivity of KRef is used.
+   - Examples pinning subst_int and the checker (tests, not evidence of anything general):
+     substitution, a wrong constant rejected, shadowing by a lambda binder, and no
+     substitution of id_key under a freeze (the JitFrontInline counterexample's name).
+
+   NOT PROVED HERE (the one gap):
+   - subst_int_lets_gap (Admitted): that the let-chain binding each substituted parameter
+     to its integer (lets_int, the shape a call site / peel's kept lets give the body)
+     refines to the substituted body. That is the general substitution-of-a-literal lemma
+     under closures, which JitFrontChainTest's header records no file proves. Until it is
+     proved, chk_inline_int_sound is a theorem about the substituted body, NOT about a
+     call (ECall f args0) and NOT about JitFrontD.inline_site_sound_statement: no validated
+     definition count changes, and the ~447 dependents in TODO.md remain a forecast,
+     not a measurement made here.
+
+   No Axiom command. Exactly one Admitted (subst_int_lets_gap), with its gap in one line. *)
+From Stdlib Require Import List ZArith NArith PArith Bool String.
+From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitFrontD JitFrontInline.
+Import ListNotations.
+Set Warnings "-notation-for-abbreviation".
+Module JitFrontInlineInt.
+Import Observation.Observation KLSyntax.KLSyntax KLValue.KLValue KLSemantics.KLSemantics KLPort.KLPort
+ JitLowerRel.JitLowerRel JitKRef.JitKRef.
+Module F := JitFrontD.JitFrontD.
+Module K := JitKRef.JitKRef.
+
+(* ======================= integer substitution (lower.shen's SInt case) ======================= *)
+(* An integer substitution: parameter names to the integer constants lower.shen put in their
+   place (JitFrontD.sarg's SInt, with the SFrozen case dropped). *)
+Definition isg := list (name * Z).
+Definition dom (sg : isg) : list name := map fst sg.
+
+Definition remove (x : name) (sg : isg) : isg :=
+ filter (fun q => negb (text_eqb (fst q) x)) sg.
+Definition remove_all (xs : list name) (sg : isg) : isg :=
+ fold_right (fun x acc => remove x acc) sg xs.
+
+(* subst_int sg e: e with each free occurrence of a substituted name replaced by its integer
+   constant. A binder of the same name shadows the substitution in its body (ELam, ELet's
+   body, EDefun's parameters), and KLPort.id_key is removed under ELam and EFreeze: inside a
+   closure that name is the closure's own identity cell (KLPort.tagged_env), never a
+   parameter, so substituting there would be the JitFrontInline counterexample's mistake. *)
+Fixpoint subst_int (sg : isg) (e : expr) : expr := match e with
+ | EVar x => match lookup x sg with Some z => ENum (NInt z) | None => EVar x end
+ | ELam x b => ELam x (subst_int (remove x (remove id_key sg)) b)
+ | ELet x a b => ELet x (subst_int sg a) (subst_int (remove x sg) b)
+ | EIf c a b => EIf (subst_int sg c) (subst_int sg a) (subst_int sg b)
+ | EAnd a b => EAnd (subst_int sg a) (subst_int sg b)
+ | EOr a b => EOr (subst_int sg a) (subst_int sg b)
+ | ECond cl => ECond (map (fun p => (subst_int sg (fst p), subst_int sg (snd p))) cl)
+ | ETrap a h => ETrap (subst_int sg a) (subst_int sg h)
+ | EFreeze b => EFreeze (subst_int (remove id_key sg) b)
+ | EType a => EType (subst_int sg a)
+ | EDefun f ps b => EDefun f ps (subst_int (remove_all ps (remove id_key sg)) b)
+ | EApp h args => EApp (subst_int sg h) (map (subst_int sg) args)
+ | ECall f args => ECall f (map (subst_int sg) args)
+ | _ => e end.
+
+(* The let-chain that binds the substituted parameters to their integers around e, outermost
+   first: the source shape subst_int is claimed (in the gap) to refine from. *)
+Definition lets_int (sg : isg) (e : expr) : expr :=
+ fold_right (fun q acc => ELet (fst q) (ENum (NInt (snd q))) acc) e sg.
+
+(* ======================= the checker ======================= *)
+(* chk_inline_int sg g e0 e: e is what lower.shen's integer substitution made of the callee
+   body e0, checked in target scope g. Decided by: the substitution's names are distinct and
+   disjoint from g (a substituted name still free in g would be read from the target's
+   environment, not from the call); the substituted body is scoped in g; and it is
+   alpha-equivalent (JitFrontD.aeq, proved sound in JitFrontInline) to e. Nothing else is
+   accepted: a frozen argument, a folded + or -, or a depth cut makes subst_int / aeq reject
+   the shape they would need, because this checker has no case that introduces them. *)
+Definition chk_inline_int (sg : isg) (g : list name) (e0 e : expr) : bool :=
+ nodupb (dom sg) && F.disjoint (dom sg) g && K.scoped g (subst_int sg e0)
+ && F.aeq [] (subst_int sg e0) e.
+
+Theorem chk_inline_int_sound : forall sealed D, K.D_wf sealed D ->
+ forall sg g e0 e, chk_inline_int sg g e0 e = true -> K.KRef sealed D g (subst_int sg e0) e.
+Proof.
+ intros sealed D Dw sg g e0 e H. unfold chk_inline_int in H.
+ apply andb_true_iff in H as [H Ha]. apply andb_true_iff in H as [H Hs].
+ apply andb_true_iff in H as [_ _].
+ exact (JitFrontInline.JitFrontInline.aeq_sound sealed D g (subst_int sg e0) e Dw Hs Ha).
+Qed.
+
+(* The site form, read off JitFrontD.peel as inl_site reads it: every parameter of f is
+   integer-substituted (none kept as a fresh let, none frozen), and the expansion's remaining
+   body N passes chk_inline_int against f's lowered body in D. This is a checker only: its
+   KRef reading is chk_inline_int_sound at the body, plus the gap below at the site. *)
+Definition sg_of_sargs (sgF : list (name * F.sarg)) : option isg :=
+ fold_right (fun q acc => match acc, snd q with
+   | Some l, F.SInt z => Some ((fst q, z) :: l) | _, _ => None end) (Some []) sgF.
+
+Definition chk_inline_int_site (D : list (name * fundef)) (f : name) (nargs : list expr) (e : expr) : bool :=
+ match lookup f D with
+ | Some (FUser ps eF) =>
+   match F.peel ps nargs e with
+   | Some (sgF, [], r) =>
+     match sg_of_sargs sgF, F.peel_params [] r with
+     | Some sg, Some N => chk_inline_int sg [] eF N
+     | _, _ => false end
+   | _ => false end
+ | _ => false end.
+
+(* ======================= the one gap ======================= *)
+(* GAP: lets_int sg e0 refines to subst_int sg e0 (literal substitution under closures; no file proves it). *)
+Lemma subst_int_lets_gap : forall sealed D, K.D_wf sealed D ->
+ forall sg g e0, nodupb (dom sg) = true -> F.disjoint (dom sg) g = true ->
+ K.scoped (dom sg ++ g) e0 = true -> K.KRef sealed D g (lets_int sg e0) (subst_int sg e0).
+Proof. Admitted.
+
+(* ======================= pins (tests, not evidence) ======================= *)
+Definition xv : name := kw "x".
+Definition yv : name := kw "y".
+Definition fv : name := kw "f".
+Definition sg42 : isg := [(xv, 42%Z)].
+
+Example subst_int_var : subst_int sg42 (EVar xv) = ENum (NInt 42).
+Proof. reflexivity. Qed.
+Example subst_int_other : subst_int sg42 (EVar yv) = EVar yv.
+Proof. reflexivity. Qed.
+Example subst_int_shadow : subst_int sg42 (ELam xv (EVar xv)) = ELam xv (EVar xv).
+Proof. reflexivity. Qed.
+(* Under a freeze, id_key is the closure's identity cell, not a parameter: no substitution. *)
+Example subst_int_freeze_id : subst_int [(id_key, 42%Z)] (EFreeze (EVar id_key)) = EFreeze (EVar id_key).
+Proof. reflexivity. Qed.
+Example subst_int_lets : lets_int sg42 (EVar xv) = ELet xv (ENum (NInt 42)) (EVar xv).
+Proof. reflexivity. Qed.
+
+Example chk_inline_int_accepts : chk_inline_int sg42 [] (EVar xv) (ENum (NInt 42)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example chk_inline_int_rejects_wrong : chk_inline_int sg42 [] (EVar xv) (ENum (NInt 43)) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* A frozen argument's shape: the source thaws the parameter, the target is the bare term.
+   subst_int leaves the application of the variable in place, so aeq rejects it. *)
+Example chk_inline_int_rejects_thaw : chk_inline_int sg42 [] (EApp (EVar xv) []) (EVar yv) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Definition D_site : list (name * fundef) := [(fv, FUser [xv] (EVar xv))].
+Example chk_inline_int_site_accepts :
+ chk_inline_int_site D_site fv [ENum (NInt 42)] (ENum (NInt 42)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example chk_inline_int_site_rejects_frozen :
+ chk_inline_int_site D_site fv [EFreeze (EVar yv)] (EVar yv) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+End JitFrontInlineInt.

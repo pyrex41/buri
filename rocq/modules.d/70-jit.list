@@ -61,4 +61,5 @@ JitFrontCheck
 JitFrontChainTest
 JitFrontShare
 JitFrontInline
+JitFrontInlineInt
 JitFrontCopyFold
