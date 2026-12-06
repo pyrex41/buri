@@ -95,9 +95,10 @@ Definition is_fixed_name (f : name) : bool :=
    of NPrim nodes are not KL primitives (port_prims_census below). jit_rules keeps port_prim at
    `fun _ => None`, so each of them still raises XUndefinedFun and every definition that reaches
    one stays a named residual. What follows is the candidate meaning of 18 of them, following
-   src/runtime/prims.c as JitBytecode.prim_step models it, in KL values. Wiring in the 14 that need no hash is the one
-   line `(fun _ => None)` -> `jit_port_prims_core` at the end of jit_rules; all 18 also need `hash` as a
-   parameter of jit_rules, as `sealed` is. Either waits on Reuben's decision. The other 17, and shen-jit.inlined? and shen-jit.arity?, have no candidate:
+   src/runtime/prims.c as JitBytecode.prim_step models it, in KL values. DRAFT (paint): item 1's
+   decision (2026-11-10, "Wire them, hash in KL") is now taken at the end of jit_rules, with
+   kl_hash below as the hash parameter (not a new parameter of jit_rules, so callers are
+   unchanged in shape). The other 17, and shen-jit.inlined? and shen-jit.arity?, have no candidate:
    jit_port_prims_residual says why.
 
    Choices a reviewer has to accept, each a difference from the binary or a parameter:
@@ -315,6 +316,65 @@ Definition jit_port_prims_proposed (hash : list (list value) -> value -> Z) : na
  pp_lookup (jit_port_prim_table hash).
 Definition jit_port_prims_core : name -> option (nat * pp_rule) := pp_lookup jit_port_prim_core_table.
 
+(* --- DRAFT (paint, 2026-12-05): hash in KL, a transcription of JitBytecode.hash_go ---
+   Decision: docs/decisions/p2-answers-verbatim.md item 1 (2026-11-10): "Wire them, hash in KL".
+   Structure copied from hash_go: fuel 300, budget 256 (decremented first, negative stops),
+   mix/u64/special_word reused from JitBytecode, pair seed 112, vector seed 118, pair walk
+   bounded at 300, vector cells skipped once the budget runs out. Constructor mapping:
+   VPair->VCons, VVec (positive, tree heap)->VVec (nat, list heap; missing cell gives 0, as
+   tget's None does), VFix->NInt, VReal->NFloat (JitFloat.to_Z_exact for the integral case),
+   VSym (positive, via text_of_sym)->VSym (the name text itself), VBytes: no KL value, absent.
+   GAP (largest): the leaf hash of a text. The runtime's is XXH3_64bits (JitBytecode's e_hash,
+   a parameter there); no XXH3 is defined in Rocq in this repo, and none is invented here as
+   the real one. kl_text_hash_draft is a plainly-wrong placeholder fold (mix over the bytes),
+   only so the wiring typechecks; every string/symbol leaf, and so every dictionary bucket,
+   differs from the binary until a real XXH3_64bits is written or taken as a parameter. *)
+Definition kl_text_hash_draft (t : Observation.Observation.text) : Z :=
+ fold_left (fun acc b => JitBytecode.JitBytecode.mix (Z.lxor acc (Z.of_N b))) t 1469598103934665603%Z.
+
+Fixpoint kl_hash_go (h : list (list value)) (fuel : nat) (v : value) (budget : Z) {struct fuel} : Z * Z :=
+ match fuel with O => (0%Z, budget) | S f =>
+ let budget := (budget - 1)%Z in
+ if Z.ltb budget 0 then (0%Z, budget) else
+ match v with
+ | VNum (NInt z) => (JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.u64 z), budget)
+ | VNum (NFloat b) =>
+   match JitFloat.JitFloat.to_Z_exact b with
+   | Some z => if Z.ltb (Z.abs z) 9200000000000000000 then
+                 (JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.u64 z), budget)
+               else (JitBytecode.JitBytecode.mix (Z.of_N b), budget)
+   | None => (JitBytecode.JitBytecode.mix (Z.of_N b), budget) end
+ | VSym s => (kl_text_hash_draft s, budget)
+ | VCons _ _ =>
+   let fix walk (fl : nat) (x : value) (acc budget : Z) : Z * Z := match fl with
+     | O => (acc, budget)
+     | S fl => match x with
+       | VCons a d =>
+         if Z.leb budget 0 then let '(r, b) := kl_hash_go h f x budget in
+           (JitBytecode.JitBytecode.mix (Z.lxor acc r), b)
+         else let '(r, b) := kl_hash_go h f a budget in walk fl d (JitBytecode.JitBytecode.mix (Z.lxor acc r)) b
+       | _ => let '(r, b) := kl_hash_go h f x budget in (JitBytecode.JitBytecode.mix (Z.lxor acc r), b) end end in
+   walk 300%nat v 112%Z budget
+ | VStr s => (kl_text_hash_draft s, budget)
+ | VVec l => match nth_error h l with
+   | Some cells =>
+     fold_left (fun st c => let '(acc, b) := st in
+       if Z.leb b 0 then st else let '(r, b') := kl_hash_go h f c b in
+         (JitBytecode.JitBytecode.mix (Z.lxor acc r), b'))
+       cells (118%Z, budget)
+   | None => (0%Z, budget) end
+ | VNil => (JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.special_word 0), budget)
+ | VBool false => (JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.special_word 1), budget)
+ | VBool true => (JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.special_word 2), budget)
+ (* No bytecode counterpart in KL's value: closures hash as hash_go's VClo; a partial
+    application is given the same word as a sketch only (arity_errors means a saturated
+    program should not hash one). Streams and exceptions copy VClo's neighbours 9 and 10. *)
+ | VLam _ _ _ | VFrozen _ _ | VPartial _ _ => (JitBytecode.JitBytecode.mix 80, budget)
+ | VExn _ => (JitBytecode.JitBytecode.mix 10, budget)
+ | VStream _ => (JitBytecode.JitBytecode.mix 9, budget)
+ end end.
+Definition kl_hash (h : list (list value)) (v : value) : Z := fst (kl_hash_go h 300%nat v 256%Z).
+
 (* No candidate, with the reason. *)
 Definition jit_port_prims_residual : list (string * string) :=
  [("shen-jit.write-bytes", "byte buffers: KL has no value for one (a vector fails absvector?, a string string?)");
@@ -352,7 +412,7 @@ Definition jit_rules (sealed : list name) : port_rules := PortRules
  (fun r => match r with
   | Observation.Observation.RHeap => Some (XUser (of_string "out of memory"))
   | Observation.Observation.RStack => Some (XUser (of_string "stack overflow")) end)
- (fun _ => None) (* port primitives: none until Reuben decides on jit_port_prims_proposed (OB-JIT-PORT-PRIMS) *).
+ (jit_port_prims_proposed kl_hash) (* DRAFT wired per item-1 decision "Wire them, hash in KL"; was (fun _ => None) *).
 
 Definition fix_max_val : Z := JitBytecode.JitBytecode.fix_max.
 
@@ -437,9 +497,39 @@ Theorem jit_port_prims_arity : forall hash,
    && negb (existsb (fun p => String.eqb nm (prim_name p)) all_prims) end) (jit_port_prim_table hash) = true.
 Proof. intros. reflexivity. Qed.
 
-(* The gate: jit_rules has no port primitive, so each of these still raises XUndefinedFun. *)
-Theorem jit_port_prims_off : forall sealed g, port_prim (jit_rules sealed) g = None.
+(* DRAFT: the old gate (jit_port_prims_off: port_prim (jit_rules sealed) g = None, proved by
+   reflexivity) is removed, not weakened: item 1's decision supersedes it, and the wired table
+   below is its replacement. Downstream uses of the gate (JitKRefBase.jit_port_prim_none,
+   JitKRefPrim.port_param_jit, Audit_Jit) are NOT updated in this paint and will fail. *)
+Theorem jit_port_prims_wired : forall sealed,
+ port_prim (jit_rules sealed) (of_string "shen-jit.symbol?") = Some (1%nat, pp_symbolp) /\
+ port_prim (jit_rules sealed) (of_string "shen-jit.hash") = Some (2%nat, pp_hash kl_hash) /\
+ port_prim (jit_rules sealed) (of_string "shen-jit.write-bytes") = None.
+Proof. intro sealed. repeat split; reflexivity. Qed.
+
+(* The transcription's leaves agree with hash_go's on the cases that need no text hash. *)
+Theorem kl_hash_int : forall z, kl_hash [] (VNum (NInt z)) =
+ JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.u64 z).
 Proof. reflexivity. Qed.
+
+Theorem kl_hash_nil : kl_hash [] VNil =
+ JitBytecode.JitBytecode.mix (JitBytecode.JitBytecode.special_word 0).
+Proof. reflexivity. Qed.
+
+Theorem kl_hash_go_spent : forall h f v, kl_hash_go h (S f) v 0%Z = (0%Z, (-1)%Z).
+Proof. reflexivity. Qed.
+
+(* GAP: hash must be consistent with = (deviation "hash" in the table below), and dict
+   bucket order must match the binary's. Not proved: the text leaf is the draft fold, not
+   XXH3, and the vector/pair walks have no budget-correspondence lemma yet. *)
+Theorem kl_hash_eq_compat : forall P h a b,
+ kl_eq_r id_eq_rules P h a b = Some true -> kl_hash h a = kl_hash h b.
+Proof. Admitted. (* gap: real XXH3 text leaf + walk/budget correspondence with kl_eq_r *)
+
+(* GAP, not stated here: the rule_param-shaped fact JitKRefPrim.port_compat_of will ask for
+   the wired rules needs kl_hash invariant on VRel-related values in SRel-related stores.
+   That statement needs JitKRef's VRel/SRel, which JitProfile cannot import (it is imported
+   by JitKRef), so no Admitted for it is left in this file; see docs/paint/port-prims.md. *)
 
 Theorem pp_symbolp_ok : forall h s,
  pcall h "shen-jit.symbol?" jit_profile [sym "a"] s = Some (ret (VBool true) s) /\
