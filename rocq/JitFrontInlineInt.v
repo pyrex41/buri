@@ -13,6 +13,8 @@
    one gap (subst_int_lets_gap below).
 
    PROVED HERE:
+   - inl_sint_num, inl_fold_sval : boolean readings of inl_eq's SInt row and its fold
+     row (sval, including the small-integer cut). Neither is a KRef fact.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -98,6 +100,31 @@ Proof.
  apply andb_true_iff in H as [H Ha]. apply andb_true_iff in H as [H Hs].
  apply andb_true_iff in H as [_ _].
  exact (JitFrontInline.JitFrontInline.aeq_sound sealed D g (subst_int sg e0) e Dw Hs Ha).
+Qed.
+
+(* inl_eq's SInt row, as a boolean fact: a free parameter mapped to SInt z is accepted
+   against ENum z' only when the integers are equal. No KRef. *)
+Lemma inl_sint_num : forall fuel fold letdo D sg rn p z z',
+ F.free_in rn p = true -> lookup p sg = Some (F.SInt z) ->
+ F.inl_eq (S fuel) fold letdo D sg rn (EVar p) (ENum (NInt z')) = true -> z = z'.
+Proof.
+ intros fuel fold letdo D sg rn p z z' Hf Hl H.
+ simpl in H. rewrite Hf, Hl in H. apply Z.eqb_eq. exact H.
+Qed.
+
+(* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
+   the constant c is exactly sval of that call returning c (including the small cut
+   inside sval). No KRef. *)
+Lemma inl_fold_sval : forall fuel letdo D sg rn f a b c,
+ (text_eqb f F.plus_name || text_eqb f F.minus_name) = true ->
+ F.inl_eq (S fuel) true letdo D sg rn (ECall f [a; b]) (ENum (NInt c)) = true ->
+ F.sval sg rn (ECall f [a; b]) = Some c.
+Proof.
+ intros fuel letdo D sg rn f a b c Hop H.
+ unfold F.inl_eq in H. rewrite Hop in H.
+ remember (F.sval sg rn (ECall f [a; b])) as sv eqn:Hsv in H.
+ destruct sv as [c'|]; [|discriminate H].
+ apply Z.eqb_eq in H. rewrite <- H in Hsv. symmetry. exact Hsv.
 Qed.
 
 (* The site form, read off JitFrontD.peel as inl_site reads it: every parameter of f is

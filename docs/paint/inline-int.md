@@ -1,10 +1,8 @@
 # Paint: inline-int-arg checker (`rocq/JitFrontInlineInt.v`)
 
-Status: **draft paint. It may not compile** — no Rocq was run for it (the only
-Rocq 9.3.0 in reach is the `buri-lps` opam tree, which this task does not use,
-and no Docker was run). Treat every proof below as *stated and scripted*, not
-measured, until `scripts/prove`-equivalent compilation in a proper lane says
-otherwise.
+Status: this file compiles (`INT_RC:0` against the retire-818 `.vo` tree).
+`inl_sint_num` and `inl_fold_sval` are `Qed`. `subst_int_lets_gap` is still
+`Admitted`. Nothing here is a validated-definition count.
 
 ## What it is
 
