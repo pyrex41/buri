@@ -3,6 +3,7 @@ JitBytecode
 JitMeta
 KLPort
 JitProfile
+JitProfileSrc
 JitLowerRel
 JitLowerKont
 JitLowerStable
