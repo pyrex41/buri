@@ -8,6 +8,7 @@ JitLowerKont
 JitLowerStable
 JitLowerPrim
 JitLowerStep
+JitFunRelLocality
 JitLowerThm
 JitLowerCheck
 JitKRef
