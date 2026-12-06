@@ -92,22 +92,32 @@ Proof.
  assert (Hsite : F.bind_site fold D nargs e = true).
  { unfold I.bind_site_g in Hg. apply andb_prop in Hg as [_ H]. exact H. }
  unfold F.bind_site in Hsite.
- (* bind_site matches the lookup and the argument list before e, so those
-    scrutinees have to be known before a non-ELet e is discriminable. *)
- destruct (lookup F.bind_name D) as [[q|ps eB]|] eqn:L; try discriminate Hsite.
- destruct ps as [|p1 [|p2 [|p3 [|p4 ps5]]]]; try discriminate Hsite.
- destruct ps5; try discriminate Hsite.
- destruct nargs as [|x [|y [|b [|fz nargs5]]]]; try discriminate Hsite.
- destruct nargs5; try discriminate Hsite.
- destruct fz as [| | | | | | | | | | | | |ex| | | |]; try discriminate Hsite.
- destruct e; try (cbn in Hsite; discriminate Hsite).
- destruct e0; try (cbn in Hsite; discriminate Hsite).
- destruct e0_1; try (cbn in Hsite; discriminate Hsite).
+ destruct (lookup F.bind_name D) as [fd|] eqn:HL; cbn in Hsite; [|discriminate Hsite].
+ destruct fd as [q|ps eB]; cbn in Hsite; [discriminate Hsite|].
+ destruct ps as [|p1 [|p2 [|p3 [|p4 ps5]]]]; cbn in Hsite; try discriminate Hsite.
+ destruct ps5; simpl in Hsite; try discriminate Hsite;
+   try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct nargs as [|x [|y [|b [|fz nargs5]]]]; cbn in Hsite; try discriminate Hsite.
+ destruct nargs5; simpl in Hsite; try discriminate Hsite;
+   try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct fz as [n|t|s|bo| |v|w u|a x'|c aa bb|aa bb|aa bb|cl|bd h|ex|ty|fn fps fb|hd args|f args];
+   cbn in Hsite; try discriminate Hsite.
+ destruct e as [n|t|s|bo| |v|w u|a1 x' e1|c aa bb|aa bb|aa bb|cl|bd h|fr|ty|fn fps fb|hd args|f args];
+   simpl in Hsite; try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct e1 as [n|t|s|bo| |v|w u|a2 y' e2|c aa bb|aa bb|aa bb|cl|bd h|fr|ty|fn fps fb|hd args|f args];
+   simpl in Hsite; try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct e2 as [n|t|s|bo| |v|w u|a3 b' N|c aa bb|aa bb|aa bb|cl|bd h|fr|ty|fn fps fb|hd args|f args];
+   simpl in Hsite; try (rewrite andb_false_r in Hsite; discriminate Hsite).
  repeat match goal with H : (_ && _) = true |- _ => apply andb_prop in H as [? H] end.
  rename H into Hinl.
+ assert (ND : nodupb [p1; p2; p3; p4] = true).
+ { unfold nodupb. cbn. repeat (apply andb_true_intro; split); try assumption; reflexivity. }
+ assert (Fs : F.fresh_seq [] [(a1, x'); (a2, y'); (a3, b')] = true).
+ { unfold F.fresh_seq. cbn. repeat (apply andb_true_intro; split); try assumption; reflexivity. }
+ pose proof (bind_site_g_frozen_not_id_key fold x y b ex
+   (ELet a1 x' (ELet a2 y' (ELet a3 b' N))) Hg) as Nid.
  exists x, y, b, ex, a1, x', a2, y', a3, b', N, p1, p2, p3, p4, eB.
  repeat split; try assumption; try reflexivity.
- exact (bind_site_g_frozen_not_id_key fold x y b ex (ELet a1 x' (ELet a2 y' (ELet a3 b' N))) Hg).
 Qed.
 
 (* GAP: soundness of inl_eq at bind_site's seeded thaw, given the frozen body does not read id_key. *)
