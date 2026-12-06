@@ -1,0 +1,47 @@
+diff --git a/src/runtime/jit.c b/src/runtime/jit.c
+index ec15cab..f636855 100644
+--- a/src/runtime/jit.c
++++ b/src/runtime/jit.c@@ -2368,6 +2371,16 @@ static void emit_vector_bytes(struct sljit_compiler *c, sljit_u32 arm, sljit_u8
+     sljit_emit_op_custom(c, insn, sizeof insn);
+     if (t != d)
+         sljit_emit_simd_mov(c, VECTOR_TYPE | SLJIT_SIMD_LOAD, d, t, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    /* The named build excludes hand-written vector code. ebreak if it is reached. */
++    SLJIT_UNUSED_ARG(arm);
++    SLJIT_UNUSED_ARG(op);
++    SLJIT_UNUSED_ARG(commutes);
++    SLJIT_UNUSED_ARG(d);
++    SLJIT_UNUSED_ARG(a);
++    SLJIT_UNUSED_ARG(b);
++    sljit_u32 ebreak = 0x00100073u;
++    sljit_emit_op_custom(c, &ebreak, sizeof ebreak);
+ #else
+ #error "no bytewise vector operations for this target"
+ #endif
+@@ -2399,6 +2412,13 @@ static void emit_vector_shr(struct sljit_compiler *c, sljit_s32 d, sljit_s32 a,
+     sljit_emit_op1(c, SLJIT_MOV, R0, IMM(0xFF >> k));
+     sljit_emit_simd_replicate(c, VECTOR_TYPE, tmp, SLJIT_R0, 0);
+     sljit_emit_simd_op2(c, VECTOR_TYPE | SLJIT_SIMD_OP2_AND, d, d, tmp, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    SLJIT_UNUSED_ARG(d);
++    SLJIT_UNUSED_ARG(a);
++    SLJIT_UNUSED_ARG(tmp);
++    SLJIT_UNUSED_ARG(k);
++    sljit_u32 ebreak = 0x00100073u;
++    sljit_emit_op_custom(c, &ebreak, sizeof ebreak);
+ #else
+ #error "no vector shift for this target"
+ #endif
+@@ -2425,6 +2445,12 @@ static void emit_vector_lookup(struct sljit_compiler *c, sljit_s32 d, sljit_s32
+     sljit_emit_simd_op2(c, VECTOR_TYPE | SLJIT_SIMD_OP2_SHUFFLE, SLJIT_FR2, SLJIT_FR2, SLJIT_FR1, 0);
+     if (d != SLJIT_FR2)
+         sljit_emit_simd_mov(c, VECTOR_TYPE | SLJIT_SIMD_LOAD, d, SLJIT_FR2, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    SLJIT_UNUSED_ARG(d);
++    SLJIT_UNUSED_ARG(t);
++    SLJIT_UNUSED_ARG(i);
++    sljit_u32 ebreak = 0x00100073u;
++    sljit_emit_op_custom(c, &ebreak, sizeof ebreak);
+ #else
+ #error "no vector lookup for this target"
+ #endif

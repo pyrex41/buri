@@ -8,7 +8,7 @@
 set -euo pipefail
 SPIKE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-/tmp/shen-jit-rv64}
-COMMIT=934cfa56a5723165c63bf679f15d2d5214955a5d
+COMMIT=6fa96e93fa680d0524507d034e8d602f0193592c
 ZIG=zig-linux-aarch64-0.13.0
 ZIG_SHA256=041ac42323837eb5624068acd8b00cd5777dac4cf91179e8dad7a7e90dd0c556
 
@@ -37,6 +37,7 @@ chmod +x $CC_RV
 rm -rf "$OUT"; git config --global --add safe.directory '*'
 git clone -q https://github.com/tizoc/shen-jit.git "$OUT"; cd "$OUT"; git checkout -q $COMMIT
 git apply "$SPIKE/shen-jit-rv64-arena.patch"
+git apply "$SPIKE/shen-jit-rv64-vector.patch"
 
 # Stage 0 with the pinned native host, checked against the repository's manifest.
 make deps >/dev/null
