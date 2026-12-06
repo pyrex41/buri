@@ -51,8 +51,7 @@ statement, both refutations, and every existing theorem are untouched.
 
 ### Proved vs Admitted (in the draft's own terms)
 
-Proved (modulo the gap below; uncompiled paint, so "proved" means a full
-proof script with no holes other than the named gap):
+Proved (`rocq compile` of this file, `BIND_RC:0`; the only hole is the named gap):
 
 - `bind_site_g_frozen_not_id_key`: an accepted guarded site's frozen body
   does not read `id_key` — the guard read off for the argument shape

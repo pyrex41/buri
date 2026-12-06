@@ -95,11 +95,11 @@ Proof.
  destruct (lookup F.bind_name D) as [fd|] eqn:HL; cbn in Hsite; [|discriminate Hsite].
  destruct fd as [q|ps eB]; cbn in Hsite; [discriminate Hsite|].
  destruct ps as [|p1 [|p2 [|p3 [|p4 ps5]]]]; cbn in Hsite; try discriminate Hsite.
- destruct ps5; simpl in Hsite; try discriminate Hsite;
-   try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct ps5 as [|pextra prest]; simpl in Hsite;
+   [ | repeat (first [rewrite andb_false_r in Hsite | rewrite andb_false_l in Hsite]); discriminate Hsite].
  destruct nargs as [|x [|y [|b [|fz nargs5]]]]; cbn in Hsite; try discriminate Hsite.
- destruct nargs5; simpl in Hsite; try discriminate Hsite;
-   try (rewrite andb_false_r in Hsite; discriminate Hsite).
+ destruct nargs5 as [|extra rest]; simpl in Hsite;
+   [ | destruct fz; simpl in Hsite; discriminate Hsite].
  destruct fz as [n|t|s|bo| |v|w u|a x'|c aa bb|aa bb|aa bb|cl|bd h|ex|ty|fn fps fb|hd args|f args];
    cbn in Hsite; try discriminate Hsite.
  destruct e as [n|t|s|bo| |v|w u|a1 x' e1|c aa bb|aa bb|aa bb|cl|bd h|fr|ty|fn fps fb|hd args|f args];
@@ -133,7 +133,7 @@ Lemma inl_eq_bind_gap : forall fold g args0 x y b ex a1 x' a2 y' a3 b' N p1 p2 p
    [(p3, a3); (p2, a2); (p1, a1)] eB N = true ->
  Forall2 (KRef sealed D g) args0 [x; y; b; EFreeze ex] ->
  KRef sealed D g (ECall F.bind_name args0) (ELet a1 x' (ELet a2 y' (ELet a3 b' N))).
-Admitted.
+Proof. Admitted.
 
 Theorem bind_site_sound_g : bind_site_sound_g_statement.
 Proof.
