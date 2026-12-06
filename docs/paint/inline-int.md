@@ -1,7 +1,7 @@
 # Paint: inline-int-arg checker (`rocq/JitFrontInlineInt.v`)
 
 Status: this file compiles (`INT_RC:0` against the retire-818 `.vo` tree).
-`inl_sint_num` and `inl_fold_sval` are `Qed`. `subst_int_lets_gap` is still
+`inl_sint_num`, `inl_fold_sval`, `inl_letdo_parts` and `inl_depth_cut_shape` are `Qed`. `subst_int_lets_gap` is still
 `Admitted`. Nothing here is a validated-definition count.
 
 ## What it is

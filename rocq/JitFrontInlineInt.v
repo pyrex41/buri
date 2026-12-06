@@ -13,8 +13,8 @@
    one gap (subst_int_lets_gap below).
 
    PROVED HERE:
-   - inl_sint_num, inl_fold_sval : boolean readings of inl_eq's SInt row and its fold
-     row (sval, including the small-integer cut). Neither is a KRef fact.
+   - inl_sint_num, inl_fold_sval, inl_letdo_parts, inl_depth_cut_shape : boolean
+     readings of inl_eq's SInt, fold, letdo and depth-cut rows. None is a KRef fact.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -125,6 +125,63 @@ Proof.
  remember (F.sval sg rn (ECall f [a; b])) as sv eqn:Hsv in H.
  destruct sv as [c'|]; [|discriminate H].
  apply Z.eqb_eq in H. rewrite <- H in Hsv. symmetry. exact Hsv.
+Qed.
+
+(* inl_eq's letdo row: a source let whose binder is not free in the body, accepted
+   against a binary do, splits into the two recursive checks. Boolean fact, not KRef. *)
+Lemma inl_letdo_parts : forall fuel fold D sg rn x a0 b0 a b,
+ negb (bound (K.fv b0) x) = true ->
+ F.inl_eq (S fuel) fold true D sg rn (ELet x a0 b0) (ECall JitNorm.JitNorm.do_name [a; b]) = true ->
+ F.inl_eq fuel fold true D sg rn a0 a = true /\
+ F.inl_eq fuel fold true D sg rn b0 b = true.
+Proof.
+ intros fuel fold D sg rn x a0 b0 a b Hf H.
+ unfold F.inl_eq in H. rewrite Hf in H. simpl in H.
+ apply andb_prop in H. exact H.
+Qed.
+
+(* Depth cut, outside the letdo row: a source let accepted against a call whose name is
+   not do is the cut conjunction. The recursive argument checks stay inside that bool. *)
+Lemma inl_depth_cut_shape : forall fuel fold D sg rn x a0 b0 g l,
+ text_eqb g JitNorm.JitNorm.do_name = false ->
+ F.inl_eq (S fuel) fold true D sg rn (ELet x a0 b0) (ECall g l) = true ->
+ exists ps eG fr rest pl body,
+   lookup g D = Some (FUser ps eG) /\
+   F.take_lets (List.length ps) (ELet x a0 b0) = Some (fr, rest) /\
+   F.take_lets (List.length ps) rest = Some (pl, body) /\
+   Nat.eqb (List.length l) (List.length ps) = true /\
+   JitNormStage0.JitNormStage0.names_eqb (map fst pl) ps = true /\
+   F.vars_are (map snd pl) (map fst fr) = true /\
+   F.fresh_seq [] fr = true /\
+   F.disjoint (map fst pl) (map fst fr) = true /\
+   K.scoped ps body = true /\
+   F.aeq [] body eG = true.
+Proof.
+ intros fuel fold D sg rn x a0 b0 g l Hdo H.
+ unfold F.inl_eq in H.
+ destruct l as [|p [|q l']]; simpl in H.
+ - destruct (lookup g D) as [[|ps eG]|] eqn:HL; try discriminate H.
+   destruct (F.take_lets (List.length ps) (ELet x a0 b0)) as [[fr rest]|] eqn:Ht1; try discriminate H.
+   destruct (F.take_lets (List.length ps) rest) as [[pl body]|] eqn:Ht2; try discriminate H.
+   repeat (apply andb_prop in H as [H ?]).
+   exists ps, eG, fr, rest, pl, body. repeat split; try assumption; reflexivity.
+ - destruct (lookup g D) as [[|ps eG]|] eqn:HL; try discriminate H.
+   destruct (F.take_lets (List.length ps) (ELet x a0 b0)) as [[fr rest]|] eqn:Ht1; try discriminate H.
+   destruct (F.take_lets (List.length ps) rest) as [[pl body]|] eqn:Ht2; try discriminate H.
+   repeat (apply andb_prop in H as [H ?]).
+   exists ps, eG, fr, rest, pl, body. repeat split; try assumption; reflexivity.
+ - destruct l' as [|r l''].
+   + rewrite Hdo in H. simpl in H.
+     destruct (lookup g D) as [[|ps eG]|] eqn:HL; try discriminate H.
+     destruct (F.take_lets (List.length ps) (ELet x a0 b0)) as [[fr rest]|] eqn:Ht1; try discriminate H.
+     destruct (F.take_lets (List.length ps) rest) as [[pl body]|] eqn:Ht2; try discriminate H.
+     repeat (apply andb_prop in H as [H ?]).
+     exists ps, eG, fr, rest, pl, body. repeat split; try assumption; reflexivity.
+   + destruct (lookup g D) as [[|ps eG]|] eqn:HL; try discriminate H.
+     destruct (F.take_lets (List.length ps) (ELet x a0 b0)) as [[fr rest]|] eqn:Ht1; try discriminate H.
+     destruct (F.take_lets (List.length ps) rest) as [[pl body]|] eqn:Ht2; try discriminate H.
+     repeat (apply andb_prop in H as [H ?]).
+     exists ps, eG, fr, rest, pl, body. repeat split; try assumption; reflexivity.
 Qed.
 
 (* The site form, read off JitFrontD.peel as inl_site reads it: every parameter of f is
