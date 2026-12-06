@@ -19,7 +19,8 @@
      kref_sint_of_inl reads that off an accepting inl_eq SInt row.
    - srun_fold_add : a call of + on two small numerals, + being PAdd in the store, reaches
      the sum in silent steps.
-   - kref_fold_add : that call refines to the numeral sum. Literal arguments only.
+   - kref_fold_add, kref_fold_sub : those calls refine to the numeral sum and difference.
+     Literal arguments only.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -235,6 +236,63 @@ Proof.
        -- eapply JitKRefBase.JitKRefBase.KRel_down; [|exact HK]. lia.
        -- apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j w'
             (ENum (NInt (x + y))) (VNum (NInt (x + y))) eq_refl).
+       -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+   + intros q kk r Hio. cbn in Hio. discriminate Hio.
+Qed.
+
+Lemma srun_fold_sub : forall sealed rho K s x y,
+ lookup F.minus_name (gfuns s) = Some (FPrim PSub) ->
+ F.small x = true -> F.small y = true ->
+ K.srun sealed
+   (Cfg (Eval rho (ECall F.minus_name [ENum (NInt x); ENum (NInt y)])) K s) []
+   (Cfg (Ret (VNum (NInt (x - y)))) K s).
+Proof.
+ intros sealed rho K s x y Hlu Hx Hy.
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau.
+ - unfold KLPort.KLPort.next_r. cbn.
+   unfold KLPort.KLPort.ret_move_r, KLPort.KLPort.call_named_r.
+   unfold F.minus_name, kw in Hlu. cbn in Hlu. rewrite Hlu.
+   cbn [arity_mismatch prim_arity Nat.ltb Nat.eqb firstn skipn length].
+   unfold KLPort.KLPort.prim_move_r, KLPort.KLPort.prim_rule_r, KLPort.KLPort.rule_arith_r.
+   rewrite (small_op_in_range sealed Z.sub x y small_sub_abs Hx Hy).
+   cbn. reflexivity.
+ - apply (JitKRefBase.JitKRefBase.srun_refl sealed).
+Qed.
+
+Theorem kref_fold_sub : forall sealed D g x y,
+ K.D_wf sealed D -> In (F.minus_name, FPrim PSub) D ->
+ F.small x = true -> F.small y = true ->
+ K.KRef sealed D g (ECall F.minus_name [ENum (NInt x); ENum (NInt y)]) (ENum (NInt (x - y))).
+Proof.
+ intros sealed D g x y Dw Hin Hx Hy k w rho0 rho Ww HE.
+ apply (proj2 (JitKRefBase.JitKRefBase.ERel_iff sealed D k w rho0
+   (ECall F.minus_name [ENum (NInt x); ENum (NInt y)]) rho (ENum (NInt (x - y))))).
+ intros j Lj w' We K0 Kt HK s0 st HS.
+ destruct j as [|j].
+ - apply (JitKRefBase.JitKRefBase.ObsT_0 sealed).
+ - apply (JitKRefBase.JitKRefBase.ObsT_running sealed j w'
+     (Cfg (Eval rho0 (ECall F.minus_name [ENum (NInt x); ENum (NInt y)])) K0 s0)
+     (Cfg (Eval rho (ENum (NInt (x - y)))) Kt st)).
+   + reflexivity.
+   + cbn. exact I.
+   + intros ex. cbn [kont mem].
+     eapply JitKRefBase.JitKRefBase.KRel_throw.
+     * eapply JitKRefBase.JitKRefBase.KRel_down; [|exact HK]. lia.
+     * eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+   + intros c1 Hn.
+     cbn in Hn. injection Hn as <-.
+     pose proof HS as HS0.
+     destruct HS0 as [_ [Has0 _]].
+     eexists. split.
+     * apply (srun_fold_sub sealed rho0 K0 s0 x y (Has0 _ _ Hin) Hx Hy).
+     * eapply JitKRefBase.JitKRefBase.KRel_ret.
+       -- eapply JitKRefBase.JitKRefBase.KRel_down; [|exact HK]. lia.
+       -- apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j w'
+            (ENum (NInt (x - y))) (VNum (NInt (x - y))) eq_refl).
        -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
    + intros q kk r Hio. cbn in Hio. discriminate Hio.
 Qed.
