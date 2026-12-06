@@ -36,7 +36,7 @@
      not a measurement made here.
 
    No Axiom command. Exactly one Admitted (subst_int_lets_gap), with its gap in one line. *)
-From Stdlib Require Import List ZArith NArith PArith Bool String.
+From Stdlib Require Import List ZArith NArith PArith Bool String Lia.
 From Buri Require Import Observation KLSyntax KLValue KLSemantics KLPort JitBytecode JitLowerRel JitLowerStep JitKRef JitKRefBase JitKRefCompatCtl JitFrontD JitFrontInline JitFrontChainTest.
 Import ListNotations.
 Set Warnings "-notation-for-abbreviation".
@@ -144,6 +144,62 @@ Proof.
  intros sealed D g fuel fold letdo sg rn p z z' Dw Hf Hl Hi.
  rewrite (inl_sint_num fuel fold letdo D sg rn p z z' Hf Hl Hi).
  exact (kref_sint sealed D g p z' Dw).
+Qed.
+
+(* Two small integers are inside the fixnum range, and so is their sum or difference.
+   sval's cut is |z| < 10^9; jit_rules rejects a result outside fix_min..fix_max. *)
+Lemma small_op_in_range : forall sealed (op : Z -> Z -> Z) x y,
+ (forall a b, (Z.abs a < 1000000000)%Z -> (Z.abs b < 1000000000)%Z ->
+    (Z.abs (op a b) < 2000000000)%Z) ->
+ F.small x = true -> F.small y = true ->
+ in_range (JitProfile.JitProfile.jit_rules sealed) (op x y) = true.
+Proof.
+ intros sealed op x y Hop Hx Hy.
+ unfold F.small in Hx, Hy. apply Z.ltb_lt in Hx. apply Z.ltb_lt in Hy.
+ unfold in_range. cbn.
+ apply andb_true_intro; split; apply Z.leb_le;
+   pose proof (Hop x y Hx Hy) as Ha;
+   pose proof (Z.abs_le (op x y)) as Hle;
+   unfold JitBytecode.JitBytecode.fix_min, JitBytecode.JitBytecode.fix_max in *; lia.
+Qed.
+
+Lemma small_add_abs : forall a b, (Z.abs a < 1000000000)%Z -> (Z.abs b < 1000000000)%Z ->
+ (Z.abs (a + b) < 2000000000)%Z.
+Proof.
+ intros a b Ha Hb. pose proof (Z.abs_triangle a b) as Ht. lia.
+Qed.
+
+Lemma small_sub_abs : forall a b, (Z.abs a < 1000000000)%Z -> (Z.abs b < 1000000000)%Z ->
+ (Z.abs (a - b) < 2000000000)%Z.
+Proof.
+ intros a b Ha Hb.
+ replace (a - b)%Z with (a + (- b))%Z by lia.
+ pose proof (Z.abs_triangle a (- b)) as Ht. rewrite Z.abs_opp in Ht. lia.
+Qed.
+
+(* A source call of + on two numerals, + being PAdd in this store, reaches the sum in
+   silent steps. The target numeral takes one step to the same value. *)
+Lemma srun_fold_add : forall sealed rho K s x y,
+ lookup F.plus_name (gfuns s) = Some (FPrim PAdd) ->
+ F.small x = true -> F.small y = true ->
+ K.srun sealed
+   (Cfg (Eval rho (ECall F.plus_name [ENum (NInt x); ENum (NInt y)])) K s) []
+   (Cfg (Ret (VNum (NInt (x + y)))) K s).
+Proof.
+ intros sealed rho K s x y Hlu Hx Hy.
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau; [cbn; reflexivity|].
+ eapply JitKRefBase.JitKRefBase.srun_tau.
+ - unfold KLPort.KLPort.next_r. cbn.
+   unfold KLPort.KLPort.ret_move_r, KLPort.KLPort.call_named_r.
+   unfold F.plus_name, kw in Hlu. cbn in Hlu. rewrite Hlu.
+   cbn [arity_mismatch prim_arity Nat.ltb Nat.eqb firstn skipn length].
+   unfold KLPort.KLPort.prim_move_r, KLPort.KLPort.prim_rule_r, KLPort.KLPort.rule_arith_r.
+   rewrite (small_op_in_range sealed Z.add x y small_add_abs Hx Hy).
+   cbn. reflexivity.
+ - apply (JitKRefBase.JitKRefBase.srun_refl sealed).
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
