@@ -19,8 +19,9 @@
      kref_sint_of_inl reads that off an accepting inl_eq SInt row.
    - srun_fold_add : a call of + on two small numerals, + being PAdd in the store, reaches
      the sum in silent steps.
-   - kref_frozen : (freeze e) applied to nothing refines to e, when e is scoped, id_key is
-     outside that scope, and id_key is not free in e. The thaw allocates one source cell.
+   - kref_do_second : a kernel do of two numerals refines to the second numeral.
+   - kref_let_discard : a let of a numeral whose body is a numeral refines to that body.
+     These two do not compose: KRef is not transitive, so let-versus-do is still open.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -349,6 +350,36 @@ Proof.
  eapply JitKRefBase.JitKRefBase.ERel_down; [apply le_n|].
  apply (JitKRefFund.JitKRefFund.KRef_refl sealed D g e Dw Hs k w ((id_key, VVec l) :: rho0) rho Ww).
  apply envrel_cons_unread; assumption.
+Qed.
+
+Theorem kref_do_second : forall sealed D g z c v1 v2,
+ K.D_wf sealed D -> v1 <> v2 ->
+ In (JitNorm.JitNorm.do_name, FUser [v1; v2] (EVar v2)) D ->
+ K.KRef sealed D g (ECall JitNorm.JitNorm.do_name [ENum (NInt z); ENum (NInt c)]) (ENum (NInt c)).
+Proof.
+ intros sealed D g z c v1 v2 Dw Hne Hin k w rho0 rho Ww HE.
+ eapply (JitKRefBase.JitKRefBase.ERel_anti_call sealed D k w _ [v1; v2] (EVar v2)
+   [ENum (NInt z); ENum (NInt c)] [VNum (NInt z); VNum (NInt c)] rho0 rho (ENum (NInt c)) Hin).
+ - repeat constructor; reflexivity.
+ - reflexivity.
+ - eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval.
+   + cbn. destruct (text_eqb v2 v1) eqn:Eq.
+     * apply text_eqb_eq in Eq. symmetry in Eq. contradiction.
+     * rewrite text_eqb_refl. reflexivity.
+   + reflexivity.
+   + apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D k w (ENum (NInt c)) (VNum (NInt c)) eq_refl).
+Qed.
+
+Theorem kref_let_discard : forall sealed D g x z c,
+ K.D_wf sealed D ->
+ K.KRef sealed D g (ELet x (ENum (NInt z)) (ENum (NInt c))) (ENum (NInt c)).
+Proof.
+ intros sealed D g x z c Dw k w rho0 rho Ww HE.
+ eapply (JitKRefBase.JitKRefBase.ERel_anti_let sealed D k w x (ENum (NInt z)) (ENum (NInt c))
+   (VNum (NInt z)) rho0 rho (ENum (NInt c))).
+ - reflexivity.
+ - eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval; try reflexivity.
+   apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D k w (ENum (NInt c)) (VNum (NInt c)) eq_refl).
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
