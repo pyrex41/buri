@@ -23,8 +23,10 @@
    - kref_let_discard : a let of a numeral whose body is a numeral refines to that body.
    - kref_let_do_lits : that same let refines to the kernel do of the two numerals.
      KRef is not transitive, so this is proved by stepping the first argument together
-     and then the do frame, not by composing the two theorems above. A body that is
-     not itself a numeral is still open.
+     and then the do frame, not by composing the two theorems above.
+   - kref_let_do : the same shape for any two parts already in KRef, when the binder is
+     not in the scope. kref_let_do_num is the numeral-argument case (do(2, q)): the first
+     part is a numeral by KRef_refl and the body is whatever KRef is already known.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -505,6 +507,60 @@ Proof.
  - intros j w' Lj We.
    eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval; try reflexivity.
    apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j w' (ENum (NInt z)) (VNum (NInt z)) eq_refl).
+Qed.
+
+(* letdo as a congruence. The binder is not in the scope, so the value it receives is unread by the
+   body; kernel do then returns whatever the body returns. A numeral first argument is the
+   do(2, q) case, by kref of that numeral (KRef_refl) and kref of q. *)
+Theorem kref_let_do : forall sealed D g x a0 b0 a b v1 v2,
+ K.D_wf sealed D -> v1 <> v2 ->
+ In (JitNorm.JitNorm.do_name, FUser [v1; v2] (EVar v2)) D ->
+ bound g x = false ->
+ K.KRef sealed D g a0 a -> K.KRef sealed D g b0 b ->
+ K.KRef sealed D g (ELet x a0 b0) (ECall JitNorm.JitNorm.do_name [a; b]).
+Proof.
+ intros sealed D g x a0 b0 a b v1 v2 Dw Hne Hin Hx Ha Hb k w rho0 rho Ww HE.
+ eapply (JitKRefBase.JitKRefBase.ERel_push sealed D k w rho0 (ELet x a0 b0) rho
+   (ECall JitNorm.JitNorm.do_name [a; b])
+   rho0 a0 rho a
+   (fun K0 => KLet x b0 rho0 :: K0)
+   (fun K => KCallArgs JitNorm.JitNorm.do_name [] [b] rho :: K)).
+ - intros. reflexivity.
+ - intros. reflexivity.
+ - intros j w' K0 Kt Lj We HK.
+   eapply JitKRefBase.JitKRefBase.ret_frame_tau; [exact HK|reflexivity|reflexivity| |].
+   + intros j' w'' v0 v s0 s c1 Lj' We' HV HS Hn.
+     cbn in Hn. injection Hn as <-.
+     eexists. split.
+     * eapply JitKRefBase.JitKRefBase.srun_tau; [reflexivity|apply (JitKRefBase.JitKRefBase.srun_refl sealed)].
+     * eapply (proj1 (JitKRefBase.JitKRefBase.ERel_iff sealed D j' w''
+         ((x, v0) :: rho0) b0 rho b)).
+       -- apply Hb; [exact (proj2 We')|].
+          apply envrel_cons_unread; [exact Hx|].
+          apply (JitKRefBase.JitKRefBase.EnvRel_mono sealed D k j' w w'' g rho0 rho ltac:(lia)
+            ltac:(eapply JitKRefBase.JitKRefBase.wext_trans; [exact We|exact We']) HE).
+       -- lia.
+       -- eapply JitKRefBase.JitKRefBase.wext_self; exact HS.
+       -- apply (KRel_do_tail sealed D j' w'' K0 Kt JitNorm.JitNorm.do_name v1 v2 v rho Hne Hin).
+          apply (JitKRefBase.JitKRefBase.KRel_mono sealed D j j' w' w'' K0 Kt ltac:(lia) We' HK).
+       -- apply (JitKRefBase.JitKRefBase.SRel_down sealed D (S j') j' w'' s0 s ltac:(lia) HS).
+   + intros v s. eexists. cbn. reflexivity.
+ - intros j w' Lj We.
+   apply Ha; [exact (proj2 We)|].
+   apply (JitKRefBase.JitKRefBase.EnvRel_mono sealed D k j w w' g rho0 rho ltac:(lia) We HE).
+Qed.
+
+Theorem kref_let_do_num : forall sealed D g x z b0 b v1 v2,
+ K.D_wf sealed D -> v1 <> v2 ->
+ In (JitNorm.JitNorm.do_name, FUser [v1; v2] (EVar v2)) D ->
+ bound g x = false -> K.KRef sealed D g b0 b ->
+ K.KRef sealed D g (ELet x (ENum (NInt z)) b0)
+   (ECall JitNorm.JitNorm.do_name [ENum (NInt z); b]).
+Proof.
+ intros sealed D g x z b0 b v1 v2 Dw Hne Hin Hx Hb.
+ apply (kref_let_do sealed D g x (ENum (NInt z)) b0 (ENum (NInt z)) b v1 v2 Dw Hne Hin Hx).
+ - apply (JitKRefFund.JitKRefFund.KRef_refl sealed D g (ENum (NInt z)) Dw). reflexivity.
+ - exact Hb.
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
