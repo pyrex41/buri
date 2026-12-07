@@ -21,7 +21,10 @@
      the sum in silent steps.
    - kref_do_second : a kernel do of two numerals refines to the second numeral.
    - kref_let_discard : a let of a numeral whose body is a numeral refines to that body.
-     These two do not compose: KRef is not transitive, so let-versus-do is still open.
+   - kref_let_do_lits : that same let refines to the kernel do of the two numerals.
+     KRef is not transitive, so this is proved by stepping the first argument together
+     and then the do frame, not by composing the two theorems above. A body that is
+     not itself a numeral is still open.
    - chk_inline_int_sound : a pair (subst_int sg e0, e) the checker accepts is in KRef, for
      every sealed and D meeting D_wf. This is JitFrontInline.aeq_sound applied to the
      substituted body: the checker's own work is subst_int (below), the alpha check is
@@ -380,6 +383,128 @@ Proof.
  - reflexivity.
  - eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval; try reflexivity.
    apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D k w (ENum (NInt c)) (VNum (NInt c)) eq_refl).
+Qed.
+
+(* A do-frame that already holds its first argument returns whatever value it is given:
+   kernel do's body is its second parameter. One target frame, no source frame. *)
+Lemma KRel_do_tail : forall sealed D k w K0 K f v1 v2 vz rho,
+ v1 <> v2 -> In (f, FUser [v1; v2] (EVar v2)) D ->
+ K.KRel sealed D k w K0 K ->
+ K.KRel sealed D k w K0 (KCallArgs f [vz] [] rho :: K).
+Proof.
+ intros sealed D k w K0 K f v1 v2 vz rho Hne Hin HK.
+ apply (proj2 (JitKRefBase.JitKRefBase.KRel_iff sealed D k w K0 (KCallArgs f [vz] [] rho :: K))).
+ intros j Lj w' We. split.
+ - intros v0 v s0 s HV HS.
+   destruct j as [|j]; [apply (JitKRefBase.JitKRefBase.ObsT_0 sealed)|].
+   apply (JitKRefBase.JitKRefBase.ObsT_running sealed j w'
+     (Cfg (Ret v0) K0 s0) (Cfg (Ret v) (KCallArgs f [vz] [] rho :: K) s)).
+   + reflexivity.
+   + destruct HS as (_ & _ & Has & _).
+     unfold JitKRefBase.nonterm. unfold KLPort.KLPort.next_r. cbn.
+     unfold KLPort.KLPort.ret_move_r. cbn.
+     rewrite (JitKRefBase.call_named_user sealed f [v1; v2] (EVar v2)
+       [vz; v] K s (Has _ _ Hin) eq_refl). exact I.
+   + intros x. cbn [kont mem].
+     destruct j as [|j']; [apply (JitKRefBase.JitKRefBase.ObsT_0 sealed)|].
+     apply (JitKRefBase.JitKRefBase.ObsT_step sealed j' w' (Cfg (Throw x) K0 s0)
+       (Cfg (Throw x) (KCallArgs f [vz] [] rho :: K) s)).
+     * unfold JitKRefBase.nonterm. rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl). exact I.
+     * intros l c1 St. destruct (JitKRefBase.step_r_cases sealed _ _ _ St) as [[E El]|[(q & kk & r & E & _)|(r & y & Rc & _)]].
+       -- rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl) in E. injection E as <-. subst l.
+          cbn [Observation.Observation.trace_of].
+          eapply JitKRefBase.JitKRefBase.KRel_throw.
+          ++ apply (JitKRefBase.JitKRefBase.KRel_mono sealed D k j' w w' K0 K ltac:(lia) We HK).
+          ++ eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+       -- rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl) in E. discriminate.
+       -- cbn in Rc. discriminate.
+   + intros c1 Hn.
+     pose proof HS as HS0.
+     destruct HS as (_ & _ & Has & _).
+     unfold KLPort.KLPort.next_r in Hn. cbn in Hn.
+     unfold KLPort.KLPort.ret_move_r in Hn. cbn in Hn.
+     rewrite (JitKRefBase.call_named_user sealed f [v1; v2] (EVar v2)
+       [vz; v] K s (Has _ _ Hin) eq_refl) in Hn. injection Hn as <-.
+     eexists. split; [apply (JitKRefBase.JitKRefBase.srun_refl sealed)|].
+     destruct j as [|j']; [apply (JitKRefBase.JitKRefBase.ObsT_0 sealed)|].
+     apply (JitKRefBase.JitKRefBase.ObsT_running sealed j' w'
+       (Cfg (Ret v0) K0 s0)
+       (Cfg (Eval (combine [v1; v2] [vz; v]) (EVar v2)) K s)).
+     * reflexivity.
+     * unfold JitKRefBase.nonterm. cbn.
+       destruct (text_eqb v2 v1) eqn:Eq; [apply text_eqb_eq in Eq; symmetry in Eq; contradiction|].
+       cbn. exact I.
+     * intros x. cbn [kont mem]. eapply JitKRefBase.JitKRefBase.KRel_throw.
+       -- apply (JitKRefBase.JitKRefBase.KRel_mono sealed D k j' w w' K0 K ltac:(lia) We HK).
+       -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS0]. lia.
+     * intros c2 H2. cbn in H2.
+       destruct (text_eqb v2 v1) eqn:Eq; [apply text_eqb_eq in Eq; symmetry in Eq; contradiction|].
+       cbn in H2. rewrite text_eqb_refl in H2. injection H2 as <-.
+       eexists. split; [apply (JitKRefBase.JitKRefBase.srun_refl sealed)|].
+       eapply JitKRefBase.JitKRefBase.KRel_ret.
+       -- apply (JitKRefBase.JitKRefBase.KRel_mono sealed D k j' w w' K0 K ltac:(lia) We HK).
+       -- apply (JitKRefBase.JitKRefBase.VRel_down sealed D (S (S j')) j' w' v0 v ltac:(lia) HV).
+       -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS0]. lia.
+     * intros q kk r Hio2. cbn in Hio2.
+       destruct (text_eqb v2 v1); rewrite ?text_eqb_refl in Hio2; discriminate.
+   + intros q kk r Hio.
+     destruct HS as (_ & _ & Has & _).
+     unfold KLPort.KLPort.next_r in Hio. cbn in Hio.
+     unfold KLPort.KLPort.ret_move_r in Hio. cbn in Hio.
+     rewrite (JitKRefBase.call_named_user sealed f [v1; v2] (EVar v2)
+       [vz; v] K s (Has _ _ Hin) eq_refl) in Hio. discriminate.
+ - intros x s0 s HS.
+   (* A throw already sitting on the do frame steps to the outer continuation, which the
+      source continuation matches. KRel_throw_frame needs a frame on the source side too,
+      and this source has none, so the step is taken by hand. *)
+   destruct j as [|j]; [apply (JitKRefBase.JitKRefBase.ObsT_0 sealed)|].
+   apply (JitKRefBase.JitKRefBase.ObsT_step sealed j w' (Cfg (Throw x) K0 s0)
+     (Cfg (Throw x) (KCallArgs f [vz] [] rho :: K) s)).
+   + unfold JitKRefBase.nonterm. rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl). exact I.
+   + intros l c1 St. destruct (JitKRefBase.step_r_cases sealed _ _ _ St) as [[E El]|[(q & kk & r & E & _)|(r & y & Rc & _)]].
+     * rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl) in E. injection E as <-.
+       subst l. cbn [Observation.Observation.trace_of].
+       eapply JitKRefBase.JitKRefBase.KRel_throw.
+       -- apply (JitKRefBase.JitKRefBase.KRel_mono sealed D k j w w' K0 K ltac:(lia) We HK).
+       -- eapply JitKRefBase.JitKRefBase.SRel_down; [|exact HS]. lia.
+     * rewrite (JitKRefBase.throw_frame_next sealed (KCallArgs f [vz] [] rho) x K s eq_refl) in E. discriminate.
+     * cbn in Rc. discriminate.
+Qed.
+
+Theorem kref_let_do_lits : forall sealed D g x z c v1 v2,
+ K.D_wf sealed D -> v1 <> v2 ->
+ In (JitNorm.JitNorm.do_name, FUser [v1; v2] (EVar v2)) D ->
+ K.KRef sealed D g (ELet x (ENum (NInt z)) (ENum (NInt c)))
+   (ECall JitNorm.JitNorm.do_name [ENum (NInt z); ENum (NInt c)]).
+Proof.
+ intros sealed D g x z c v1 v2 Dw Hne Hin k w rho0 rho Ww HE.
+ eapply (JitKRefBase.JitKRefBase.ERel_push sealed D k w rho0
+   (ELet x (ENum (NInt z)) (ENum (NInt c))) rho
+   (ECall JitNorm.JitNorm.do_name [ENum (NInt z); ENum (NInt c)])
+   rho0 (ENum (NInt z)) rho (ENum (NInt z))
+   (fun K0 => KLet x (ENum (NInt c)) rho0 :: K0)
+   (fun K => KCallArgs JitNorm.JitNorm.do_name [] [ENum (NInt c)] rho :: K)).
+ - intros. reflexivity.
+ - intros. reflexivity.
+ - intros j w' K0 Kt Lj We HK.
+   eapply JitKRefBase.JitKRefBase.ret_frame_tau; [exact HK|reflexivity|reflexivity| |].
+   + intros j' w'' v0 v s0 s c1 Lj' We' HV HS Hn.
+     cbn in Hn. injection Hn as <-.
+     eexists. split.
+     * eapply JitKRefBase.JitKRefBase.srun_tau; [reflexivity|apply (JitKRefBase.JitKRefBase.srun_refl sealed)].
+     * eapply (proj1 (JitKRefBase.JitKRefBase.ERel_iff sealed D j' w''
+         ((x, v0) :: rho0) (ENum (NInt c)) rho (ENum (NInt c)))).
+       -- eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval; try reflexivity.
+          apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j' w'' (ENum (NInt c)) (VNum (NInt c)) eq_refl).
+       -- lia.
+       -- eapply JitKRefBase.JitKRefBase.wext_self; exact HS.
+       -- apply (KRel_do_tail sealed D j' w'' K0 Kt JitNorm.JitNorm.do_name v1 v2 v rho Hne Hin).
+          apply (JitKRefBase.JitKRefBase.KRel_mono sealed D j j' w' w'' K0 Kt ltac:(lia) We' HK).
+       -- apply (JitKRefBase.JitKRefBase.SRel_down sealed D (S j') j' w'' s0 s ltac:(lia) HS).
+   + intros v s. eexists. cbn. reflexivity.
+ - intros j w' Lj We.
+   eapply JitKRefCompatCtl.JitKRefCompatCtl.ERel_sval; try reflexivity.
+   apply (JitKRefCompatCtl.JitKRefCompatCtl.VRel_lit sealed D j w' (ENum (NInt z)) (VNum (NInt z)) eq_refl).
 Qed.
 
 (* inl_eq's fold row, as a boolean fact: with fold on, a source + or - accepted against
