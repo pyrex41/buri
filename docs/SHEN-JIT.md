@@ -1,8 +1,8 @@
 # Shen/JIT lane (E2E-37 to E2E-41)
 
-Status: **Phase 1 done, re-pinned to 0.6. Nothing about Shen/JIT is verified.** This lane has a written
+Status: **Phase 1 was done at 0.6. The source pin is now v0.16. The named RV64 binary was not built, so nothing new about Shen/JIT is verified.** This lane has a written
 scope, a Rocq semantic profile, and an executable bytecode semantics that has been compared
-with the binary on samples. No theorem yet relates that semantics to KLambda or to machine
+with the 0.6 binary on samples. No theorem yet relates that semantics to KLambda or to machine
 code.
 
 The goal is the zlib-style claim in the [plan's gate](../spikes/GATE.md): the exact binary
@@ -14,14 +14,35 @@ Every claim is about this one build, and not about any upstream release.
 
 | Item | Pin |
 |---|---|
-| Source | `tizoc/shen-jit` `934cfa56a5723165c63bf679f15d2d5214955a5d`, release 0.6 (tag `v0.6`, annotated tag object `68aa54f8390adec792f3538f8902fa23e542fe53`), frozen for this phase. `src/lowerer/lower.shen` SHA-256 `0048eebc...253d6b` |
-| Patch | [`ports/shen-jit/shen-jit-rv64-arena.patch`](../ports/shen-jit/shen-jit-rv64-arena.patch), built by [`build.sh`](../ports/shen-jit/build.sh): a static RWX code arena, no `MADV_HUGEPAGE`, and `fsqrt.d` for the RV64 `real-sqrt` emitter, which upstream otherwise refuses to compile. It applies to 0.6 unchanged (one hunk offset by 113 lines in `jit.c`) |
+| Source | `tizoc/shen-jit` `9cde2bf541821cd09d3f0354a3f4a74f80798c62`, release 0.16 (tag `v0.16`, annotated tag object `c9c26b5920b838327780f5e3c23cd479b41cd453`). `git ls-remote` on 2026-12-12 returned that tag object and commit. `src/lowerer/lower.shen` SHA-256 `e1627eac6b3c90e42837a070595bb082d51b83ecdb1bb469dd7e05d65ea9a062`. Against v0.6 `934cfa56a5723165c63bf679f15d2d5214955a5d`, `git diff --numstat` is 103 insertions and 1121 deletions |
+| Patch | [`ports/shen-jit/shen-jit-rv64-arena.patch`](../ports/shen-jit/shen-jit-rv64-arena.patch), built by [`build.sh`](../ports/shen-jit/build.sh): a static RWX code arena, no `MADV_HUGEPAGE`, and `fsqrt.d` for the RV64 square-root emitter (the opcode is `float-sqrt` at 0.16; it was `real-sqrt` at 0.6). `git apply --check` succeeds on `9cde2bf` (heap.c hunk offset 3 lines, jit.c hunk offset 326 lines). The patch file is unchanged. It does not implement the vector emitters below |
 | Target | Static `ET_EXEC`, musl, RV64GC, one RWX `PT_LOAD` |
-| Binary | SHA-256 `e0acd5132a9d876e7618bf1f400706abd82330d18458d209ee064d81d3c10c8d`, including its image (runtime `13afde42...`, image `fd8485a5...`). Built by `JOBS=2 build.sh /lps/p6/sj` with Zig 0.13.0 (`zig cc`, riscv64-linux-musl), in `buri-lps` and in two fresh `ubuntu:24.04` linux/arm64 containers: all three gave the same bytes. The hash depends on the output directory, which `-g` records, and on the Zig cache's path: a first build in `buri-lps` with the shared `/tmp/zg` cache gave a different binary (`c2d6aa35...`), because Zig reused objects first compiled under another checkout (`/lps/s8/sj`) and their debug info named it. `build.sh` now uses an empty cache at `OUT.zig-cache` |
-| Kernel | 43.4 (unchanged at 0.6, `tools/ci-deps.sh`), archive SHA-256 `15e7972e...`; Búri's shared lanes are on 43.1 with PR117 (`OB-JIT-KERNEL-43-2`; their move is [parked](KERNEL-43.4-PARKED.md)) |
+| Binary | UNKNOWN. Not built. Runtime, image, and combined hashes are UNKNOWN. `JOBS=2 build.sh /lps/p6/sj` was not run through stage 1. A compile of patched `src/runtime/jit.c` with Zig 0.13.0 (`zig cc -target riscv64-linux-musl`), private cache, in a fresh `ubuntu:24.04` linux/arm64 container (image `sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391`) exited 1 and wrote no object. The 0.6 hash is not this pin. The hash still depends on the output directory, which `-g` records, and on the Zig cache path; `build.sh` keeps an empty cache at `OUT.zig-cache` |
+| Kernel | 43.7. `tools/ci-deps.sh` says `KERNEL=43.7` and archive SHA-256 `55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487`. The downloaded `ShenOSKernel-43.7.tar.gz` has that hash, and `ShenOSKernel-43.7/VERSION` is `43.7`. Búri's shared lanes stay on 43.1 with PR117 (`OB-JIT-KERNEL-43-2`; their move is [parked](KERNEL-43.4-PARKED.md)) |
 | SLJIT | `a0020dd49a21020434ff838fc308626c48cd8f05`, as vendored |
 | Process model | `theorem-labs/rocq-linux-process-semantics` `5e13f6b0f82936aa5d006438e07e265c5d9fcfc4` |
-| Prover | Rocq 9.3.0, OCaml 5.2.1. `make prove` compiles the same `rocq/Jit*.v` sources with that Rocq and replays them with `rocqchk` |
+| Prover | Rocq 9.3.0, OCaml 5.2.1. `make prove` compiles the same `rocq/Jit*.v` sources with that Rocq and replays them with `rocqchk`. Not run for this pin |
+
+### Measured at the v0.16 source pin
+
+These counts are from commands on `9cde2bf` and on `934cfa56`, not copied from the 0.6 census. The same regular expressions as `tests/shen-jit/check_tables.py` use on the C sources (`{"name", arity, NULL}` in `primitive_table`, and `X(OP_..., "name", n)` in `ops.h`):
+
+| | v0.6 `934cfa56` | v0.16 `9cde2bf` |
+|---|---:|---:|
+| Primitive-table entries | 121 | 140 |
+| Opcodes | 76 | 116 |
+
+Twenty primitive names are added (`shen-jit.fixnum?`, `shen-jit.newpv`, `shen-jit.gc`, `shen-jit.arity`, `shen-jit.set-arity`, `shen-jit.function`, `shen-jit.apply`, `shen-jit.isolate`, `shen-jit.float`, `shen-jit.sqrt`, `shen-jit.quotient`, `shen-jit.remainder`, `shen-jit.word-op`, `shen-jit.truncate`, `shen-jit.struct-ref`, `shen-jit.xxh64`, `shen-jit.save-closed`, `shen-jit.printer`, `shen-jit.reserve-pvars`, `shen-jit.gc-pvars`) and `shen-jit.thread` is removed. Twenty-one `real-*` opcode names are removed, including `real-sqrt`, and 61 names are added, including `float-sqrt` and the `vec-*` opcodes. SLJIT stays `a0020dd49a21020434ff838fc308626c48cd8f05`; `vendor/sljit/UPSTREAM.md` adds one x86-only note dated 2026-11-16.
+
+The RV64 build stops before a binary exists. After the arena patch, `emit_sqrt` emits `fsqrt.d`. These three functions still have only arm64 and x86-64 implementations, and their `#else` is `#error`:
+
+| Function | Opcode paths | Compiler error |
+|---|---|---|
+| `emit_vector_bytes` | `vec=`, `vec-and`, `vec-or`, `vec-xor`, `vec-max`, `vec-min`, `vec+`, `vec-`, `vec-andnot` | `no bytewise vector operations for this target` |
+| `emit_vector_shr` | `vec-shr` | `no vector shift for this target` |
+| `emit_vector_lookup` | `vec-lookup` | `no vector lookup for this target` |
+
+No `ebreak` or other stub was added. The sections below this one are the 0.6 record. They are not a description of the v0.16 binary.
 
 **Excluded from the claim:** threads, FFI and pointers, `lib/native.shen` and hand-written code, the
 real and word registers and loops added at 0.3 (`lib/mmap.shen` and `lib/handle.shen` depend on them), the wide

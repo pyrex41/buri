@@ -4,11 +4,13 @@
 #   docker run --rm --platform linux/arm64 -v "$PWD":/ports ubuntu:24.04 bash /ports/build.sh [OUT]
 # OUT defaults to /tmp/shen-jit-rv64. The binary needs qemu-riscv64 (or RISC-V) to run.
 # The hash depends on OUT, since -g records the build directory: the named binary (toolchain.lock.json)
-# is built with OUT=/lps/p6/sj (JOBS=2); at 0.6 the same command gave the same bytes in buri-lps and in two fresh containers.
+# is built with OUT=/lps/p6/sj (JOBS=2). At 0.6 that command reproduced in buri-lps and in two fresh containers.
+# At v0.16 it does not: after the arena patch, src/runtime/jit.c still has no RV64 implementation of
+# bytewise vector operations, vector shift, or vector lookup, so the runtime object is not produced.
 set -euo pipefail
 SPIKE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-/tmp/shen-jit-rv64}
-COMMIT=934cfa56a5723165c63bf679f15d2d5214955a5d
+COMMIT=9cde2bf541821cd09d3f0354a3f4a74f80798c62
 ZIG=zig-linux-aarch64-0.13.0
 ZIG_SHA256=041ac42323837eb5624068acd8b00cd5777dac4cf91179e8dad7a7e90dd0c556
 

@@ -15,7 +15,7 @@ compiles KLambda to bytecode, preserves meaning, by checking its output for all 
 
 | Shen/JIT, Phase 2 (`p2/int`, 12 Nov 2026) | |
 |---|---|
-| Pinned upstream | v0.6 (`934cfa5`), kernel 43.4; re-pin to v0.7 or later is next |
+| Pinned upstream | v0.16 (`9cde2bf`), kernel 43.7; named RV64 binary UNKNOWN (no RV64 vector emitters) |
 | Kernel definitions accepted by the source judge | 148 of 955 (not re-measured since the new checkers landed) |
 | KRef fundamental property (the central lemma) | proved |
 | Audited Shen/JIT statements | 915, no new axioms (counted; lane re-run pending) |

@@ -1519,25 +1519,25 @@
    "id": "shen-jit-source",
    "component": "Shen/JIT source",
    "status": "pinned",
-   "value": "tizoc/shen-jit@934cfa56a5723165c63bf679f15d2d5214955a5d (0.6, tag v0.6) plus ports/shen-jit/shen-jit-rv64-arena.patch",
+   "value": "tizoc/shen-jit@9cde2bf541821cd09d3f0354a3f4a74f80798c62 (0.16, tag v0.16, annotated object c9c26b5920b838327780f5e3c23cd479b41cd453) plus ports/shen-jit/shen-jit-rv64-arena.patch",
    "source": "ports/shen-jit/build.sh",
    "closure_package": "E2E-37",
-   "note": "The named build is a patched build, not an upstream release. Frozen for this phase; spikes stay at 715bf60."
+   "note": "The named build is a patched build, not an upstream release. Spikes stay at 715bf60. The RV64 runtime does not compile: bytewise vector operations, vector shift, and vector lookup have no RV64 implementation."
   },
   {
    "id": "shen-jit-binary",
    "component": "Shen/JIT named binary",
-   "status": "pinned",
-   "value": "static musl RV64GC, sha256 e0acd5132a9d876e7618bf1f400706abd82330d18458d209ee064d81d3c10c8d",
+   "status": "unpinned",
+   "value": null,
    "source": "ports/shen-jit/build.sh",
    "closure_package": "E2E-37",
-   "note": "Exclusions are not yet removed from this binary; see OB-JIT-EXCLUSIONS-ENFORCED."
+   "note": "UNKNOWN. v0.16 was not built. After the arena patch, jit.c has no RV64 implementation of bytewise vector operations, vector shift, or vector lookup. The v0.6 hash is not this pin. Exclusions remain OB-JIT-EXCLUSIONS-ENFORCED."
   },
   {
    "id": "shen-jit-kernel",
    "component": "Shen/JIT kernel",
    "status": "pinned",
-   "value": "43.4, archive sha256 15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756",
+   "value": "43.7, archive sha256 55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487",
    "source": "docs/SHEN-JIT.md",
    "closure_package": "E2E-37",
    "note": "Differs from the shared lanes' 43.1 with PR117, parked by decision; see OB-JIT-KERNEL-43-2."
@@ -1549,7 +1549,7 @@
    "value": "zherczeg/sljit@a0020dd49a21020434ff838fc308626c48cd8f05 as vendored in Shen/JIT",
    "source": "docs/SHEN-JIT.md",
    "closure_package": "E2E-37",
-   "note": "Vendored with one patch noted in its UPSTREAM.md."
+   "note": "Vendored at the same commit. UPSTREAM.md at v0.16 also notes an x86-only patch dated 2026-11-16."
   },
   {
    "id": "linux-process-model",
