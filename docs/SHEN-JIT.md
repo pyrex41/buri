@@ -1,8 +1,6 @@
 # Shen/JIT lane (E2E-37 to E2E-41)
 
-Status: **Phase 1 was done at 0.6. The source pin is now v0.16. The named RV64 binary was not built, so nothing new about Shen/JIT is verified.** This lane has a written
-scope, a Rocq semantic profile, and an executable bytecode semantics that has been compared
-with the 0.6 binary on samples. No theorem yet relates that semantics to KLambda or to machine
+Status: **Phase 1 was done at 0.6. The source pin is v0.16, and the named RV64 binary has been built through stage 1.** The Rocq profile and the sample comparison remain the 0.6 binary. Nothing in this build re-checks them. No theorem yet relates that semantics to KLambda or to machine
 code.
 
 The goal is the zlib-style claim in the [plan's gate](../spikes/GATE.md): the exact binary
@@ -15,9 +13,9 @@ Every claim is about this one build, and not about any upstream release.
 | Item | Pin |
 |---|---|
 | Source | `tizoc/shen-jit` `9cde2bf541821cd09d3f0354a3f4a74f80798c62`, release 0.16 (tag `v0.16`, annotated tag object `c9c26b5920b838327780f5e3c23cd479b41cd453`). `git ls-remote` on 2026-12-12 returned that tag object and commit. `src/lowerer/lower.shen` SHA-256 `e1627eac6b3c90e42837a070595bb082d51b83ecdb1bb469dd7e05d65ea9a062`. Against v0.6 `934cfa56a5723165c63bf679f15d2d5214955a5d`, `git diff --numstat` is 103 insertions and 1121 deletions |
-| Patch | [`ports/shen-jit/shen-jit-rv64-arena.patch`](../ports/shen-jit/shen-jit-rv64-arena.patch), built by [`build.sh`](../ports/shen-jit/build.sh): a static RWX code arena, no `MADV_HUGEPAGE`, and `fsqrt.d` for the RV64 square-root emitter (the opcode is `float-sqrt` at 0.16; it was `real-sqrt` at 0.6). `git apply --check` succeeds on `9cde2bf` (heap.c hunk offset 3 lines, jit.c hunk offset 326 lines). The patch file is unchanged. It does not implement the vector emitters below |
+| Patch | [`ports/shen-jit/shen-jit-rv64-arena.patch`](../ports/shen-jit/shen-jit-rv64-arena.patch), applied by [`build.sh`](../ports/shen-jit/build.sh) with `git apply` on `9cde2bf`: a static RWX code arena, no `MADV_HUGEPAGE`, `fsqrt.d` for `float-sqrt`, and RV64 bodies for `emit_vector_bytes`, `emit_vector_shr`, and `emit_vector_lookup`. The `#else` / `#error` lines stay, for any other target. The wrapper keeps `-mcpu=baseline_rv64` and adds `-DSLJIT_CONFIG_RISCV_VECTOR=100`, because that CPU name does not define `__riscv_vector` and SLJIT emits the V extension only when the macro is set |
 | Target | Static `ET_EXEC`, musl, RV64GC, one RWX `PT_LOAD` |
-| Binary | UNKNOWN. Not built. Runtime, image, and combined hashes are UNKNOWN. `JOBS=2 build.sh /lps/p6/sj` was not run through stage 1. A compile of patched `src/runtime/jit.c` with Zig 0.13.0 (`zig cc -target riscv64-linux-musl`), private cache, in a fresh `ubuntu:24.04` linux/arm64 container (image `sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391`) exited 1 and wrote no object. The 0.6 hash is not this pin. The hash still depends on the output directory, which `-g` records, and on the Zig cache path; `build.sh` keeps an empty cache at `OUT.zig-cache` |
+| Binary | Built 2026-12-12. `JOBS=2 bash /ports/build.sh /lps/p6/sj` in a fresh container of `ubuntu:24.04` linux/arm64, image `sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391`, private cache `/lps/p6/sj.zig-cache`, Zig 0.13.0. Wall clock of that run: 20:17:20Z to 20:18:43Z. Stage 1 was `qemu-riscv64 ./runtime --stage1 stage0 shen-jit.img` with no `-cpu`. It exited 0 and wrote an empty log. `build.sh` would print that log and rerun with `qemu-riscv64 -cpu max` on exit 132 or an illegal-instruction line. This run did not take that path. A second run of the same command produced the same four hashes. The 0.6 hash is not this pin. `-g` still records `OUT`. Runtime 5857240 bytes, image 1488680, combined 7345920. ELF64 `ET_EXEC`, machine RISC-V, flags `0x5` (RVC, double-float ABI), one `PT_LOAD` with flags `RWE`. `sha256sum` from the first run: `8cfd4d1fc577c9ec3de432ab29425a964ff24e2cf164c5e9bcee33690c862dd2  runtime`, `e4a5afdbb3ae3473055d821cb18a422edcc2abce566edc516d9f0e31e09c43b9  shen-jit.img`, `dd7355681db5e3e3508c6ffcb3df7e8e39785dd9fe8583cc45363904168ffe98  shen-jit`, compile log `f4665fdd6ed45097e33548790d32bc600aa8eb4e0a5351b17fdc8ca12d51c751` (`/lps/p6/sj.compile.log`, 4733 bytes, `jit.c` compiled, one musl crt warning) |
 | Kernel | 43.7. `tools/ci-deps.sh` says `KERNEL=43.7` and archive SHA-256 `55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487`. The downloaded `ShenOSKernel-43.7.tar.gz` has that hash, and `ShenOSKernel-43.7/VERSION` is `43.7`. Búri's shared lanes stay on 43.1 with PR117 (`OB-JIT-KERNEL-43-2`; their move is [parked](KERNEL-43.4-PARKED.md)) |
 | SLJIT | `a0020dd49a21020434ff838fc308626c48cd8f05`, as vendored |
 | Process model | `theorem-labs/rocq-linux-process-semantics` `5e13f6b0f82936aa5d006438e07e265c5d9fcfc4` |
@@ -34,15 +32,15 @@ These counts are from commands on `9cde2bf` and on `934cfa56`, not copied from t
 
 Twenty primitive names are added (`shen-jit.fixnum?`, `shen-jit.newpv`, `shen-jit.gc`, `shen-jit.arity`, `shen-jit.set-arity`, `shen-jit.function`, `shen-jit.apply`, `shen-jit.isolate`, `shen-jit.float`, `shen-jit.sqrt`, `shen-jit.quotient`, `shen-jit.remainder`, `shen-jit.word-op`, `shen-jit.truncate`, `shen-jit.struct-ref`, `shen-jit.xxh64`, `shen-jit.save-closed`, `shen-jit.printer`, `shen-jit.reserve-pvars`, `shen-jit.gc-pvars`) and `shen-jit.thread` is removed. Twenty-one `real-*` opcode names are removed, including `real-sqrt`, and 61 names are added, including `float-sqrt` and the `vec-*` opcodes. SLJIT stays `a0020dd49a21020434ff838fc308626c48cd8f05`; `vendor/sljit/UPSTREAM.md` adds one x86-only note dated 2026-11-16.
 
-The RV64 build stops before a binary exists. After the arena patch, `emit_sqrt` emits `fsqrt.d`. These three functions still have only arm64 and x86-64 implementations, and their `#else` is `#error`:
+`emit_sqrt` emits `fsqrt.d`. The three vector emitters now have RV64 bodies beside the arm64 and x86-64 ones. Each sets `vsetivli x0, 16, e8, m1, tu, mu` and emits RVV through `sljit_emit_op_custom`, using `sljit_get_register_index(SLJIT_SIMD_REG_128, ...)` so the registers are the same file as `sljit_emit_simd_mov`. `v30` and `v31` are the temporaries. `v0` is the mask register, so a mask is expanded with `vmerge.vim` into another register and then copied with `vand.vv`.
 
-| Function | Opcode paths | Compiler error |
+| Function | Opcode paths | RV64 bytes |
 |---|---|---|
-| `emit_vector_bytes` | `vec=`, `vec-and`, `vec-or`, `vec-xor`, `vec-max`, `vec-min`, `vec+`, `vec-`, `vec-andnot` | `no bytewise vector operations for this target` |
-| `emit_vector_shr` | `vec-shr` | `no vector shift for this target` |
-| `emit_vector_lookup` | `vec-lookup` | `no vector lookup for this target` |
+| `emit_vector_bytes` | `vec=`, `vec-max`, `vec-min`, `vec+`, `vec-`, `vec-andnot` (`vec-and`, `vec-or`, and `vec-xor` stay on `sljit_emit_simd_op2`) | `vmseq.vv` then a 255-or-0 byte mask; `vmaxu.vv`; `vminu.vv`; `vadd.vv`; `vsub.vv`; `vxor.vi` by -1 and `vand.vv` so the result is `a & ~b` |
+| `emit_vector_shr` | `vec-shr` for k in 1..7 | `vsrl.vi`, logical, zero fill |
+| `emit_vector_lookup` | `vec-lookup` | `vrgather.vv`, then `vmsleu.vi` against 15 and `vand.vv`, so an index of 16 or more yields 0 at any VLEN |
 
-No `ebreak` or other stub was added. The sections below this one are the 0.6 record. They are not a description of the v0.16 binary.
+No `ebreak` was added. Stage 1 completing does not show that a `vec-*` opcode ran; the kernel image is initialisation. The runtime does contain one `csrr` of `vlenb` (`0xc22`), from SLJIT's `init_compiler`, and this stage 1 exited 0 on the default `qemu-riscv64` CPU. On this image that package is QEMU 8.2.2. A separate probe, not the named build, ran the same `csrr` and printed `vlenb 16` for the default CPU and for `-cpu max`, and exited 132 on `-cpu veyron-v1`. The sections below this one are the 0.6 record. They are not a description of the v0.16 binary.
 
 **Excluded from the claim:** threads, FFI and pointers, `lib/native.shen` and hand-written code, the
 real and word registers and loops added at 0.3 (`lib/mmap.shen` and `lib/handle.shen` depend on them), the wide

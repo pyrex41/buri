@@ -162,7 +162,7 @@ index 0c23990..8b664b5 100644
 diff --git a/src/runtime/jit.c b/src/runtime/jit.c
 --- a/src/runtime/jit.c
 +++ b/src/runtime/jit.c
-@@ -1959,6 +1959,9 @@ static void emit_sqrt(struct sljit_compiler *c, sljit_s32 d, sljit_s32 s)
+@@ -2285,11 +2285,41 @@
      sljit_u8 sqrtsd[] = {0xF2, (sljit_u8)(0x40 | (rd >> 3) << 2 | rs >> 3), 0x0F, 0x51,
                           (sljit_u8)(0xC0 | (rd & 7) << 3 | (rs & 7))};
      sljit_emit_op_custom(c, sqrtsd, sizeof sqrtsd);
@@ -172,3 +172,121 @@ diff --git a/src/runtime/jit.c b/src/runtime/jit.c
  #else
  #error "no square root for this target"
  #endif
++}
++
++#if (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++/* RVV encodings with vm=1 (unmasked), except vmerge. SLJIT's vector registers are separate from the
++   float registers here: the index SLJIT_FR(n) is the index SLJIT_VR(n), and the V emitter uses that
++   index. v30 and v31 are SLJIT's temporary vector registers, not ones the guest vectors occupy.
++   v0 is SLJIT_FR0, which vector_in uses as a scratch, and it is also the mask register. */
++static sljit_u32 rv_hw(sljit_s32 reg)
++{
++    return (sljit_u32)sljit_get_register_index(SLJIT_SIMD_REG_128, reg);
++}
++
++static void rv_op(struct sljit_compiler *c, sljit_u32 insn) { sljit_emit_op_custom(c, &insn, sizeof insn); }
++
++static void rv_bytes(struct sljit_compiler *c)
++{
++    /* vsetivli x0, 16, e8, m1, tu, mu. */
++    rv_op(c, 0xC0087057u);
++}
++
++static void rv_vmv(struct sljit_compiler *c, sljit_u32 vd, sljit_u32 vs)
++{
++    rv_op(c, 0x5E000057u | vs << 15 | vd << 7); /* vmv.v.v */
+ }
+ 
++static sljit_u32 rv_t0(void) { return rv_hw(SLJIT_NUMBER_OF_VECTOR_REGISTERS + 1); }
++static sljit_u32 rv_t1(void) { return rv_hw(SLJIT_NUMBER_OF_VECTOR_REGISTERS + 2); }
++#endif
++
+ /* The bytewise operations SLJIT has none for: vector d := a op b, by an arm64 instruction on three
+    registers, given without them, or by an SSE2 one, 66 0F op /r, which writes its first operand.
+    Where op commutes, that may be either. Otherwise, with d the same as b, it works in FR2, which
+@@ -2320,6 +2350,39 @@
+     sljit_emit_op_custom(c, insn, sizeof insn);
+     if (t != d)
+         sljit_emit_simd_mov(c, VECTOR_TYPE | SLJIT_SIMD_LOAD, d, t, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    /* Unsigned byte max and min, wrapping add and sub, a and not b, and byte equality as 255 or 0.
++       The SSE opcode selects which. and-not is a & ~b, the arm64 operand order. */
++    SLJIT_UNUSED_ARG(arm);
++    SLJIT_UNUSED_ARG(commutes);
++    sljit_u32 vd = rv_hw(d), va = rv_hw(a), vb = rv_hw(b);
++    sljit_u32 t0 = rv_t0(), t1 = rv_t1();
++    rv_bytes(c);
++    if (op == 0xDF) {
++        sljit_u32 tmp = vb == t0 ? t1 : t0;
++        rv_op(c, 0x2E003057u | vb << 20 | 0x1fu << 15 | tmp << 7); /* vxor.vi tmp, b, -1 */
++        rv_op(c, 0x26000057u | va << 20 | tmp << 15 | vd << 7);    /* vand.vv d, a, tmp */
++    } else if (op == 0x74) {
++        if (va == 0) {
++            rv_vmv(c, t0, va);
++            va = t0;
++        }
++        if (vb == 0) {
++            rv_vmv(c, t1, vb);
++            vb = t1;
++        }
++        rv_op(c, 0x62000057u | va << 20 | vb << 15); /* vmseq.vv v0, a, b */
++        sljit_u32 ones = va == t1 ? t0 : t1;
++        rv_op(c, 0x5E003057u | ones << 7);                              /* vmv.v.i ones, 0 */
++        rv_op(c, 0x5C003057u | ones << 20 | 0x1fu << 15 | ones << 7); /* vmerge.vim ones, ones, -1 */
++        rv_op(c, 0x26000057u | ones << 20 | ones << 15 | vd << 7);    /* vand.vv: 255 or 0 */
++    } else {
++        sljit_u32 base = op == 0xFC ? 0x02000057u  /* vadd.vv */
++                       : op == 0xF8 ? 0x0A000057u  /* vsub.vv */
++                       : op == 0xDE ? 0x1A000057u  /* vmaxu.vv */
++                                    : 0x12000057u; /* vminu.vv */
++        rv_op(c, base | va << 20 | vb << 15 | vd << 7);
++    }
+ #else
+ #error "no bytewise vector operations for this target"
+ #endif
+@@ -2351,6 +2414,11 @@
+     sljit_emit_op1(c, SLJIT_MOV, R0, IMM(0xFF >> k));
+     sljit_emit_simd_replicate(c, VECTOR_TYPE, tmp, SLJIT_R0, 0);
+     sljit_emit_simd_op2(c, VECTOR_TYPE | SLJIT_SIMD_OP2_AND, d, d, tmp, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    /* vsrl.vi with e8: each byte shifts logically by k, and the high bits fill with zeros. */
++    SLJIT_UNUSED_ARG(tmp);
++    rv_bytes(c);
++    rv_op(c, 0xA2003057u | rv_hw(a) << 20 | (sljit_u32)k << 15 | rv_hw(d) << 7);
+ #else
+ #error "no vector shift for this target"
+ #endif
+@@ -2377,6 +2445,23 @@
+     sljit_emit_simd_op2(c, VECTOR_TYPE | SLJIT_SIMD_OP2_SHUFFLE, SLJIT_FR2, SLJIT_FR2, SLJIT_FR1, 0);
+     if (d != SLJIT_FR2)
+         sljit_emit_simd_mov(c, VECTOR_TYPE | SLJIT_SIMD_LOAD, d, SLJIT_FR2, 0);
++#elif (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
++    /* vrgather.vv yields 0 only for an index >= VLMAX. A wider register has VLMAX above 16, so an
++       index of 16 or more is cleared afterwards: vmsleu.vi against 15, expanded to 255 or 0. */
++    sljit_u32 tab = rv_hw(t), idx = rv_hw(i), dst = rv_hw(d);
++    sljit_u32 t0 = rv_t0(), t1 = rv_t1();
++    rv_bytes(c);
++    if (tab == 0) {
++        rv_vmv(c, t0, tab);
++        tab = t0;
++    }
++    sljit_u32 g = tab == t0 ? t1 : t0;
++    rv_op(c, 0x32000057u | tab << 20 | idx << 15 | g << 7); /* vrgather.vv */
++    rv_op(c, 0x72003057u | idx << 20 | 15u << 15);          /* vmsleu.vi v0, idx, 15 */
++    sljit_u32 m = g == t0 ? t1 : t0;
++    rv_op(c, 0x5E003057u | m << 7);                         /* vmv.v.i m, 0 */
++    rv_op(c, 0x5C003057u | m << 20 | 0x1fu << 15 | m << 7); /* vmerge.vim m, m, -1 */
++    rv_op(c, 0x26000057u | g << 20 | m << 15 | dst << 7);   /* vand.vv */
+ #else
+ #error "no vector lookup for this target"
+ #endif
+@@ -2613,7 +2698,8 @@
+         case OP_VEC_ADD: emit_vector_bytes(c, 0x4E208400u, 0xFC, true, d, a, b); break;
+         case OP_VEC_SUB: emit_vector_bytes(c, 0x6E208400u, 0xF8, false, d, a, b); break;
+         default:
+-#if (defined SLJIT_CONFIG_ARM_64 && SLJIT_CONFIG_ARM_64)
++#if (defined SLJIT_CONFIG_ARM_64 && SLJIT_CONFIG_ARM_64) \
++    || (defined SLJIT_CONFIG_RISCV_64 && SLJIT_CONFIG_RISCV_64)
+             emit_vector_bytes(c, 0x4E601C00u, 0xDF, false, d, a, b);
+ #else
+             emit_vector_bytes(c, 0x4E601C00u, 0xDF, false, d, b, a);
