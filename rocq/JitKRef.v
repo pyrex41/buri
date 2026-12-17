@@ -22,8 +22,8 @@
      JitLowerEquiv.JitLowerEquiv.<name> still denotes the moved constant; no constants of its own.
    - JitKRefBase.v (exists): the relation's structure: VRel_down, VRel_wext, ERel_down, KRel
      monotonicity in index and world, SRel down in the index (SRel up in wext is false:
-     SRel_wext_refuted; SRel_wext_cells is the true form), KRef_scope, sealed_stable and
-     storehas_stable. fv against scoped is not yet proved there.
+     SRel_wext_refuted; SRel_wext_cells is the true form), KRef_scope, sealed_stable,
+     fixed_stable and storehas_stable. fv against scoped is not yet proved there.
    - JitKRefCompatCtl.v (exists): the control compatibility lemmas compat_lit, var, let, if,
      and, or, cond, type and defun outright; trap as compat_trap_fb at index k from fund_below k
      alone (compat_trap_lt with JitKRefPrim.prim_compat), and compat_trap_statement from
@@ -336,11 +336,22 @@ Fixpoint binders (e : expr) : list name := match e with
  | _ => [] end.
 Definition no_keyword_binders (e : expr) : bool := forallb (fun x => negb (keyword x)) (binders e).
 
-(* D names only sealed functions, each once, so no defun can replace them during a run. KRel and
-   SRel make promises only about stores meeting D, so every statement whose proof runs store code
-   (a call, eval-kl, a partial application, a stored closure, a defun) takes D_wf: without it a
-   defun of a D name mid-run leaves the stores outside those promises. *)
-Definition D_wf : Prop := Forall (fun p => In (fst p) sealed) D /\ NoDup (map fst D).
+(* D names functions defun cannot replace, each once. KRel and SRel make promises only about
+   stores meeting D, so every statement whose proof runs store code (a call, eval-kl, a partial
+   application, a stored closure, a defun) takes D_wf: without it a defun of a D name mid-run
+   leaves the stores outside those promises. A user entry must be sealed. A primitive entry is
+   sealed, or a fixed name bound to the primitive prim_of_name gives it (decision item 9). The
+   second case admits (+, FPrim PAdd) and (-, FPrim PSub) with those names unsealed: defun
+   already refuses a fixed name, and fixed_stable keeps the binding. This is wider than "every
+   name is sealed". Statements that take D_wf, including call_preservation_src_statement, keep
+   their text; what they claim now covers this larger set of D. *)
+Definition D_entry (p : name * fundef) : Prop :=
+ match snd p with
+ | FUser _ _ => In (fst p) sealed
+ | FPrim prim => In (fst p) sealed \/
+     (is_fixed_name (fst p) = true /\ prim_of_name (fst p) = Some prim)
+ end.
+Definition D_wf : Prop := Forall D_entry D /\ NoDup (map fst D).
 
 (* Every user definition in D is code the emission relation accepts, given a code object for it:
    what lets a store meeting D also meet Com's FunRel. Decided by JitLowerCheck.check_fn. *)
@@ -402,6 +413,11 @@ Definition jit_eq_per_statement : Prop :=
    gfuns changes only by defun, including through eval-kl, so this is a lemma, not a premise. *)
 Definition sealed_stable_statement : Prop := forall c t c' f,
  srun c t c' -> In f sealed -> lookup f (gfuns (mem c')) = lookup f (gfuns (mem c)).
+
+(* A fixed name's function is likewise never replaced: defun_allowed refuses is_fixed_name,
+   and gfuns changes only by defun. Same shape as sealed_stable, for the fixed-name half of D_entry. *)
+Definition fixed_stable_statement : Prop := forall c t c' f,
+ srun c t c' -> is_fixed_name f = true -> lookup f (gfuns (mem c')) = lookup f (gfuns (mem c)).
 
 Definition storehas_stable_statement : Prop := forall c t c',
  D_wf -> srun c t c' -> StoreHas (mem c) -> StoreHas (mem c').

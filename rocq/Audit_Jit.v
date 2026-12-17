@@ -170,7 +170,10 @@ Print Assumptions JitKRefBase.JitKRefBase.prim_gfuns.
 Print Assumptions JitKRefBase.JitKRefBase.jit_port_prim_none.
 Print Assumptions JitKRefBase.JitKRefBase.sealed_step.
 Print Assumptions JitKRefBase.JitKRefBase.sealed_stable.
+Print Assumptions JitKRefBase.JitKRefBase.fixed_step.
+Print Assumptions JitKRefBase.JitKRefBase.fixed_stable.
 Print Assumptions JitKRefBase.JitKRefBase.storehas_stable.
+Print Assumptions JitKRefBase.JitKRefBase.D_wf_add_sub.
 Print Assumptions JitKRefBase.JitKRefBase.SRel_wext_refuted.
 Print Assumptions JitKRefBase.JitKRefBase.ObsT_wext_refuted.
 Print Assumptions JitKRefBase.JitKRefBase.SRel_lok_refuted.

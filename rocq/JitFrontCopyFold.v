@@ -25,8 +25,9 @@
      folding `vector` inline sites) is accepted only once that item is settled (OB-JIT-LOWER-FRONT);
      Example cf_fold_no_prim pins the rejection. A candidate fix, outside this file: + and - are
      fixed names (JitProfile.is_fixed_name; defun of one raises, jit_defun_fixed_refused), so a
-     store reachable under jit_rules keeps their primitive binding; K.D_wf (every D name sealed)
-     would have to admit fixed-name FPrim entries, with a fixed_stable lemma like sealed_stable.
+     store reachable under jit_rules keeps their primitive binding. Decision item 9: K.D_wf
+     admits that fixed-name FPrim entry (JitKRefBase.fixed_stable, JitKRefBase.D_wf_add_sub).
+     The statement texts that take D_wf are unchanged; their meaning covers this wider D.
    - dynamic application: norm-apply turns (F A B) into ((F A) B). Erased, the source is
      EApp F [A; B] and the witness EApp (EApp F [A]) [B]. This is NOT a KRef refinement:
      uncurry_not_kref proves, with no premise, that for F bound to a partial application

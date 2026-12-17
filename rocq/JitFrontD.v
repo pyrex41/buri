@@ -166,10 +166,10 @@
       fresh_front: b0 plus the callees' SOURCE bodies (inlining brings their names in, as source).
       The D_bodies form of the premise is not that premise; whoever states the final theorem must
       take fresh_front (or b0 alone, if alpha makes callee names irrelevant).
-   2. prims in D. D_wf asks every D name to be in `sealed`; stage 0's sealed list is the 955
-      names it defines, which has no primitive. D_prims_fold therefore needs `sealed` to also list
-      + and - (jit_rules' defun refusal is unchanged by that, as is_fixed_name already refuses
-      them, but only pointwise), or SRel to carry a primitive-resolution invariant.
+   2. prims in D. D_wf (decision item 9) admits a fixed-name primitive entry, so
+      (+, FPrim PAdd) and (-, FPrim PSub) are well formed without being sealed
+      (JitKRefBase.D_wf_add_sub). D_of still builds only FUser rows: it does not insert those
+      entries. A fold-arith D is D_wf once something else adds them.
    3. Depth cut runs the call on the target side and the inlined region on the source side, so its
       soundness uses aeq_sound_statement with the region's body as e0 and e_G as e (inl_eq checks
       the body scoped in G's parameters), and the call in the store, which D_has_inline_callee
@@ -690,13 +690,30 @@ Proof.
  rewrite (D_low_keys _ _ _ H). apply dedup_nodup.
 Qed.
 
-(* D_wf for any sealed list that has every stage 0 name the table decoded. *)
+(* D_low only conses FUser entries. *)
+Lemma D_low_user : forall rows ns d g fd, D_low rows ns = Some d -> In (g, fd) d ->
+ exists ps b, fd = FUser ps b.
+Proof.
+ intros rows ns; induction ns as [|h ns IH]; intros d g fd H I; cbn in H.
+ - inversion H; subst; contradiction.
+ - destruct (find_row rows h) as [r|]; [|discriminate].
+   destruct (D_low rows ns) as [d'|] eqn:E; [|discriminate].
+   inversion H; subst. destruct I as [Eq|I].
+   + injection Eq as <- <-. exists (r_params r), (r_low r). reflexivity.
+   + eapply IH; eauto.
+Qed.
+
+(* D_wf for any sealed list that has every stage 0 name the table decoded.
+   D_of's entries are user functions, so the sealed half of D_entry is the one used. *)
 Theorem D_of_wf : forall sealed rows f D, incl (map r_name rows) sealed -> D_of rows f = Some D -> K.D_wf sealed D.
 Proof.
  intros sealed rows f D Inc H. split; [|eapply D_of_nodup; eauto].
- apply Forall_forall. intros p Ip. apply Inc.
- unfold D_of in H. destruct (find_row rows f) as [r|]; [|discriminate].
- eapply D_low_found; [exact H|]. apply in_map. exact Ip.
+ apply Forall_forall. intros [g fd] Ip. cbn.
+ destruct fd as [prim|ps b].
+ - exfalso. unfold D_of in H. destruct (find_row rows f) as [r|]; [|discriminate].
+   destruct (D_low_user rows _ _ g (FPrim prim) H Ip) as (ps & b & E). discriminate.
+ - apply Inc. unfold D_of in H. destruct (find_row rows f) as [r|]; [|discriminate].
+   eapply D_low_found; [exact H|]. apply in_map. exact Ip.
 Qed.
 
 (* ======================= the allowed store facts ======================= *)

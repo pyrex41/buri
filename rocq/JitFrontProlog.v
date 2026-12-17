@@ -1400,7 +1400,17 @@ Theorem deref_eq_unsound : ~ JitKRef.JitKRef.KRef dx_sealed dx_D [] dx_src dx_tg
 Proof.
  intros H.
  assert (Dw : JitKRef.JitKRef.D_wf dx_sealed dx_D).
- { split; [apply Forall_forall; intros p I; apply in_map; exact I|vm_compute; repeat constructor; cbn; intuition discriminate]. }
+ { split.
+   - apply Forall_forall. intros [g fd] I. destruct fd as [prim|ps b].
+     + exfalso. cbn.
+       assert (User : forall q, In q dx_D -> match snd q with FPrim _ => False | _ => True end).
+       { intros q Iq.
+         assert (Fb : forallb (fun q => match snd q with FPrim _ => false | _ => true end) dx_D = true)
+           by (vm_compute; reflexivity).
+         rewrite forallb_forall in Fb. specialize (Fb _ Iq). destruct (snd q); [discriminate|constructor]. }
+       exact (User (g, FPrim prim) I).
+     + unfold dx_sealed. apply in_map. exact I.
+   - vm_compute. repeat constructor. cbn. intuition discriminate. }
  assert (Wf : wf_world []) by (split; constructor).
  specialize (H (S dx_tgt_steps) [] [] [] Wf (fun x I => match I with end)).
  assert (SH : JitKRef.JitKRef.StoreHas dx_D dx_st).

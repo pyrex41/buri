@@ -34,10 +34,11 @@
      JitEqBudgetStep's din and closed_in, same text; this file does not import those files, which would
      load JitKRef a second way. JitEqBudgetStep's S-local lok (lok_in) does NOT follow from SRel
      (SRel_lok_refuted).
-   - sealed_stable and storehas_stable, by induction on star: under jit_rules no step changes a
-     sealed name's function (sealed_step); defun_allowed refuses a sealed name, eval-kl's defun goes
-     through the same eval_move_r rule, primitives never change gfuns (prim_gfuns), and port_prim is
-     None (jit_port_prim_none).
+   - sealed_stable, fixed_stable and storehas_stable, by induction on star: under jit_rules no step
+     changes a sealed name's function (sealed_step) or a fixed name's (fixed_step). defun_allowed
+     refuses both, eval-kl's defun goes through the same eval_move_r rule, primitives never change
+     gfuns (prim_gfuns), and port_prim is None (jit_port_prim_none). storehas_stable uses the sealed
+     half or the fixed-name primitive half of D_entry.
 
    Does NOT prove: any compatibility lemma, the fundamental property, AppRel for any function value,
    fv against scoped (listed for this file in JitKRef.v's file map), or anything about the = budget. *)
@@ -91,6 +92,7 @@ Notation KRel := (JitKRef.JitKRef.KRel sealed D).
 Notation ERel := (JitKRef.JitKRef.ERel sealed D).
 Notation D_wf := (JitKRef.JitKRef.D_wf sealed D).
 Notation sealed_stable_statement := (JitKRef.JitKRef.sealed_stable_statement sealed).
+Notation fixed_stable_statement := (JitKRef.JitKRef.fixed_stable_statement sealed).
 Notation storehas_stable_statement := (JitKRef.JitKRef.storehas_stable_statement sealed D).
 Notation VRel_down_statement := (JitKRef.JitKRef.VRel_down_statement sealed D).
 Notation VRel_wext_statement := (JitKRef.JitKRef.VRel_wext_statement sealed D).
@@ -1214,11 +1216,38 @@ Proof.
  induction H as [c|c l c1 t c2 St H IH]; [reflexivity|]. rewrite IH. eapply sealed_step; eauto.
 Qed.
 
+(* defun_allowed refuses a fixed name, so no step changes its function. *)
+Theorem fixed_step : forall c l c' f, step_r R P c l c' -> is_fixed_name f = true ->
+ lookup f (gfuns (mem c')) = lookup f (gfuns (mem c)).
+Proof.
+ intros c l c' f H Fx. destruct (step_gfd _ _ _ H) as [E|(g & d & Da & E)]; rewrite E; [reflexivity|].
+ cbn [lookup]. destruct (text_eqb f g) eqn:T; [|reflexivity]. exfalso. apply text_eqb_eq in T. subst g.
+ change (negb (is_fixed_name f || existsb (text_eqb f) sealed) = true) in Da. rewrite Fx in Da. discriminate.
+Qed.
+
+Theorem fixed_stable : fixed_stable_statement.
+Proof.
+ intros c t c' f H Fx. unfold JitKRef.JitKRef.srun in H.
+ induction H as [c|c l c1 t c2 St H IH]; [reflexivity|]. rewrite IH. eapply fixed_step; eauto.
+Qed.
+
+(* The old "every name is sealed" fact still implies D_wf. The converse does not: a fixed-name
+   primitive entry need not be sealed. *)
+Lemma D_wf_of_sealed : Forall (fun p => In (fst p) sealed) D /\ NoDup (map fst D) -> D_wf.
+Proof.
+ intros [Fs Nd]. split; [|exact Nd]. rewrite Forall_forall in Fs |- *.
+ intros [f d] I. specialize (Fs (f, d) I). cbn in Fs |- *.
+ destruct d as [prim|ps b]; [left; exact Fs|exact Fs].
+Qed.
+
 Theorem storehas_stable : storehas_stable_statement.
 Proof.
- intros c t c' [Fs _] H SH f d I. rewrite (sealed_stable c t c' f H).
- - apply SH; exact I.
- - rewrite Forall_forall in Fs. exact (Fs (f, d) I).
+ intros c t c' [Fs _] H SH f d I. rewrite Forall_forall in Fs.
+ assert (Lk : lookup f (gfuns (mem c')) = lookup f (gfuns (mem c))).
+ { pose proof (Fs (f, d) I) as E. destruct d as [prim|ps b]; cbn in E.
+   - destruct E as [Se|[Fx _]]; [exact (sealed_stable c t c' f H Se)|exact (fixed_stable c t c' f H Fx)].
+   - exact (sealed_stable c t c' f H E). }
+ rewrite Lk. apply SH. exact I.
 Qed.
 End Equiv.
 
@@ -1272,6 +1301,18 @@ Proof.
    split; [exact I|intros j L; lia]. }
  pose proof (H 0%nat [(0%nat, 0%nat)] s s A 0%nat [v] (or_introl eq_refl) eq_refl) as Ok.
  inversion Ok as [|? ? Hv _]. cbn in Hv. lia.
+Qed.
+
+(* Decision item 9, the names fold-arith needs. Holds at every sealed list, including []. *)
+Theorem D_wf_add_sub : forall sealed,
+ JitKRef.JitKRef.D_wf sealed [(of_string "+"%string, FPrim PAdd); (of_string "-"%string, FPrim PSub)].
+Proof.
+ intros sealed. split.
+ - constructor.
+   + cbn. right. split; vm_compute; reflexivity.
+   + constructor; [|constructor]. cbn. right. split; vm_compute; reflexivity.
+ - cbn. constructor; [|constructor; [intros []|constructor]].
+   intros [E|[]]. vm_compute in E. discriminate.
 Qed.
 
 End JitKRefBase.

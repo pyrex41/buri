@@ -1651,7 +1651,7 @@ Theorem share_premises_sat : forall tp, JitKRef.JitKRef.D_wf share_sealed (D_sha
  (In (hd_name, FPrim PHd) (D_share tp) /\ In (tl_name, FPrim PTl) (D_share tp)).
 Proof.
  intros tp. split; [split|split; [left; reflexivity|split; [right; left; reflexivity|right; right; left; reflexivity]]].
- - constructor; [left; reflexivity|constructor; [right; left; reflexivity|constructor; [right; right; left; reflexivity|constructor]]].
+ - constructor; [left; reflexivity|constructor; [left; right; left; reflexivity|constructor; [left; right; right; left; reflexivity|constructor]]].
  - constructor; [|constructor; [|constructor; [intros []|constructor]]].
    + intros [E|[E|[]]]; cbn in E; [exact (thaw_hd_differ (eq_sym E))|exact (thaw_tl_differ (eq_sym E))].
    + intros [E|[]]. cbn in E. exact (hd_tl_differ (eq_sym E)).
