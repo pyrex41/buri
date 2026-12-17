@@ -18,8 +18,11 @@
          absvector?;
      (d) prim_param_globals: value (gvals are Forall2-positional, so lookup finds partners), set (a
          new head entry on both sides);
-     (e) prim_param_io: read-byte write-byte open close get-time (the same request, and for every
-         response outcomes related at w, the store unchanged);
+     (e) prim_param_io: read-byte write-byte open close get-time. With track_streams, open
+         prefixes the related *home-directory* and conses a stream record (SRel_set); close of an
+         open record marks it closed; a closed or wrong-direction stream raises the profile text
+         or returns nil, with no request. get-time is unchanged. Related stores take the same
+         branch (lookup_rel);
      (f) prim_param_error: simple-error error-to-string (exceptions are equal under VRel);
      (g) prim_param_eq: =, from prim_param_eq_from, which takes
          JitEqBudgetCore.eq_budget_closed_statement (jit_rules sealed) as its only hypothesis and is
@@ -391,11 +394,6 @@ Qed.
 (* ---------- (e) IO ---------- *)
 Definition fam_io : list prim := [PReadByte; PWriteByte; POpen; PClose; PGetTime].
 
-Theorem prim_param_io : forall k w p, In p fam_io -> prim_param k w p.
-Proof.
- intros k w p I. cbn in I. repeat destruct I as [<-|I]; try destruct I.
- all: fo_rule.
-Qed.
 
 (* ---------- (f) errors ---------- *)
 Definition fam_error : list prim := [PSimpleError; PErrorToString].
@@ -437,6 +435,222 @@ Proof.
  intros k w s0 s x v0 v (W & H0 & H1 & Gf & Gv & Hp) V.
  split; [exact W|split; [exact H0|split; [exact H1|split; [exact Gf|split; [|exact Hp]]]]].
  constructor; [split; [reflexivity|exact V]|exact Gv].
+Qed.
+
+Lemma gvals_for : forall k w s0 s, SRel k w s0 s ->
+ Forall2 (fun p0 p => fst p0 = fst p /\ VRel k w (snd p0) (snd p)) (gvals s0) (gvals s).
+Proof. intros k w s0 s (_ & _ & _ & _ & G & _). exact G. Qed.
+
+Lemma lookup_vrel : forall k w s0 s x, SRel k w s0 s ->
+ match lookup x (gvals s0), lookup x (gvals s) with
+ | Some v0, Some v => VRel k w v0 v | None, None => True | _, _ => False end.
+Proof. intros k w s0 s x HS. exact (lookup_rel k w x _ _ (gvals_for k w s0 s HS)). Qed.
+
+Definition rec_view (v : value) : option (name * bool) := match v with
+ | VCons (VSym s') (VBool o) => Some (s', o) | _ => None end.
+
+Lemma rec_view_agree : forall k w v0 v, VRel k w v0 v -> rec_view v0 = rec_view v.
+Proof.
+ intros k w v0 v H. apply VRel_shape in H. cbn [shape] in H.
+ destruct v0 as [n|s0|b|t| |a d|l|h|x body rho|body rho|f args|e].
+ - destruct H. reflexivity.
+ - destruct H. reflexivity.
+ - destruct H. reflexivity.
+ - destruct H. reflexivity.
+ - destruct H. reflexivity.
+ - destruct H as (a' & d' & -> & Ha & Hd).
+   apply VRel_shape in Ha. apply VRel_shape in Hd. cbn [shape] in Ha, Hd.
+   destruct a as [n|s0|b|t| |a1 d1|l|h|x body rho|body rho|f args|e].
+   + destruct Ha. reflexivity.
+   + destruct Ha.
+     destruct d as [n|s1|b|t| |a1 d1|l|h|x body rho|body rho|f args|e].
+     * destruct Hd. reflexivity.
+     * destruct Hd. reflexivity.
+     * destruct Hd. reflexivity.
+     * destruct Hd. reflexivity.
+     * destruct Hd. reflexivity.
+     * destruct Hd as (? & ? & -> & _ & _). reflexivity.
+     * destruct Hd as (? & -> & _). reflexivity.
+     * destruct Hd. reflexivity.
+     * destruct Hd as (? & ? & ? & -> & _). reflexivity.
+     * destruct Hd as (? & ? & -> & _). reflexivity.
+     * destruct Hd as (? & -> & _). reflexivity.
+     * destruct Hd. reflexivity.
+   + destruct Ha. reflexivity.
+   + destruct Ha. reflexivity.
+   + destruct Ha. reflexivity.
+   + destruct Ha as (? & ? & -> & _ & _). reflexivity.
+   + destruct Ha as (? & -> & _). reflexivity.
+   + destruct Ha. reflexivity.
+   + destruct Ha as (? & ? & ? & -> & _). reflexivity.
+   + destruct Ha as (? & ? & -> & _). reflexivity.
+   + destruct Ha as (? & -> & _). reflexivity.
+   + destruct Ha. reflexivity.
+ - destruct H as (? & -> & _). reflexivity.
+ - destruct H. reflexivity.
+ - destruct H as (? & ? & ? & -> & _). reflexivity.
+ - destruct H as (? & ? & -> & _). reflexivity.
+ - destruct H as (? & -> & _). reflexivity.
+ - destruct H. reflexivity.
+Qed.
+
+Lemma stream_open_dir_agree : forall k w s0 s h sy, SRel k w s0 s ->
+ stream_open_dir s0 h sy = stream_open_dir s h sy.
+Proof.
+ intros k w s0 s h sy HS. unfold stream_open_dir.
+ pose proof (lookup_vrel k w s0 s (stream_key h) HS) as L.
+ destruct (lookup (stream_key h) (gvals s0)) as [v0|], (lookup (stream_key h) (gvals s)) as [v|];
+  try contradiction; [|reflexivity].
+ rewrite (rec_view_agree k w v0 v L). destruct (rec_view v) as [[s' [|]]|]; reflexivity.
+Qed.
+
+Lemma stream_is_open_agree : forall k w s0 s h, SRel k w s0 s ->
+ stream_is_open s0 h = stream_is_open s h.
+Proof.
+ intros k w s0 s h HS. unfold stream_is_open.
+ pose proof (lookup_vrel k w s0 s (stream_key h) HS) as L.
+ destruct (lookup (stream_key h) (gvals s0)) as [v0|], (lookup (stream_key h) (gvals s)) as [v|];
+  try contradiction; [|reflexivity].
+ rewrite (rec_view_agree k w v0 v L). destruct (rec_view v) as [[? [|]]|]; reflexivity.
+Qed.
+
+Lemma home_of_agree : forall k w s0 s, SRel k w s0 s -> home_of s0 = home_of s.
+Proof.
+ intros k w s0 s HS. unfold home_of.
+ pose proof (lookup_vrel k w s0 s home_name HS) as L.
+ destruct (lookup home_name (gvals s0)) as [v0|], (lookup home_name (gvals s)) as [v|];
+  try contradiction; [|reflexivity].
+ apply VRel_shape in L. cbn [shape] in L.
+ destruct v0 as [n|x|b|t| |a d|l|h|x0 e0 r0|e1 r1|f args|e].
+ - destruct L. reflexivity.
+ - destruct L. reflexivity.
+ - destruct L. reflexivity.
+ - destruct L. reflexivity.
+ - destruct L. reflexivity.
+ - destruct L as (? & ? & -> & _ & _). reflexivity.
+ - destruct L as (? & -> & _). reflexivity.
+ - destruct L. reflexivity.
+ - destruct L as (? & ? & ? & -> & _). reflexivity.
+ - destruct L as (? & ? & -> & _). reflexivity.
+ - destruct L as (? & -> & _). reflexivity.
+ - destruct L. reflexivity.
+Qed.
+
+Lemma stream_is_open_lookup : forall s h, stream_is_open s h = true ->
+ exists sy, lookup (stream_key h) (gvals s) = Some (VCons (VSym sy) (VBool true)).
+Proof.
+ intros s h. unfold stream_is_open.
+ destruct (lookup (stream_key h) (gvals s)) as [v|]; [|discriminate].
+ destruct v as [n|sy|b|t| |a d|l|h'|x body rho|body rho|f args|e]; try discriminate.
+ destruct a as [n|sy|b|t| |a1 d1|l|h'|x body rho|body rho|f args|e]; try discriminate.
+ destruct d as [n|x|b|t| |a2 d2|l|h'|x2 body rho|body rho|f args|e]; try discriminate.
+ destruct b; [|discriminate]. intros _. exists sy. reflexivity.
+Qed.
+
+Lemma SRel_mark_closed : forall k w s0 s h, SRel k w s0 s -> stream_is_open s0 h = true ->
+ SRel k w (mark_closed s0 h) (mark_closed s h).
+Proof.
+ intros k w s0 s h HS Ho.
+ destruct (stream_is_open_lookup s0 h Ho) as [sy E0].
+ assert (E1 : lookup (stream_key h) (gvals s) = Some (VCons (VSym sy) (VBool true))).
+ { pose proof (lookup_vrel k w s0 s (stream_key h) HS) as L. rewrite E0 in L.
+   destruct (lookup (stream_key h) (gvals s)) as [v|]; [|contradiction].
+   apply VRel_shape in L. cbn [shape] in L. destruct L as (a & d & -> & Ha & Hd).
+   apply VRel_shape in Ha. apply VRel_shape in Hd. cbn [shape] in Ha, Hd. subst. reflexivity. }
+ unfold mark_closed. rewrite E0, E1.
+ apply SRel_set; [exact HS|apply VRel_cons; [apply VRel_sym|apply VRel_bool]].
+Qed.
+
+Ltac io_resp_throw :=
+ intro r; destruct r as [h'| |bs| |n|e|z|n']; cbn; try reflexivity.
+
+Lemma open_param : forall k w, prim_param k w POpen.
+Proof.
+ intros k w args0 args s0 s F HS.
+ unfold prim_rule_r, rule_open_port. cbn [track_streams jit_rules jit_rules_nr].
+ rewrite (home_of_agree k w s0 s HS).
+ destruct F as [|a0 a args0 args Ha F1].
+ { cbn. close. }
+ destruct F1 as [|b0 b args1 args' Hb F2].
+ { destruct a0; vinv Ha; cbn; close. }
+ destruct F2 as [|c0 c args2 args'' Hc F3].
+ 2:{ cbn. close. }
+ destruct a0 as [| | |path| | | | | | | |]; vinv Ha; cbn; try close.
+ destruct b0 as [|sy| | | | | | | | | |]; vinv Hb; cbn; try close.
+ destruct (text_eqb sy (kw "in")) eqn:Ein.
+ - unfold open_go. io_step. io_resp_throw.
+   exists w. split. eapply Bs.wext_self. exact HS. split. apply VRel_stream.
+   unfold bind_stream, stream_rec, dir_name. apply SRel_set. exact HS.
+   apply VRel_cons. apply VRel_sym. apply VRel_bool.
+ - destruct (text_eqb sy (kw "out")) eqn:Eout.
+   + unfold open_go. io_step. io_resp_throw.
+     exists w. split. eapply Bs.wext_self. exact HS. split. apply VRel_stream.
+     unfold bind_stream, stream_rec, dir_name. apply SRel_set. exact HS.
+     apply VRel_cons. apply VRel_sym. apply VRel_bool.
+   + cbn. close.
+Qed.
+
+Lemma read_param : forall k w, prim_param k w PReadByte.
+Proof.
+ intros k w args0 args s0 s F HS.
+ unfold prim_rule_r, rule_read_port. cbn [track_streams jit_rules jit_rules_nr].
+ destruct F as [|a0 a args0 args Ha F1].
+ { cbn. close. }
+ destruct F1 as [|b0 b args1 args' Hb F2].
+ 2:{ cbn. close. }
+ destruct a0 as [| | | | | | |h| | | |]; vinv Ha; cbn; try close.
+ rewrite (stream_open_dir_agree k w s0 s h (kw "in") HS).
+ destruct (stream_open_dir s h (kw "in")) eqn:Hop.
+ - unfold rule_read_byte. cbn. io_step.
+   intro r. destruct r as [h'| |bs| |n|e|z|n']; cbn; try close.
+   destruct bs as [|b bs']; cbn; [close|].
+   destruct bs'; cbn; [|close].
+   destruct (N.ltb b 256); close.
+ - cbn. close.
+Qed.
+
+Lemma write_param : forall k w, prim_param k w PWriteByte.
+Proof.
+ intros k w args0 args s0 s F HS.
+ unfold prim_rule_r, rule_write_byte_r. cbn [track_streams jit_rules jit_rules_nr].
+ destruct F as [|a0 a args0 args Ha F1].
+ { cbn. close. }
+ destruct F1 as [|b0 b args1 args' Hb F2].
+ { destruct a0; vinv Ha; cbn; close. }
+ destruct F2 as [|c0 c args2 args'' Hc F3].
+ 2:{ cbn. close. }
+ destruct b0 as [| | | | | | |h| | | |]; vinv Hb; cbn; try close.
+ rewrite (stream_open_dir_agree k w s0 s h (kw "out") HS).
+ destruct (stream_open_dir s h (kw "out")) eqn:Hop.
+ - unfold rule_write_byte_base. cbn [unchecked_writes jit_rules jit_rules_nr]. unfold rule_write_byte. crunch.
+ - cbn. close.
+Qed.
+
+Lemma close_param : forall k w, prim_param k w PClose.
+Proof.
+ intros k w args0 args s0 s F HS.
+ unfold prim_rule_r, rule_close_port. cbn [track_streams jit_rules jit_rules_nr].
+ destruct F as [|a0 a args0 args Ha F1].
+ { cbn. close. }
+ destruct F1 as [|b0 b args1 args' Hb F2].
+ 2:{ cbn. close. }
+ destruct a0 as [| | | | | | |h| | | |]; vinv Ha; cbn; try close.
+ rewrite (stream_is_open_agree k w s0 s h HS).
+ destruct (stream_is_open s h) eqn:Ho.
+ - io_step. intro r. destruct r as [h'| |bs| |n|e|z|n']; cbn; try reflexivity.
+   exists w. split. eapply Bs.wext_self. exact HS. split. apply VRel_nil.
+   apply SRel_mark_closed. exact HS. exact Ho.
+ - close.
+Qed.
+
+Theorem prim_param_io : forall k w p, In p fam_io -> prim_param k w p.
+Proof.
+ intros k w p I. cbn in I. repeat destruct I as [<-|I]; try destruct I.
+ - apply read_param.
+ - apply write_param.
+ - apply open_param.
+ - apply close_param.
+ - fo_rule.
 Qed.
 
 Lemma nth_replace_eq : forall {A} n (x : A) l, (n < List.length l)%nat -> nth_error (replace_nth n x l) n = Some x.

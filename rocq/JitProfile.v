@@ -52,9 +52,25 @@ Definition jit_str_other (v : value) : option Observation.Observation.text := ma
 
 (* Messages are not a compatibility requirement (docs/semantics.md section 8), and most
    name the offending value, which exn does not carry: Ledger OB-JIT-ERROR-TEXT. *)
+(* Templates, not a rendered value. exn does not carry the offending value, so a
+   value-carrying XPrim cannot repeat the bytecode's ~S substitution. XUser text
+   is returned by rule_error_to_string before this function. VCleared renders a
+   template as itself (JitBytecode.exception_text). *)
 Definition jit_sys_message (x : exn) : Observation.Observation.text := match x with
  | XDivZero => of_string "division by zero"
  | XCondFail => of_string "cond: no clause applies"
+ | XArity => of_string "wrong number of arguments"
+ | XEvalKL => of_string "eval-kl is lowered as a call to shen-jit.eval-kl"
+ | XPrim p => match p with
+   | PHd => of_string "hd: ~S is not a pair"
+   | PTl => of_string "tl: ~S is not a pair"
+   | PAbsvector => of_string "absvector: ~S is not a valid length"
+   | PErrorToString => of_string "error-to-string: ~S is not an exception"
+   | POpen => of_string "open: ~S is not a string"
+   | PReadByte => of_string "read-byte: ~S is not an open input stream"
+   | PWriteByte => of_string "write-byte: ~S is not an open output stream"
+   | PClose => of_string "close: ~S is not a stream"
+   | _ => of_string "error" end
  | _ => of_string "error" end.
 
 (* The clock answers in binary64. RTime carries an integer, so here that integer is the bit pattern. *)
@@ -115,7 +131,8 @@ Definition pp_raise (msg : string) : presult := throw (XUser (of_string msg)).
 Definition pp_bool (b : bool) (s : store) : presult := ret (VBool b) s.
 (* Only object_identity of these rules is read, by kl_eq_r. *)
 Definition id_eq_rules : port_rules := PortRules
- None (fun _ => None) true false (fun _ _ => true) (fun _ => true) false (fun _ => None) (fun _ => None).
+ None (fun _ => None) true false (fun _ _ => true) (fun _ => true) false (fun _ => None) (fun _ => None)
+ None (fun _ => []) [] false [] [].
 Definition pp_eq (P : profile) (s : store) (a b : value) : option bool := kl_eq_r id_eq_rules P (heap s) a b.
 
 Definition pp_same (a b : value) : option bool := match a, b with
@@ -341,6 +358,26 @@ Definition port_prims_census : list string :=
   "shen-jit.sealing"; "shen-jit.string->bytes"; "shen-jit.symbol-kind"; "shen-jit.symbol?"; "shen-jit.tagged?";
   "shen-jit.trace-text"; "shen-jit.u8"; "shen-jit.vector?"; "shen-jit.write-bytes"; "write-string"].
 
+(* Rendered with the bytecode's own text function, including its 60-byte cut.
+   Opaque so a parametricity crunch does not unfold z_text. *)
+Definition absvector_reject_text (z : Z) : Observation.Observation.text :=
+ JitBytecode.JitBytecode.exception_text JitBytecode.JitBytecode.Leaf
+  (JitBytecode.JitBytecode.t "absvector: ~S is not a valid length")
+  (JitBytecode.JitBytecode.VFix z).
+#[global] Opaque absvector_reject_text.
+Definition absvector_bad_text : Observation.Observation.text :=
+ of_string "absvector: ~S is not a valid length".
+Definition read_bad_msg : Observation.Observation.text :=
+ JitBytecode.JitBytecode.exception_text JitBytecode.JitBytecode.Leaf
+  (JitBytecode.JitBytecode.t "read-byte: ~S is not an open input stream")
+  (JitBytecode.JitBytecode.VStream 1).
+#[global] Opaque read_bad_msg.
+Definition write_bad_msg : Observation.Observation.text :=
+ JitBytecode.JitBytecode.exception_text JitBytecode.JitBytecode.Leaf
+  (JitBytecode.JitBytecode.t "write-byte: ~S is not an open output stream")
+  (JitBytecode.JitBytecode.VStream 1).
+#[global] Opaque write_bad_msg.
+
 Definition jit_rules (sealed : list name) : port_rules := PortRules
  (Some (JitBytecode.JitBytecode.fix_min, JitBytecode.JitBytecode.fix_max))
  jit_char_text
@@ -352,7 +389,9 @@ Definition jit_rules (sealed : list name) : port_rules := PortRules
  (fun r => match r with
   | Observation.Observation.RHeap => Some (XUser (of_string "out of memory"))
   | Observation.Observation.RStack => Some (XUser (of_string "stack overflow")) end)
- (fun _ => None) (* port primitives: none until Reuben decides on jit_port_prims_proposed (OB-JIT-PORT-PRIMS) *).
+ (fun _ => None) (* port primitives: none until Reuben decides on jit_port_prims_proposed (OB-JIT-PORT-PRIMS) *)
+ (Some 281474976710656%Z) absvector_reject_text absvector_bad_text
+ true read_bad_msg write_bad_msg.
 
 Definition fix_max_val : Z := JitBytecode.JitBytecode.fix_max.
 

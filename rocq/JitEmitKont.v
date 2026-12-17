@@ -12,7 +12,8 @@
      the machine's heap (VRh needs the heap, which grows);
    - a primitive's frame goes through pmapx, every primitive stage 0 calls, and frame_prim, which
      keeps JitLowerRel's guard on = and admits no frame for absvector, error-to-string, open,
-     close, read-byte and write-byte (each refuted by a counterexample, see frame_prim);
+     close, read-byte and write-byte (frame_prim; the source profile agrees on the bound, the
+     home prefix and a closed stream, and sim' is not extended);
    - the do frames ask DoK (the store's do is the kernel's), a Section variable, so that a
      continuation without a do frame never needs it;
    - Comp is JitEmitRel's.
@@ -24,7 +25,7 @@
                             code at its label (with or without exception), the shared continuation
      global-set, value      KD'_prim with pmapx PSet = B.PSet, pmapx PValue = B.PValue
      vector ops             KD'_prim with pmapx PAddressGet/PAddressSet/PAbsvectorP; NOT absvector
-                            (frame_prim: a counterexample), which goes back through emit-spec
+                            (frame_prim is false), which goes back through emit-spec
      dynamic-call window    KD'_head_call/_tail (head in window slot a+1), KD'_args_call/_tail
                             (argument i in slot a+2+i), KD'_hbind (apply-all and variable heads:
                             the head in a slot, the rest of a chain of one-argument applications).
@@ -73,16 +74,11 @@ Proof. intros p q H; destruct p; cbn in H |- *; congruence. Qed.
    cannot misjudge). The others have NO frame, each for a counterexample to sim'_statement that
    a frame for it would make (the source rule is KLSemantics.prim_rule under jit_rules, the
    bytecode's is JitBytecode.prim_step):
-   - absvector: (absvector 281474976710656) allocates in the source (jit_profile has no heap
-     limit, and the length is a fixnum), while the bytecode raises "not a valid length".
-   - error-to-string: on an exception the bytecode raised, e.g. (hd 1)'s, the source answers
-     jit_sys_message's "error", the bytecode the exception's own message; VRh_str needs equal
-     text (OB-JIT-ERROR-TEXT).
-   - open: the bytecode opens *home-directory* ++ path, the source opens path, so the two IO
-     events differ once a program sets *home-directory* (open in OB-JIT-LOWER-FRAGMENT).
-   - close, read-byte, write-byte: the source's stream is a bare handle, the bytecode's a heap
-     object with a direction and an open flag. On a closed stream (or the wrong direction) the
-     bytecode returns () or raises with no request, while the source sends the request.
+   a frame for it would make. The source profile now uses the bytecode absvector bound,
+   returns XUser text and the template of a system exception, prefixes *home-directory*,
+   and stores an open/closed stream record in gvals. frame_prim is still false for those
+   six primitives: sim'_statement is not extended. A value-carrying XPrim still returns
+   the template, not the bytecode's substituted message (JitEmitInv.dv_ets_byt).
    - = beyond pguard: two NaNs, or a cyclic pair, leave the bytecode stuck (RIdentity, RCyclic)
      where the source answers (OB-JIT-NAN-IDENTITY, OB-JIT-EQ-CYCLE).
    A family that needs one of these goes back through emit-spec (open in OB-JIT-LOWER-FRAGMENT).

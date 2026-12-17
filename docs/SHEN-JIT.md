@@ -905,12 +905,10 @@ counts, not the full-pipeline count, which is UNKNOWN (no full-pipeline judge ha
   from `KLSemantics.prim_rule`/`apply_value` and `JitBytecode.prim_step`/`enter`; none is
   mechanized at emit-spec; r1-emit-spec-merge checks each in Rocq as a primitive-level divergence
   (`dv_*` in `rocq/JitEmitInv.v`, below), `=` on a cycle included (`dv_eq_cycle`):
-  - `absvector` of 2^48 allocates in the source, while the bytecode raises.
-  - `error-to-string` of a primitive's exception is `"error"` in the source but the message in
-    the bytecode.
-  - `open` prefixes `*home-directory*` in the bytecode only.
-  - `close`, `read-byte` and `write-byte` on a closed stream, or one with the wrong direction,
-    send a request in the source and none in the bytecode.
+  - `absvector` of 2^48, `open`'s `*home-directory*` prefix, and close/read/write on a
+    stream that is not open now agree at the primitive (`JitProfileSrc`, decision item 7).
+    `error-to-string` of `XPrim` still returns the template; the bytecode substitutes `~S`
+    (`dv_ets_byt`). `exn` has no offending-value field.
   - `=` without `pguard`: two NaNs, or a cycle, leave the bytecode stuck.
   - A dynamic call of two arguments over-applies in the source (a `KApply` frame), while the
     bytecode raises an arity error.
@@ -1160,9 +1158,9 @@ in `rocq/JitEmitInv.v`. Nothing here proves a back-end statement; `sim'_statemen
   | Premise or design choice | Rocq evidence | What the evidence shows |
   |---|---|---|
   | `env_ok` on the run statements | `env_ok_needed`, `resp_ok_bound_needed`, `dv_io_fail`, `env_ok_inhabited` | statement level (fix round 4): `preservation'_statement` without `env_ok` is false, at an environment answering `JFailed` and at one answering a 2^64 clock reading; an `env_ok` environment exists. `env_ok` is an assumption on the environment, NOT derived from the pin; necessity is proved for `preservation'` only, the call statements are analogous but not proved |
-  | `frame_prim` excludes absvector | `dv_absvector_src`, `dv_absvector_byt` | at 2^48 the source allocates a vector, the bytecode raises (primitive level) |
-  | `frame_prim` excludes error-to-string | `dv_ets_*` | the source answers "error", the bytecode the exception's text (primitive level) |
-  | `frame_prim` excludes open, close, read-byte, write-byte | `dv_open`, `dv_close`, `dv_read_closed`, `dv_write_closed` | home-directory prefix and closed-stream state differ (primitive level) |
+  | `frame_prim` excludes absvector | `dv_absvector_src`, `dv_absvector_byt` | both reject 2^48; `sim'` is not extended |
+  | `frame_prim` excludes error-to-string | `dv_ets_*` | `XPrim` returns the template; the bytecode renders the value (primitive level) |
+  | `frame_prim` excludes open, close, read-byte, write-byte | `dv_open`, `dv_close`, `dv_read_closed`, `dv_write_closed` | home prefix and a closed stream agree; `sim'` is not extended |
   | `=` only with `pguard` | `dv_eq_nan`, `dv_eq_cycle`, `dv_eq_cycle_rel`, `dv_eq_cycle_same` | two NaNs: the bytecode is stuck; two cyclic vectors: source goes wrong, bytecode stuck (primitive level) |
   | dynamic-call window of at most one argument | `dv_window`, `dv_window_rel` | two arguments to a one-parameter closure: the source over-applies, the bytecode raises (call level) |
   | `GvalsRel [] s m` on the `*_old` statements | `gvals_needed` | MS holds and MS' holds at no `mu` (statement level for the embedding) |

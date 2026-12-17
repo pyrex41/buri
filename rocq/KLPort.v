@@ -1,6 +1,6 @@
 (* Per-port options on the KLambda semantics (E2E-06, E2E-37). KLSemantics.next is the agreed
    semantics, unchanged, and every theorem about it stands. `next_r R` is the same machine with
-   the nine points listed in docs/SHEN-JIT.md open to a port, and `next_r_agreed` proves that
+   the points listed in docs/SHEN-JIT.md open to a port, and `next_r_agreed` proves that
    the agreed options give exactly `next`, for every profile and configuration. So the options
    cannot alter what the Scheme and CL lanes rely on, and a drift of this copy from KLSemantics.v
    stops that proof.
@@ -35,12 +35,27 @@ Record port_rules := PortRules {
  (* 9. A port primitive: what a call of a name the store binds to no function does, with its
     arity, in place of XUndefinedFun. The agreed rule has none. A port's own primitives
     (shen-jit.append, ...) are named calls with no KL meaning until this gives them one. *)
- port_prim : name -> option (nat * (profile -> list value -> store -> presult)) }.
+ port_prim : name -> option (nat * (profile -> list value -> store -> presult));
+ (* 10. absvector: lengths below zero or at or past this bound raise XUser of
+    vec_reject applied to the integer. Any other argument raises vec_bad.
+    None keeps the agreed rule, which allocates every non-negative length the
+    heap limit allows. *)
+ vec_limit : option Z;
+ vec_reject : Z -> text;
+ vec_bad : text;
+ (* 11. open prefixes *home-directory* when that global is a string, and open,
+    close, read-byte and write-byte read a stream record in gvals (newest
+    binding first). false keeps the agreed rule: the path as written, and a
+    bare handle that always performs the request. *)
+ track_streams : bool;
+ read_bad : text;
+ write_bad : text }.
 
 (* The agreed options: every one is what KLSemantics.v does. *)
 Definition agreed_rules : port_rules := PortRules
  None (fun z => if scalar_ok z then Some [Z.to_N z] else None) false false (fun _ _ => true) (fun _ => true) false (fun _ => None)
- (fun _ => None).
+ (fun _ => None)
+ None (fun _ => []) [] false [] [].
 
 (* ---------- 1: integer range ---------- *)
 Definition in_range (R : port_rules) (z : Z) : bool := match int_range R with
@@ -124,13 +139,76 @@ Definition rule_get_time_r R P args s := match args with
  | [VSym k] => if time_kind_ok R k then rule_get_time P args s else dom PGetTime
  | _ => rule_get_time P args s end.
 
-Definition rule_write_byte_r R args s :=
+Definition rule_write_byte_base R args s :=
  if unchecked_writes R then match args with
  | [VNum (NInt b); VStream h] => if (Z.leb 0 b && Z.ltb b 256)%bool
    then PIO (QWrite h [Z.to_N b]) (fun _ => ORet (VNum (NInt b)) s)
    else dom PWriteByte
  | _ => dom PWriteByte end
  else rule_write_byte args s.
+
+(* ---------- 10: absvector bound ---------- *)
+Definition rule_absvector_port R P args s := match vec_limit R with
+ | None => rule_absvector P args s
+ | Some lim => match args with
+   | [VNum (NInt z)] =>
+     if (Z.ltb z 0 || Z.leb lim z)%bool then throw (XUser (vec_reject R z))
+     else rule_absvector P args s
+   | _ => throw (XUser (vec_bad R)) end end.
+
+(* ---------- 11: home prefix and stream records ---------- *)
+(* A stream record is a gval. Its name is not a Shen symbol: it starts with the
+   same private 0 byte as id_key, then the environment handle. *)
+Definition home_name : name := kw "*home-directory*".
+Definition home_of (s : store) : text :=
+ match lookup home_name (gvals s) with Some (VStr h) => h | _ => [] end.
+Definition stream_key (h : N) : name := [0%N; h].
+Definition dir_name (d : direction) : name := match d with DIn => kw "in" | DOut => kw "out" end.
+Definition stream_rec (d : direction) (open : bool) : value :=
+ VCons (VSym (dir_name d)) (VBool open).
+Definition bind_stream (s : store) (h : N) (d : direction) (open : bool) : store :=
+ Store (heap s) ((stream_key h, stream_rec d open) :: gvals s) (gfuns s).
+Definition stream_open_dir (s : store) (h : N) (sy : name) : bool :=
+ match lookup (stream_key h) (gvals s) with
+ | Some (VCons (VSym s') (VBool true)) => text_eqb s' sy | _ => false end.
+Definition stream_is_open (s : store) (h : N) : bool :=
+ match lookup (stream_key h) (gvals s) with
+ | Some (VCons (VSym _) (VBool true)) => true | _ => false end.
+Definition mark_closed (s : store) (h : N) : store :=
+ match lookup (stream_key h) (gvals s) with
+ | Some (VCons a (VBool true)) =>
+   Store (heap s) ((stream_key h, VCons a (VBool false)) :: gvals s) (gfuns s)
+ | _ => s end.
+Definition open_go (s : store) (path : text) (d : direction) : presult :=
+ PIO (QOpen (home_of s ++ path) d) (fun r => match r with
+  | ROpened h => ORet (VStream h) (bind_stream s h d true) | r => io_fail r end).
+Definition rule_open_port R args s :=
+ if track_streams R then match args with
+  | [VStr path; VSym d] =>
+    if text_eqb d (kw "in") then open_go s path DIn
+    else if text_eqb d (kw "out") then open_go s path DOut else dom POpen
+  | _ => dom POpen end
+ else rule_open args s.
+Definition rule_read_port R args s :=
+ if track_streams R then match args with
+  | [VStream h] =>
+    if stream_open_dir s h (kw "in") then rule_read_byte args s else throw (XUser (read_bad R))
+  | _ => dom PReadByte end
+ else rule_read_byte args s.
+Definition rule_close_port R args s :=
+ if track_streams R then match args with
+  | [VStream h] =>
+    if stream_is_open s h then PIO (QClose h) (fun r => match r with
+      | RClosed => ORet VNil (mark_closed s h) | r => io_fail r end)
+    else ret VNil s
+  | _ => dom PClose end
+ else rule_close args s.
+Definition rule_write_byte_r R args s :=
+ if track_streams R then match args with
+  | [_; VStream h] =>
+    if stream_open_dir s h (kw "out") then rule_write_byte_base R args s else throw (XUser (write_bad R))
+  | _ => rule_write_byte_base R args s end
+ else rule_write_byte_base R args s.
 
 (* The primitive table: the agreed rule, except where an option applies. *)
 Definition prim_rule_r (R : port_rules) (P : profile) (p : prim) (args : list value) (s : store) : presult :=
@@ -139,6 +217,10 @@ Definition prim_rule_r (R : port_rules) (P : profile) (p : prim) (args : list va
  | PEqual => rule_equal_r R P args s
  | PWriteByte => rule_write_byte_r R args s
  | PGetTime => rule_get_time_r R P args s
+ | PAbsvector => rule_absvector_port R P args s
+ | PReadByte => rule_read_port R args s
+ | POpen => rule_open_port R args s
+ | PClose => rule_close_port R args s
  | PAdd => rule_arith_r R P PAdd Z.add args s
  | PSub => rule_arith_r R P PSub Z.sub args s
  | PMul => rule_arith_r R P PMul Z.mul args s

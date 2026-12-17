@@ -1,5 +1,5 @@
 (* Assumption audit of the Shen/JIT Phase 1 semantics. Theorems about the model only. *)
-From Buri Require Import KLPort JitMeta JitProfile JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitLowerEquiv JitKRefBase JitKRefCompatClo JitEqBudget JitEqBudgetStep JitEqBudgetWalk JitEqBudgetCore JitKRefPrim JitKRefCompatCtl JitKRefFv JitKRefCompatCall JitKRefFund JitKTermGround JitKTermBase JitKTermCompatClo JitKTermPrim JitKTermCompatCtl JitKTermCompatCall JitKTermFv JitKTermFund JitKRefTerm JitKRefTermThm JitFrontD JitFrontSugar JitFrontProlog JitImage
+From Buri Require Import KLPort JitMeta JitProfile JitProfileSrc JitLowerPrim JitLowerStep JitLowerThm JitLowerCheck JitLowerEquiv JitKRefBase JitKRefCompatClo JitEqBudget JitEqBudgetStep JitEqBudgetWalk JitEqBudgetCore JitKRefPrim JitKRefCompatCtl JitKRefFv JitKRefCompatCall JitKRefFund JitKTermGround JitKTermBase JitKTermCompatClo JitKTermPrim JitKTermCompatCtl JitKTermCompatCall JitKTermFv JitKTermFund JitKRefTerm JitKRefTermThm JitFrontD JitFrontSugar JitFrontProlog JitImage
  JitEmitRuleEq JitEmitRuleStore JitEmitRulePrim JitEmitRuleDoFold JitEmitRuleClo JitEmitRuleApp JitEmitRuleTrap
  JitEmitRel JitEmitNestTest JitEmitKont JitEmitInv JitKRefCallNoTableCex JitEmitCheck.
 From Buri Require Import JitFrontCheck JitFrontChainTest JitFrontShare.
@@ -30,6 +30,40 @@ Print Assumptions JitMeta.JitMeta.read_byte_error_raises.
 Print Assumptions JitMeta.JitMeta.n_to_string_utf8.
 Print Assumptions JitProfile.JitProfile.jit_division_by_zero_real.
 Print Assumptions JitProfile.JitProfile.jit_absvector_fill.
+Print Assumptions JitProfileSrc.JitProfileSrc.text_bridge.
+Print Assumptions JitProfileSrc.JitProfileSrc.abs_bound_pow.
+Print Assumptions JitProfileSrc.JitProfileSrc.sym_in.
+Print Assumptions JitProfileSrc.JitProfileSrc.sym_out.
+Print Assumptions JitProfileSrc.JitProfileSrc.sym_home.
+Print Assumptions JitProfileSrc.JitProfileSrc.sym_fail.
+Print Assumptions JitProfileSrc.JitProfileSrc.show_fix.
+Print Assumptions JitProfileSrc.JitProfileSrc.show_stream.
+Print Assumptions JitProfileSrc.JitProfileSrc.cleared_renders.
+Print Assumptions JitProfileSrc.JitProfileSrc.abs_reject_renders.
+Print Assumptions JitProfileSrc.JitProfileSrc.read_bad_renders.
+Print Assumptions JitProfileSrc.JitProfileSrc.write_bad_renders.
+Print Assumptions JitProfileSrc.JitProfileSrc.abs_accept_nonneg.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_abs_reject.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_abs_accept.
+Print Assumptions JitProfileSrc.JitProfileSrc.tget_tset_same.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_abs_reject.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_abs_cell.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_abs_accept.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_ets_user.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_ets_hd.
+Print Assumptions JitProfileSrc.JitProfileSrc.hd_template_cleared.
+Print Assumptions JitProfileSrc.JitProfileSrc.hd_template_bytes.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_open_home.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_open_home.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_read_closed.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_write_closed.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_close_closed.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_close_open.
+Print Assumptions JitProfileSrc.JitProfileSrc.src_read_open.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_read_closed.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_close_closed.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_read_open.
+Print Assumptions JitProfileSrc.JitProfileSrc.byt_close_open.
 Print Assumptions KLPort.KLPort.next_r_agreed.
 Print Assumptions KLPort.KLPort.step_r_agreed.
 Print Assumptions KLPort.KLPort.range_raises.

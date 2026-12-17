@@ -104,7 +104,9 @@ Definition jit_rules_nr (sealed : list name) : port_rules := PortRules
  (fun k => orb (text_eqb k (of_string "run")) (text_eqb k (of_string "unix")))
  false
  (fun _ => None)
- (fun _ => None).
+ (fun _ => None)
+ (Some 281474976710656%Z) absvector_reject_text absvector_bad_text
+ true read_bad_msg write_bad_msg.
 
 
 Section Equiv.

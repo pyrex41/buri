@@ -1766,30 +1766,19 @@ Example cx_catch_up : MS' [] cx_c cx_m1 /\ ~ MS cx_s cx_c cx_m1 /\
  exists c'', JitLowerStep.Sstar [] cx_c c'' /\ MS cx_s c'' cx_m1.
 Proof. split; [exact cx_ms'1|]. split; [exact cx_not_ms1|]. exists cx_c2. split; [exact cx_src_catch_up|exact cx_ms2]. Qed.
 
-(* ---------- the frame narrowing: primitive-level divergences (closed) ----------
-   Each Example below is one hand-argued reason JitEmitKont.frame_prim, the window bound or
-   env_ok narrows the statements, checked in Rocq at the primitive (or call) level: the source
-   rule (KLPort.prim_rule_r under jit_rules, or apply_value_r) against the bytecode's
-   (JitBytecode.prim_step, enter, or an IO continuation) on related arguments. They are
-   divergences, NOT refutations of sim'_statement: each says that a frame (or response) admitting
-   the case would need a different statement or a source/bytecode decision.
-   - absvector 2^48: the source allocates, the bytecode raises (dv_absvector_src/_byt).
-   - error-to-string: the source answers "error", the bytecode the exception's text (dv_ets_rel, dv_ets_src, dv_ets_byt).
-   - open: the bytecode's request prefixes *home-directory*; no translated event equals the
-     source's (dv_open).
-   - close, read-byte and write-byte on a closed stream: the source asks the environment, the
-     bytecode answers or raises without a request (dv_close, dv_read_closed, dv_write_closed).
-   - = on two NaNs: the bytecode is stuck, the source answers (dv_eq_nan). = on two distinct
-     cyclic vectors: the source goes wrong (OWrong) and the bytecode is stuck (RCyclic), so it is
-     not a disagreement on an answer, but a state Out' has no case for (dv_eq_cycle, at the end
-     of this file); on one cyclic vector both answer true (dv_eq_cycle_same).
-   - a dynamic call of two arguments on a one-parameter closure, the two closures VRh-related
-     (dv_window_rel): the source over-applies, the bytecode raises (dv_window).
-   - an IO failure: the bytecode's continuation resumes the machine with no result, the source
-     throws; resp_ok excludes the answer (dv_io_fail). This is what env_ok is for.
-   - GvalsRel in the *_old statements: MS holds at a store with a bound global the machine does
-     not have, and no MS' does, at any mu (gvals_needed). It is not implied by the old premises.
-   get-time is not excluded: get_time_agree proves its request, answer and result agree. *)
+(* ---------- the frame narrowing, rechecked after the v0.16 source profile (closed) ----------
+   frame_prim still admits no frame for absvector, error-to-string, open, close, read-byte and
+   write-byte: sim'_statement is not extended to them. The primitive rules under jit_rules now
+   follow the bytecode on the decisions that used to diverge:
+   - absvector of 2^48 raises on both sides (dv_absvector_src, dv_absvector_byt).
+   - open with the same *home-directory* string requests that prefix on both sides (dv_open).
+   - close of a stream with no open record returns nil with no request, as a closed bytecode
+     stream does (dv_close). read-byte and write-byte on that stream raise with no request
+     (dv_read_closed, dv_write_closed).
+   What remains a primitive-level gap: error-to-string of XPrim PHd returns the template, while
+   the bytecode renders the value stored beside the template (dv_ets_src, dv_ets_byt). exn has
+   no offending-value field. = on NaN, the two-argument window, and an IO failure with no handler
+   are unchanged (dv_eq_nan, dv_window, dv_io_fail). *)
 Definition dv_E : B.env := B.Env (fun _ => false) (fun _ => false) (fun _ => 0%Z).
 Definition dv_s : store := Store [] [] [].
 Definition dv_code1 : B.code := B.Code B.VNil 1 None 3 [] [B.IReturn (B.OSlot 2)] [] B.VNil.
@@ -1803,38 +1792,38 @@ Definition src (p : prim) (args : list value) : presult := prim_rule_r (jit_rule
 Definition byt (m : B.machine) (q : B.prim) (args : list B.val) : B.move := B.prim_step dv_E B.Leaf m 0 q args.
 
 (* absvector of 2^48 *)
-Example dv_absvector_src : exists s', src PAbsvector [VNum (NInt 281474976710656)] = PDone (ORet (VVec 0) s').
-Proof. eexists. unfold src, prim_rule_r, prim_rule, rule_absvector. cbn [heap dv_s]. reflexivity. Qed.
+Example dv_absvector_src :
+ src PAbsvector [VNum (NInt 281474976710656)] = throw (XUser (absvector_reject_text 281474976710656)).
+Proof. unfold src. vm_compute. reflexivity. Qed.
 Example dv_absvector_byt : exists l m', byt dv_mm B.PAbsvector [B.VFix 281474976710656] = B.MFinal (B.FError (B.VExn l)) m'.
 Proof. vm_compute. eauto. Qed.
 
-(* error-to-string on an exception the bytecode raised: the source answers sys_message's text. *)
+(* error-to-string: the source returns the template. The bytecode cell carries the rendered value. *)
 Example dv_ets_rel : VRh [] dv_heap (VExn (XPrim PHd)) (B.VExn 1).
 Proof. econstructor; [reflexivity|exact I]. Qed.
-Example dv_ets_src : src PErrorToString [VExn (XPrim PHd)] = PDone (ORet (VStr (of_string "error")) dv_s).
+Example dv_ets_src : src PErrorToString [VExn (XPrim PHd)] = PDone (ORet (VStr (of_string "hd: ~S is not a pair")) dv_s).
 Proof. vm_compute. reflexivity. Qed.
-Example dv_ets_byt : exists t, byt dv_mm B.PErrorToString [B.VExn 1] = B.ret_to (B.set_rest dv_mm []) 0 (B.VStr t) /\ t <> of_string "error".
+Example dv_ets_byt : exists t, byt dv_mm B.PErrorToString [B.VExn 1] = B.ret_to (B.set_rest dv_mm []) 0 (B.VStr t) /\
+ t <> of_string "hd: ~S is not a pair".
 Proof. vm_compute. eexists; split; [reflexivity|discriminate]. Qed.
 
-(* open: the bytecode prefixes *home-directory*. *)
+(* open: both sides prefix the same *home-directory* string. *)
 Definition dv_home : B.tree B.val := B.tset B.S__home_directory_ (B.VStr (B.t "/h/")) B.Leaf.
-Example dv_open : exists f kk, src POpen [VStr (of_string "a"); VSym (of_string "in")] = PIO (QOpen (of_string "a") DIn) f /\
- byt (dv_m dv_home) B.POpen [B.VStr (B.t "a"); B.VSym B.S_in] = B.MIO (B.JOpen (B.t "/h/a") B.SIn) kk /\
- forall r e, ev_of (B.JOpen (B.t "/h/a") B.SIn) r = Some e -> forall r', e <> EvIO (QOpen (of_string "a") DIn) r'.
-Proof.
- do 2 eexists. split; [vm_compute; reflexivity|]. split; [vm_compute; reflexivity|].
- intros r e E r' H; subst e. destruct r; cbn in E; inversion E; vm_compute in *; congruence.
-Qed.
+Definition dv_s_home : store := Store [] [(home_name, VStr (B.t "/h/"))] [].
+Example dv_open : exists f kk,
+ prim_rule_r (jit_rules []) jit_profile POpen [VStr (B.t "a"); VSym (kw "in")] dv_s_home = PIO (QOpen (B.t "/h/a") DIn) f /\
+ byt (dv_m dv_home) B.POpen [B.VStr (B.t "a"); B.VSym B.S_in] = B.MIO (B.JOpen (B.t "/h/a") B.SIn) kk.
+Proof. do 2 eexists. split; vm_compute; reflexivity. Qed.
 
-(* close on a closed stream: the source asks the environment, the bytecode does not. *)
+(* No open record, and the bytecode stream is closed: close returns nil; read raises. *)
 Example dv_close_rel : VRh [] dv_heap (VStream 5) (B.VStream 2).
 Proof. econstructor; reflexivity. Qed.
-Example dv_close : (exists f, src PClose [VStream 5] = PIO (QClose 5) f) /\
+Example dv_close : src PClose [VStream 5] = PDone (ORet VNil dv_s) /\
  byt dv_mm B.PClose [B.VStream 2] = B.ret_to (B.set_rest dv_mm []) 0 B.VNil.
-Proof. split; [eexists; vm_compute; reflexivity|vm_compute; reflexivity]. Qed.
-Example dv_read_closed : (exists f, src PReadByte [VStream 5] = PIO (QRead 5 1) f) /\
+Proof. split; vm_compute; reflexivity. Qed.
+Example dv_read_closed : src PReadByte [VStream 5] = throw (XUser read_bad_msg) /\
  exists l m', byt dv_mm B.PReadByte [B.VStream 2] = B.MFinal (B.FError (B.VExn l)) m'.
-Proof. split; [eexists; vm_compute; reflexivity|vm_compute; eauto]. Qed.
+Proof. split; [vm_compute; reflexivity|vm_compute; eauto]. Qed.
 
 (* = on two NaNs: the bytecode is stuck, the source answers. *)
 Definition dv_nan : N := 9221120237041090560.
@@ -1861,12 +1850,12 @@ Example dv_window : apply_value_r (jit_rules []) jit_profile (VLam (kw "X") (EVa
  exists l m', B.enter dv_E dv_mm (B.VClo 3) 2 B.Leaf 0 [] = B.MFinal (B.FError (B.VExn l)) m'.
 Proof. split; [reflexivity|vm_compute; eauto]. Qed.
 
-(* write-byte on a closed output stream: the source asks the environment, the bytecode raises. *)
+(* write-byte on a stream that is not open for output: both refuse, with no request. *)
 Example dv_write_closed_rel : VRh [] dv_heap (VStream 6) (B.VStream 4).
 Proof. econstructor; reflexivity. Qed.
-Example dv_write_closed : (exists f, src PWriteByte [VNum (NInt 65); VStream 6] = PIO (QWrite 6 [65]) f) /\
+Example dv_write_closed : src PWriteByte [VNum (NInt 65); VStream 6] = throw (XUser write_bad_msg) /\
  exists l m', byt dv_mm B.PWriteByte [B.VFix 65; B.VStream 4] = B.MFinal (B.FError (B.VExn l)) m'.
-Proof. split; [eexists; vm_compute; reflexivity|vm_compute; eauto]. Qed.
+Proof. split; [vm_compute; reflexivity|vm_compute; eauto]. Qed.
 
 
 (* An IO failure with no handler: the bytecode's continuation resumes the machine without a
