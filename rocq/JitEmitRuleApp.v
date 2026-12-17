@@ -85,4 +85,19 @@ Definition RuleO_App_All (PC QC : RelC) (PT QT : RelT) (PO QO : RelO) (PS QS : R
 Definition RuleO_App_all (PC QC : RelC) (PT QT : RelT) (PO QO : RelO) (PS QS : RelS) (PW QW : RelW) (PA QA : RelA) (HC : subC PC QC) (HT : subT PT QT) (HO : subO PO QO) (HS : subS PS QS) (HW : subW PW QW) (HA : subA PA QA)
   (c : B.code) (cv : list name) (g : env) (top : N) (e : expr) (o : B.operand) (top2 : N) (r r' : list B.instr) (H : RuleO_App PC PT PO PS PW PA c cv g top e o top2 r r') : RuleO_App_All PC QC PT QT PO QO PS QS PW QW PA QA c cv g top e o top2 r r' :=
  match H with end.
+
+(* The hook has no constructor (emit-spec). Elimination is False, so a later family
+   constructor must replace this and re-prove the map and all lemmas in this file. *)
+Definition Rule_App_False (Cp : RelC) (Ct : RelT) (Co : RelO) (Cs : RelS) (Cw : RelW) (Ca : RelA)
+    (c : B.code) (cv : list name) (g : env) (top : N) (e : expr) (d : dest) (r r' : list B.instr)
+    (H : Rule_App Cp Ct Co Cs Cw Ca c cv g top e d r r') : False :=
+  match H with end.
+Definition RuleT_App_False (Cp : RelC) (Ct : RelT) (Co : RelO) (Cs : RelS) (Cw : RelW) (Ca : RelA)
+    (c : B.code) (cv : list name) (g : env) (top : N) (e : expr) (l : N) (r r' : list B.instr)
+    (H : RuleT_App Cp Ct Co Cs Cw Ca c cv g top e l r r') : False :=
+  match H with end.
+Definition RuleO_App_False (Cp : RelC) (Ct : RelT) (Co : RelO) (Cs : RelS) (Cw : RelW) (Ca : RelA)
+    (c : B.code) (cv : list name) (g : env) (top : N) (e : expr) (o : B.operand) (top2 : N) (r r' : list B.instr)
+    (H : RuleO_App Cp Ct Co Cs Cw Ca c cv g top e o top2 r r') : False :=
+  match H with end.
 End JitEmitRuleApp.

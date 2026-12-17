@@ -55,6 +55,7 @@ JitEmitNestTest
 JitEmitKont
 JitEmitInv
 JitEmitSim
+JitEmitFamilies
 JitKRefCallNoTableCex
 JitEmitCheck
 JitFrontCheck
