@@ -137,3 +137,11 @@ JitFloat.v and JitBytecode.v. Compile these three in that order using
 `scripts/rocq-queries JitDiffLib` and extract that path from
 `python3 scripts/package-rocq-index.py "$PWD"`. The differential harness
 is test infrastructure. Its compilation says nothing about runtime results.
+
+## Architecture layout data
+
+`make hol-layouts` regenerates the pinned Chez and SBCL data, compares
+the Rocq files and their compiled definition names, checks the HOL4
+scripts byte for byte and builds both theories. These 403 signed integer
+constants describe historical ARM captures. Agreement between sources
+and images remains a separate obligation in each representation theory.
