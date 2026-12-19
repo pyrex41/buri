@@ -6,9 +6,8 @@
          Advance [all n [[Pred n] => [Seed [succ n]]]]
          Base [Pred zero]
          Step [all n [[Pred n] => [Pred [succ n]]]]
-         Refl [all x [x = x]]
-      (buri.cost.certify [Refl Init Promote Advance] Step
-        [["Base" [Refl Init Promote] Base]
+      (buri.cost.certify [Init Promote Advance] Step
+        [["Base" [Init Promote] Base]
          ["Step" [Promote Advance] Step]])))
 
 (set buri.*steps* (buri.cost.nat-plan seed p))

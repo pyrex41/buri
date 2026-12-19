@@ -62,7 +62,7 @@ each selected step. Retain the plan and the cumulative transcript for
 interactive proof development even when HOL4 lacks a corresponding rule.
 
 The tested integration uses the prover in a sibling pyrex41/ANVIL checkout
-at a17782c0d2dacae95c125210954a0fb2cc1e7915. Set ANVIL_PROVER to an
+at c2d66ca825cccc141c7083f631d52755366b4a5aec. Set ANVIL_PROVER to an
 absolute executable path for another build. Every run prints a fresh
 artifact directory under _build. The prover digest identifies the observed
 executable. It does not certify a build from the source commit.
@@ -93,10 +93,10 @@ single-step fixture tests raw planner output without THORN certification.
 The third task starts with seed 0, promotion from seed n to p n and
 advancement from p n to seed (SUC n). The expected HOL4 conclusion is
 p n for every natural n. Shen generates two branches. The CoST plan ends
-at the successor step, and THORN checks both branches. Its knowledge base
-includes equality reflexivity for the base slice. Omitting that premise
-triggered a nested THORN search error on the tested binary. This remains
-a search limitation. HOL4 needs only the three task premises.
+at the successor step, and THORN checks both branches. ANVIL c2d66ca8 keeps its
+single-database guard across reloads. The earlier reset could wrap the
+query handler in itself and fail on consecutive slices without equality.
+The induction test now uses just the three task premises in both systems.
 
 Each branch names its premise indices in the fixed task signature and
 its natural-number substitutions. The hint parser accepts only the declared

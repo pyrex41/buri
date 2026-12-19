@@ -7,7 +7,7 @@
  -> [all x [all y [[x = y] => [y = x]]]])
 
 (define buri.cost.translate
-  [[all x [x = x]] [S zero] [all n [[S n] => [P n]]]] [P zero] ->
+  [[S zero] [all n [[S n] => [P n]]]] [P zero] ->
     (output "BURI_COST BASE ~A ~A 1 2 zero~%" S P)
   [[all n [[S n] => [P n]]] [all n [[P n] => [S [succ n]]]]]
     [all n [[P n] => [P [succ n]]]] ->
