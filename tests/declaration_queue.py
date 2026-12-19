@@ -22,6 +22,7 @@ class QueueTests(unittest.TestCase):
     def test_orphan_goal(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)
+            (path/'proof-definitions.json').symlink_to(ROOT/'migration/proof-definitions.json')
             for snapshot in (ROOT/'migration').glob('*-818.jsonl'):
                 (path/snapshot.name).symlink_to(snapshot)
             (path/'terms.json').write_text('{"NoSuchModule.phantom":"invalid"}')

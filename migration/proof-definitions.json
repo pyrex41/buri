@@ -1,0 +1,8 @@
+{
+  "KLValue.KLValue.value_rect'": {
+    "source": "rocq/KLValue.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Nested value induction over values, arguments and captured environments",
+    "status": "UNKNOWN"
+  }
+}

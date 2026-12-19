@@ -2,8 +2,9 @@
   "schema": 1,
   "inputs": {
     "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
-    "migration/terms.json": "31e7c2a8e8050539d8458b630a5da7927bfa0782b14851b909d081c3f588af1e",
-    "migration/queue.json": "9b2a565c9b99ae66c30ff1f53fddc266293f3db61a8e764730c66e56a13d014b",
+    "migration/terms.json": "b41e8aabf2a1a388eab46932e894e31b52a3eccd0b2cca953f7b22461f06bca7",
+    "migration/proof-definitions.json": "ccc60c1bf9ee2d3a80f3bf6570fd2c1726bcf260e93d57850a14b93c53a0fbc9",
+    "migration/queue.json": "740bb97fc5d14f74889d423af06bf0a0e269d6937a7774787aab4709ffd1774e",
     "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
     "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
     "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
@@ -14,9 +15,9 @@
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
     "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
     "scripts/hol-queue.py": "9977f20016d3934e6b7db1504115c2812028b96fe6aa8bafd35758206eead1d5",
-    "scripts/declaration-queue.py": "e42ebe11908d27c68d31c02f2d8ab89cf2054c1bd05c892f71b653d7c9ac3635",
+    "scripts/declaration-queue.py": "9b08bdda06f72b7b4c61706da9cfccb2b7e2530ea1e4d2b40f9c8dcdeef39c0f",
     "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
-    "scripts/campaign.py": "f931de8fdad476fe391263f8d8145d39fbb27f0b0dd829ef6ebff95d1b5e8d7f",
+    "scripts/campaign.py": "2dc914b9fd4ccb4689b3f3a8afe459527bfbd95ba8489c253c30ca31b1919c49",
     "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
     "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
     "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
@@ -31,6 +32,8 @@
     "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
     "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
     "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+    "hol4/buriKLSyntaxScript.sml": "2977033d9aef0c520928e6bdcca00ea3a53bab2ec5675ba2aef8e50cc9fe7c9e",
+    "hol4/buriKLValueScript.sml": "e75980d232ff6a6b0838ebc577977a2413e2f0b596dda6a3be2614a28112ecd6",
     "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
     "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
     "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
@@ -2111,9 +2114,7 @@
         "Buri.CLLowering",
         "Buri.CLLoweringCapture",
         "Buri.CLWrappers",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -2207,8 +2208,6 @@
         "Buri.CLLowering",
         "Buri.CLWrappers",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.PatchedPrimitiveSources",
         "Buri.PortReader"
       ],
@@ -2255,8 +2254,6 @@
         "Buri.CLLowering",
         "Buri.CLWrappers",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.Native",
         "Buri.PortReader",
         "Buri.Prims2Sources",
@@ -2277,8 +2274,6 @@
       "remaining_references": [
         "Buri.CLLowering",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.Native",
         "Buri.PortReader",
         "Buri.PrimitiveSources"
@@ -2599,9 +2594,7 @@
         "core"
       ],
       "remaining_references": [
-        "Buri.ChezWord",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.ChezWord"
       ],
       "proof": "UNKNOWN"
     },
@@ -2758,9 +2751,7 @@
         "core"
       ],
       "remaining_references": [
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -2779,8 +2770,6 @@
         "Buri.ContractExample",
         "Buri.ContractTransport",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorRefinement"
       ],
       "proof": "UNKNOWN"
@@ -2800,8 +2789,6 @@
         "Buri.ContractPrims",
         "Buri.KLMetatheory",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorRefinement"
       ],
@@ -2819,9 +2806,7 @@
       ],
       "remaining_references": [
         "Buri.KLMetatheory",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -2838,9 +2823,7 @@
       "remaining_references": [
         "Buri.ContractLogic",
         "Buri.KLMetatheory",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -2860,8 +2843,6 @@
         "Buri.ContractPrims",
         "Buri.KLMetatheory",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorComplete",
         "Buri.KLambdaEvaluatorExtended",
@@ -3549,9 +3530,7 @@
         "Buri.JitLowerRel",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3569,9 +3548,7 @@
         "Buri.JitLowerRel",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3596,9 +3573,7 @@
         "Buri.JitLowerRel",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3612,9 +3587,7 @@
       "queries": [],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3628,9 +3601,7 @@
       "queries": [],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3644,9 +3615,7 @@
       "queries": [],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3662,9 +3631,7 @@
       ],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3680,9 +3647,7 @@
       ],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3698,9 +3663,7 @@
       ],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3714,9 +3677,7 @@
       "queries": [],
       "remaining_references": [
         "Buri.JitBytecode",
-        "Buri.JitLowerRel",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.JitLowerRel"
       ],
       "proof": "UNKNOWN"
     },
@@ -3745,9 +3706,7 @@
         "Buri.JitLowerEquiv",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3768,9 +3727,7 @@
         "Buri.JitLowerEquiv",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3786,9 +3743,7 @@
       ],
       "remaining_references": [
         "Buri.JitEqBudget",
-        "Buri.KLPort",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLPort"
       ],
       "proof": "UNKNOWN"
     },
@@ -3805,9 +3760,7 @@
       "remaining_references": [
         "Buri.JitEqBudget",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3847,9 +3800,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3874,9 +3825,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3907,9 +3856,7 @@
         "Buri.JitNorm",
         "Buri.JitNormStage0",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3944,9 +3891,7 @@
         "Buri.JitNormStage0",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -3981,9 +3926,7 @@
         "Buri.JitNormStage0",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4015,9 +3958,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4052,9 +3993,7 @@
         "Buri.JitNormStage0",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4070,8 +4009,7 @@
         "Buri.JitBytecode",
         "Buri.JitLowerStage0",
         "Buri.JitLowerStep",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4096,9 +4034,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4124,9 +4060,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4162,9 +4096,7 @@
         "Buri.JitNormStage0",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4194,9 +4126,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4223,9 +4153,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4253,9 +4181,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4281,9 +4207,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4314,9 +4238,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4332,9 +4254,7 @@
       ],
       "remaining_references": [
         "Buri.JitKRef",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4360,9 +4280,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4386,9 +4304,7 @@
         "Buri.JitLowerEquiv",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4412,9 +4328,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4446,9 +4360,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4472,9 +4384,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4500,9 +4410,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4530,9 +4438,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4559,9 +4465,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4587,9 +4491,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4619,9 +4521,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4635,9 +4535,7 @@
       "queries": [],
       "remaining_references": [
         "Buri.JitKTerm",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4662,9 +4560,7 @@
         "Buri.JitLowerThm",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4686,9 +4582,7 @@
         "Buri.JitLowerEquiv",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4708,9 +4602,7 @@
         "Buri.JitFloat",
         "Buri.JitLowerRel",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4750,9 +4642,7 @@
         "Buri.JitMeta",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4771,9 +4661,7 @@
         "Buri.JitLowerRel",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4793,9 +4681,7 @@
         "Buri.JitFloat",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4818,9 +4704,7 @@
         "Buri.JitMeta",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4836,9 +4720,7 @@
         "Buri.JitBytecode",
         "Buri.JitLowerCheck",
         "Buri.JitLowerRel",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4861,9 +4743,7 @@
         "Buri.JitMeta",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4887,9 +4767,7 @@
         "Buri.JitMeta",
         "Buri.JitProfile",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4920,9 +4798,7 @@
         "Buri.JitLowerCheck",
         "Buri.JitLowerRel",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4940,9 +4816,7 @@
         "Buri.JitLowerRel",
         "Buri.JitLowerStage0",
         "Buri.JitNorm",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4961,9 +4835,7 @@
         "Buri.JitBytecode",
         "Buri.JitFloat",
         "Buri.KLPort",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4978,9 +4850,7 @@
         "core"
       ],
       "remaining_references": [
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -4996,9 +4866,7 @@
       ],
       "remaining_references": [
         "Buri.KLMetatheory",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -5013,9 +4881,7 @@
         "core"
       ],
       "remaining_references": [
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -5029,16 +4895,14 @@
       ],
       "queries": [],
       "remaining_references": [
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
     {
       "source": "rocq/KLSemantics.v",
       "sha256": "2652db6feb7342b918121b30d52cea2349309c5229e06316f7143216189a0b84",
-      "next": "waiting_for_definitions",
+      "next": "inspect_translation",
       "objects": [
         "core",
         "jit"
@@ -5046,16 +4910,13 @@
       "queries": [
         "core"
       ],
-      "remaining_references": [
-        "Buri.KLSyntax",
-        "Buri.KLValue"
-      ],
+      "remaining_references": [],
       "proof": "UNKNOWN"
     },
     {
       "source": "rocq/KLSyntax.v",
       "sha256": "649f69fddab22ae1acc3dceac29e108d8fca7f7fb242ab144303253adb135cdd",
-      "next": "inspect_translation",
+      "next": "semantic_review",
       "objects": [
         "core",
         "jit"
@@ -5078,16 +4939,14 @@
       ],
       "remaining_references": [
         "Buri.KLMetatheory",
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
     {
       "source": "rocq/KLValue.v",
       "sha256": "83663448730eaab7be030d87450be99b99c9be577cf4c246bb5d753dac22601e",
-      "next": "waiting_for_definitions",
+      "next": "semantic_review",
       "objects": [
         "core",
         "jit"
@@ -5095,9 +4954,7 @@
       "queries": [
         "core"
       ],
-      "remaining_references": [
-        "Buri.KLSyntax"
-      ],
+      "remaining_references": [],
       "proof": "UNKNOWN"
     },
     {
@@ -5111,9 +4968,7 @@
         "core"
       ],
       "remaining_references": [
-        "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue"
+        "Buri.KLSemantics"
       ],
       "proof": "UNKNOWN"
     },
@@ -5151,8 +5006,6 @@
         "Buri.EqualityInductionOracle",
         "Buri.KLMetatheory",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorEquations",
         "Buri.KLambdaEvaluatorExtended",
@@ -5194,8 +5047,6 @@
       "remaining_references": [
         "Buri.KLMetatheory",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorEquations",
         "Buri.KLambdaEvaluatorGlobal",
@@ -5284,8 +5135,6 @@
       "remaining_references": [
         "Buri.KLMetatheory",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorEquations",
         "Buri.KLambdaEvaluatorPrimitives",
@@ -5305,8 +5154,6 @@
       ],
       "remaining_references": [
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.KLambdaEvaluatorCapture",
         "Buri.KLambdaEvaluatorRefinement",
         "Buri.Native"
@@ -5948,7 +5795,6 @@
         "Buri.CLLowering",
         "Buri.CLLoweringCapture",
         "Buri.CLWrappers",
-        "Buri.KLSyntax",
         "Buri.Native",
         "Buri.SbclA64",
         "Buri.SbclTests",
@@ -6021,8 +5867,6 @@
       ],
       "queries": [],
       "remaining_references": [
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.SbclA64",
         "Buri.SbclTests",
         "Buri.SbclWord"
@@ -6100,8 +5944,6 @@
       ],
       "remaining_references": [
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.Native",
         "Buri.ObserverEffects",
         "Buri.PortReader",
@@ -6171,8 +6013,6 @@
       "remaining_references": [
         "Buri.CLLowering",
         "Buri.KLSemantics",
-        "Buri.KLSyntax",
-        "Buri.KLValue",
         "Buri.Native",
         "Buri.ObserverEffects",
         "Buri.PortReader",
@@ -7363,6 +7203,52 @@
         "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
         "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
         "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+        "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
+        "hol4/buriSbclLayoutScript.sml": "b24e87f5a42ca448392fe36ae21c4a553160cdffe14d3775c0ea9b100ba4ce49",
+        "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
+        "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
+        "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8"
+      },
+      "tasks": []
+    },
+    {
+      "inputs": {
+        "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+        "migration/terms.json": "31e7c2a8e8050539d8458b630a5da7927bfa0782b14851b909d081c3f588af1e",
+        "migration/queue.json": "9b2a565c9b99ae66c30ff1f53fddc266293f3db61a8e764730c66e56a13d014b",
+        "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+        "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+        "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+        "migration/harness-818.jsonl": "25447dfd40072f01297d5709f2eb0664b181fe688b2bb094b86d93c54b9f0676",
+        "docs/SHEN-MACHINE-CODE.md": "edd8876f175725705a1a3730e4d69cbbf2703e70cf7d205de40e610250d7d0fd",
+        "docs/HOL4-MIGRATION.md": "68654bd3dfe1b04c7fa0fd03874e953e8749d09f6132f6a039263a7461d5d4de",
+        "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+        "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
+        "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+        "scripts/hol-queue.py": "9977f20016d3934e6b7db1504115c2812028b96fe6aa8bafd35758206eead1d5",
+        "scripts/declaration-queue.py": "e42ebe11908d27c68d31c02f2d8ab89cf2054c1bd05c892f71b653d7c9ac3635",
+        "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
+        "scripts/campaign.py": "f931de8fdad476fe391263f8d8145d39fbb27f0b0dd829ef6ebff95d1b5e8d7f",
+        "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
+        "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
+        "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
+        "migration/ISA.md": "91dc7867a45a22583acb5083cfa41195e90ea26a3502d0b61cb1e8c5b53d82a6",
+        "hol4/buriArithmeticScript.sml": "7fdc8c8128319a50962f529e25d28affbfb59e385c4271cd56670552987dbf88",
+        "hol4/buriBindingVersionsScript.sml": "a23cabab616573310b436bb3f6803a841a0113a661e067ef56de901cb59becf1",
+        "hol4/buriCLPortCaptureScript.sml": "84a8ef1663d96a1dde875a65f6205398ac17d49f372cd12ba02e2e2f8fd2d144",
+        "hol4/buriCLPortGuardScript.sml": "44b501900f5049a47fb72eed564419d9d17d1d32afb3b67856d3b4461787230f",
+        "hol4/buriChezLayoutScript.sml": "ad7c84dfbf1c45ddded73a600220828f2a556f196de32580e2f08b57887d8af2",
+        "hol4/buriEncoderScript.sml": "613299f0be8e249f58d71a9ef2aaeaf154dbe77baf341647eb47cdcb3d4a945a",
+        "hol4/buriEncoderSourceScript.sml": "e7541d727736e79507f8ca16f80f1aa7e20c98faad830873f7eb88cda831eb12",
+        "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
+        "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
+        "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+        "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
+        "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
+        "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
+        "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
+        "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+        "hol4/buriObservationScript.sml": "d7a17928c9af857ed76c1fcd3ff4f88b15bf6eb0e9e4f71b524ef6b39ea2bb0e",
         "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
         "hol4/buriSbclLayoutScript.sml": "b24e87f5a42ca448392fe36ae21c4a553160cdffe14d3775c0ea9b100ba4ce49",
         "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",

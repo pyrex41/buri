@@ -13,6 +13,7 @@ def rows():
     sources = runpy.run_path(str(ROOT/'scripts/source-declarations.py'))['inventory']()['files']
     paths = {f['path']:f['sha256'] for f in sources}
     terms = json.loads((DATA/'terms.json').read_text())
+    proof_defs = json.loads((DATA/'proof-definitions.json').read_text())
     candidates = collections.defaultdict(dict)
     for lane in ('core','jit','audits','harness'):
         with (DATA/(lane+'-818.jsonl')).open() as stream:
@@ -54,7 +55,7 @@ def rows():
             qualified = '.'.join([module]+([] if scope=='<>' else [scope])+[name])
             key = qualified.removeprefix('Buri.')
             action = 'map_definition_or_context'
-            if kind=='prf' or (kind=='def' and cmd and cmd['kind']=='Example'):
+            if kind=='prf' or (kind=='def' and ((cmd and cmd['kind']=='Example') or proof_defs.get(key,{}).get('source')==path)):
                 action = 'translate_goal'
                 if key in terms:
                     mapped[key]+=1

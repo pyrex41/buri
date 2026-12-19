@@ -9,6 +9,8 @@ case ${1:-Arithmetic} in
   Encoder) name=Encoder; count=15; manifest=migration/encoder.sha256 ;;
   EncoderSource) name=EncoderSource; count=3; manifest=migration/encoder-source.sha256 ;;
   Observation) name=Observation; count=25; manifest=migration/observation.sha256 ;;
+  KLSyntax) name=KLSyntax; count=6; manifest=migration/kl-syntax.sha256 ;;
+  KLValue) name=KLValue; count=8; manifest=migration/kl-value.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   CLPortCapture) name=CLPortCapture; count=2; manifest=migration/cl-port-capture.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
@@ -66,12 +68,17 @@ if module['source'] != source['sha256'] or not module.get('queries'):
     sys.exit('missing source-bound Rocq query record')
 # Rocq records Examples as definitions in .glob. Keep their evidence kind.
 examples = {r[3] for r in source['commands'] if r[2] == 'Example'}
+proof_defs = json.loads(Path('migration/proof-definitions.json').read_text())
 expected = []
 for record in module['declarations']:
-    if record.startswith('prf ') or (record.startswith('def ') and record.split()[-1] in examples):
-        _, span, scope, label = record.split()
-        prefix = name if scope == '<>' else f'{name}.{scope}'
-        expected.append(f'BURI_GOAL {prefix}.{label} UNKNOWN')
+    if not record.startswith(('prf ', 'def ')):
+        continue
+    _, span, scope, label = record.split()
+    prefix = name if scope == '<>' else f'{name}.{scope}'
+    key = f'{prefix}.{label}'
+    if (record.startswith('prf ') or label in examples or
+        proof_defs.get(key,{}).get('source') == source['path']):
+        expected.append(f'BURI_GOAL {key} UNKNOWN')
 actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
           if line.startswith('BURI_GOAL ')]
 if len(expected) != int(count) or actual != expected:

@@ -17,7 +17,7 @@ A second check rebuilds an edited theory and verifies that a changed
 continuation affects the digest while alpha-renaming a binder does not.
 These checks cannot decide whether a translation is faithful.
 
-The current eighteen module slices contain 137 universally quantified propositions and 30
+The current twenty module slices contain 150 universally quantified propositions and 31
 ground goals. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
@@ -169,3 +169,15 @@ Independent review flagged the use of indexed event streams and the
 union of post-fixed relations for silent and reactive infinite execution.
 Establish the stream and coinduction correspondences before approving
 parity. No assertion of productivity follows from this representation.
+
+## KLambda syntax and values
+
+The six syntax goals include a ground check on the 36 ordinary primitives
+and ten special forms. The eight value goals include the proof-valued
+Fixpoint value_rect' identified in proof-definitions.json. Check the
+remaining definitions for similar embedded proof obligations. Indices
+from nat and N use HOL num. The host ASCII mapping and NoDup to
+ALL_DISTINCT correspondence require review. Numeric division takes the
+integer quotient only when the divisor is nonzero and the remainder is
+zero. Review negative operands explicitly. The mutual positive predicates
+vok, vok_env and vok_args must be related to the source nested folds.
