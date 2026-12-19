@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   SbclRepr) name=SbclRepr; count=2; manifest=migration/sbcl-repr.sha256 ;;
+  NativeCapture) name=NativeCapture; count=3; manifest=migration/native-capture.sha256 ;;
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
@@ -40,6 +41,18 @@ trap 'rm -rf "$work"' EXIT
 cp hol4/buriTerm.sml "$work/"
 awk '$2 ~ /^hol4\/buri[A-Za-z0-9]+Script[.]sml$/ { print $2 }' "$manifest" |
   while IFS= read -r theory; do cp "$theory" "$work/"; done
+if [ "$name" = NativeCapture ]; then
+  python3 - <<'CHECK_BITS'
+import re
+from pathlib import Path
+source = Path('rocq/NativeCapture.v').read_text()
+theory = Path('hol4/buriNativeCaptureScript.sml').read_text()
+literal = re.search(r'native_capture_text : string := "([01]+)"', source)[1]
+chunks = re.search(r'native_capture_text = ws \(FLAT \[(.*?)\]\)', theory, re.S)[1]
+if not re.fullmatch(r'"[01]+"(?:;\s*"[01]+")*', chunks) or ''.join(re.findall('[01]+', chunks)) != literal:
+    raise SystemExit('NativeCapture literal mismatch')
+CHECK_BITS
+fi
 if [ "$name" = EncoderSource ]; then
   cp shen/wire.shen "$work/"
   python3 scripts/package-encoder.py "$work/wire.shen" "$work/EncoderSource.v"
