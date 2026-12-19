@@ -59,7 +59,7 @@ List prerequisite qualified IDs in needs. Add resources with kind, locator
 and sha256. A repo: locator names a file relative to Búri. External locators
 are inert references. Never include credentials or private source text.
 A changed binding requires re-review. Preserve earlier notes in version
-history. Check the merged queue before dispatching another wave.
+history. Run `make check-work` on the merged queue before dispatching another wave.
 
 ```sh
 python3 tests/proof_shards.py

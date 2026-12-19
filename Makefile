@@ -168,3 +168,12 @@ hol-kl-syntax:
 	./scripts/check-hol-module KLSyntax
 hol-kl-value:
 	./scripts/check-hol-module KLValue
+
+.PHONY: check-work
+check-work:
+	python3 scripts/campaign.py
+	python3 tests/source_declarations.py
+	python3 tests/declaration_queue.py
+	python3 tests/proof_shards.py
+	./scripts/check-typed-proof
+	python3 scripts/proof-shards.py --summary
