@@ -20,11 +20,18 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(any(r['qualified']=='Buri.CLPortCapture.captured_guard_correct' for r in typed))
         self.assertTrue(any('recovery' in r.get('glob', {}) for r in result))
 
+    def test_arm_objects_remain_separate(self):
+        arm = [r for r in rows() if 'arm819' in r.get('glob', {})]
+        self.assertTrue(any(r['qualified'] == 'BuriArm.BuriArmAdds.chez_0014_execute'
+                            and r['action'] == 'translate_goal' for r in arm))
+        self.assertTrue(all(r['path'].startswith('ports/arm/') and
+                            set(r['glob']) == {'arm819'} for r in arm))
+
     def test_orphan_goal(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)
             (path/'proof-definitions.json').symlink_to(ROOT/'migration/proof-definitions.json')
-            for snapshot in (ROOT/'migration').glob('*-818.jsonl'):
+            for snapshot in (ROOT/'migration').glob('*-81[89].jsonl'):
                 (path/snapshot.name).symlink_to(snapshot)
             (path/'terms.json').write_text('{"NoSuchModule.phantom":"invalid"}')
             original = rows.__globals__['DATA']

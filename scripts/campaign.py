@@ -39,7 +39,7 @@ def snapshot():
             raise ValueError('stale source ' + r['source'])
     inputs = ['migration/'+name for name in (
         'sources.json','terms.json','proof-definitions.json','queue.json','core-818.jsonl','jit-818.jsonl',
-        'audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
+        'arm-819.jsonl','audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
         'hol4/toolchain.lock.json','ports/shen-jit/v021.lock.json','rocq-packages.lock',
         'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
@@ -50,7 +50,8 @@ def snapshot():
                    'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
-    inputs.extend(['scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
+    inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
+                   'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []

@@ -33,6 +33,13 @@ def rows():
             if 'object' not in entry or 'recovery' in lanes:
                 sys.exit(f'invalid recovery entry: {path}')
             lanes['recovery'] = entry
+    with (DATA/'arm-819.jsonl').open() as stream:
+        for entry in map(json.loads,stream):
+            path = entry['path']
+            if (not path.startswith('ports/arm/') or bindings.get(path) != entry['source']
+                    or path in snapshots or not entry.get('object')):
+                sys.exit(f'invalid ARM observation: {path}')
+            snapshots[path] = {'arm819':entry}
     with (DATA/'audits-818.jsonl').open() as stream:
         for entry in map(json.loads, stream):
             path = entry['path']
@@ -52,7 +59,7 @@ def rows():
         task = tasks.get(path, {})
         seen = {s['module'] for s in lanes.values()}
         local = {ref for s in lanes.values() for ref in s['referenced_modules']
-                 if ref.startswith('Buri.')} - seen
+                 if ref.startswith(('Buri.', 'BuriArm.', 'isla.instructions.buri_chez_add.'))} - seen
         remaining = sorted(local - typed)
         queries = sorted(lane for lane,s in lanes.items() if s['queries'])
         if not lanes:

@@ -15,8 +15,8 @@ def rows():
     terms = json.loads((DATA/'terms.json').read_text())
     proof_defs = json.loads((DATA/'proof-definitions.json').read_text())
     candidates = collections.defaultdict(dict)
-    for lane in ('core','jit','audits','harness','recovery'):
-        snapshot = DATA/(lane+'-818.jsonl')
+    for lane in ('core','jit','audits','harness','recovery','arm819'):
+        snapshot = DATA/('arm-819.jsonl' if lane == 'arm819' else lane+'-818.jsonl')
         with snapshot.open() as stream:
             for entry in map(json.loads,stream):
                 path = entry['path']

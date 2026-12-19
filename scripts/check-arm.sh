@@ -96,7 +96,11 @@ model_hashes() {
 }
 
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+if [ "${BURI_KEEP_ARM_BUILD:-0}" = 1 ]; then
+  printf 'ARM build directory: %s\n' "$tmp"
+else
+  trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+fi
 ulimit -s unlimited
 
 # ------------------------------------------------------------------ Part A

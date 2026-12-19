@@ -7,6 +7,8 @@
 #   nix-build nix/arm/sail-model.nix -A model        # ~7 min, 6.4 GB peak RSS (armv9.v)
 #   nix-build nix/arm/sail-model.nix -A env          # islaris env + coq-sail + model
 #
+# Set --arg modelLimitKiB 10485760 for a 10 GiB cap on emulated x86_64.
+# Keep the original buildPhase comment below for derivation compatibility.
 # Pins:
 #   coq-sail   tag 0.19 = 6918e8f3d63494d9a0c3b7e8d57fa689527cdfc7, github rems-project/coq-sail,
 #              src-stdpp prepared exactly as its prepare-stdpp-src.sh does
@@ -18,8 +20,9 @@
 { nixpkgs ? builtins.fetchTarball {
     url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1105041.885ba4d038f1/nixexprs.tar.zst";
     sha256 = "sha256-RcsCCbI6YtyC9Be5c0XiwLMHJivUaGWSNHjJt0Q3NBE=";
-  }
+  }, modelLimitKiB ? 7340032
 }:
+assert builtins.isInt modelLimitKiB && modelLimitKiB > 0;
 let
   isl = import ./islaris.nix { inherit nixpkgs; };
   inherit (isl) pkgs coq stdpp;
@@ -69,7 +72,7 @@ let
       export COQPATH=${stdpp}/${contrib}:${coq-sail}/${contrib}
       ulimit -s unlimited
       # Fail this build, not a neighbour, if armv9.v exceeds 7 GiB.
-      ulimit -v 7340032
+      ulimit -v ${toString modelLimitKiB}
       mkdir -p SailArm && cd SailArm
       cp ${model-src."armv9_types.v"} armv9_types.v
       cp ${model-src."arm_extras.v"} arm_extras.v
