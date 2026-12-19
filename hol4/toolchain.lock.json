@@ -1,0 +1,8 @@
+{
+  "schema": "buri-hol4-toolchain-1",
+  "repository": "https://github.com/HOL-Theorem-Prover/HOL.git",
+  "commit": "b92a6db59ff2b41870fb3481adec0323bdb8803f",
+  "polyml_minimum": "5.9",
+  "build": "poly < tools/smart-configure.sml && bin/build -expk",
+  "verification": "bin/Holmake --version"
+}

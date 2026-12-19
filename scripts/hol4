@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+HOL4_ROOT=${HOL4_ROOT:-$ROOT/.tools/hol4}
+if [ ! -x "$HOL4_ROOT/bin/Holmake" ]; then
+  echo "hol4: missing $HOL4_ROOT/bin/Holmake; run scripts/bootstrap-hol4" >&2
+  exit 2
+fi
+exec "$HOL4_ROOT/bin/Holmake" "$@"

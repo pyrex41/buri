@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+LOCK=$ROOT/hol4/toolchain.lock.json
+DEST=${HOL4_ROOT:-$ROOT/.tools/hol4}
+COMMIT=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$LOCK")
+REPO=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["repository"])' "$LOCK")
+command -v git >/dev/null || { echo 'bootstrap-hol4: git is required' >&2; exit 2; }
+command -v python3 >/dev/null || { echo 'bootstrap-hol4: python3 is required' >&2; exit 2; }
+command -v poly >/dev/null || { echo 'bootstrap-hol4: Poly/ML 5.9 or newer is required' >&2; exit 2; }
+mkdir -p "$(dirname "$DEST")"
+if [ ! -d "$DEST/.git" ]; then git clone --filter=blob:none "$REPO" "$DEST"; fi
+git -C "$DEST" fetch --depth=1 origin "$COMMIT" 2>/dev/null || true
+test "$(git -C "$DEST" rev-parse "$COMMIT^{commit}")" = "$COMMIT"
+git -C "$DEST" checkout --detach "$COMMIT"
+git -C "$DEST" clean -fdx
+(cd "$DEST" && poly < tools/smart-configure.sml && bin/build -expk)
+test -x "$DEST/bin/Holmake"
+"$DEST/bin/Holmake" --version
+echo "HOL4_ROOT=$DEST"
