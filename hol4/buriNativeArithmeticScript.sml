@@ -13,7 +13,7 @@ Datatype:
 End
 
 Definition extend_def:
-  (extend rho v 0 = v) /\
+  (extend (rho:num -> int) v 0 = v) /\
   (extend rho v (SUC i) = rho i)
 End
 Definition keval_def:

@@ -4,8 +4,10 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
+  NativeArithmetic) name=NativeArithmetic; count=1; manifest=migration/native-arithmetic.sha256 ;;
   Lambda) name=Lambda; count=8; manifest=migration/lambda.sha256 ;;
   EquationBridge) name=EquationBridge; count=20; manifest=migration/bridge.sha256 ;;
+  NativeOutput) name=NativeOutput; count=12; manifest=migration/native-output.sha256 ;;
   Equality) name=Equality; count=2; manifest=migration/equality.sha256 ;;
   *) exit 2 ;;
 esac
@@ -20,6 +22,17 @@ if [ "$name" = EquationBridge ]; then
   scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-hol.shen \
     -e "(buri.export-hol \"_build/${work##*/}/EquationBridge.goals\")" > "$work/export.log"
   cmp hol4/EquationBridge.goals "$work/EquationBridge.goals"
+fi
+if [ "$name" = NativeOutput ]; then
+  cp hol4/buriNativeArithmeticScript.sml "$work/"
+  path="_build/${work##*/}"
+  scripts/shen -l buri.shen -l ports/compiler-schemas.shen -l shen/export-native.shen \
+    -e "(buri.export-native \"$path/NativeOutput.v\" \"$path/transcript\")" > "$work/capture.log"
+  cmp ports/compiler-output.sexp "$work/transcript"
+  cmp rocq/NativeOutput.v "$work/NativeOutput.v"
+  scripts/shen -l buri.shen -l shen/export-native.shen -l shen/export-native-hol.shen \
+    -e "(buri.export-native-hol \"$path/NativeOutput.goals\" \"$path/transcript\")" > "$work/export.log"
+  cmp hol4/NativeOutput.goals "$work/NativeOutput.goals"
 fi
 (cd "$work" && "$root/scripts/hol4")
 python3 - "$work/.hollogs/buri${name}Theory" "$name" "$count" <<'PY'

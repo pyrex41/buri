@@ -87,3 +87,14 @@ hol-lambda:
 .PHONY: hol-bridge
 hol-bridge:
 	./scripts/check-hol-module EquationBridge
+
+.PHONY: hol-native-arithmetic
+hol-native-arithmetic:
+	./scripts/check-hol-module NativeArithmetic
+
+.PHONY: hol-native-output hol-pilot
+hol-native-output:
+	./scripts/check-hol-module NativeOutput
+
+hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output
+	sh tests/hol-arithmetic-mutation.sh
