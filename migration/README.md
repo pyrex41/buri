@@ -1,0 +1,61 @@
+# Replaying statement work
+
+The baseline is the tree identified in queue.json. These files describe work
+remaining. They confer no theorem status. No substantive HOL proof work or
+ANVIL admission is enabled.
+
+## Host
+
+Run `scripts/bootstrap`, `scripts/bootstrap-hol4` and `make hol-pilot` on
+Apple silicon. The second command restores HOL4 K.14 via the repository's
+locked Nix input. The Make target builds the theories in fresh directories.
+It checks closed Boolean terms and compares labels to source-bound Rocq
+declarations. It also tests a continuation edit against the fingerprint
+manifest. These checks cannot decide whether a translation is faithful.
+
+The six modules contain 49 universally quantified propositions and three
+ground examples. Twelve universal propositions range over environments for
+specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
+compiler output. The Equality decision-bit correspondence is an additional
+open obligation. Rocq's section type is mapped to a HOL type parameter because
+the supplied constants function already witnesses inhabitation at zero.
+Arithmetic's stack alias is represented by a list of natural numbers.
+Lambda.Lexical keeps the source module path in the IDs. The three Examples
+are recorded by Rocq as def entries.
+
+The Shen bridge exports inert HOL terms. The native capture runs before
+loading the extra exporter so the compiler's fresh-name sequence is preserved.
+Both the original transcript and the generated Rocq file must match before
+Shen decodes the transcript and emits the HOL goals.
+
+## Inventory
+
+* `python3 scripts/hol-inventory.py` checks sources.json against tracked
+  .v files. Character offsets index decoded source. Labels are lexical
+  candidates and can miss generated, mutual or local declarations.
+* core-818.jsonl and jit-818.jsonl are separate partial observations from
+  Linux amd64 Coq 8.18.0. Each includes UNKNOWN rows. An object entry means
+  a matching source and compiled object were observed. Raw .glob records
+  use byte offsets. Reference lists are module-level. Query hashes bind
+  output from scripts/rocq-queries. The lists do not establish full elaborated
+  coverage, successful audit, independent replay or proof parity.
+* On Linux amd64 run `make bootstrap` then `scripts/capture-rocq-inventory`
+  in a fresh checkout with git, Python, make, patch, curl, CA certificates,
+  GNU coreutils and dpkg installed. Inspect the reported inventory directory
+  for failures. For the separate JIT subset copy rocq/*.v into _build/rocq
+  in another checkout and use coqdep with logical root Buri, building the
+  dependencies of Audit_Jit.vo. Package via
+  `python3 scripts/package-rocq-index.py "$PWD"`. This 8.18 subset is
+  distinct from the Rocq 9 JIT qualification lane.
+* Do not combine counts across snapshots without deduplicating by qualified
+  name and source identity. Missing assumptions, generated declarations,
+  opaque dependencies and modules outside rocq/ require reconciliation.
+  Preserve the original checks and qualification gates until independent
+  review and replay are complete.
+
+## Runtime
+
+`scripts/check-shen-jit-v021.sh` builds the host in a fresh temporary
+checkout by default and checks a REPL result. The optional external binary
+override does not establish binary provenance. See ports/shen-jit/v021 for
+the blocked RV64 build. The legacy v0.6 binary remains a separate target.

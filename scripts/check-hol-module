@@ -40,10 +40,19 @@ import json, sys
 from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
-commands = next(f['commands'] for f in sources if f['path'] == f'rocq/{name}.v')
-prefix = 'Lambda.Lexical' if name == 'Lambda' else name
-expected = [f'BURI_GOAL {prefix}.' + row[3] + ' UNKNOWN' for row in commands
-            if row[2] in ('Theorem', 'Corollary', 'Lemma', 'Example')]
+source = next(f for f in sources if f['path'] == f'rocq/{name}.v')
+with Path('migration/core-818.jsonl').open() as records:
+    module = next(f for f in map(json.loads, records) if f['path'] == source['path'])
+if module['source'] != source['sha256'] or not module.get('queries'):
+    sys.exit('missing source-bound Rocq query record')
+# Rocq records Examples as definitions in .glob. Keep their evidence kind.
+examples = {r[3] for r in source['commands'] if r[2] == 'Example'}
+expected = []
+for record in module['declarations']:
+    if record.startswith('prf ') or (record.startswith('def ') and record.split()[-1] in examples):
+        _, span, scope, label = record.split()
+        prefix = name if scope == '<>' else f'{name}.{scope}'
+        expected.append(f'BURI_GOAL {prefix}.{label} UNKNOWN')
 actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
           if line.startswith('BURI_GOAL ')]
 if len(expected) != int(count) or actual != expected:
