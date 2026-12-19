@@ -99,12 +99,15 @@ dune build theories/Riscv theories/LinuxProcessSem \
 dune build theories/Common -j5
 ```
 
-Then create the historical example directory and copy the three checked-in
-spike definitions plus the generated memory images. `spikes/jit-in-model/build.sh`
-generates `SourceMemImage.v` and `TargetMemImage.v`, but it does not create the
-required dune stanza. The historical results explicitly say that the stanza
-was added by hand. That missing step is the immediate reason the spike cannot
-be replayed from the repository alone.
+In a clean scratch checkout at the historical commit, run
+`spikes/jit-in-model/prepare-example /work` from Búri before building.
+This copies all four checked-in Rocq files and installs the two generation
+rules using the source text range recorded in the historical results.
+Run `bash spikes/jit-in-model/build.sh` and then
+`bash spikes/jit-in-model/check-snapshots`. On 2026-12-19 both ELF hashes
+and all three hex segment hashes matched the historical records in a
+scratch instance. The two QEMU processes exited 42. This establishes
+only reproduction of the inputs and an execution observation.
 
 The build flags in `spikes/jit-in-model/build.sh` are:
 
@@ -118,15 +121,11 @@ The result checker invokes `dune build theories/Examples/jit_write_run_ns`
 and `rocqchk` on the generated checker. It also runs both ELF files under
 `qemu-riscv64`. Those QEMU runs are smoke evidence only.
 
-## Why compilation is currently blocked here
+## Remaining environment evidence
 
-This checkout has no `opam`, `rocq`, `coqc` or `dune` executable and no
-recorded `buri-lps` container or image digest. The spike setup assumes a
-private pre-existing `/lps/src` mount. The source can be recovered from the
-public commit above, but the environment cannot currently be claimed
-reproducible. Running a newer model head would also invalidate the historical
-result.
-
+The historical setup assumes a pre-existing /lps/src mount. A fresh
+container can fetch this commit, but the historical container digest
+and opam lock were not recorded. Keep fresh observations separate.
 The old result has enough information to reconstruct the source dependency,
 but not enough to reconstruct the original image byte-for-byte. To close this
 blocker, capture and commit a Linux image digest or a Nix/OCI build recipe,

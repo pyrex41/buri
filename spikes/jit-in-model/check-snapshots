@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Only the fixed historical example, never a proof acceptance test.
+set -euo pipefail
+cd "${1:-/work}"/theories/Examples/jit_write_run_ns
+sha256sum -c - <<'HASHES'
+67bc1dfaa4184d1972ff4ae79b961946df49a5c640c9027d6249862b200de1df  /tmp/src.elf
+3764ebc9166cb613fbe0ee981289fad3c23bcd68e00c311c7d88051c0380d6c8  /tmp/tgt.elf
+3073c4d68cca05543fb6c046b80867349656902c2c20e2121b59be1be2895cb4  SourceMemImage_seg_000.hex
+bd2c6b86908ff2f132e516995845363e61173011f399ccac7ba43ae17f18de41  TargetMemImage_seg_000.hex
+b9d319081acf73c7e4d4cdd79d2b236b1564187c68de1f58cb0ba318abb98c39  TargetMemImage_seg_001.hex
+HASHES

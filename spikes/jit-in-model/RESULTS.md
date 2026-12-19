@@ -93,4 +93,4 @@ bash spikes/jit-in-model/mutate.sh
 ```
 
 The `dune` stanza, a copy of `rwx_flag_ns`'s with the name changed and
-`--source-text 0x10078:0x100a8`, must be added by hand. No script does that yet.
+`--source-text 0x10078:0x100a8`, was added by hand originally. The new `prepare-example` helper automates this in a clean scratch checkout.

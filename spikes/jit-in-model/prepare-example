@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Install the historical example into a clean scratch LPS checkout.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+cd "${1:?pass a scratch checkout of rocq-linux-process-semantics}"
+test "$(git rev-parse HEAD)" = 5e13f6b0f82936aa5d006438e07e265c5d9fcfc4
+test -z "$(git status --porcelain --untracked-files=normal)"
+cd theories/Examples
+test ! -e jit_write_run_ns
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+# At this revision the last subdir is the RWX template.
+sed -n '/^(subdir rwx_flag_ns$/,$p' dune |
+  sed 's/rwx_flag_ns/jit_write_run_ns/g;s/0x10078:0x100e4/0x10078:0x100a8/g' >"$tmp"
+test "$(grep -c '^(subdir ' "$tmp")" = 1
+grep -q -- '--source-text 0x10078:0x100a8' "$tmp"
+mkdir jit_write_run_ns
+cp "$here"/coq/*.v jit_write_run_ns/
+printf '\n' >>dune
+cat "$tmp" >>dune
