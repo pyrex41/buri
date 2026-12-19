@@ -6,6 +6,8 @@ case ${1:-Arithmetic} in
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
+  Encoder) name=Encoder; count=15; manifest=migration/encoder.sha256 ;;
+  EncoderSource) name=EncoderSource; count=3; manifest=migration/encoder-source.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   CLPortCapture) name=CLPortCapture; count=2; manifest=migration/cl-port-capture.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
@@ -29,6 +31,11 @@ trap 'rm -rf "$work"' EXIT
 cp hol4/buriTerm.sml "$work/"
 awk '$2 ~ /^hol4\/buri[A-Za-z0-9]+Script[.]sml$/ { print $2 }' "$manifest" |
   while IFS= read -r theory; do cp "$theory" "$work/"; done
+if [ "$name" = EncoderSource ]; then
+  cp shen/wire.shen "$work/"
+  python3 scripts/package-encoder.py "$work/wire.shen" "$work/EncoderSource.v"
+  cmp rocq/EncoderSource.v "$work/EncoderSource.v"
+fi
 if [ "$name" = EquationBridge ]; then
   scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-hol.shen \
     -e "(buri.export-hol \"_build/${work##*/}/EquationBridge.goals\")" > "$work/export.log"

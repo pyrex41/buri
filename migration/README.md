@@ -17,7 +17,7 @@ A second check rebuilds an edited theory and verifies that a changed
 continuation affects the digest while alpha-renaming a binder does not.
 These checks cannot decide whether a translation is faithful.
 
-The current fifteen module slices contain 95 universally quantified propositions and 29
+The current seventeen module slices contain 112 universally quantified propositions and 30
 ground goals. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
@@ -145,3 +145,13 @@ the Rocq files and their compiled definition names, checks the HOL4
 scripts byte for byte and builds both theories. These 403 signed integer
 constants describe historical ARM captures. Agreement between sources
 and images remains a separate obligation in each representation theory.
+
+## Encoder and source link
+
+The encoder goals use the complete fuel-indexed evaluator with separate
+Stuck and Exhausted cases. The lookup helper represents nth_error.
+The renderer uses explicit octets with little-endian bit fields and maps
+strings into Wire.wstr. Formal ASCII correspondence is pending. The source
+theory embeds the 671 pinned ASCII bytes of shen/wire.shen as an inert HOL
+string. The three source goals include exact equality to the renderer.
+A digest match establishes input identity only. No goal has been proved.
