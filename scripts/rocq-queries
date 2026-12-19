@@ -1,0 +1,44 @@
+#!/bin/sh
+# Capture raw elaborator output. Missing objects and errors are fatal.
+set -eu
+cd "$(dirname "$0")/.."
+test "$#" -gt 0 || exit 2
+mkdir -p _build/queries
+for module in "$@"; do
+  case "$module" in ''|*[!a-zA-Z0-9_]*) exit 2;; esac
+  cmp "rocq/$module.v" "_build/rocq/$module.v"
+  test -s "_build/rocq/$module.vo"
+  dir=$(mktemp -d "_build/queries/$module.XXXXXXXX")
+  {
+    echo "From Buri Require Import $module."
+    echo 'Set Printing All.'
+    echo "Print Module Buri.$module."
+    python3 - "$module" <<'PYTHON'
+from pathlib import Path
+import re, sys
+module = sys.argv[1]
+lines = Path('_build/rocq', module + '.glob').read_text().splitlines()
+if lines[1] != 'FBuri.' + module:
+    sys.exit('unexpected logical module')
+seen = set()
+for line in lines[2:]:
+    if not line.startswith(('prf ', 'def ', 'scheme ', 'ax ')):
+        continue
+    kind, span, prefix, name = line.split()
+    suffix = name if prefix == '<>' else prefix + '.' + name
+    if not all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", part) for part in suffix.split('.')):
+        sys.exit('unsupported identifier: ' + suffix)
+    qualified = 'Buri.' + module + '.' + suffix
+    if qualified in seen:
+        sys.exit('duplicate declaration: ' + qualified)
+    seen.add(qualified)
+    print('Check ' + qualified + '.')
+    print('Print Assumptions ' + qualified + '.')
+    if kind == 'prf':
+        print('Print All Dependencies ' + qualified + '.')
+PYTHON
+  } > "$dir/Inspect.v"
+  scripts/rocq coqc -Q _build/rocq Buri "$dir/Inspect.v" > "$dir/raw.log"
+  sha256sum "_build/rocq/$module.glob" "rocq/$module.v" "_build/rocq/$module.vo" "$dir/Inspect.v" "$dir/raw.log" > "$dir/SHA256SUMS"
+  echo "$dir"
+done
