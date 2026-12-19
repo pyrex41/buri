@@ -2,7 +2,8 @@
 # Run in the buri-lps container. Each mutant must fail to compile; the unmodified
 # binaries must compile again afterwards.
 eval "$(opam env --switch=lps --set-switch)" 2>/dev/null
-here=/buri/spikes/jit-in-model; ex=/work/theories/Examples/jit_write_run_ns; cd /work
+here=$(cd "$(dirname "$0")" && pwd)
+work=${LPS_WORKDIR:-/work}; ex=$work/theories/Examples/jit_write_run_ns; cd "$work"
 try() { # name, sed expr, file relative to spike
   m=$(mktemp -d); cp -a "$here"/. "$m"/; sed -i "$2" "$m/$3"
   cmp -s "$m/$3" "$here/$3" && { echo "MUTANT_NOT_APPLIED $1"; return; }
