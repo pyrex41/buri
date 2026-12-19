@@ -69,6 +69,13 @@ Shen decodes the transcript and emits the HOL goals.
   Preserve the original checks and qualification gates until independent
   review and replay are complete.
 
+The additional audits-818.jsonl file records nine separately built audit
+modules and fingerprints of their logs. The 324 closed-context lines agree
+with the corresponding count files. Audit.v, Audit_Termination.v and
+Audit_Jit.v remain incomplete in these attempts. The individual log checks
+cannot substitute for the full gate or coqchk. The Arm 8.19 build exhausted
+the 7 GiB model build limit while compiling armv9.v.
+
 ## Resuming
 
 Run `python3 scripts/hol-queue.py` for one row per tracked .v file, or pass

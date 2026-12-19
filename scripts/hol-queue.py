@@ -21,6 +21,12 @@ def rows():
         for entry in records:
             if 'object' in entry:
                 snapshots.setdefault(entry['path'], {})[lane] = entry
+    with (DATA/'audits-818.jsonl').open() as stream:
+        for entry in map(json.loads, stream):
+            path = entry['path']
+            if not path.startswith('rocq/Audit') or bindings.get(path) != entry['source']:
+                sys.exit(f'unbound audit source: {path}')
+            snapshots.setdefault(path, {})['audit'] = entry
     typed = {s['module'] for path,lanes in snapshots.items() if tasks.get(path,{}).get('state') == 'typed'
              for s in lanes.values()}
     for source in sources:
@@ -36,14 +42,14 @@ def rows():
             step = 'capture_object'
         elif len(seen) != 1 or len({tuple(s['declarations']) for s in lanes.values()}) != 1:
             step = 'reconcile'
+        elif path.startswith('rocq/Audit'):
+            step = 'map_audit'
         elif not queries:
             step = 'capture_queries'
         elif task.get('state') == 'partial':
             step = 'complete_translation'
         elif task.get('state') == 'typed':
             step = 'semantic_review'
-        elif source['path'].startswith('rocq/Audit'):
-            step = 'map_audit'
         elif remaining:
             step = 'waiting_for_definitions'
         else:
