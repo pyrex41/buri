@@ -1,0 +1,56 @@
+"""Show work candidates from source and object manifests. No proof judgments."""
+from pathlib import Path
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'migration'
+
+
+def rows():
+    work = json.loads((DATA/'queue.json').read_text())
+    tasks = {t['source']: t for t in work['tasks'] if 'source' in t}
+    sources = json.loads((DATA/'sources.json').read_text())['files']
+    bindings = {f['path']: f['sha256'] for f in sources}
+    snapshots = {}
+    for lane in ('core', 'jit'):
+        with (DATA/f'{lane}-818.jsonl').open() as stream:
+            records = list(map(json.loads, stream))
+        if len(records) != len(bindings) or {r['path']:r['source'] for r in records} != bindings:
+            sys.exit(f'{lane} snapshot does not match tracked inventory')
+        for entry in records:
+            if 'object' in entry:
+                snapshots.setdefault(entry['path'], {})[lane] = entry
+    typed = {s['module'] for path,lanes in snapshots.items() if tasks.get(path,{}).get('state') == 'typed'
+             for s in lanes.values()}
+    for source in sources:
+        path = source['path']
+        lanes = snapshots.get(path, {})
+        task = tasks.get(path, {})
+        seen = {s['module'] for s in lanes.values()}
+        local = {ref for s in lanes.values() for ref in s['referenced_modules']
+                 if ref.startswith('Buri.')} - seen
+        remaining = sorted(local - typed)
+        queries = sorted(lane for lane,s in lanes.items() if s['queries'])
+        if not lanes:
+            step = 'capture_object'
+        elif len(seen) != 1 or len({tuple(s['declarations']) for s in lanes.values()}) != 1:
+            step = 'reconcile'
+        elif not queries:
+            step = 'capture_queries'
+        elif task.get('state') == 'typed':
+            step = 'semantic_review'
+        elif source['path'].startswith('rocq/Audit'):
+            step = 'map_audit'
+        elif remaining:
+            step = 'waiting_for_definitions'
+        else:
+            step = 'inspect_translation'
+        yield dict(source=path, sha256=source['sha256'], next=step, objects=sorted(lanes),
+                   queries=queries, remaining_references=remaining, proof='UNKNOWN')
+
+
+if __name__ == '__main__':
+    for row in rows():
+        if not sys.argv[1:] or row['next'] in sys.argv[1:]:
+            print(json.dumps(row, sort_keys=True))

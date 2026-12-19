@@ -13,7 +13,7 @@ It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
 manifest. These checks cannot decide whether a translation is faithful.
 
-The nine modules contain 71 universally quantified propositions and three
+The ten modules contain 74 universally quantified propositions and three
 ground examples. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
@@ -52,6 +52,15 @@ Shen decodes the transcript and emits the HOL goals.
   opaque dependencies and modules outside rocq/ require reconciliation.
   Preserve the original checks and qualification gates until independent
   review and replay are complete.
+
+## Resuming
+
+Run `python3 scripts/hol-queue.py` for one row per tracked .v file, or pass
+one or more step names to filter. For example, `inspect_translation` shows
+modules with query output whose known Buri references have typed candidates.
+This is a scheduling hint. Check external imports, generated declarations,
+instances and semantic dependencies before translating. The tool cannot
+approve a statement or authorize proof work. All rows retain UNKNOWN.
 
 ## Runtime
 
