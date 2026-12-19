@@ -10,12 +10,12 @@ ZIG=zig-linux-aarch64-0.13.0
 ZIG_SHA256=041ac42323837eb5624068acd8b00cd5777dac4cf91179e8dad7a7e90dd0c556
 export DEBIAN_FRONTEND=noninteractive
 [ ! -e "$OUT" ] || { echo "refusing existing output: $OUT" >&2; exit 2; }
-command -v qemu-riscv64 >/dev/null && command -v git >/dev/null || {
+if ! (for tool in qemu-riscv64 git make curl xz readelf file python3; do command -v "$tool" >/dev/null || exit 1; done); then
   apt-get update -qq >/dev/null
-  apt-get install -y -qq qemu-user make curl xz-utils git ca-certificates binutils >/dev/null 2>&1
-}
+  apt-get install -y -qq qemu-user make curl xz-utils git ca-certificates binutils python3 file >/dev/null 2>&1
+fi
 if [ ! -x "/opt/$ZIG/zig" ]; then
-  curl -fsSL -o /opt/zig.tar.xz "https://ziglang.org/download/0.13.0/$ZIG.tar.xz"
+  curl --connect-timeout 15 --max-time 180 --retry 2 -fsSL -o /opt/zig.tar.xz "https://ziglang.org/download/0.13.0/$ZIG.tar.xz"
   echo "$ZIG_SHA256  /opt/zig.tar.xz" | sha256sum -c -
   tar -C /opt -xf /opt/zig.tar.xz
 fi
@@ -54,6 +54,11 @@ qemu-riscv64 ./runtime --stage1 stage0 shen-jit.img
 cat runtime shen-jit.img > shen-jit
 chmod +x shen-jit
 qemu-riscv64 ./shen-jit --version
-file ./shen-jit | grep -E 'RISC-V|executable' >/dev/null
+readelf -h ./shen-jit | grep -E 'Machine:.*RISC-V' >/dev/null
+readelf -l ./shen-jit >program-headers
+if grep -Eq 'INTERP|DYNAMIC' program-headers; then
+  echo "expected static executable" >&2
+  exit 1
+fi
 readelf -h ./shen-jit | grep -E 'Type:.*EXEC' >/dev/null
 sha256sum runtime shen-jit.img shen-jit
