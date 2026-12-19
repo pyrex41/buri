@@ -8,6 +8,7 @@ case ${1:-Arithmetic} in
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
   Encoder) name=Encoder; count=15; manifest=migration/encoder.sha256 ;;
   EncoderSource) name=EncoderSource; count=3; manifest=migration/encoder-source.sha256 ;;
+  Observation) name=Observation; count=25; manifest=migration/observation.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   CLPortCapture) name=CLPortCapture; count=2; manifest=migration/cl-port-capture.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;

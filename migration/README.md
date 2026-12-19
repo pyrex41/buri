@@ -17,7 +17,7 @@ A second check rebuilds an edited theory and verifies that a changed
 continuation affects the digest while alpha-renaming a binder does not.
 These checks cannot decide whether a translation is faithful.
 
-The current seventeen module slices contain 112 universally quantified propositions and 30
+The current eighteen module slices contain 137 universally quantified propositions and 30
 ground goals. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
@@ -155,3 +155,17 @@ strings into Wire.wstr. Formal ASCII correspondence is pending. The source
 theory embeds the 671 pinned ASCII bytes of shen/wire.shen as an inert HOL
 string. The three source goals include exact equality to the renderer.
 A digest match establishes input identity only. No goal has been proved.
+
+## Observation
+
+The 25 propositions quantify over arbitrary state, value and error types
+where applicable. The final ten use only the deterministic, final-inert
+and final-unique hypotheses retained by the elaborator. In particular
+wrong_excludes_divergence requires determinism alone. Strict refinement
+and the resource-relaxed relation remain distinct.
+
+Text is a list of natural code points, time and exit values are signed.
+Independent review flagged the use of indexed event streams and the
+union of post-fixed relations for silent and reactive infinite execution.
+Establish the stream and coinduction correspondences before approving
+parity. No assertion of productivity follows from this representation.
