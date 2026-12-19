@@ -1,0 +1,1 @@
+ANVIL_HOL4_STEP|"Derived consequence 5."|[[[a = b] => goal] [a = b]]|goal

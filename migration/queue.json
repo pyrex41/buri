@@ -6,7 +6,7 @@
   "tasks": [
     {"id":"sources","state":"indexed","check":"python3 scripts/hol-inventory.py","artifact":"migration/sources.json"},
     {"id":"elaboration","state":"partial","snapshots":["migration/core-818.jsonl","migration/jit-818.jsonl"],"after":["sources"],"scope":"Extract qualified declarations, dependencies, assumptions, generated and local obligations from compiled environments. Reconcile spec/obligations.json and generated captures."},
-    {"id":"runtime","state":"blocked","host_smoke":"passed","host_check":"scripts/check-shen-jit-v021.sh","rv64":"upstream jit.c lacks bytewise vector, shift and lookup emitters","qualification":"UNKNOWN","scope":"Rebuild v0.21 images and RV64 binary twice. Recapture witnesses and compare semantics."},
+    {"id":"runtime","state":"in_progress","host_smoke":"passed","host_check":"scripts/check-shen-jit-v021.sh","rv64":{"builds_identical":2,"native_checks_passed":323,"check":"ports/shen-jit/v021/test-vectors-qemu.sh","lock":"ports/shen-jit/v021.lock.json","next":"recapture witnesses and compare semantics"},"qualification":"UNKNOWN","scope":"Rebuild v0.21 images and RV64 binary twice. Recapture witnesses and compare semantics."},
     {"id":"arithmetic","state":"typed","source":"rocq/Arithmetic.v","artifact":"hol4/buriArithmeticScript.sml","goals":9,"check":"make hol-arithmetic"},
     {"id":"equality","state":"typed","source":"rocq/Equality.v","artifact":"hol4/buriEqualityScript.sml","goals":2,"check":"make hol-equality","additional_obligations":[{"name":"term_eq_dec","representation":"decision bit with separate branch correctness goal","status":"UNKNOWN"}]},
     {"id":"lambda","state":"typed","source":"rocq/Lambda.v","artifact":"hol4/buriLambdaScript.sml","universal":5,"ground":3,"check":"make hol-lambda"},
@@ -23,7 +23,7 @@
     {"id":"jit-symbols","state":"partial","source":"rocq/JitBytecode.v","universal":5,"check":"make hol-jit-symbols","scope":"Only the historical symbol codec and trie. Remaining definitions including execution and the v0.21 correspondence are UNKNOWN."},
     {"id":"statements","state":"pending","after":["elaboration","runtime","arithmetic","equality","lambda","bridge","native-output","resolve","wire","normalize","binding-versions","cl-port-guard","wire-tests","jit-symbols"],"scope":"Map and typecheck all remaining statements including version deltas."},
     {"id":"review","state":"pending","after":["statements"],"scope":"Independent semantic review and machine-checked total coverage."},
-    {"id":"anvil","state":"pending","after":["review"]},
+    {"id":"anvil","synthetic_mp":{"check":"scripts/check-replay","negative_controls":5,"buri_proofs":0},"state":"pending","after":["review"]},
     {"id":"proofs","state":"pending","after":["anvil"]},
     {"id":"independent-replay","state":"pending","after":["proofs"]},
     {"id":"mutation-and-ci","state":"pending","after":["independent-replay"]},

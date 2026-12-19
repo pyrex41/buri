@@ -36,3 +36,19 @@ budgets, recording per-goal digest, replay status, wall time and evidence
 size. Include a false continuation rewrite, malformed certificate, dropped
 case and wrong dependency as negative controls. Require fresh replay with
 ANVIL unavailable. Do not use proposed rewrites to change source semantics.
+
+## Synthetic reconstruction check
+
+Run `scripts/check-replay` with a sibling ANVIL build or set
+`ANVIL_PROVER` to its trusted prover executable. The Shen fixture calls
+the case planner and slices its reachable steps. The runner checks that the
+single emitted record matches the saved fixture. Use
+`scripts/check-replay --offline` for fresh HOL4 replay without ANVIL.
+
+The supported slice contains one implication and one fact over two fixed
+atoms. HOL4 parses bounded data, applies MP, discharges the two specified
+hypotheses, and checks the exact conclusion and empty assumption list.
+The banner is inert. Five mutations exercise result, premise, record count,
+syntax and size. This checks the transport and a single inference only.
+General proof graphs, induction, case reconstruction and Búri goals remain
+pending statement review. The fixture supplies the implication explicitly.
