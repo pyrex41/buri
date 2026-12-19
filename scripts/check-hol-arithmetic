@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
+shasum -a 256 -c migration/arithmetic.sha256
 python3 scripts/hol-inventory.py
 mkdir -p _build
 work=$(mktemp -d "$root/_build/arithmetic.XXXXXXXX")
