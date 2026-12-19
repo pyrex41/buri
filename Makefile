@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard
+hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-native-validation hol-wire-tests
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -118,3 +118,9 @@ hol-binding-versions:
 .PHONY: hol-cl-port-guard
 hol-cl-port-guard:
 	./scripts/check-hol-module CLPortGuard
+
+.PHONY: hol-native-validation hol-wire-tests
+hol-native-validation:
+	./scripts/check-hol-module NativeValidation
+hol-wire-tests:
+	./scripts/check-hol-module WireTests

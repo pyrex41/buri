@@ -3,6 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
+  NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
+  WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
   BindingVersions) name=BindingVersions; count=3; manifest=migration/binding-versions.sha256 ;;
@@ -21,17 +23,15 @@ python3 scripts/hol-inventory.py
 mkdir -p _build
 work=$(mktemp -d "$root/_build/$name.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
-cp "hol4/buri${name}Script.sml" "$work/"
-if [ "$name" = Normalize ]; then cp hol4/buriNativeArithmeticScript.sml "$work/"; fi
-if [ "$name" = Resolve ]; then cp hol4/buriNativeArithmeticScript.sml hol4/buriWireScript.sml "$work/"; fi
+# Only hand-written, fingerprinted theory scripts are loaded.
+awk '$2 ~ /^hol4\/buri[A-Za-z0-9]+Script[.]sml$/ { print $2 }' "$manifest" |
+  while IFS= read -r theory; do cp "$theory" "$work/"; done
 if [ "$name" = EquationBridge ]; then
-  cp hol4/buriArithmeticScript.sml "$work/"
   scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-hol.shen \
     -e "(buri.export-hol \"_build/${work##*/}/EquationBridge.goals\")" > "$work/export.log"
   cmp hol4/EquationBridge.goals "$work/EquationBridge.goals"
 fi
 if [ "$name" = NativeOutput ]; then
-  cp hol4/buriNativeArithmeticScript.sml "$work/"
   path="_build/${work##*/}"
   scripts/shen -l buri.shen -l ports/compiler-schemas.shen -l shen/export-native.shen \
     -e "(buri.export-native \"$path/NativeOutput.v\" \"$path/transcript\")" > "$work/capture.log"

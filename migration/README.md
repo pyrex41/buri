@@ -13,15 +13,22 @@ It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
 manifest. These checks cannot decide whether a translation is faithful.
 
-The eleven modules contain 79 universally quantified propositions and three
+The thirteen modules contain 89 universally quantified propositions and 28
 ground examples. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
 open obligations. Rocq's section type is mapped to a HOL type parameter because
 the supplied constants function already witnesses inhabitation at zero.
 Arithmetic's stack alias is represented by a list of natural numbers.
-Lambda.Lexical keeps the source module path in the IDs. The three Examples
+Lambda.Lexical keeps the source module path in the IDs. The three Lambda Examples
 are recorded by Rocq as def entries.
+
+NativeValidation uses a tagged recursive task for the mutually recursive
+decoders. Both wrappers preserve the original fuel, with recursive calls
+spending one unit. Binding lists always recurse under Scheme. NoDup maps
+to ALL_DISTINCT and Forall2 maps to LIST_REL. Byte order, injectivity and
+decision procedures have additional open obligations. The 25 WireTests goals
+are ground statements. They have not been executed as conformance tests.
 
 The Shen bridge exports inert HOL terms. The native capture runs before
 loading the extra exporter so the compiler's fresh-name sequence is preserved.
