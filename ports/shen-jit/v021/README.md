@@ -21,3 +21,17 @@ It retains the legacy arena and fsqrt.d changes and adjusts the heap guard.
 Scalar operations use 16 byte lanes in the frame, with an extra temporary
 for aliased lookups. The build does not qualify earlier compiler witnesses,
 prove emitter correctness or replace the v0.6 evidence target.
+
+## Reproduce the stage-zero inputs and image
+
+Before removing the build container, run
+`docker exec "$id" bash /ports/v021/recapture-stage0.sh`.
+This runs the pinned upstream stage-zero driver under the rebuilt RV64
+executable. It compares every generated .forms and .sbc file by name and
+SHA-256, rebuilds the image and compares the concatenation with the locked
+binary. The script prints the scratch directory for further analysis.
+
+Two captures observed 25 groups, 1,562 top-level definitions, 1,565 nested
+code objects and 87,219 bytecode instructions. These are empirical counts.
+The input is KLambda and the final image is still a runtime input. This
+does not check each internal lowering pass or future native code.

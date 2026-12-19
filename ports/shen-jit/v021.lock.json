@@ -7,5 +7,7 @@
   "symbolic_instruction_set_changed": false,
   "target": "riscv64-linux-musl-static-arena",
   "binary_sha256": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "image_sha256": "b8ab0e63e4490b2cb5a5dce0e8762299d50edde3596090e362585ea395df390b",
+  "stage0_manifest_sha256": "342f1fbe7cdc461b9f56ab61ff35b94da736601a18924c81126de28155a6f355",
   "native_test_sha256": "c02c338ae20c04d23b3d4ccf06aa751222e1a2a2bb203705c3318bedfa685930"
 }
