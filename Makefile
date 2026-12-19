@@ -170,7 +170,7 @@ hol-kl-value:
 	./scripts/check-hol-module KLValue
 
 .PHONY: check-work
-check-work:
+check-work: check-audits
 	python3 scripts/campaign.py
 	python3 tests/source_declarations.py
 	python3 tests/declaration_queue.py
@@ -212,3 +212,7 @@ hol-rv64-primitives: check-rv64-primitives
 .PHONY: hol-sbcl-repr
 hol-sbcl-repr:
 	./scripts/check-hol-module SbclRepr
+
+.PHONY: check-audits
+check-audits:
+	python3 scripts/audit-inventory.py

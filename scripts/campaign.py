@@ -49,7 +49,7 @@ def snapshot():
                    'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
-    inputs.extend(['scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
+    inputs.extend(['scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []
