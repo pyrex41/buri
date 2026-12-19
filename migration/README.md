@@ -17,8 +17,8 @@ A second check rebuilds an edited theory and verifies that a changed
 continuation affects the digest while alpha-renaming a binder does not.
 These checks cannot decide whether a translation is faithful.
 
-The current fourteen module slices contain 94 universally quantified propositions and 28
-ground examples. Twelve universal propositions range over environments for
+The current fifteen module slices contain 95 universally quantified propositions and 29
+ground goals. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
 open obligations. Rocq's section type is mapped to a HOL type parameter because
@@ -91,3 +91,17 @@ approve a statement or authorize proof work. All rows retain UNKNOWN.
 checkout by default and checks a REPL result. The optional external binary
 override does not establish binary provenance. See ports/shen-jit/v021 for
 the reproducible RV64 build and QEMU tests. The legacy v0.6 binary remains a separate target.
+
+## Independent statement review
+
+At the Arithmetic source and target digests in arithmetic.sha256, the
+reviewer found the nine goals aligned, including the arbitrary continuation
+and stack. HOL uses num list for the stack alias. This leaves proof and
+assumption auditing open.
+
+CLPortCapture imports the guard theory. It binds the actual literal from
+the pinned Rocq file. Admission concerns that single literal. Correctness
+quantifies over all modeled values and has no admission premise in its
+statement. The historical proof uses admission. Independent review found
+the literal and both scopes aligned. Neither goal certifies CL execution
+or establishes capture provenance. See cl-port-capture.sha256 and terms.json.

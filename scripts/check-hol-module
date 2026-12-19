@@ -7,6 +7,7 @@ case ${1:-Arithmetic} in
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
+  CLPortCapture) name=CLPortCapture; count=2; manifest=migration/cl-port-capture.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
   BindingVersions) name=BindingVersions; count=3; manifest=migration/binding-versions.sha256 ;;
   Normalize) name=Normalize; count=3; manifest=migration/normalize.sha256 ;;

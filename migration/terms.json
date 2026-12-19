@@ -11,6 +11,8 @@
   "BindingVersions.BindingVersions.changed_rejected": "1b9d6d9b24984a32399539ed958123b188e082826c0dbc49c929389ec32da970",
   "BindingVersions.BindingVersions.current_covers": "b5f47c0090b90e3c921f08288faf7a26a120269a324a157acf3efb82142dee7c",
   "BindingVersions.BindingVersions.current_exact": "b9190a256118dd1ea84a74728559df854634b3819d2da364c792e5b9fd9cca58",
+  "CLPortCapture.captured_guard_admitted": "d8c8578d9b12c51c8781c784aa18d75839463d3f395ff81a11dc2a0de845a7e2",
+  "CLPortCapture.captured_guard_correct": "bcafb38599f2ccb174f53f52ac41886d783894a7652ecfef7b07822e8a02bc72",
   "CLPortGuard.CLPortGuard.actual_guard_refinement": "d73dc22cc43c827c3cd9c9ac92c4d6cd258081479837bc9665dd51232bbddcb3",
   "CLPortGuard.CLPortGuard.admission_exact": "8ff033ab53fefcc7f7769e49e47ba45ac50818002c5bd54ffe0a3b2a6a18fdbf",
   "CLPortGuard.CLPortGuard.conditional_refinement": "c3665b5d94daf4964355fba9e6fc2373fc5e494affa4a3bdb2b0fb1174dd9d71",

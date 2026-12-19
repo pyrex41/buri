@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-native-validation hol-wire-tests hol-jit-symbols
+hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -128,3 +128,7 @@ hol-wire-tests:
 .PHONY: hol-jit-symbols
 hol-jit-symbols:
 	./scripts/check-hol-module JitBytecode
+
+.PHONY: hol-cl-port-capture
+hol-cl-port-capture:
+	./scripts/check-hol-module CLPortCapture
