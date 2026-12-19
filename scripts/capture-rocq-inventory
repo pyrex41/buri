@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Run in a disposable Linux amd64 checkout with the pinned 8.18 toolchain.
+# No proof status is produced here. Legacy proof acceptance is still make prove.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 scripts/hol-inventory.py
+mkdir -p _build
+work=$(mktemp -d "$PWD/_build/inventory.XXXXXXXX")
+printf 'Capturing inventory in %s\n' "$work"
+export work
+# Bound query costs separately from the baseline build.
+timeout 3600 make prove
+export LC_ALL=C
+cut -d ' ' -f1 _build/registered-modules |
+  xargs -n1 -P2 bash -c '
+    ulimit -f 32768
+    if ! timeout 180 scripts/rocq-queries "$1" > "$work/$1.path" 2>"$work/$1.log"; then
+      printf "%s\n" "$1" >"$work/$1.failed"
+    fi' capture
+python3 scripts/package-rocq-index.py "$PWD" > "$work/index.jsonl"
+if compgen -G "$work/*.failed" >/dev/null; then
+  cat "$work"/*.failed >&2
+  exit 1
+fi
+echo 'Core query capture finished. Other lanes and semantic mapping remain separate.'
