@@ -98,3 +98,9 @@ hol-native-output:
 
 hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output
 	sh tests/hol-arithmetic-mutation.sh
+
+.PHONY: hol-resolve
+hol-resolve:
+	./scripts/check-hol-module Resolve
+
+hol-pilot: hol-resolve
