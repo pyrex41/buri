@@ -31,7 +31,7 @@ def package(root):
     for f in files:
         path = f['path']
         record = dict(path=path, source=f['sha256'], state='UNKNOWN')
-        if Path(path).parent == Path('rocq'):
+        if Path(path).parent == Path('rocq') or path == 'tests/shen-jit/JitDiffLib.v':
             base = built / Path(path).stem
             obj = base.with_suffix('.vo')
             glob = base.with_suffix('.glob')

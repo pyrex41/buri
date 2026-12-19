@@ -10,55 +10,16 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "migration" / "source-declarations.json"
-DECL = re.compile(
-    r"^(?:(?:Local|Global|Polymorphic|Monomorphic|Program|Private|Cumulative|"
-    r"NonCumulative|Canonical|Export)\s+)*(Theorem|Lemma|Corollary|Remark|"
-    r"Fact|Proposition|Example|Definition|Fixpoint|CoFixpoint|Inductive|"
-    r"CoInductive|Variant|Record|Structure|Class|Instance|Axioms?|"
-    r"Conjectures?|Parameters?|Variables?|Hypothes[ie]s|Context|Let|Scheme|"
-    r"Goal|Module|Section|End|Notation|Ltac|Function|Equations|Admitted|Abort|"
-    r"Print Assumptions|(?:From\s+\S+\s+)?Require|Import|Export|Include)\b(.*)$",
-    re.S,
-)
-BLOCK = re.compile(r"\(\*|\*\)|\"|\.(?=\s|\(\*|$)")
-
-
-def commands(text: str):
-    """Yield (start, end, one-line command) while ignoring comments/strings."""
-    depth = 0
-    quoted = False
-    clean = list(text)
-    comment = 0
-    start = 0
-    for m in BLOCK.finditer(text):
-        token = m.group()
-        if quoted:
-            if token == '"':
-                quoted = False
-        elif token == '(*':
-            if depth == 0:
-                comment = m.start()
-            depth += 1
-        elif depth:
-            if token == '*)':
-                depth -= 1
-                if depth == 0:
-                    clean[comment:m.end()] = ' ' * (m.end() - comment)
-        elif token == '"':
-            quoted = True
-        elif token == '.':
-            raw = ''.join(clean[start:m.start()])
-            if raw.strip():
-                yield start + len(raw) - len(raw.lstrip()), m.end(), ' '.join(raw.split())
-            start = m.end()
-    if depth or quoted:
-        raise ValueError('unterminated comment or string')
+lexical = runpy.run_path(str(ROOT / 'scripts' / 'hol-inventory.py'))
+commands = lexical['commands']
+DECL = re.compile(lexical['HEAD'].pattern.replace('|Import|Include)', '|Import|Export|Include)'), re.S)
 
 
 def evidence(kind: str) -> str:

@@ -39,9 +39,9 @@ def snapshot():
             raise ValueError('stale source ' + r['source'])
     inputs = ['migration/'+name for name in (
         'sources.json','terms.json','queue.json','core-818.jsonl','jit-818.jsonl',
-        'audits-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
+        'audits-818.jsonl','harness-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
         'hol4/toolchain.lock.json','ports/shen-jit/v021.lock.json','rocq-packages.lock',
-        'scripts/hol-queue.py','scripts/campaign.py','scripts/source-declarations.py',
+        'scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
     tasks = []

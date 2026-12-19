@@ -1,0 +1,38 @@
+import json
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+rows = runpy.run_path(str(ROOT/'scripts/declaration-queue.py'))['rows']
+
+
+class QueueTests(unittest.TestCase):
+    def test_source_link(self):
+        result = list(rows())
+        self.assertEqual({r['path'] for r in result}, {
+            f['path'] for f in json.loads((ROOT/'migration/sources.json').read_text())['files']})
+        self.assertTrue(all(r['proof']=='UNKNOWN' for r in result))
+        typed = [r for r in result if r.get('goal')]
+        self.assertTrue(all(r['name_matches_bytes'] for r in typed))
+        self.assertEqual(len(typed),len(json.loads((ROOT/'migration/terms.json').read_text())))
+        self.assertTrue(any(r['qualified']=='Buri.CLPortCapture.captured_guard_correct' for r in typed))
+
+    def test_orphan_goal(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)
+            for snapshot in (ROOT/'migration').glob('*-818.jsonl'):
+                (path/snapshot.name).symlink_to(snapshot)
+            (path/'terms.json').write_text('{"NoSuchModule.phantom":"invalid"}')
+            original = rows.__globals__['DATA']
+            try:
+                rows.__globals__['DATA'] = path
+                with self.assertRaisesRegex(ValueError,'orphan'):
+                    list(rows())
+            finally:
+                rows.__globals__['DATA'] = original
+
+
+if __name__=='__main__':
+    unittest.main()

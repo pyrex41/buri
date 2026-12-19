@@ -27,6 +27,11 @@ def rows():
             if not path.startswith('rocq/Audit') or bindings.get(path) != entry['source']:
                 sys.exit(f'unbound audit source: {path}')
             snapshots.setdefault(path, {})['audit'] = entry
+    harness = json.loads((DATA/'harness-818.jsonl').read_text())
+    path = 'tests/shen-jit/JitDiffLib.v'
+    if harness['path'] != path or bindings.get(path) != harness['source']:
+        sys.exit('unbound JIT harness')
+    snapshots[path] = {'harness':harness}
     typed = {s['module'] for path,lanes in snapshots.items() if tasks.get(path,{}).get('state') == 'typed'
              for s in lanes.values()}
     for source in sources:

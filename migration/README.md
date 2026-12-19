@@ -120,3 +120,20 @@ digests. No state implies theorem validity. After input changes inspect the
 diff and run `python3 scripts/campaign.py --refresh`. This conservatively
 reopens the entire list and retains prior non-open observations in history.
 The G1 proof gate stays closed pending explicit independent review.
+
+## Declaration work queue
+
+Run `python3 scripts/declaration-queue.py --summary` or redirect its default
+JSONL output to a fresh local file. Span ends from glob are inclusive byte
+indices. Name equality is diagnostic because generated schemes reuse their
+inductive's span. Section variables and local definitions still require
+elaborator inspection. Unmapped definitions can include propositions.
+Audit-only modules get separate rows even with zero declarations.
+
+The harness-818.jsonl observation is from pinned Linux Coq 8.18 with
+`tests/shen-jit/JitDiffLib.v` copied into a clean _build/rocq beside
+JitFloat.v and JitBytecode.v. Compile these three in that order using
+`scripts/rocq coqc -Q _build/rocq Buri _build/rocq/MODULE.v`, then run
+`scripts/rocq-queries JitDiffLib` and extract that path from
+`python3 scripts/package-rocq-index.py "$PWD"`. The differential harness
+is test infrastructure. Its compilation says nothing about runtime results.

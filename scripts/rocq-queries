@@ -6,7 +6,9 @@ test "$#" -gt 0 || exit 2
 mkdir -p _build/queries
 for module in "$@"; do
   case "$module" in ''|*[!a-zA-Z0-9_]*) exit 2;; esac
-  cmp "rocq/$module.v" "_build/rocq/$module.v"
+  source="rocq/$module.v"
+  if [ "$module" = JitDiffLib ]; then source=tests/shen-jit/JitDiffLib.v; fi
+  cmp "$source" "_build/rocq/$module.v"
   test -s "_build/rocq/$module.vo"
   dir=$(mktemp -d "_build/queries/$module.XXXXXXXX")
   {
@@ -39,6 +41,6 @@ for line in lines[2:]:
 PYTHON
   } > "$dir/Inspect.v"
   scripts/rocq coqc -Q _build/rocq Buri "$dir/Inspect.v" > "$dir/raw.log"
-  sha256sum "_build/rocq/$module.glob" "rocq/$module.v" "_build/rocq/$module.vo" "$dir/Inspect.v" "$dir/raw.log" > "$dir/SHA256SUMS"
+  sha256sum "_build/rocq/$module.glob" "$source" "_build/rocq/$module.vo" "$dir/Inspect.v" "$dir/raw.log" > "$dir/SHA256SUMS"
   echo "$dir"
 done
