@@ -74,4 +74,8 @@ check-shen-jit:
 
 .PHONY: hol-arithmetic
 hol-arithmetic:
-	./scripts/check-hol-arithmetic
+	./scripts/check-hol-module Arithmetic
+
+.PHONY: hol-equality
+hol-equality:
+	./scripts/check-hol-module Equality
