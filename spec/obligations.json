@@ -4507,7 +4507,7 @@
    "status": "partial",
    "boundary": "Shen/JIT named build",
    "identity": "",
-   "statement": "Every Shen/JIT claim names one exact static RV64 build at 0.3 with a code arena, and its exclusions.",
+   "statement": "Every Shen/JIT claim names one exact static RV64 build at 0.6 with a code arena, and its exclusions.",
    "premises": [],
    "depends_on": [],
    "evidence": [
@@ -4522,7 +4522,18 @@
    "sources": [
     "docs/SHEN-JIT.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: re-pinned from 0.3 (b4ccf2d, binary 2d444d92...) to 0.4 (d3348ce, binary 5eb9f433...). A second build in a fresh container gave the same bytes, but only with the same OUT directory: -g records it, so the hash depends on it.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-09: re-pinned from 0.4 (d3348ce, binary 5eb9f433...) to 0.6 (commit 934cfa5, tag v0.6 object 68aa54f8, binary e0acd513...). The rv64 arena patch applies unchanged. Built with OUT=/lps/p6/sj in buri-lps and in two fresh ubuntu:24.04 containers, with the same bytes; build.sh now uses an empty Zig cache at OUT.zig-cache, since a shared cache made a first buri-lps build differ (debug info naming another checkout). Under qemu-riscv64 the binary passes the kernel suite (154 passed, 0 failed), the kernel extension tests (178, 0) and contract/examples.shen (164, 0).",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.6 (934cfa5), 9 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-EXCLUSIONS-ENFORCED",
@@ -4568,18 +4579,48 @@
    "scope": "instance",
    "owner": "E2E-41",
    "packages": [],
-   "status": "open",
+   "status": "partial",
    "boundary": "Heap image",
    "identity": "",
    "statement": "The heap image in the binary denotes the KLambda store reached after stage 0 and initialisation.",
    "premises": [],
-   "depends_on": [],
-   "evidence": [],
+   "depends_on": [
+    "OB-JIT-IMAGE-CODE",
+    "OB-JIT-IMAGE-INIT",
+    "OB-JIT-IMAGE-SEALING",
+    "OB-JIT-IMAGE-READER",
+    "OB-JIT-IMAGE-FILE"
+   ],
+   "evidence": [
+    {
+     "kind": "review",
+     "ref": "docs/SHEN-JIT-IMAGE.md",
+     "establishes": "artifact-correspondence",
+     "note": "scope and feasibility verdict from measured image facts (binary e0acd513..., image fd8485a5..., heap 87059 words, 2371 code objects); split into the five sub-obligations it depends on"
+    }
+   ],
    "completion_evidence": "Image bytes decoded in Rocq and related to that store, or stage 1 proved an instance of the main theorem.",
    "sources": [
-    "docs/SHEN-JIT.md"
+    "docs/SHEN-JIT.md",
+    "docs/SHEN-JIT-IMAGE.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: open -> partial. Code objects: a Rocq decoder (spikes/image-decode, not in the lane) relates 955 of 955 stage 0 definitions to the code in their function cells; 7 code objects made by initialisation, all data initialisation built, the 18-vs-24 sealing gap and the reader stay open as sub-obligations."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays partial. CODE lane-checked, instance closed under the global context (partial, behind READER); INIT, SEALING, READER, FILE each carry a measured verdict."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Scoped outcome re-measured; sealing exclusion stated (task r22-image-verdict), 11 November 2026.",
+     "recorded": "2026-11-11: stays partial. Each of CODE, INIT, SEALING, READER, FILE has a verdict tied to a command and log sha256 (docs/SHEN-JIT-IMAGE.md); the 18 sealed versus 24 stage 0 files gap (6 files, 65 names, 115 sites in 45 definitions) is lane-pinned Rocq census; SEALING's exclusion is a named Rocq premise."
+    }
+   ]
   },
   {
    "id": "OB-JIT-IMAGE-FILE",
@@ -4587,19 +4628,227 @@
    "scope": "instance",
    "owner": "E2E-41",
    "packages": [],
-   "status": "open",
+   "status": "partial",
    "boundary": "Reading the image",
    "identity": "",
    "statement": "The run reads its image from its own executable file, which the process model's file system does not relate to the loaded binary.",
    "premises": [],
    "depends_on": [],
-   "evidence": [],
-   "completion_evidence": "The image embedded in the ELF, or a stated premise that the file holds those bytes.",
+   "evidence": [
+    {
+     "kind": "identity-hash",
+     "ref": "docs/SHEN-JIT-IMAGE.md",
+     "establishes": "artifact-correspondence",
+     "note": "measured: the binary e0acd513... (5440856 bytes) is the runtime 13afde42... (4657760 bytes) followed by the image fd8485a5... (783096 bytes), found from the SJHI-END trailer; the run opens argv[0] (resolved through PATH) unless SHEN_JIT_IMAGE is set. No premise about the file system is stated in any theorem yet"
+    },
+    {
+     "kind": "identity-hash",
+     "ref": "spikes/image-decode/meas.sh",
+     "establishes": "artifact-correspondence",
+     "note": "re-measured (bash spikes/image-decode/meas.sh /work/p2-r21-image-lane /tmp/p2-r21-image-meas2 in buri-lps at 2149914, rc 0, log /tmp/p2-r21-image-meas2.log sha256 671c9ff9873b046d88d87cde89ed68506bd4870ed11fb9362bdf7e708053c2bc; split.out sha256 a2703018141da0842914299260b03247d7cec877e0f23f0799e7c5a855746919): the binary e0acd513... (5440856 bytes) is runtime 13afde42... + image fd8485a5... ending SJHI-END. Verdict: feasible only as a stated premise of the top theorem (SHEN_JIT_IMAGE unset, argv[0] resolves to this file); not derivable from the image"
+    }
+   ],
+   "completion_evidence": "A stated premise, used by the top theorem, that the file the run opens (argv[0] resolved through PATH, SHEN_JIT_IMAGE unset) holds the pinned binary, whose final image is fd8485a5...; or the image embedded in the ELF.",
    "sources": [
+    "docs/SHEN-JIT-IMAGE.md",
     "docs/SHEN-JIT.md",
+    "spikes/image-decode/meas.sh",
     "spikes/riscv-build/RESULTS.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: open -> partial. Measured the split of the pinned binary into runtime and image and how main.c finds its image (executable_file over argv[0] and PATH, overridden by SHEN_JIT_IMAGE); the premise is still not stated."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays partial; split re-measured (split.out a2703018...). Verdict: feasible only as a stated premise of the top theorem (SHEN_JIT_IMAGE unset, argv[0] resolves to the pinned binary), not derivable from the image."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-IMAGE-CODE",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-41",
+   "packages": [],
+   "status": "partial",
+   "boundary": "Image code objects",
+   "identity": "",
+   "statement": "For each of the 955 stage 0 definitions (defun F Code), the closure in F's function cell of the pinned image has no captures and its code object, decoded with its constants, nested code objects, sealed call targets and inline field, equals the code object JitBytecode.build_code makes from Code.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-IMAGE-READER"
+   ],
+   "evidence": [
+    {
+     "kind": "review",
+     "ref": "rocq/JitImage.v",
+     "establishes": "artifact-correspondence",
+     "note": "Rocq 9.3 vm_compute measurement, not lane-checked and not in Audit_Jit: spikes/image-decode/run.sh at e08d73e, exit 0, IMAGE_DECODE_OK (log 9f24f9ea...); 955 of 955 Match, 0 other verdicts (ImgSum.log 8e332a8a...); two image mutants of print each give Differ; check_def_sound closed under the global context (the spike decoder, since moved to rocq/JitImage.v by r21-image-lane)"
+    },
+    {
+     "kind": "instance-validation",
+     "ref": "JitImage.JitImage.code_check_sound",
+     "establishes": "artifact-correspondence",
+     "note": "lane step of scripts/check-shen-jit.sh (cd /work/p2-r21-image-lane && SKIP_DIFF=1 JIT_OUT=/tmp/p2-r21-image-lane-out /lps/bin/rocq-slot bash scripts/check-shen-jit.sh at 0595b57 in buri-lps, rc 0, 1545 s, log /tmp/p2-r21-image-lane-lane2.log sha256 a120de67401662489f1d23474d48833a5e9842e882464372a212e33d5a57078b, s0/Img.log sha256 b330dd6e547cd6d2339da07de5423a990be68b877644c3c5d6edd3dedc387571): Img.v (stage0_to_rocq.py --image: the image's bytes as Init.Byte constructors, joined in Rocq by JitImage.words_of_bytes) proves image_code_ok, code_check over the pinned image and the 24 files' stage 0 trees (Buri.s0 modules), by vm_compute, and image_mutants_caught (two print code mutants, each required to still parse); both print Closed under the global context and the lane fails otherwise (IMAGE_ASSUMPTIONS). Proof mutant ShenJitImageNoCodeEq rejected (/tmp/p2-r21-image-mut2/ShenJitImageNoCodeEq.log sha256 45eb3afd...2847). Superseded run at 1533b51 (log ea4cd53c...8327) assumed Uint63 int, lsr, land, eqb. Partial only because it depends on OB-JIT-IMAGE-READER, open (no discharge over an open dependency)"
+    }
+   ],
+   "completion_evidence": "JitImage.check_def run over the pinned image in the lane (an instance-validation in Audit_Jit with a lane step and mutants), not only as a spike measurement.",
+   "sources": [
+    "docs/SHEN-JIT-IMAGE.md",
+    "rocq/JitImage.v",
+    "scripts/check-shen-jit.sh"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: created when OB-JIT-IMAGE was scoped."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays partial (depends on OB-JIT-IMAGE-READER, open). JitImage.v moved to rocq/, in Audit_Jit (code_eqb_true, check_def_sound, tally_sound, code_check_sound) and the lane: 955 of 955 stage 0 code objects equal their image function cells' code objects, lane-checked."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image instance made closed (task r21-image-lane, verifier fix), 11 November 2026.",
+     "recorded": "2026-11-11: stays partial (depends on OB-JIT-IMAGE-READER, open). image_code_ok and image_mutants_caught now Closed under the global context: the reader writes bytes as Init.Byte constructors instead of Uint63 halves; lane at 0595b57 rc 0, log a120de67...078b."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-IMAGE-INIT",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-41",
+   "packages": [],
+   "status": "open",
+   "boundary": "Image state built by initialisation",
+   "identity": "",
+   "statement": "Everything stage 1 built by running shen.initialise, shen.x.features.initialise, shen.x.programmable-pattern-matching.initialise, shen.x.namespaces.initialise and shen-jit.initialise denotes the KLambda store those calls reach: the 7 code objects not reachable from the 955 function cells (thread, defined by eval-kl in shen-jit.initialise, and 6 lambda code objects of the lambda-form entries in *property-vector*), every global value, the property vector, dictionaries and streams.",
+   "premises": [],
+   "depends_on": [],
+   "evidence": [
+    {
+     "kind": "review",
+     "ref": "docs/SHEN-JIT-IMAGE.md",
+     "establishes": "artifact-correspondence",
+     "note": "census, not proof (Rocq image_facts in the lane, tests/shen-jit/image-facts.txt; census.py, bash spikes/image-decode/meas.sh /work/p2-r21-image-lane /tmp/p2-r21-image-meas2 in buri-lps at 2149914, rc 0, log /tmp/p2-r21-image-meas2.log sha256 671c9ff9873b046d88d87cde89ed68506bd4870ed11fb9362bdf7e708053c2bc): 7 of 2371 code objects unreached from the 955 (thread, 6 lambda); 1313 closures, 956 in function cells, 357 elsewhere (3 in value cells), 352 of them running code reached from the 955, none with captures; 55 bound value cells. Verdict: INIT-CODE (the 7) feasible by capturing initialisation's eval-kl forms and judging them, not done; INIT-DATA (values, property vector, dictionaries, streams) infeasible now (needs validated initialisation code or a source run of initialisation)"
+    }
+   ],
+   "completion_evidence": "Stage 1 proved an instance of the main theorem over validated initialisation code, or the initialised store decoded and related in Rocq.",
+   "sources": [
+    "docs/SHEN-JIT-IMAGE.md",
+    "spikes/image-decode/meas.sh"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: created when OB-JIT-IMAGE was scoped."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays open; split into INIT-CODE (feasible, not done) and INIT-DATA (infeasible now) with measured counts."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-IMAGE-SEALING",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-41",
+   "packages": [],
+   "status": "open",
+   "boundary": "Sealing at stage 0 and in the image",
+   "identity": "",
+   "statement": "Stage 0 lowered all 24 files with every definition sealed, but stage 1 seals only the first 18: in the image, 890 of the 955 names carry the sealed bit and the 65 definitions of the 6 extension files do not, while 115 call-sealed sites in 45 definitions are bound to extension closures at load. The claim either excludes redefining those 65 names or shows sealed calls to them still agree with the source's late binding.",
+   "premises": [],
+   "depends_on": [],
+   "evidence": [
+    {
+     "kind": "review",
+     "ref": "spikes/image-decode/redef.shen",
+     "establishes": "artifact-correspondence",
+     "note": "test, not proof (pinned binary under qemu, bash spikes/image-decode/meas.sh /work/p2-r21-image-lane /tmp/p2-r21-image-meas2 in buri-lps at 2149914, rc 0, log /tmp/p2-r21-image-meas2.log sha256 671c9ff9873b046d88d87cde89ed68506bd4870ed11fb9362bdf7e708053c2bc, redef.out sha256 46329b98...cb7): after eval-kl of (defun shen.x.launcher.execute-all (X) redefined) the open call gives redefined while the sealed caller shen.x.launcher.eval-command-h still gives [success]; defun of a sealed name and of thaw, hd, tl is refused. Rocq census in the lane: 890 sealed names, exactly the 18 files; the 6 extension files' 65 definitions unsealed, targeted by 115 sealed sites (file-by-file table in docs/SHEN-JIT-IMAGE.md). Verdict: FunRel surviving redefinition is false for the binary; only the premise route is feasible"
+    },
+    {
+     "kind": "review",
+     "ref": "rocq/JitImage.v",
+     "establishes": "artifact-correspondence",
+     "note": "premise stated, not proved (task r22-image-verdict): JitImage.JitImageSealing.sealing_exclusion_statement sealed c0 := no configuration Sstar sealed reaches from c0 evaluates EDefun f _ _ with f in JitImageSealing.ext_names (the 65 names of the 6 extension files); a Rocq definition in Audit_Jit, Closed under the global context (lane SKIP_DIFF=1 JIT_OUT=/tmp/p2-r22-image-verdict-out /lps/bin/rocq-slot bash scripts/check-shen-jit.sh at aa1a7e5 in buri-lps, LANE_RC=0, log /tmp/p2-r22-image-verdict-lane.log sha256 80e439169544b626f15d69f048907beacab49cd30271d6aec50455ecf74508fd, Audit_Jit.log sha256 2d61479f7c55b04993647d04e84200deed500458606184067db4cefe0cc6800d). Not yet a hypothesis of call_preservation_src_statement (unchanged). The install route is outside the model (OB-JIT-PORT-PRIMS). Rocq census in the lane (s0/image-facts.txt sha256 04fd3ee3775b9c04ebcf5e67c26107f85d304af76e277edfd95f590137431db8, equal to tests/shen-jit/image-facts.txt): cn_unsealed_defs 65, cn_ext_names_ok true (the premise's list is exactly the unsealed definitions, in load order), cn_ext_sites 115, cn_ext_callers 45; census mutant dropping one name gives cn_ext_names_ok false and is rejected by the lane's diff (/tmp/p2-r22-image-verdict-mut.log sha256 ffff475658b3898a44358af684e822c3323faeeca8172d72e2eb5d2bdbd8ea03). Measurements re-run at aa1a7e5 (bash spikes/image-decode/meas.sh, rc 0, /tmp/p2-r22-image-verdict-meas.log sha256 01ac4f10e259857d7568c4e0eac73667eab8716db95114bb51b8f4428af2a2d6): output hashes identical to r21 (sealgap.out 0e509ac1...77cb, redef.out 46329b98...cb7)"
+    }
+   ],
+   "completion_evidence": "A stated premise or exclusion in the top theorem for redefinition of the 65 unsealed extension names, or Rocq evidence that FunRel survives it.",
+   "sources": [
+    "docs/SHEN-JIT-IMAGE.md",
+    "spikes/image-decode/meas.sh"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: created when OB-JIT-IMAGE was scoped."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays open; redefinition tested in the binary (sealed sites keep the load-time closure), so the completion route is the stated exclusion of redefining the 65 names."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Sealing exclusion stated in Rocq; image facts re-measured (task r22-image-verdict), 11 November 2026.",
+     "recorded": "2026-11-11: stays open; the exclusion is the named premise JitImageSealing.sealing_exclusion_statement (closed definition, in Audit_Jit) and the 65/115/45 counts are lane-pinned Rocq census; it remains for the top theorem to take the premise."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-IMAGE-READER",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-41",
+   "packages": [],
+   "status": "open",
+   "boundary": "Reading and loading the image",
+   "identity": "",
+   "statement": "The trusted reader (tests/shen-jit/stage0_to_rocq.py --image, formerly spikes/image-decode/image_to_rocq.py) gives the image's bytes, in file order, as constructors of Rocq's ordinary inductive byte (joined into little-endian 64-bit words in Rocq by JitImage.words_of_bytes, closed), and image_load (rebasing every pointer, restore_raw, the build and primitive checksum checks, vm_track_code and vm_find_free_consts) yields the heap JitImage decodes.",
+   "premises": [],
+   "depends_on": [],
+   "evidence": [
+    {
+     "kind": "identity-hash",
+     "ref": "docs/SHEN-JIT-IMAGE.md",
+     "establishes": "artifact-correspondence",
+     "note": "measured (bash spikes/image-decode/meas.sh /work/p2-r21-image-lane /tmp/p2-r21-image-meas2 in buri-lps at 2149914, rc 0, log /tmp/p2-r21-image-meas2.log sha256 671c9ff9873b046d88d87cde89ed68506bd4870ed11fb9362bdf7e708053c2bc, split.out sha256 a2703018...6919): binary e0acd513... = runtime 13afde42... (4657760 bytes) + image fd8485a5... (783096 bytes) ending SJHI-END. Verdict: feasible by review of the word split plus a Rocq model of rebase_heap/restore_raw; not done"
+    }
+   ],
+   "completion_evidence": "The loader's rebasing and raw-field reconstruction modelled or reviewed against image.c, and the reader reviewed as a word split only.",
+   "sources": [
+    "docs/SHEN-JIT-IMAGE.md",
+    "spikes/image-decode/meas.sh"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image obligation scoped (task r1-image), 10 November 2026.",
+     "recorded": "2026-11-10: created when OB-JIT-IMAGE was scoped."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image code objects wired into the lane; sub-obligations given verdicts (task r21-image-lane), 11 November 2026.",
+     "recorded": "2026-11-11: stays open; the reader is now the lane's --image mode (a word split into halves), the join is in Rocq."
+    },
+    {
+     "source": "docs/SHEN-JIT-IMAGE.md",
+     "reconciliation": "Image instance made closed (task r21-image-lane, verifier fix), 11 November 2026.",
+     "recorded": "2026-11-11: stays open; the reader now only copies bytes (Init.Byte constructors), no primitive integers; loader rebasing still unmodelled."
+    }
+   ]
   },
   {
    "id": "OB-JIT-BYTECODE-SEMANTICS",
@@ -4646,22 +4895,56 @@
    "scope": "universal",
    "owner": "E2E-38",
    "packages": [],
-   "status": "open",
+   "status": "partial",
    "boundary": "KLambda to bytecode",
-   "identity": "",
+   "identity": "rocq/JitLowerThm.v",
    "statement": "Bytecode produced by the actual lowerer preserves the KLambda semantics under the Shen/JIT profile.",
-   "premises": [],
+   "premises": [
+    "the simulation relation's FunRel: every function the source store defines is installed as a closure of accepted code (OB-JIT-LOWER-FUNREL)",
+    "no handler is installed in the bytecode machine while related code runs (Com)",
+    "KLPort.step_r_resource lets the source raise a catchable stack or heap error at any running state (OB-JIT-RESOURCES)"
+   ],
    "depends_on": [
     "OB-JIT-BYTECODE-SEMANTICS",
     "OB-JIT-DEV-FIXNUM",
     "OB-JIT-DEV-ARITY"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitLowerThm.JitLowerThm.preservation",
+     "establishes": "model-proof",
+     "note": "for every store, configuration and machine in the simulation relation of JitLowerStep.v, over code the relation of JitLowerRel.v accepts: after any number of bytecode steps the source is related, or both end: the bytecode runs to a machine whose next step returns a value related to the source's, or raises an error the source also raises (Ends takes that machine as a parameter; Ends_final). Covers literals, variables, let, if, cond, and, or, type, the primitives JitLowerRel.pmap names, = when one operand is a constant fixnum, string, symbol, boolean, () or non-NaN real (JitLowerRel.pguard), the one-slot cons chain with constant heads (0.4), named calls and named tail calls; no closures, handlers, = without such a constant, dynamic application, globals, defun or eval-kl."
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitLowerThm.JitLowerThm.call_preservation",
+     "establishes": "model-proof",
+     "note": "the same, started from a call of an accepted function with related arguments."
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitLowerCheck.JitLowerCheck.check_fn_sound",
+     "establishes": "model-proof",
+     "note": "code JitLowerCheck accepts is related to its definition, so the theorems above apply to it."
+    }
+   ],
    "completion_evidence": "Universal theorem over a source-linked lowerer model.",
    "sources": [
     "docs/SHEN-JIT.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: partial. A preservation theorem for a fragment of accepted code, and a checker proved sound for it. Not a theorem about lower.shen for every input.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-08: partial. Until this date the end case of preservation, related_progress and call_preservation did not tie the bytecode's final machine to the run: Ends bound its machine inside each constructor, so the end case held for any source run that ends, whatever the bytecode did, and was weaker than this entry's note claimed. Ends now takes the final machine as a parameter (Ends_final); proof mutant ShenJitLowerEndsDecoupled, the old form of E_ok, is rejected.",
+     "reconciliation": "Fixing the Ends statement in JitLowerThm.v, 8 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-STAGE0",
@@ -4669,18 +4952,68 @@
    "scope": "instance",
    "owner": "E2E-38",
    "packages": [],
-   "status": "open",
+   "status": "partial",
    "boundary": "Stage 0 files",
    "identity": "",
    "statement": "The exact stage 0 files are correct lowerings of kernel KLambda, so that no host is trusted.",
-   "premises": [],
+   "premises": [
+    "the tokenizer tests/shen-jit/stage0_to_rocq.py is trusted (OB-JIT-LOWER-READER)"
+   ],
    "depends_on": [],
-   "evidence": [],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitLowerCheck.JitLowerCheck.check_fn_sound",
+     "establishes": "artifact-correspondence",
+     "note": "scripts/check-shen-jit.sh decodes each stage 0 definition in Rocq and runs the checker: 148 of 955 definitions accepted at 934cfa5 (tests/shen-jit/stage0-accepted.txt). Each accepted one is a lowering of its kernel KLambda in the sense of JitLowerRel; the 807 rejected are unvalidated, not refuted."
+    }
+   ],
    "completion_evidence": "Instance validation of the 24 .sbc files named by generated.sha256.",
    "sources": [
     "docs/SHEN-JIT.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: partial, 59 of 941 definitions accepted.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: partial, 53 of 950 definitions accepted at 0.4 (59 of 941 at 0.3). Eight lost to 0.4's one-slot cons chain, which JitLowerRel does not admit; two gained from kernel 43.4.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-07: partial, 61 of 950 definitions accepted at 0.4. JitLowerRel admits the one-slot cons chain (C_chain), which regains the eight lost at the re-pin and no others; 161 of the 169 definitions that use the chain are still rejected for other constructs.",
+     "reconciliation": "Admitting the one-slot cons chain, 7 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-08: partial, 110 of 950 definitions accepted at 0.4 (was 61). JitLowerRel admits = when one operand is a constant fixnum, string, boolean, () or non-NaN real (JitLowerRel.pguard); no definition is lost.",
+     "reconciliation": "Admitting = with a safe constant operand, 8 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-09: partial, 111 of 955 definitions accepted at 0.6 (110 of 950 at 0.4). By name: shen-jit.lower.constant-index lost (removed upstream), shen-jit.lower.list-key (new) and shen-jit.lower.prim-arity (rewritten) gained; the other 109 accepted at both pins.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.6 (934cfa5), 9 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-10: partial, 148 of 955 definitions accepted at 0.6 (was 111). pguard admits symbol constants now that sym_of_text is injective (OB-JIT-SYM-INJECTIVE), ported from pass/eq 906b389 (145 of 950 at 0.4); 37 definitions were blocked only by = against a symbol, exactly the features.tsv eq-symbol-const-only rows; none is lost.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6, 10 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Q0 (do callee-link failures inherit a decision gate?). Standing default: the literal DoD reading; a callee-link failure is a non-gated residual against the cap of 20, so with any of items 1, 3 or 4 a residual Phase 2 cannot be done (forecast in the packet, computed at f42d6c4, not re-run on 91718d4).",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Q0 (do callee-link failures inherit a decision gate?). Standing default: the literal DoD reading; a callee-link failure is a non-gated residual against the cap of 20. Under this status quo Phase 2 cannot reach the cap of 20 (forecast in the packet, computed at f42d6c4, not re-run on 5f7fc96).",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-EMITTER",
@@ -4860,15 +5193,27 @@
    "status": "open",
    "boundary": "Kernel version",
    "identity": "",
-   "statement": "Shen/JIT is pinned to kernel 43.2 and Buri's shared lanes to 43.1 with PR117; results at one are not results at the other.",
+   "statement": "Shen/JIT is pinned to kernel 43.4 (archive sha256 15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756). The Shen-Scheme and Shen-CL lanes are parked on 43.1 with PR117 by decision (Reuben, 7 November 2026; see docs/KERNEL-43.4-PARKED.md). Results at one kernel are not results at the other. The id keeps its 43.2 name.",
    "premises": [],
    "depends_on": [],
    "evidence": [],
    "completion_evidence": "One kernel pin across the lanes, or per-lane statements of which applies.",
    "sources": [
-    "docs/SHEN-JIT.md"
+    "docs/SHEN-JIT.md",
+    "docs/KERNEL-43.4-PARKED.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: the Shen/JIT pin moved from 43.2 to 43.4 with 0.4. Only the Shen/JIT lane's pins changed; the shared lanes stay on 43.1 with PR117, so the gap is wider, not closed.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    },
+    {
+     "source": "docs/KERNEL-43.4-PARKED.md",
+     "recorded": "2026-11-07: the split is 43.4 for Shen/JIT and 43.1 with PR117 for the parked shared lanes. A source comparison found no change between 43.1 with PR117 and 43.4 to any kernel definition Buri extracts or models. PR117 and the shen-sources#118 fix are both in 43.4, and 43.4's t-star.shen is byte-identical to Buri's overlay. This is an identity-and-diff argument, not a proof: no theorem relates the two kernels.",
+     "reconciliation": "Scope decision: only the Shen/JIT lane moves to 43.4; the shared lanes' move is parked because only Shen-Scheme v0.54 embeds 43.4 and it changes the proved lowering."
+    }
+   ]
   },
   {
    "id": "OB-JIT-FLOAT-MODEL",
@@ -4950,9 +5295,37 @@
    "evidence": [],
    "completion_evidence": "Identity added to the model, or a theorem that admitted programs never reach it.",
    "sources": [
-    "docs/SHEN-JIT.md"
+    "docs/SHEN-JIT.md",
+    "tests/shen-jit/stage0-residuals.txt",
+    "docs/decisions/p2-decisions.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt (generated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts at p2/int 2e45d67 on the pinned v0.6 stage 0 set ec9b3872 and norm witness e45add98; source judge 111 of 955, 844 residual) lists the definitions whose norm witness calls shen-jit.same?, shen-jit.tagged?, shen-jit.deref or shen-jit.deref= (census): 5 with one as first label, 48 touching one. Options: model identity (an identity carrier, or JitProfile's proposed pp_samep/pp_taggedp wired with OB-JIT-PORT-PRIMS) or keep them named exceptions. Default until Reuben decides: named residual.",
+     "reconciliation": "r1-residual-ledger, Phase 2 stage 0 track, 10 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; still a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt regenerated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts on branch p2/eq-guard-merge (on p2/int 335348c), after = against a symbol constant was admitted; same stage 0 set ec9b3872 and norm witness e45add98; source judge 148 of 955 (was 111), 807 residual (was 844); file sha256 9044ef21fa22c35c7726d69495d400fbf9819839d92823a67c15b63dd993179e. For this item (census): 5 with an identity primitive as first label (unchanged), 48 touching one (unchanged). Supersedes the counts in the entry above.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6 (eq-guard-merge), 10 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 3. Rocq: JitBytecode.same is None on pairs, strings and reals (MStuck RIdentity); JitProfile.pp_samep_ok, pp_taggedp_ok. Affected (census): 48 residual definitions (deref 37, tagged? 12, same? 4), 22 with no other decision item. Recommended default: gated residual plus Q0. Cap impact: 0 with Q0; without Q0, -480 under closure (forecast).",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 3 (identity primitives). Standing default: named residual; no model change.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 3 (identity primitives). Standing default: named residual; no model change.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-SEALED-SLOTS",
@@ -5086,9 +5459,97 @@
    "completion_evidence": "A rule in the profile or the semantics, or a named limit of the claim.",
    "sources": [
     "docs/SHEN-JIT.md",
-    "rocq/JitProfile.v"
+    "rocq/JitProfile.v",
+    "tests/shen-jit/stage0-residuals.txt",
+    "docs/decisions/p2-decisions.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-08: open. The lowerer proof admits = only against a constant that is not a NaN (JitLowerRel.pguard), where neither semantics depends on identity; the deviation itself is unchanged.",
+     "reconciliation": "Admitting = with a safe constant operand, 8 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt (generated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts at p2/int 2e45d67 on the pinned v0.6 stage 0 set ec9b3872 and norm witness e45add98; source judge 111 of 955, 844 residual) lists the definitions whose norm witness has = with no safe constant operand, outside JitLowerRel.pguard (census): 43 with it as first label, 206 touching it. Options: a proved static non-real judgment in Rocq (an operand provably never a real, extending pguard and the Comp simulation), a rule for NaN identity in the profile or semantics, or a named limit. The Python NONREAL heuristic in tests/shen-jit/feature_census.py is a census only and is not used. A Rocq judgment means changing pguard/Comp and redoing their soundness, which is not cheap and is outside this task, so the default until Reuben decides is a named residual. Separately, 152 definitions are first blocked by = against a symbol constant only, filed under OB-JIT-LOWER-FRAGMENT (a symbol is never a NaN; it is an emit gap, not this decision).",
+     "reconciliation": "r1-residual-ledger, Phase 2 stage 0 track, 10 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; still a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt regenerated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts on branch p2/eq-guard-merge (on p2/int 335348c), after = against a symbol constant was admitted; same stage 0 set ec9b3872 and norm witness e45add98; source judge 148 of 955 (was 111), 807 residual (was 844); file sha256 9044ef21fa22c35c7726d69495d400fbf9819839d92823a67c15b63dd993179e. For this item (census): 59 with = on two computed operands as first label (was 43; definitions formerly first blocked by = against a symbol now show their next label), 206 touching it (unchanged). The 152 definitions the entry above lists as first blocked by = against a symbol constant: 37 are now accepted by the source judge and the other 115 are filed under their next census label; = against a symbol is no longer a residual label. Supersedes the counts in the entry above.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6 (eq-guard-merge), 10 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 4. Rocq: JitLowerRel.pguard; JitEqBudget.eq_budget_refuted; JitEmitInv.dv_eq_nan (p2/r1-emit-spec-merge 7bb9bb7, Audit_Jit there, not re-run here). Affected (census): 206 definitions with = on two computed operands, 171 with no other decision item, 59 as first blocker. Options (forecast direct/D-src/D-low): NaN identity rule +171/+129/+129; Rocq static non-real judgment +98/+18/+18; residual +0. Recommended default: gated residual plus Q0; NaN identity is the only option reaching all 206. Cap impact: 0 with Q0; without Q0, -648 under closure (forecast).",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 4 (= on two possibly-NaN computed operands). Standing default: named residual; pguard unchanged.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 4 (= on two possibly-NaN computed operands). Standing default: named residual; pguard unchanged.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-SYM-INJECTIVE",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-37",
+   "packages": [],
+   "status": "discharged",
+   "boundary": "Shen/JIT bytecode model, symbols",
+   "identity": "rocq/JitBytecode.v",
+   "statement": "The bytecode model's symbol for a name, JitBytecode.sym_of_text, is injective on every text the KLambda semantics admits (any list of naturals, not only bytes or Unicode scalars), as src/runtime/objects.c interns by the name's bytes. So VR_sym relates distinct source symbols to distinct machine symbols, and the machine's symbol test is the source's name test.",
+   "premises": [],
+   "depends_on": [],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitBytecode.JitBytecode.text_of_sym_of_text",
+     "establishes": "model-proof",
+     "note": "text_of_sym reads every text back from its symbol, for every text"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitBytecode.JitBytecode.sym_of_text_inj",
+     "establishes": "model-proof",
+     "note": "for every two texts"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitBytecode.JitBytecode.sym_of_text_eqb",
+     "establishes": "model-proof",
+     "note": "Pos.eqb of two symbols is text_eqb of their names"
+    }
+   ],
+   "completion_evidence": "text_of_sym_of_text, sym_of_text_inj and sym_of_text_eqb in rocq/Audit_Jit.v; the ShenJitSymBase256 mutant, which restores the base-256 numeral, is refused.",
+   "sources": [
+    "docs/SHEN-JIT.md",
+    "rocq/JitBytecode.v"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitBytecode.v",
+     "recorded": "2026-11-08: open. sym_of_text was the name's elements as a base-256 numeral with 256 for 0, which is not injective once an element is 257 or more ([1; 1] and [65537] both give 65793; [0] and [256]), and text_of_sym decoded only bytes. VR_sym could relate distinct source symbols to one machine symbol, so = could not be admitted for symbols.",
+     "reconciliation": "Found while admitting = in Phase 2 of the Shen/JIT lane, 8 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-08: open (recorded as OB-JIT-SYM-TEXT on pass/eq). Found admitting = in the lowerer proof, with a checked witness, JitLowerPrim.eq_sym_text_collision, since removed. pguard leaves symbol constants out, which keeps 289 of the 429 definitions that compare only against literals outside the proof.",
+     "reconciliation": "Admitting = with a safe constant operand, 8 November 2026."
+    },
+    {
+     "source": "rocq/JitBytecode.v",
+     "recorded": "2026-11-08: discharged. sym_of_text is a prefix code (each element n as the bits of n+1 below the leading 1, each behind a 1, then a 0), text_of_sym its structural inverse; the round trip, injectivity and the eqb law are proved with no assumptions. Every S_* constant changed value; stage 0 counts and the differential are unchanged, since every captured name is bytes and only names are printed or compared.",
+     "reconciliation": "Injective symbol encoding, 8 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-DEV-LITERALS",
@@ -5139,7 +5600,7 @@
    "status": "partial",
    "boundary": "Shen/JIT deviation",
    "identity": "",
-   "statement": "Strings are bytes and n->string takes 0 to 255. KLPort's char_ok states it; relating it to the binary is open.",
+   "statement": "Strings are bytes. From 0.6, n->string makes one byte of 0 to 255 and the UTF-8 bytes of any other Unicode scalar value, and raises otherwise. KLPort's char_text states it (char_ok, 0 to 255, until 0.4); relating it to the binary is open.",
    "premises": [],
    "depends_on": [],
    "evidence": [
@@ -5148,6 +5609,12 @@
      "ref": "JitProfile.JitProfile.jit_byte_strings",
      "establishes": "model-proof",
      "note": "about the semantics only, not the binary"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitProfile.JitProfile.jit_n_to_string_agrees",
+     "establishes": "model-proof",
+     "note": "the profile's n->string is the bytecode's utf8_of; about the models only"
     }
    ],
    "completion_evidence": "A rule in the profile or the semantics, or a named limit of the claim.",
@@ -5160,6 +5627,10 @@
     {
      "date": "2026-11-06",
      "note": "Stated through KLPort.port_rules in jit_rules. No correspondence to the binary yet."
+    },
+    {
+     "date": "2026-11-09",
+     "note": "Upstream 0.6 changed n->string to UTF-8 above 255. KLPort option 2 generalized from char_ok : Z -> bool to char_text : Z -> option text; the agreed rule and next_r_agreed are unchanged. jit_byte_strings restated for the 0.6 behavior; this follows the upstream change and weakens nothing."
     }
    ]
   },
@@ -5436,16 +5907,16 @@
    "scope": "universal",
    "owner": "E2E-37",
    "packages": [],
-   "status": "partial",
+   "status": "superseded",
    "boundary": "Shen/JIT deviation",
    "identity": "",
-   "statement": "A failed write-byte is not an error, since fputc's result is unchecked. KLPort's unchecked_writes states it; relating it to the binary is open, and upstream may change it (docs/upstream/shen-jit-findings.md).",
+   "statement": "A failed write-byte was not an error at 0.3, since fputc's result was unchecked, and KLPort's unchecked_writes stated it. At 0.4 write-byte and close raise on a failed write (tizoc/shen-jit#12), and jit_rules uses the agreed rule.",
    "premises": [],
    "depends_on": [],
    "evidence": [
     {
      "kind": "universal-theorem",
-     "ref": "KLPort.KLPort.unchecked_write_returns",
+     "ref": "JitProfile.JitProfile.jit_writes_checked",
      "establishes": "model-proof",
      "note": "about the semantics only, not the binary"
     }
@@ -5460,8 +5931,14 @@
     {
      "date": "2026-11-06",
      "note": "Stated through KLPort.port_rules in jit_rules. No correspondence to the binary yet."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: tizoc/shen-jit#12 is fixed at the 0.4 pin (a0a6517). JitBytecode raises on JFailed for write-byte and close, and jit_rules sets unchecked_writes false.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
     }
-   ]
+   ],
+   "superseded_by": "OB-JIT-BYTECODE-SEMANTICS"
   },
   {
    "id": "OB-JIT-DEV-CHAR",
@@ -5528,7 +6005,7 @@
    "scope": "instance",
    "owner": "E2E-37",
    "packages": [],
-   "status": "open",
+   "status": "superseded",
    "boundary": "Upstream issue",
    "identity": "",
    "statement": "define fails on a cond with no true clause (kernel shen.factor-recognisors), by default in Shen/JIT. tizoc/shen-jit#1; the kernel fix is shen-sources #119.",
@@ -5539,7 +6016,14 @@
    "sources": [
     "docs/SHEN-JIT.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: fixed by kernel 43.4 at the 0.4 pin: on the named binary the repro's define gives (fn f), and (f 2) raises \"condition failure\".",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    }
+   ],
+   "superseded_by": "OB-JIT-KERNEL-43-2"
   },
   {
    "id": "OB-JIT-ISSUE-2",
@@ -5674,6 +6158,63 @@
    "history": []
   },
   {
+   "id": "OB-JIT-PORT-PRIMS",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-37",
+   "packages": [],
+   "status": "open",
+   "boundary": "Shen/JIT port primitives",
+   "identity": "rocq/JitProfile.v",
+   "statement": "Each port primitive the normal form calls (an NPrim operator that is not a KL primitive: 35 at v0.6, by census) has a meaning in the KLambda semantics through KLPort.port_prim in jit_rules, that meaning follows src/runtime/prims.c as JitBytecode.prim_step models it, and the bytecode's primitive refines it; or it stays a named residual with its reason.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-PORT-OPTIONS"
+   ],
+   "evidence": [],
+   "completion_evidence": "Reuben's decision on JitProfile.jit_port_prims_proposed (18 candidates, sanity lemmas closed) wired into jit_rules, a carrier decided for byte buffers and Prolog variables or those operators kept residual, and a JitLowerPrim-style refinement lemma per wired operator.",
+   "sources": [
+    "rocq/KLPort.v",
+    "rocq/JitProfile.v",
+    "docs/SHEN-JIT.md",
+    "rocq/JitKRefPrim.v",
+    "tests/shen-jit/stage0-residuals.txt",
+    "docs/decisions/p2-decisions.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitKRefPrim.v",
+     "recorded": "2026-11-09: open. JitKRefPrim.port_compat_of gives the port half of prim_compat_statement for any port_prim table whose rules each satisfy rule_param (parametricity under VRel/SRel); jit_rules gives none, so it holds vacuously (port_param_jit). Wiring in a table needs rule_param for each of its rules. Not proved for any proposed rule; for the hashing rules (shen-jit.hash, dict-find, dict-put, dict-remove) a proof would need the environment's hash invariant under the world's bijection (not proved; no counterexample checked in Rocq).",
+     "reconciliation": "kref-prim, Phase 2 KRef track, 9 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt (generated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts at p2/int 2e45d67 on the pinned v0.6 stage 0 set ec9b3872 and norm witness e45add98; source judge 111 of 955, 844 residual) lists the definitions whose norm witness calls a port primitive (census): 24 with one as first label, 178 touching one; each row gives the operator's status read from rocq/JitProfile.v: a candidate in jit_port_prims_proposed (unwired) or no source meaning, with jit_port_prims_residual's reason. Options: wire jit_port_prims_proposed (adds the hash parameter to the rules) or list those operators as named exceptions. jit_port_prims_proposed stays unwired: jit_rules has no port primitives. Default until Reuben decides: named residual, for both the proposed and the no-carrier operators.",
+     "reconciliation": "r1-residual-ledger, Phase 2 stage 0 track, 10 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; still a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt regenerated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts on branch p2/eq-guard-merge (on p2/int 335348c), after = against a symbol constant was admitted; same stage 0 set ec9b3872 and norm witness e45add98; source judge 148 of 955 (was 111), 807 residual (was 844); file sha256 9044ef21fa22c35c7726d69495d400fbf9819839d92823a67c15b63dd993179e. For this item (census): 26 with a port primitive as first label (was 24), 178 touching one (unchanged). Supersedes the counts in the entry above.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6 (eq-guard-merge), 10 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 1. Rocq: JitProfile.jit_port_prims_off, jit_port_prims_partition, jit_port_prims_arity, pp_*_ok (Audit_Jit); the source judge rejects every caller. Affected (census, stage0_residuals.py and feature_census.py re-run on stage0 ec9b3872, norm e45add98, byte-identical outputs): 178 residual definitions touch a non-identity port primitive, 140 with no other decision item; 63 use a no-carrier operator, 158 a proposed candidate. Recommended default: gated residual for the 19 no-carrier operators plus the packet's Q0 rule (a callee-link failure whose failing callees are all decision-gated inherits the gate); wiring the 15 non-identity candidates is a separate approval. Cap impact: 0 with Q0; without Q0, -581 under closure (forecast), over the cap of 20.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 1 (port primitives with no approved source meaning). Standing default: named residual; no port primitive wired into jit_rules.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 1 (port primitives with no approved source meaning). Standing default: named residual; no port primitive wired into jit_rules.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
+  },
+  {
    "id": "OB-JIT-EQ-CYCLE",
    "kind": "implementation-correspondence",
    "scope": "instance",
@@ -5688,9 +6229,26 @@
    "evidence": [],
    "completion_evidence": "A named limit in the claim, or a rule for it.",
    "sources": [
-    "docs/SHEN-JIT.md"
+    "docs/SHEN-JIT.md",
+    "docs/decisions/p2-decisions.md"
    ],
-   "history": []
+   "history": [
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 4 (cycle half). Rocq: JitEmitInv.dv_eq_cycle, dv_eq_cycle_rel, dv_eq_cycle_same (p2/r1-emit-spec-merge 7bb9bb7, Audit_Jit there, not re-run here): on two related cyclic vectors the source goes wrong and the bytecode is stuck (RCyclic); Out' has no case for it. Affected: a run-time property, no static census (UNKNOWN). Recommended default: a named limit of the claim. Cap impact: 0 (a limit, not a residual definition).",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 4, cycle half. Standing default: a named limit; Out' has no case for it.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 4, cycle half. Standing default: a named limit; Out' has no case for it.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
   },
   {
    "id": "OB-JIT-ROCQ-ONLY",
@@ -5711,6 +6269,1018 @@
     "AGENTS.md"
    ],
    "history": []
+  },
+  {
+   "id": "OB-JIT-LOWER-READER",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "assumed",
+   "boundary": "Stage 0 text to Rocq trees",
+   "identity": "tests/shen-jit/stage0_to_rocq.py",
+   "statement": "The tokenizer turns each stage 0 .forms and .sbc file into the generic trees of JitLowerStage0.v exactly, including real literals decoded to IEEE-754 bits by Python's struct.",
+   "premises": [],
+   "depends_on": [],
+   "evidence": [],
+   "completion_evidence": "A Rocq reader of the stage 0 syntax over the files' bytes, as the encoder lane does for its capture.",
+   "sources": [
+    "tests/shen-jit/stage0_to_rocq.py"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: assumed.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-FRAGMENT",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "KLambda to bytecode",
+   "identity": "rocq/JitLowerRel.v",
+   "statement": "The lowering relation and simulation cover the rest of KLambda and the bytecode: closures (lambda, freeze, capture), trap-error and handlers, =, dynamic application, set and value, the remaining primitives, defun and sealing, and eval-kl.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-LOWERING"
+   ],
+   "evidence": [],
+   "completion_evidence": "The constructs added to JitLowerRel.Comp with their simulation cases proved.",
+   "sources": [
+    "docs/SHEN-JIT.md",
+    "rocq/JitEmitRel.v",
+    "rocq/JitEmitKont.v",
+    "rocq/JitEmitInv.v",
+    "docs/decisions/p2-decisions.md",
+    "rocq/JitEmitCheck.v",
+    "rocq/JitEmitSim.v"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: open. On stage 0, = appears in 441 of 941 definitions and dynamic application in 398 (tests/shen-jit/stage0_census.py, a count, not proof).",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: at 0.4, = appears in 447 of 950 stage 0 definitions and dynamic application in 403 (tests/shen-jit/stage0_census.py, a count, not proof).",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-07: open. The relation gains one rule for 0.4's one-slot cons chain (JitLowerRel.C_chain); the constructs this entry lists are unchanged.",
+     "reconciliation": "Admitting the one-slot cons chain, 7 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-08: open, narrowed. = is admitted when one operand is a constant fixnum, string, boolean, () or non-NaN real, decided by the checker on the code's constant (JitLowerRel.pguard, JitLowerPrim.p_eq). Of the 447 stage 0 definitions using =, 429 use it only with a literal operand but 140 only with a literal that is not a symbol; = on two variables, and against a symbol, stay here (OB-JIT-NAN-IDENTITY, OB-JIT-SYM-INJECTIVE).",
+     "reconciliation": "Admitting = with a safe constant operand, 8 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-09: open. Statements and design only (emit-spec): JitEmitRel extends a copy of Comp, indexed by code object and capture names, with one empty rule per family (Eq, Store, Prim, DoFold, Clo, App, Trap) for each of Comp, CompT and CompOp, and a hand-written nested induction principle Comp_ind' (proved, closed; JitEmitNestTest checks it on a non-empty nested rule). JitEmitKont defines the frames; JitEmitInv states the generalized invariant (mu, VRh, SM, evolving store, equal IO traces) and sim_X_statement per family, preservation', call_preservation', call_preservation_src', none proved. A first version of sim'_statement was false (adversarial review): frames for get-time (untranslated clock request), absvector (2^48 allocates in the source, raises in the bytecode), error-to-string (\"error\" vs the message), open (*home-directory* prefix), close/read-byte/write-byte (closed or wrong-direction stream), = without pguard (NaN, cycle), dynamic calls of two or more arguments (over-application), and IO failure responses (no-handler continuation resumes the machine). Hand-argued, not mechanized. The fix: frame_prim admits none of those six primitives and keeps pguard on =; the window takes at most one argument; ev_of translates the clock; run statements quantify over env_ok environments (well-kinded responses, no failure). Open here: frames for the excluded primitives, wider dynamic calls and = on two variables, and IO failure. The old invariant embeds at any mu with StoreRel (ms_embed). Fix round 2: each old-fragment corollary has the old conclusion (MS with the store constant, JitLowerThm.Ends, JitKRef.EndsSrc) at mu = [] under the old premises plus GvalsRel [] s m, and follows (closed) from its new statement plus a reflection obligation (old_reflect_statement, old_reflect_src_statement) that is stated, not proved; whether a family overlapping the old fragment must re-prove it is a review decision. The index-shape deviation is evidenced in the tree (JitEmitNestTest.NestShape, under Fail). Pending review: the index shape, the frame exclusions and env_ok narrowing, the reflection. JitLowerRel's derivations embed (comp_embed) and VR is VRh (VR_VRh). No construct this entry lists is simulated yet.",
+     "reconciliation": "Back-end statements for the extended emission relation (emit-spec), 9 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-10: open, narrowed further. = against a symbol constant is admitted (OB-JIT-SYM-INJECTIVE); = on two computed values, and against a NaN or pair constant, stay here.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6, 10 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-10: open (r1-emit-spec-merge, merged onto p2/int 2ab3ffc). old_reflect_statement is FALSE, checked in Rocq (old_reflect_false, closed): at (let Z (do 1 2) Z), the source at Ret 2 with do's call pending is MS-related to the machine at its call of do; after two silent steps (the call and do's return) MS' still relates the same configuration (KD'_do2 makes the pending call transparent) and MS does not. So the three *_old_of_new corollaries are vacuous; how the old conclusions are recovered is open (review decision). old_reflect_src_statement: UNKNOWN. get-time stays admitted: get_time_agree (closed) proves the clock request, answer and result agree on related arguments under resp_ok, or both raise. The hand-argued divergences behind each narrowing are now Rocq Examples (closed, primitive or call level, not refutations of sim'_statement): absvector 2^48, error-to-string, open with *home-directory*, close, read-byte and write-byte on a closed stream, = on two NaNs, a two-argument call of a related one-parameter closure, an IO failure (dv_*); = on a cycle is not mechanized (the source may answer OWrong there, so whether it diverges is UNKNOWN). gvals_needed shows GvalsRel [] s m is not implied by the old premises. Pending Reuben: env_ok, the frame_prim exclusions, the one-argument window, GvalsRel on the *_old statements, and the recovery of the old conclusions. The back-end statements stay unproved, truth UNKNOWN.",
+     "reconciliation": "Emit-spec premises and reflection settled in Rocq where possible (r1-emit-spec-merge), 10 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-10: open (r1-emit-spec-merge fix round 2, merged onto p2/int c29c339). old_reflect'_statement, the reflection with source catch-up (some c'' with Sstar c' c'' is MS-related to the same machine), is stated, NOT proved, truth UNKNOWN; preservation_old_of_new', call_preservation_old_of_new' and call_preservation_src_old_of_new' (closed) derive the old conclusions verbatim from the new statements plus it, so they recover nothing until those are proved. cx_catch_up (closed): old_reflect_false's counterexample is not one to it. old_reflect_src_statement: UNKNOWN (no cheap refutation; a proof needs machine-side invariants). = on two distinct cyclic vectors: the source goes wrong and the bytecode is stuck (dv_eq_cycle, closed), not a disagreement on an answer. Awaiting Reuben, none approved: env_ok, the frame_prim exclusions, the one-argument window, GvalsRel on the *_old statements, the catch-up form, the Rule_X index shape; the dv_* Examples are primitive- or call-level divergences, not proofs of necessity. Audit 377, mutation pin 233 (not confirmed through report.py).",
+     "reconciliation": "Catch-up reflection, = on a cycle, and the review items restated (r1-emit-spec-merge fix round 2), 10 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-11: open (r1-emit-spec-merge fix round 3, merged onto p2/int 17379dc). Closed in Rocq: an old-fragment bytecode run is IO-free under every environment (old_reflect'_silent); old_reflect'_statement's end conjunct holds (old_reflect'_ends); old_reflect'_statement is equivalent to old_reflect_core_statement, the catch-up of MS' to MS along an IO-free run (old_reflect'_iff_core), which is NOT proved, truth UNKNOWN; old_reflect_src_statement follows from fundamental_statement (old_reflect_src_of_fundamental), a reduction, not a proof, so it is neither proved nor refuted until the fundamental property is; the *_old_statement targets hold by the old theorems (sanity check only, nothing about the new statements). Awaiting Reuben, none approved: env_ok, the frame_prim exclusions, the one-argument window, GvalsRel on the *_old statements, the catch-up form, the Rule_X index shape. The back-end statements stay unproved, truth UNKNOWN. Audit 399, mutation pin 235 (not confirmed through report.py).",
+     "reconciliation": "Reflections narrowed by run determinism (r1-emit-spec-merge fix round 3), 11 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-11: open (r1-emit-spec-merge fix round 4, merged onto p2/int 5779555). Closed in Rocq: old_reflect_src proves old_reflect_src_statement from JitKRefFund.fundamental; call_preservation_src_old_holds; call_preservation_src_old_of_new'' (the src corollary with old_reflect_src_statement discharged). env_ok_needed: preservation'_statement with env_ok dropped (preservation_noenv_statement) is FALSE, at the source's pending get-time frame against the machine at its get-time instruction (gt_ms), under an environment answering JFailed; resp_ok_bound_needed: the same at a clock reading of 2^64. So env_ok is necessary for preservation' (for call_preservation' and call_preservation_src' it is analogous, not proved); it is an assumption on the environment, not derivable from the pin. Mutant ShenJitEmitIoFailTranslated. Still NOT proved, truth UNKNOWN: sim'_statement, every sim_X_statement, preservation', call_preservation', call_preservation_src', old_reflect_core_statement. Still primitive- or call-level only: the frame_prim exclusions and the one-argument window. Awaiting Reuben, none approved: env_ok, the frame_prim exclusions, the one-argument window, GvalsRel on the *_old statements, the catch-up reflection, the six-parameter Rule_X index shape. The refutation rests on ev_of leaving JFailed and readings of 2^64 or more untranslated; translating a failure would not save the statement, since the bytecode resumes with no result while the source throws (dv_io_fail). Audit 424 (lane on 95459c7: 424 Closed, 0 Axioms). Pin 238 is a census, NOT report.py evidence: 87 ShenJit mutant names (p2/int 5779555 has 50, so its 201 has 151 non-JIT) plus the Rocq 9.3 rejection of the 40 ShenJitEmit*/kref-fund mutants on 95459c7. make prove and make report were not run (UNKNOWN): buri-lps has only the Rocq 9.3 switch, scripts/prove requires Coq 8.18.0 and scripts/shen, and no other environment has them.",
+     "reconciliation": "old_reflect_src proved and env_ok shown necessary (r1-emit-spec-merge fix round 4), 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 7 (emit-spec scoped premises and design choices, p2/r1-emit-spec-merge 7bb9bb7, unmerged; Audit_Jit there, not re-run here). env_ok: env_ok_needed, resp_ok_bound_needed, env_ok_inhabited (statement-level necessity for preservation' only); frame_prim exclusions: dv_absvector_src/_byt, dv_ets_*, dv_open, dv_close, dv_read_closed, dv_write_closed (primitive level); one-argument window: dv_window, dv_window_rel; GvalsRel: gvals_needed; catch-up reflection: old_reflect_false, cx_catch_up, old_reflect'_iff_core; Rule_X index shape: JitEmitNestTest. Affected (census): frame_prim exclusions 35 definitions (absvector 17, read-byte 13, close 4, open 3, error-to-string 3, write-byte 2); window 0 with two or more arguments; env_ok on every run statement, 18 using KL IO. Recommended default: approve env_ok, the window, GvalsRel, catch-up and the index shape; for the frame_prim exclusions decide the source-model questions (absvector bound, error-to-string text, open's home-directory prefix, stream state, unhandled IO failure) rather than keep residuals. Cap impact: 0 for the approved rows; the 35 exclusion definitions are non-gated and over the cap if the exclusions stand.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-11: open (r21-emit-spec-land, branch p2/r21-emit-spec-land, not yet merged into p2/int; the integrator records that merge). The branch merges p2/r1-emit-spec-merge 7bb9bb7 onto p2/int f42d6c4 (52f913c) and then p2/int da4b545 (fc0a9fd); JitEmit files byte-identical to 7bb9bb7; call_preservation_src_statement byte-identical to 4a7346e. Lane on b02db36 (SKIP_DIFF=1, Rocq 9.3): exit 0, 704 Closed, syntactic and term-level non-inversion gates 0 violations, source judge 148 of 955 as recorded, differential NOT RUN; log sha256 5366da18... All 116 mutants refused (37 ShenJitEmit*). Lane rerun on head 38d321d (proof tree identical to b02db36): exit 0, 704 Closed, log sha256 4417b761...; verifier's independent run on 38d321d: exit 0, log sha256 5383dc4d.... While every Rule_X hook is empty the syntactic gate's constructor check is vacuous (0 hook constructors); the term-level gate is the operative non-inversion check. Back-end statements stay unproved, truth UNKNOWN. make prove, make report, gate_tests, the norm check and the full-pipeline judge: NOT RUN (UNKNOWN).",
+     "reconciliation": "r21-emit-spec-land branch evidence, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 7 (emit-spec premises and design choices). Standing default: none of env_ok, the one-argument window, GvalsRel, the catch-up form or the Rule_X index shape is approved; the five frame_prim exclusions stand and their 35 definitions (census at f42d6c4) are non-gated residuals.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 7 (emit-spec premises and design choices). Standing default: none of env_ok, the one-argument window, GvalsRel, the catch-up form or the Rule_X index shape is approved; the five frame_prim exclusions stand and their 35 definitions (census at f42d6c4) are non-gated residuals.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 10 (corrected SMs/m_next statements, r21-sms-fresh-fix), added by this intake. No r21-sms-fresh-fix branch or worktree existed on 2026-11-11, so no corrected statement text exists to approve and none is proposed. The current preservation'_statement, call_preservation'_statement and call_preservation_src'_statement are refuted in Rocq on p2/r22-emit-sim 82679ef (unmerged; preservation'_false, call_preservation'_false, call_preservation_src'_false, raise_resolve_false; not re-run here, UNKNOWN on this tree): SMs does not keep m_next fresh. Standing default: the statements stay as written in rocq/JitEmitInv.v, refuted; DoD (1)'s call_preservation_src' cannot be proved as stated.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 10 (corrected SMs/m_next statements). The corrected statements (Fresh m, sm_fresh field of SMs; preservation', call_preservation', call_preservation_src' text unchanged over the corrected SMs, truth UNKNOWN) are on p2/r21-sms-fresh-fix 4ff09d1. The refutations of the old text are on p2/r22-emit-sim 82679ef. Both are unmerged into p2/int 5f7fc96, and neither was re-run here (UNKNOWN on this tree). Options presented, unranked: (a) accept Fresh m and GvalsRel [] s m as extra premises of the recovery target; (b) fund the normalize-and-transfer lemma; (c) change the relation or the requirement. Standing default: no corrected statement approved; the statements stay as written in rocq/JitEmitInv.v on p2/int; DoD (1)'s call_preservation_src' cannot be proved as stated there.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitCheck.v",
+     "recorded": "2026-11-11: open (r22-emit-check, branch p2/r22-emit-check off p2/int fe461f4, not yet merged; the integrator records that merge). rocq/JitEmitCheck.v adds a checker for JitEmitRel's Comp' (JitLowerCheck's six functions over callbacks, falling back to the seven families' Comp, CompT and CompOp hooks) and its soundness, proved in Section Chk under LiftC/LiftT/LiftO and then instantiated: check_emit_sound (base hooks, every family empty), check_emit_sound_hooks (any Hooks record), judge_emit_sound; 43 statements in Audit_Jit. No Rule_X is inverted; the family lifts use only Rule_X_map and Rule_X_all, and the hook constructors through the inj_C_X/inj_T_X/inj_O_X definitions appended to rocq/JitEmitRel.v (construction only; outside the task's file list, pending integrator approval). Mutants ShenJitEmitCheckLabel, ShenJitEmitCheckHookRest, ShenJitEmitCheckMismatch, ShenJitEmitCheckNoneAccept. Every family hook is still empty, so with the base hooks the source judge accepts exactly JitLowerStage0's 148 of 955 (tests/shen-jit/judge_hooks.sh). No construct this entry lists is admitted by the checker yet; the full-pipeline validated count is UNKNOWN. Lane and mutant evidence: docs/STATUS.md (r22-emit-check).",
+     "reconciliation": "r22-emit-check branch, 11 November 2026; merged by r21-emit-check-land as 9e261bf on p2/int 61f59e5, 12 November 2026: lane LANE_RC=0, 753 of 753 Closed, judge_hooks 148 of 955 (source judge) equal per definition to JitLowerStage0, 121 of 121 Shen/JIT mutants rejected (NoneAccept included); see docs/STATUS.md r21-emit-check-land. Status unchanged (open)."
+    },
+    {
+     "source": "rocq/JitEmitSim.v",
+     "recorded": "2026-11-11: open (r22-emit-sim, branch p2/r22-emit-sim off p2/int fe461f4, not merged; the integrator records the merge). FALSE as stated, closed in Rocq at cx_E, cx_pt, sealed []: preservation'_statement (preservation'_false), call_preservation'_statement (call_preservation'_false), call_preservation_src'_statement (call_preservation_src'_false). SMs does not constrain the machine's allocation pointer m_next, and JitBytecode.alloc writes there unchecked: fx_m is SM-related with m_next at do's closure (key 1 of cx_heap), entered on the accepted (defun f (X) (hd X)) with 1; its first step raises with no handler and the exception overwrites do's closure (fx_next), so every Ends'/EndsSrc' end asks SMs of a machine whose FunRel' fails for every store (fx_no_funrel), and the machine cannot step on. Fix (emit-spec's): SMs keeps m_next fresh. sim'_statement is not refuted (O'_raise's SM is of the machine before allocating). Closed in Rocq, as implications between statements (Print Assumptions: closed): call_preservation'_of_preservation'; preservation'_of_sim' (sim'_statement and raise_resolve_statement imply preservation'_statement: induction on n and on the source measure, IO through env_ok shifted); call_preservation'_of_sim'; call_preservation_src'_of_cp' (call_preservation'_statement and clo_scoped_statement imply call_preservation_src'_statement, via adequacy_tr, KRef adequacy for any IO trace and VRel-reflexive environments, and vrh_refl, VRh-related values VRel-reflexive at worlds extending the identity, composed with GVal_trans and GStore_trans); call_preservation_src_old_of_cp' (the old-fragment src statement, JitKRef's call_preservation_src_statement at mu = [] with GvalsRel [] s m added, from call_preservation', clo_scoped and old_reflect'). Two new premises, each stated with a Does NOT say and NOT proved: clo_scoped_statement (a CloOK body is scoped in its parameters and capture names; VRh_lam constrains only the captured entries, so vrefl does not apply; per family through Comp_ind'), raise_resolve_statement (O'_raise resolved to a step or a final error). NOT proved, and why: sim'_statement from the sim_X_statement (the acceptance's call_preservation_src'_of_sims) is blocked in the generic Ret cases by a gap in JitEmitKont's frames: EvalCtx asks (cv = [] or not w (fp+1)) of its continuation's w, and no frame with an inner w1 (KD'_let, KD'_lett, KD'_trap, KD'_do1, KD'_do1t, KD'_hbind, TK'_if, TK'_cond, TK'_and, TK'_or) carries it, so a body whose destination is slot 1 has no EvalCtx at its cv (evalctx_slot1_void, closed) although the MS'_ret state exists (ms'_slot1_frame, closed); and KD'_hbind puts the machine at Comp of an EApp chain only the App hook derives while the source is at Ret (sim_App speaks of Eval states). Neither shows sim'_statement false (with empty hooks a concrete state can be re-related at cv = []); truth UNKNOWN. The handler half of raise_resolve meets the same slot-1 gap at KD'_trap. env_ok necessity for call_preservation' and call_preservation_src' is not demonstrable while the hooks are empty: C_prim goes through pmap, which has no IO primitive, so nothing a call enters asks for IO. old_reflect_core_statement: UNKNOWN, not attempted. The instantiation at proved sim_X is emit-assembly's (the hooks are empty and may not be inverted outside their files). raise_resolve_statement is likewise false at cx_E (raise_resolve_false), so the implications' conclusions are targets only after SMs is repaired. Audit 723 (708 + 15). Six mutants (ShenJitEmitSim*, including ShenJitEmitSimFreshNext), pin 274 computed (268 + 6), make report not run.",
+     "reconciliation": "r22-emit-sim: generic many-step and composition theorems, the slot-1 gap witnessed, 11 November 2026; merged unchanged by r22-sim-land (p2/r22-sim-land, 45dc6dc as c0d5ba6 off p2/int 5f7fc96), 12 November 2026: lane LANE_RC=0, 879 of 879 Closed, 12 of 12 ShenJitEmitSim mutants rejected; see docs/STATUS.md r22-sim-land. Status unchanged (open)."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: open (r22-sms-land, branch p2/r22-sms-land off p2/int 52898d1). Item 10 (corrected SMs / m_next statements) is OPEN, not approved, so the corrected SMs and the corrected preservation'/call_preservation'/call_preservation_src'_statement of p2/r21-sms-fresh-fix d2041f6 were not landed; no Rocq file changed. call_preservation_src' (DoD (1)) stays unmet: refuted as stated on p2/int (JitEmitSim.call_preservation_src'_false); over the corrected SMs its truth is UNKNOWN. old_reflect'_statement not settled (UNKNOWN).",
+     "reconciliation": "r22-sms-land, 12 November 2026: docs and ledger only. Status unchanged (open)."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-12: open (r21-sms-fresh-fix, branch p2/r21-sms-fresh-fix off p2/int 61f59e5 with p2/r22-emit-sim 45dc6dc merged; not merged into p2/int, the integrator records that). SMs repaired: JitEmitInv.Fresh (no heap key at or above m_next in use) and the field sm_fresh, so SM, MS', Ends' and EndsSrc' keep m_next fresh. preservation'_statement, call_preservation'_statement, call_preservation_src'_statement and raise_resolve_statement keep their text over the corrected SMs (conclusions unchanged, observation equivalence kept); truth UNKNOWN (not refuted, not proved). The refuted text is kept as *_v1 (SMs_v1, SM_v1, EvalCtx_v1, TestCtx_v1, OpCtx_v1, MS'_v1, Ends'_v1, EndsSrc'_v1 and the four *_statement_v1), with preservation'_false, call_preservation'_false, call_preservation_src'_false and raise_resolve_false now about the *_v1 text. Closed: fresh_alloc, fresh_set_used, fresh_empty, fresh_used_lt, vrh_fresh_ext, sms_alloc, sms_raise_final, cx_fresh, fx_not_sm, fx_comp_old, fresh_needed, entered_ms'_v1, call_preservation'_of_preservation'_v1, *_old_fresh_of_old; the implications re-proved against the corrected statements (call_preservation'_of_preservation', preservation'_of_sim', call_preservation_src'_of_cp', call_preservation_src_old_of_cp', the *_old_of_new family, which now targets the *_old_fresh statements). NOT reached: the byte-identical JitKRef.call_preservation_src_statement from call_preservation_src'_statement. fresh_needed: the old premises (and GvalsRel []) hold at r22-emit-sim's fx_m and no SM relates it, so Fresh m must be added, as GvalsRel [] s m was (decision item 10, OPEN, awaiting Reuben). Mutants ShenJitEmitInvFreshDropped (sms_alloc fails) and ShenJitEmitInvFreshOneKey (fresh_used_lt fails), both rejected by Rocq 9.3. Audit 741, pin 276 (computed; make report not run).",
+     "reconciliation": "r21-sms-fresh-fix: SMs keeps m_next fresh, statements corrected, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitInv.v",
+     "recorded": "2026-11-12: open (r21-sms-fresh-fix fix round 1, commit df4175f; not merged into p2/int). The base statements of preservation_old_of_new, call_preservation_old_of_new, call_preservation_src_old_of_new, their primed versions, call_preservation_src_old_of_new'' and JitEmitSim.call_preservation_src_old_of_cp' are restored. Each is proved from its *_old_holds target and does not use its hypotheses, so none is evidence of recovery. The Fresh-premise routes are renamed *_old_fresh_of_new, *_old_fresh_of_new', call_preservation_src_old_fresh_of_new'' and call_preservation_src_old_fresh_of_cp'. sm_embed_v1 and ms_embed_v1 keep the base embedding text over SM_v1 and MS'_v1. JitEmitSim.sm_embed_text_false and ms_embed_text_false (closed) refute the base embedding text over the repaired SM. NOT reached: a corollary from call_preservation_src'_statement to the byte-identical JitKRef.call_preservation_src_statement that uses its hypothesis; the Rocq counterexamples to instantiation are fresh_needed and gvals_needed. Decision item 10 for Reuben is OPEN.",
+     "reconciliation": "r21-sms-fresh-fix fix round 1: base theorem statements restored, Fresh routes renamed, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitEmitSim.v",
+     "recorded": "2026-11-12: open (r21-sms-fresh-fix fix round 2, commit 4ff09d1; not merged into p2/int; comments and decision record only). fresh_needed and gvals_needed refute direct instantiation of the corrected call_preservation_src'_statement at the old premises, not recovery: the byte-identical JitKRef.call_preservation_src_statement is proved outright (JitKRefFund.call_preservation_src), so the base-named *_old_of_new corollaries hold trivially and are not evidence. A normalize-and-transfer derivation is named with its obstacles in rocq/JitEmitSim.v and is NOT built; a Closed non-vacuous corollary to the byte-identical statement is NOT reached. Lane LANE_RC=0 on 4ff09d1 (754 of 754 Closed); ShenJitEmitInvFreshDropped rejected (sms_alloc). Decision item 10 updated in docs/decisions/p2-decisions.md with the corrected statements; OPEN, no sign-off from Reuben.",
+     "reconciliation": "r21-sms-fresh-fix fix round 2: counterexample framing corrected, item 10 updated, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-OPTIMIZATIONS",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "KLambda to bytecode",
+   "identity": "src/lowerer/lower.shen",
+   "statement": "Each rewrite lower.shen makes besides plain lowering preserves behavior: sharing of factorised tests, constant folding of cons, + and -, inlining of sealed and open functions, frozen-goto labels, let of lambdas and freezes, (fn F) calls, do, thaw, protect and the Prolog rewrites, including 0.6's cut-fail fold and (= (shen.deref X B) (shen.deref Y B)) to shen-jit.deref=.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-LOWER-FRAGMENT",
+    "OB-JIT-SHARE-THAW"
+   ],
+   "evidence": [],
+   "completion_evidence": "Relation rules for each rewrite, with their simulation cases.",
+   "sources": [
+    "docs/SHEN-JIT.md",
+    "rocq/JitFrontShare.v"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: open. 117 stage 0 definitions use only admitted constructs and are still rejected, which bounds what these rewrites cost the checker today.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: at 0.4, 125 stage 0 definitions use only admitted constructs and are still rejected. The one-slot cons chain, (prim D cons (const K) D), appears in 169 of 950 definitions and is the only cause of the eight accepted at 0.3 and rejected at 0.4.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.4 (d3348ce), 6 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-07: the one-slot cons chain is admitted (JitLowerRel.C_chain, with its simulation case and checker case) and leaves this list. lower.shen takes it only when the slot is not a parameter's; the simulation does not need that guard, which the checker keeps to follow lower.shen's dispatch. Of the 178 stage 0 definitions using none of the counted constructs, 128 are still rejected (the 125 recorded at the re-pin assumed every accepted definition was among the 178; by name it was 135).",
+     "reconciliation": "Admitting the one-slot cons chain, 7 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-09: 0.6 adds two norm rewrites (THORN cut-fail to (if (shen.unlocked? L) (shen.lock K L) false); deref equality to shen-jit.deref=), neither admitted. Dictionary-keyed constant sharing (NaN never shared) and the instruction counter in mark do not affect JitLowerRel, which reads constants by index and value.",
+     "reconciliation": "Re-pin of the Shen/JIT lane to 0.6 (934cfa5), 9 November 2026."
+    },
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-10: open. Sharing of factorised tests (F00, branch p2/F00): rocq/JitFrontShare.v proves share's else rewrite sound (share_rule_sound) with one premise beyond FrontHyps, HT (D defines thaw as (defun thaw (V) (V))). Two items stay open here. (1) Share's reuse of a chain-bound variable for a hd/tl the chain already took (lower.shen's reuse/canon) is not covered: relating (hd V) to a variable holding its value needs a relation that carries an environment fact KRef does not; every one of the 4 share rewrites of stage 0 at v0.6 (shen.macros, shen.process-let, shen.lambda-of-defun, shen.process-assoc) reuses, so 0 of the 4 are validated (report-only run; the other 951 of 955 witnesses are unchanged by share and accepted by equality). (2) HT for the real D: HT is decidable membership, but a D holding thaw meets D_compiled only once emission (Comp, the emit track) admits thaw's body, a 0-ary dynamic apply.",
+     "reconciliation": "F00 fix round, 10 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. Sharing of factorised tests (r1-share-ht, branch p2/r1-share-ht on p2/int at 5779555, with p2/F00 merged): share's reuse is now covered and validated. rocq/JitFrontShare.v adds path facts (a variable holds a variable's value with hd/tl applied), chain_fact (a chain let of (hd y) or (tl y) records the target fact), then_chk (the then branch: rec, a source path against a target variable with the same fact over a scope variable, or the same named call or let, a let of a reused path recording the fact on both sides) and their soundness: src_path, VRel_pops, reuse_path_vals, ERel_reuse_var, ERel_reuse_let, then_sound, chain_let_path, chain_fact_cases, then share_rule_sound and check_share_sound under three explicit premises: HT (D defines thaw as the kernel does), HP (D holds hd and tl as the primitives; any store with Com meets it, hp_of_com) and D_wf (FrontHyps is derived from it by front_hyps, no longer a premise). share_rewrites_validated (vm_compute): all 4 of 4 share rewrites of stage 0 at v0.6 are accepted (shen.macros, shen.process-let, shen.lambda-of-defun, shen.process-assoc, macros.forms lines 5, 9, 14, 20, against the share witness set sha256 6881eb29...); judge_share_sound turns acceptance into KRef under HT, HP and D_wf. Report-only run of check_share on all 955 pairs: 955 accepted, 0 rejected, 0 unparsed (951 unchanged by share, by equality; the 4 rewrites by share_rule). Share-link count only, not the full-pipeline count. Mutants ShenJitFrontShareReuseOpBlind (path comparison ignores hd/tl: share_reuse_rejects_wrong_op fails) and ShenJitFrontShareChainFactUnchecked (chain fact recorded without checking the target binds the same expression: chain_fact_cases fails) are rejected. Still open here: HT for the pinned D (OB-JIT-SHARE-THAW) and every other rewrite this obligation lists (folding, inlining, frozen-goto labels, let of lambdas and freezes, (fn F), do, thaw, protect, the Prolog rewrites, cut-fail and deref=).",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. r1-share-ht verifier fixes: share_needs_hd_tl (closed) proves both halves of HP necessary for share_rule's soundness; share_premises_sat (closed) shows HT, HP and D_wf jointly satisfiable at a model D, so check_share_sound is not vacuous (pinned D and sealed: UNKNOWN). The share link's 4 of 4 validated v0.6 share rewrites are KRef evidence conditional on HT, HP and D_wf, which with HT exclude Com on the current back end (ht_not_com): not an end-to-end link. ShenJitFrontShareChainFactUnchecked is a proof-level mutant (no decision of check_share changes); ShenJitFrontShareReuseOpBlind is the reuse relation's decision-level mutant. 328 audited statements.",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontInline.v",
+     "recorded": "2026-11-12: open. r22-front-inline-guard (branch p2/r22-front-inline-guard off p2/int 130f4c1): decision item 8 (guarded inline and bind statements, docs/decisions/p2-decisions.md) is OPEN, no answer from Reuben (r22-decide 4c403d1), so no Rocq file and no statement changed. JitFrontD.inline_site_sound_statement and bind_site_sound_statement stand, refuted (JitFrontInline.inline_site_unsound, bind_site_unsound; JitFrontProlog.bind_site_unsound). The soundness of the guarded checkers JitFrontInline.inl_site_g and bind_site_g is NOT proved and was not attempted, and no F00 rule for the inlining marker, integer-argument substitution or thaw-with is wired. Residuals filed here, citing item 8: the 528 stage 0 definitions (of 955) with an inlining marker (census, not proof: spikes/pass-split/features.tsv closure_marker > 0, sha256 6eeef697...; norm witness e45add98...b69dd1); the Rocq source judge accepts none of them (rocq_src 2 for all 528). The 528 overlap other residual classes and are not additive to residual totals: in tests/shen-jit/stage0-residuals.txt (generated, not edited here) the marker is the census first blocker of 331 and 343 rows are filed under this obligation. Count floor (census): T02's FORECAST.tsv (sha256 ef8cce15...) row F-inline direct predicts 171, i.e. 23 definitions beyond the merged 148; all 23 are rejected because no inline rule is wired, which is the item 8 gate, and all 23 have alpha-only inline sites in spikes/pass-split/d00_inline_sites.tsv (sha256 f6306ddedd...), so none needs fold. The 6 definitions whose sites accept only with fold are also blocked by item 9 (JitFrontCopyFold.fold_arith_needs_store) and interface item 2. The 23: shen-jit.digits, shen-jit.lower.apply-all?, shen-jit.lower.call, shen-jit.lower.code, shen-jit.lower.fixed?, shen-jit.lower.free, shen-jit.lower.frozen-late, shen-jit.lower.inline-thaw?, shen-jit.lower.let-frozen, shen-jit.lower.let-lambda, shen-jit.number-start?, shen.+string?, shen.<digits>, shen.<shortnatters>, shen.<whitespaces>, shen.alpha?, shen.construct-context, shen.fbound?, shen.list?, shen.parse-failure, shen.partial-parse-failure?, shen.prolog-arity-check, shen.prolog-parameters. site_report (test, not proof): the id_key guard changes 0 verdicts on the real sites. Counts: 148 of 955 (source judge); full-pipeline validated: UNKNOWN.",
+     "reconciliation": "r22-front-inline-guard, Phase 2 front track, 12 November 2026: item 8 not approved; docs and ledger only, Audit_Jit and the mutation pin unchanged."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-FRONT",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "KLambda to KLambda (lower.shen's share and norm)",
+   "identity": "rocq/JitKRef.v",
+   "statement": "KRef (rocq/JitKRef.v; old names in rocq/JitLowerEquiv.v), a step-indexed refinement on KLambda expressions under KLPort.step_r (jit_rules sealed) jit_profile, has the compatibility, fundamental and adequacy properties stated there, and composes two front links with call_preservation (call_preservation_src_statement), so a per-definition checker that establishes KRef for share's and norm's outputs makes call_preservation a claim about the source body.",
+   "premises": [
+    "partial correctness only: a target that diverges silently where the source returns is not excluded (OB-JIT-LOWER-TERM)",
+    "under jit_rules a resource error is XUser \"out of memory\" or XUser \"stack overflow\", so a user simple-error with that text refines any source that can reach a running state with related store and continuation",
+    "D_wf: the definitions a rewrite relies on are sealed, each named once; D_compiled decides that they are accepted code, which Com's FunRel needs",
+    "the callees b0 calls are the store's, which under FunRel are the lowered bodies, not the kernel's source definitions; composing definitions with each other needs function tables related by KRef, not equal",
+    "front-end checkers must reject norm's (fn F) rewrites, open-call inlining guarded by shen-jit.inlined?, and eval-kl to shen-jit.eval-kl: none can satisfy KRef in Buri's KLambda (none fires at stage 0)",
+    "fresh_ok is parametric in the lowerer's namespace: stage 0 emits stage0.lower.*, the run-time lowerer shen-jit.lower.*, and fresh_ok in the run-time namespace fails on the lowerer's own definitions",
+    "D is a lowered store (D00, rocq/JitFrontD.v): each callee's body in D is its erased stage 0 normal form, so D_compiled is the emit check on the callee; the inline rule relates the inlined normal body to that body by inl_site (alpha-equivalence, integer substitution, thaw-with, depth cut), and JitKRef.fresh_ok over D_bodies is false on lowered bodies, so the fresh premise the front rules use is fresh_front (b0 and the callees' source bodies)",
+    "norm's dynamic-application uncurrying is not in KRef against JitNorm.erase's curried form (JitFrontCopyFold.uncurry_not_kref: a head bound to a partial application returns in the source (F A B) and raises XArity in ((F A) B) under jit_rules' arity errors); no sound checker accepts it until OB-JIT-FRONT-UNCURRY is decided",
+    "fold-arith needs a store fact for + and -: JitFrontCopyFold.fold_arith_needs_store (no premise) refutes KRef sealed [] [] (+ 1 2) 3 with a store SRel allows, whose + is a user function; a D built by D_of has no such fact (JitFrontD interface item 2) Candidate fix (D00 interface item 2): + and - are fixed names (JitProfile.is_fixed_name, jit_defun_fixed_refused), so K.D_wf could admit fixed-name FPrim entries with a stability lemma like sealed_stable.",
+    "freeze and lambda copying are related through the known-closure relation JitFrontCopyFold.KRefF (KRef with the premise that each let-bound closure the target copied away is what the source binds, its captured environment related on its free names to the target's), whose congruence is proved from the ERel-level lemmas, not from the KRef-level compat statements, which cannot carry that premise"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRAGMENT",
+    "OB-JIT-EQ-BUDGET-CORE"
+   ],
+   "evidence": [],
+   "completion_evidence": "The statements of rocq/JitLowerEquiv.v proved with no axioms and audited, and front-link checkers proved to establish KRef.",
+   "sources": [
+    "rocq/JitLowerEquiv.v",
+    "rocq/JitKRef.v",
+    "rocq/JitKRefGround.v",
+    "rocq/JitKRefCompose.v",
+    "rocq/JitKRefBase.v",
+    "rocq/JitKRefCompatClo.v",
+    "rocq/JitKRefPrim.v",
+    "rocq/JitKRefCompatCtl.v",
+    "rocq/JitKRefFv.v",
+    "rocq/JitKRefCompatCall.v",
+    "rocq/JitKRefFund.v",
+    "rocq/JitFrontD.v",
+    "rocq/JitFrontSugar.v",
+    "rocq/JitFrontProlog.v",
+    "docs/decisions/p2-decisions.md",
+    "rocq/JitKRefCallNoTableCex.v",
+    "rocq/JitFrontCheck.v",
+    "rocq/JitFrontChainTest.v",
+    "rocq/JitFrontShare.v",
+    "rocq/JitFrontInline.v",
+    "rocq/JitFrontCopyFold.v"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitLowerEquiv.v",
+     "recorded": "2026-11-08: open. Statements written and reviewed; not yet proved.",
+     "reconciliation": "Front-pass equivalence statements, 8 November 2026."
+    },
+    {
+     "source": "rocq/JitLowerEquiv.v",
+     "recorded": "2026-11-08: open. Proved and audited: call_preservation_src_of_fundamental, adequacy_of_fundamental and store_refl_of_fundamental, each an implication from fundamental_statement, with the ground lemmas, KRel_top and the premise specifications. The fundamental property and the compatibility lemmas are not proved.",
+     "reconciliation": "Composition from the fundamental property, 8 November 2026."
+    },
+    {
+     "source": "rocq/JitKRef.v",
+     "recorded": "2026-11-09: open. K00 restructure, no proof added: every statement of rocq/JitLowerEquiv.v moved byte-identical to rocq/JitKRef.v, the proofs to rocq/JitKRefGround.v and rocq/JitKRefCompose.v, each constant with its old type (Check output compared); rocq/JitLowerEquiv.v keeps the old qualified names as abbreviations, so Audit_Jit's 13 JitLowerEquiv lines audit the moved constants and K00 leaves its count unchanged (109 after the merge into p2/int). JitKRef.v adds, unproved, fv, fund_below, fund_gen_statement (taking D_wf), PoutRel, PrimOutRel and prim_compat_statement.",
+     "reconciliation": "KRef interface split (K00), 9 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefBase.v",
+     "recorded": "2026-11-09: open. kref-base proved and audited (57 statements in rocq/Audit_Jit.v, each Closed under the global context): the JitKRef statements VRel_down, VRel_wext, ERel_down, KRef_scope, sealed_stable and storehas_stable; SRel/KRel/ERel/EnvRel down in the index, KRel/ERel/EnvRel up in wext, ObsT down in the index and antitone in the world; source anti-reduction ObsT_anti and ObsT_anti_io (traces concatenate), target-step reduction ObsT_step and ObsT_running (a target resource step matched by the source's, through KRel's Throw clause), resource_match, wrong_match; the bind lemma ERel_push and one KRel lemma per frame kind (KLet, KIf, KCond, KAnd, KAndR, KOr, KOrR, KTrap, KHead, KArgs, KCallArgs, KApply), the application frames under AppRel, a hypothesis whose proof is compat_app's and compat_call's; ERel_anti and its instances for let, if, cond, type, a named call of a D function and lambda application; world_closed, world_closed_alloc and VRel_ptrs (world reachability for the = budget; JitEqBudgetStep's S-local lok does not follow from SRel: SRel_lok_refuted, so the = budget path needs store_ok or an SRel interface change). Refuted in Rocq, so not proved: SRel monotone up in wext (SRel_wext_refuted; SRel_wext_cells is the true form) and ObsT monotone up in wext (ObsT_wext_refuted; ObsT_wext_anti is the true direction). Mutants ShenJitKRefKRelStrict and ShenJitKRefDefunSealed are rejected, each first by an existing proof (KRel_top in rocq/JitKRefGround.v; jit_defun_fixed_refused in rocq/JitProfile.v; with JitProfile.v's two defun-refusal theorems deleted, in a throwaway build, the chain compiles up to JitKRefBase.v and sealed_step fails). Not proved: any compatibility lemma, the fundamental property, AppRel for any function value.",
+     "reconciliation": "kref-base, Phase 2 KRef track, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefCompatClo.v",
+     "recorded": "2026-11-09: open. kref-clo proved and audited (14 statements in rocq/Audit_Jit.v, each Closed under the global context): compat_lambda_statement and compat_freeze_statement outright (no induction hypothesis; each side allocates a cell, the world grows by the fresh pair, fresh by world_closed, SRel_alloc; same_id holds for the new locations, and KRef relating only g is no obstacle since the identity key is related through the new pair); compat_lambda_lt and compat_freeze_lt, the reflexive forms from fund_below k; app_rel, AppAll at every index up to k from fund_below k and prim_compat_statement by induction on the index (closures by VBody's clause at the lower index, over-application by the KApply frame, arity errors and non-callable heads including symbols raising alike, a partial application through the function table, equal under SRel: XUndefinedFun, a user body by fund_below, a primitive by prim_compat_statement, eval-kl by fund_below in the empty environment); compat_app_core and compat_app_lt; compat_app_statement only as compat_app_of_fund : fund_gen_statement -> prim_compat_statement -> compat_app_statement. Mutant ShenJitKRefLamNoSameId (VBody's VLam clause without same_id) is rejected, first by VBody_ground in rocq/JitKRefGround.v. Not proved: prim_compat_statement, fund_gen_statement, compat_call, compat_defun, the control compatibility lemmas.",
+     "reconciliation": "kref-clo, Phase 2 KRef track, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefPrim.v",
+     "recorded": "2026-11-09: open. kref-prim proved and audited (16 statements in rocq/Audit_Jit.v, each Closed under the global context): prim_compat (JitKRef.prim_compat_statement, no hypothesis); per-family lemmas prim_param_arith, prim_param_data, prim_param_vector, prim_param_globals, prim_param_io, prim_param_error, prim_param_eq and prim_param_eval_kl; prim_compat_table; port_compat_of and port_param_jit (port half vacuous for jit_rules); eq_lock, the lockstep walk of = at one budget; kl_eq_rel_from and prim_param_eq_from, the = case from JitEqBudgetCore.eq_budget_closed_statement, instantiated with eq_budget_closed (no lok, not eq_budget_statement); parse_sk, eval-kl's parse step. Mutants ShenJitKRefAbsvectorNoWext and ShenJitKRefEqBudgetFree rejected. Not proved: the compatibility lemmas and the fundamental property.",
+     "reconciliation": "kref-prim, Phase 2 KRef track, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefCompatCtl.v",
+     "recorded": "2026-11-09: open. kref-ctl proved and audited (24 statements in rocq/Audit_Jit.v, each Closed under the global context): the JitKRef statements compat_lit, compat_var, compat_let, compat_if, compat_and, compat_or, compat_cond, compat_type and compat_defun (D_wf its own premise; StoreHas of the new store by storehas_stable), each from an ERel-level lemma (ERel_sval, ERel_let with the body at every j <= k under wext for VRel-related values, ERel_if, ERel_and, ERel_or, ERel_cond, ERel_type, ERel_defun) on ERel_push and the KRel frame lemmas; ERel_trap under AppExn (the handler applied to one exception), and AppExn_of from fund_below k and prim_compat_statement. compat_trap is NOT closed with fund_below alone: a handler may be a partial primitive (VPartial \"+\" [1]) and its application runs prim_rule_r, so compat_trap_lt takes both fund_below k and prim_compat_statement, and compat_trap_of_fund derives compat_trap_statement from prim_compat_statement and fund_gen_statement. Mutant ShenJitKRefCondSwap (a copy of compat_cond whose target has the clauses reversed) is rejected. Not proved: compat_lambda, freeze, app, call, prim_compat_statement, the fundamental property.",
+     "reconciliation": "kref-ctl, Phase 2 KRef track, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefCompatCtl.v",
+     "recorded": "2026-11-10: open. kref-ctl merged onto p2/int after kref-prim; 27 statements in rocq/Audit_Jit.v from JitKRefCompatCtl.v (226 in all), each Closed under the global context. Added AppExn_fb (AppExn k from fund_below k alone, AppExn_of applied to JitKRefPrim.prim_compat), compat_trap_fb (trap at index k from fund_below k alone, the corollary compat_trap_lt prim_compat) and compat_trap_of_gen (compat_trap_statement from fund_gen_statement alone). Mutants ShenJitKRefTrapNoPrim and ShenJitKRefAppExnNoPrim (each proof without prim_compat) are rejected (pin 194). Not proved: compat_call, fund_gen_statement, the fundamental property.",
+     "reconciliation": "r1-kref-ctl-merge, Phase 2 KRef track, 10 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefFv.v",
+     "recorded": "2026-11-10: open. r1-fv-mutants proved and audited (16 statements in rocq/Audit_Jit.v, 242 in all, each Closed under the global context): scoped_fv (scoped g e = true -> forall x, In x (fv e) -> In x g) by a nested induction on expr; fv against binders (fv_lam_iff, fv_let_iff, scoped_defun_fv) and the cond and application lists (fv_cond_iff, fv_app_iff, fv_call_iff); fund_below's scope condition from scoped (fv_scope_of_scoped), under a lambda or let binder (fv_scope_lam_body, fv_scope_let_body) and to subterms (fv_scope_cond, fv_scope_app, fv_scope_call); and the index induction fund_below_S, fund_below_all and fund_gen_of_step (fund_gen_statement from the step at every index). Mutants of JitKRef.v's index-local definitions, each rejected (pin 198): ShenJitKRefFundBelowLe (fund_below over j <= k; fund_below_0 fails), ShenJitKRefFvLamUnfiltered (lambda binder not filtered; scoped_fv fails), ShenJitKRefPoutThrowAny (PoutRel relates any two exceptions; pout_obs fails) and ShenJitKRefPrimOutAnyIO (PrimOutRel without q0 = q; call_rel fails). ShenJitKRefAbsvectorNoWext and ShenJitKRefEqBudgetFree mutate proofs, not PoutRel or PrimOutRel, so they did not cover them. Not proved: fund_gen_statement, compat_call, the fundamental property.",
+     "reconciliation": "r1-fv-mutants, Phase 2 KRef track, 10 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefCompatCall.v",
+     "recorded": "2026-11-10: open. r1-compat-call proved and audited (7 statements in rocq/Audit_Jit.v, 233 in all on its branch and 249 once merged onto p2/int after r1-fv-mutants, each Closed under the global context): ERel_call_nil, ERel_call_cons, compat_call_core, compat_call_lt_pc, compat_call_lt (compat_call at index k from fund_below k alone, no D_wf: JitKRefCompatClo.call_rel and app_rel with JitKRefPrim.prim_compat, KRel_KCallArgs for the argument frames), compat_call_refl_lt (reflexive scope form) and compat_call_of_fund (compat_call_statement from fund_gen_statement alone). Mutant ShenJitKRefCallNoTable (SRel and GStore without gfuns s0 = gfuns s) is rejected at JitKRefCompatClo.call_rel (pin 195 on its branch, 199 merged). Not proved: fund_gen_statement, the fundamental property.",
+     "reconciliation": "r1-compat-call, Phase 2 KRef track, 10 November 2026; merged onto p2/int after r1-fv-mutants (merge-r1-compat-call), so compat_call, listed as not proved in the JitKRefFv.v entry above, is proved here at index k (compat_call_lt)."
+    },
+    {
+     "source": "rocq/JitKRefFund.v",
+     "recorded": "2026-11-10: open. r1-kref-fund proved and audited (14 statements in rocq/Audit_Jit.v, 263 in all, each Closed under the global context): fund_step (D_wf -> fund_below k -> fund_at k, by structural induction on expr with one case per constructor: literals and variables by ERel_sval, a variable bound on neither side by ERel_throw_both, let by ERel_let with the body below k from fund_below and at k from the induction hypothesis (body_at), if, and, or, cond and type by their ERel lemmas, trap by ERel_trap with AppExn_fb, defun by ERel_defun, lambda, freeze, application and named call by compat_lambda_lt, compat_freeze_lt, compat_app_lt with JitKRefPrim.prim_compat, and compat_call_refl_lt), fund_gen (fund_gen_statement, by JitKRefFv.fund_gen_of_step), fund_at_all, EnvRelAll_scope, fundamental (fundamental_statement), KRef_refl (KRef_refl_statement), compat_trap, compat_app and compat_call (the three compatibility statements outright), store_refl (store_refl_statement), adequacy (adequacy_statement) and call_preservation_src (call_preservation_src_statement, whose only premises are its own: D_wf, the two KRef links, StoreHas, store_ok, Com, CompFn, the arity and entered). store_ok is carried beside SRel as the statements' premise (SRel does not give it: SRel_lok_refuted); KRef's treatment of = is unchanged (prim_compat's = case rests on JitEqBudgetCore.eq_budget_closed; no fallback). No JitKRef.v statement changed. Every *_statement of rocq/JitKRef.v now has a closed proof (eq_budget_statement as JitEqBudgetCore.eq_budget, jit_eq_per_statement as JitEqBudget.jit_eq_per). Mutants, each rejected (pin 201): ShenJitKRefFundNoTrapCase (fund_step's trap case proved as a literal; fails at the trap goal) and ShenJitKRefStoreReflNoStoreOk (store_refl_statement without store_ok s, chained JitKRef.v + JitKRefGround.v; store_refl_of_fundamental fails). Still open: completion_evidence also asks for front-link checkers proved to establish KRef (share and norm), which no file proves yet, so OB-JIT-LOWER-FRONT is not discharged.",
+     "reconciliation": "r1-kref-fund, Phase 2 KRef track, 10 November 2026; built on p2/int at 17379dc."
+    },
+    {
+     "source": "rocq/JitFrontD.v",
+     "recorded": "2026-11-09: open. D00 decides the store D of the front rules: a lowered store (option A), built in Rocq from decoded stage 0 data (D_of, through stage0_to_rocq.py --D, tokenizer only), with D_compiled' the per-callee emit check, the allowed store facts named one Definition each, the inline relation inl_site with aeq, and bind_site for bound-now. Proved and audited: D_compiled'_spec, D_compiled'_D_compiled, D_of_nodup, D_of_wf, D_cons_prim_of_Com (114 Audit_Jit statements). Stated, not proved (owner F-inline): aeq_sound_statement, inline_site_sound_statement, bind_site_sound_statement. Census, not proof (spikes/pass-split/d00_inline_census.py): of 5430 inline sites in the 0.6 witnesses, 5360 alpha-equivalent, 30 integer substitution (6 also folding), 22 thaw-with, 18 depth cut, 0 unexplained.",
+     "reconciliation": "Front-end store design (D00), 9 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontD.v",
+     "recorded": "2026-11-11: open. r1-d00-merge: D00 squashed onto p2/int; 7 more statements audited (275 in all, each Closed under the global context): Comp_sfx, ops_safe_lit, prim_gate_ok, cblk_of_Comp (a JitLowerRel.Comp derivation over c's code has no blocker: no apply, lambda, freeze, trap or defun, no primitive outside pmap or of the wrong arity, no = without a literal operand, no named call without a call instruction), cblk_CompFn, cblk_reject and D_why_spec (D_why is empty exactly when D_compiled' holds). Why D_compiled' fails today, Rocq-derived (D_why on single-entry stores against the decoded table's code, witness set e45add98..., stage0 ec9b3872...): thaw needs apply (emit family App); shen-jit.deref=, shen-jit.unify=, shen-jit.unify=!, shen.bind!, shen.bindv and shen.unwind call port primitives with no approved source meaning (shen-jit.pvar-offset, and for the port forms shen-jit.pvar?, shen-jit.deref and shen-jit.same?: OB-JIT-PORT-PRIMS, identity OB-JIT-IDENTITY-MODEL), besides address-> (Store), do (DoFold), apply (App) and = on computed operands (Eq, NaN gate OB-JIT-NAN-IDENTITY): named, decision-gated residuals; do and protect pass. Tests, not proof (Rocq vm_compute on the decoded table): inl_site on all 5430 real inline sites, 5360 alpha, 24 integer substitution, 22 thaw-with, 18 depth cut, 6 only with fold (interface item 2), 0 rejected, matching the Python census; bind_site on all 37 bound-now sites with X, Y and B from the source call (pair_src), 37 accepted, E read back. Mutants ShenJitFrontCblkCondTrue, ShenJitFrontCblkEqAll, ShenJitFrontWhyOther, ShenJitFrontSiteNargsNoInfer, ShenJitFrontPairReadBack, ShenJitFrontIsitesNoLets and ShenJitFrontBindFresh (bind_site's fresh_seq guard, pinned by Example site_bind_fresh: the source's outer a1 passed as Y would be captured by the expansion's a1), each rejected (pin 214; scripts/report.py's rejected_proof_mutations field now equals the pin). Still stated, not proved (owner F-inline): aeq_sound_statement, inline_site_sound_statement, bind_site_sound_statement.",
+     "reconciliation": "r1-d00-merge, Phase 2 front track, 11 November 2026; built on p2/int at 5779555."
+    },
+    {
+     "source": "rocq/JitFrontD.v",
+     "recorded": "2026-11-11: open. Merge of p2/r1-d00-merge (3338413) into p2/int after r1-term (cd991df): no statement changed; the union has 475 Audit_Jit statements (463 + the 12 of JitFrontD) and mutation pin 216 (203 + the 13 ShenJitFront mutants; tests/mutate-shen-jit.py has 60 mutate calls).",
+     "reconciliation": "merge-r1-d00-merge, Phase 2 integration, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontSugar.v",
+     "recorded": "2026-11-11: open. r1-f-sugar (branch p2/r1-f-sugar on p2/int 7cb676e) adds the norm checkers of four front families, each proved to establish KRef for any recursive checker that does: chk_cond_sound (cond: the literal true ends the chain, cond_true; any other clause is an if, cond_if), chk_sugar_sound (type, sugar_type; protect with the kernel's protect in D, sugar_protect; one-argument lambda application to let in a scope without id_key, sugar_lamapp), chk_thaw_sound ((thaw X) to [apply X] with the kernel's thaw in D, thaw_sugar) and chk_trap_sound (a non-lambda handler applied through a fresh name not in scope, trap_sugar). chk_front, congruence and the four by fuel, is proved sound under Section hypotheses naming the compatibility statements (chk_front_sound_h) and then instantiated (chk_front_sound, premise D_wf only). 40 statements added to rocq/Audit_Jit.v (515 in all), each Closed under the global context. No rule, pinned by Examples: fn sugar, eval-kl to shen-jit.eval-kl, curried dynamic application and multi-argument lambda application (argued unsound under jit_rules, not refuted in Rocq; deferred to the uncurrying family). Mutants ShenJitFrontSugarCondTrueAny, ShenJitFrontSugarCondIfSwap, ShenJitFrontSugarProtectAny, ShenJitFrontSugarLamIdKey, ShenJitFrontSugarThawAny and ShenJitFrontSugarTrapScope are rejected (pin 222). Test, not proof: front_report by vm_compute on the decoded table (norm witness set e45add98...) accepts 418 of 955 norm links (source form against the erased normal form, in each definition's D_of store), including all 390 definitions whose fired families are within cond, sugar, thaw-sugar and trap-sugar. Still open: the share, inline, fold, copy, bind, cut/deref and uncurrying checkers, a full-pipeline judge, and KTerm lemmas for these rules (OB-JIT-LOWER-TERM).",
+     "reconciliation": "r1-f-sugar, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-11: open. r1-f-prolog (rocq/JitFrontProlog.v, branch p2/r1-f-prolog off p2/int 7cb676e): the bound-now rule of norm, bind_rule, as a front rule of F00's shape (rule, rule_sound), proved sound for every store D (bind_rule_sound, from D_wf alone): the source call (shen.bind! X0 Y0 B0 (freeze E0)) refines the expansion (let a1 X (let a2 Y (let a3 B N))) when the recursive checker relates X0, Y0 and B0 to the let values and E0 to each place N runs it, and beq relates shen.bind!'s lowered body in D to N (alpha-equivalence with bind!'s first three parameters renamed to a1 a2 a3, the fourth thawed in place, an unused let read as the kernel's do). beq_sound is a direct induction on the two bodies, with no transitivity of KRef; the source's frames are related to the target's lets by KRel_ca_let and KRel_ca_last. Audited (8 statements, each Closed under the global context): bind_rule_sound, beq_sound, ERel_letdo, KRel_do_tail, KRel_ca_let, KRel_ca_last, star_reach, bind_site_unsound. FINDING, Rocq-checked: JitFrontD.bind_site_sound_statement is false (bind_site_unsound: a frozen body reading KLPort's id_key is accepted by bind_site, and the target returns the caller's id_key value where the source can only return its closure's own cell); bind_rule adds the id_key guard (Example bind_rule_rejects_id_key). inline_site_sound_statement's thaw-with case has the same unguarded id_key position (frozen_free and hidden do not test id_key); not refuted in Rocq here. Test, not proof (Rocq vm_compute, prolog_scan over the 955 parsed stage 0 sources via stage0_to_rocq.py --prolog): bound-now's direct shape in 6 definitions (25 sites), the let-frozen shape in 5 (23 lets), unified-now's in 4 (7), cut-fail's and deref='s in 0. bind_rule on the real sites against their D_of stores (test, not proof: Rocq bind_rule_report via stage0_to_rocq.py --prolog-D, witness set e45add98..., recursive checker accepting everything, empty scope): 37 of 37 bound-now sites accepted, in the 6 definitions. Proof mutants ShenJitFrontPrologIdKey, ShenJitFrontPrologHidden, ShenJitFrontPrologFreeVar, ShenJitFrontPrologLetdo, ShenJitFrontPrologScope, ShenJitFrontPrologDoFirst, ShenJitFrontPrologP4Key rejected. Residuals: OB-JIT-FRONT-PROLOG-UNIFY, OB-JIT-FRONT-PROLOG-DEREFEQ, OB-JIT-FRONT-PROLOG-CUTFAIL.",
+     "reconciliation": "r1-f-prolog, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-11: open. Merge of p2/r1-f-prolog (675aa35) into p2/int after r1-f-sugar (5a478a7): no statement changed; the union has 523 Audit_Jit statements (515 + the 8 of JitFrontProlog) and a proof-mutation pin of 229 (222 + the 7 ShenJitFrontProlog mutants). No count changes: the source judge accepts 148 of 955; the full-pipeline validated count is UNKNOWN.",
+     "reconciliation": "merge-r1-f-prolog, Phase 2 integration, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 5 (share premises HT and HP, p2/r1-share-ht 0695f04, unmerged; its own ledger id there is OB-JIT-SHARE-THAW). Rocq (that branch's Audit_Jit, not re-run here): share_needs_thaw_outright, share_needs_hd_tl, share_premises_sat, ht_not_com, hp_of_com, thaw_stable, hd_tl_stable, share_rewrites_validated (4 of 4). Affected (census): share fires in 4 definitions; share, thaw-sugar or copy (all needing thaw in D) in 37. Recommended default: HP met by every Com store (hp_of_com), its D side settled with item 9; HT as a decidable D check, satisfiable once the emit App family admits thaw's 0-ary dynamic apply (ht_not_com then fails). Cap impact: 0 if the App family lands; otherwise up to 37 (census), over the cap.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 6 (uncurrying, p2/r1-f-copy-fold-apply 6278940, unmerged; its own ledger id there is OB-JIT-FRONT-UNCURRY). Rocq: JitFrontCopyFold.uncurry_not_kref (no premise; that branch's Audit_Jit). uncurry_scan (test): 0 multi-argument dynamic applications in the stage 0 sources; census on the norm witness: 33 dynamic calls, all 1-argument. DoD (2)'s uncurrying checker cannot be met as written. Recommended default: amend DoD (2) to no uncurrying rule, keep uncurry_not_kref. Cap impact: 0 at v0.6.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 8 (guarded inline and bind statements). Rocq: JitFrontInline.inline_site_unsound, bind_site_unsound (p2/r1-f-inline be367ab, unmerged); JitFrontProlog.bind_site_unsound (p2/int f42d6c4, Audit_Jit). Guarded checkers inl_site_g, bind_site_g: soundness NOT proved. Affected (census): 528 definitions with an inline marker, 7 with bound-now (37 sites); site_report (test): the id_key guard changes 0 verdicts. Recommended default: approve guarded statements in JitFrontD.v (D00's file), keep the old statements and all three refutations. Cap impact: 0 once guarded soundness is proved; until then 528 cannot pass, over the cap.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 9 (fixed-name primitive entries + and - in D_wf). Rocq: JitFrontCopyFold.fold_arith_needs_store (no premise, p2/r1-f-copy-fold-apply 6278940); JitProfile.jit_defun_fixed_refused (p2/int); the hd_tl_stable pattern (r1-share-ht). Affected (census): 6 definitions (fold-arith family; the same 6 by d00_inline_census.py MODE=5; JitFrontD inline-site test 522 of 528 without fold). Recommended default: D_wf admits (f, FPrim p) for is_fixed_name f with prim_of_name f = Some p, plus a fixed_stable lemma; call_preservation_src_statement stays byte-identical but its D_wf hypothesis admits more D (a stronger theorem, to be re-proved). Cap impact: 0 if approved; otherwise 6 of the 20.",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefCallNoTableCex.v",
+     "recorded": "2026-11-11: open. r21-mutation-hygiene, mutation hygiene only, no statement of rocq/JitKRef.v changed. Proved and audited (4 statements in rocq/Audit_Jit.v, 527 in all, each Closed under the global context): SRel_nt_table (SRel is SRel_nt plus gfuns s0 = gfuns s), call_rel_nt_of_table (call_rel's conclusion from SRel_nt and the table clause), cx_tables_differ (gfuns cx_s0 <> gfuns cx_s) and call_rel_no_table_refuted (~ call_rel_nt_statement [] []: call_rel's statement with SRel's table clause replaced by True, over the unmutated VRel, KRel and fund_below, is false at j = 2 for a source table lacking f and a target table with (defun f () 1); every other premise discharged by fund_gen, prim_compat, KRel_top and app_at). So ShenJitKRefCallNoTable remains a rejected proof, and the separate Rocq counterexample shows the table clause is needed; not shown: that the mutant's whole chain (its own VRel, KRel, fund_below, GStore) is false. Mutants ShenJitKRefTrapNoPrim and ShenJitKRefAppExnNoPrim rewritten under the same names, since their old forms failed with 'No such assumption': TrapNoPrim restricts AppExn to handlers that are not partial table primitives and is rejected at KRel_KApply_exn; AppExnNoPrim weakens AppExn_of's premise to equal-argument primitive outcomes and is rejected in AppExn_of's primitive case. Both are rejected proofs of true statements. New mutant ShenJitKRefCallNoTableCexTable (SRel_nt with the clause restored, the restored clause tried by vm_compute; reflexivity) rejected: Rocq computes the two tables and they differ (Unable to unify), and cx_tables_differ proves the premise false. Mutation pin 230 (229 + 1) is computed, not measured. make report cannot run under the build rule: buri-lps is aarch64 with Rocq 9.3 only, and scripts/prove requires the bundled Coq 8.18.0, an amd64 binary (probe in buri-lps: 'Dynamic loader not found: /lib64/ld-linux-x86-64.so.2', rc 255). Diagnostic only, not in buri-lps and not evidence for the pin: make report at dae16a0 in an amd64 container from the Nov 6 gate image: exit 2, log sha256 b966f052fe60cbfd20ca7b4ca1d0d78dc69665c4483f4fee146ab0ece26eeeda, _build/check.log sha256 34e7c7d199eccd0b14bbf37ca24c6cec5082377fc6c5f8a5a91e2763c3009cf5. The 27 suites and gate tests passed, then make prove failed compiling rocq/JitEqBudgetStep.v (not an r21 file) at line 413 under Coq 8.18 (Unable to unify Forall2 on cons with Forall2 on nil), so scripts/proof-mutations never ran and no Rejected proof mutation line was counted. Every pin since the 0.6 re-pin (178 onward, including 229) is likewise unmeasured by make report; its 8.18 failure is a separate open issue. JitKRefCallNoTableCex.v imports JitKRefPrim, which imports JitEqBudgetStep, so its status under Coq 8.18 is UNKNOWN. The full scripts/proof-mutations suite is unrun; its Shen/JIT part (tests/mutate-shen-jit.py, the loop scripts/proof-mutations runs with the same rejection test) was run under Rocq 9.3. Re-measured in buri-lps under Rocq 9.3 at 2dcca90 (code identical to dae16a0; docs only changed): lane SKIP_DIFF=1 exit 0, 527 closed, rocqchk passed, stage0 148 accepted of 955 (source judge), differential NOT RUN, log sha256 4f2c99914fa5086acc9338a8e2a5c51965de0521cf7a4583f0d8cabd8d68a652; 79 of 79 Shen/JIT mutants rejected, log sha256 801a0c23186f89b1aa6c9e30a431052179e39b2b49e060078473dfd0f0eca047. Non-vacuity, same run (dev log sha256 2a6764d7390ae4e50b9ee77f18f30b59b5ed55b2b43eb9f3ecd35f2e01ef43b5): the unmutated JitKRefCompatCtl.v and JitKRefCallNoTableCex.v compile (controls rc 0, empty logs); ShenJitKRefTrapNoPrim fails at line 274, inside KRel_KApply_exn (congruence on the residual primitive-handler goal; log sha256 0245a8c300d2b131eacecd743a3fd2eb1fde216fd7cafe618d4e8f226155daa3), while a probe with the same restricted AppExn_of and no primitive premise compiles (rc 0), so the rejection is the trap handler step, not AppExn_of; ShenJitKRefAppExnNoPrim fails at line 388, AppExn_of's primitive case (pout_obs on the equal-argument outcome; log sha256 439b963fa73e541028510af112fd5730261c44c8fcc5cdf54ccd7707757d056c); ShenJitKRefCallNoTableCexTable fails at line 116, the HS store premise of call_rel_no_table_refuted (vm_compute; reflexivity on the restored table clause; log sha256 05417eac42bd36b425f9314a83e94b35d26431a857e89278c00f870dad67b68a). After merge with p2/int at da4b545 (image lane, 527 statements, pin 230) the computed totals are 531 audited statements and pin 231; neither is measured. Measured under Rocq 9.3 at dae16a0: lane exit 0 (527 closed, rocqchk passed, lane log sha256 4f2c99914fa5086acc9338a8e2a5c51965de0521cf7a4583f0d8cabd8d68a652), 79 of 79 Shen/JIT mutants rejected (log sha256 801a0c23186f89b1aa6c9e30a431052179e39b2b49e060078473dfd0f0eca047).",
+     "reconciliation": "r21-mutation-hygiene, Phase 2 KRef track, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 5 (share premises HT and HP). Standing default: HT and HP stay Section hypotheses of check_share_sound (p2/r1-share-ht); not replaced by a D check, not recorded as met.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 5 (share premises HT and HP). Standing default: HT and HP stay Section hypotheses of check_share_sound (p2/r1-share-ht); not replaced by a D check, not recorded as met.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 6 (uncurrying DoD amendment). Standing default: DoD (2) not amended; its uncurrying line stays unmet (uncurry_not_kref).",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 6 (uncurrying DoD amendment). Standing default: DoD (2) not amended; its uncurrying line stays unmet (uncurry_not_kref).",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 8 (guarded inline and bind statements). Standing default: inline_site_sound_statement and bind_site_sound_statement stand, refuted; no guarded replacement approved.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 8 (guarded inline and bind statements). Standing default: inline_site_sound_statement and bind_site_sound_statement stand, refuted; no guarded replacement approved.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 9 (fixed-name FPrim entries in D_wf). Standing default: D_wf unchanged; fold_arith_needs_store stands and its 6 definitions (census) are non-gated residuals.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 9 (fixed-name FPrim entries in D_wf). Standing default: D_wf unchanged; fold_arith_needs_store stands and its 6 definitions (census) are non-gated residuals.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCheck.v",
+     "recorded": "2026-11-09: open. F00 (branch p2/F00), 31 audited statements, each Closed under the global context. rocq/JitFrontCheck.v: fchk, one front checker parameterised by rules (equality with scoped, same head with recursion, then each rule given fchk at one fuel less), rule_sound, the FrontHyps record (D_wf, KRef_refl, KRef_scope, ERel anti-reduction, every compat_* statement; a premise, never an axiom; KRef_scope and anti-reduction proved as front_scope_proved and front_anti_proved), and fchk_sound under FrontHyps and Forall rule_sound. rocq/JitFrontChainTest.v (synthetic): two closed toy rules chain at one node; acceptance and both rejections by vm_compute. rocq/JitFrontShare.v: share's else rewrite (let ElseN (freeze Y') (unchain C X' ElseN)), share_rule_sound proved with no FrontHyps (premise: D defines thaw as (defun thaw (V) (V))), check_share_sound under FrontHyps; kernel_thaw_parses (vm_compute) checks that stage 0's form of thaw parses to the definition the premise names, and stage 0's source judge rejects thaw's own code, so a D holding thaw fails D_compiled until emission admits a dynamic apply. Share's reuse of a chain variable for a hd/tl the chain took is NOT covered. Report-only run on the v0.6 share witnesses (sha256 6881eb29...): check_share validates 0 of the 4 share rewrites: it accepts 951 of 955 pairs, all unchanged by share (equality case; share_rule does not fire), and the 4 rejected are the share-chain definitions shen.macros, shen.process-let, shen.lambda-of-defun and shen.process-assoc, each with a Rocq rejection trace ending at a reused chain variable. The thaw premise (HT) amends the spec, which asked for FrontHyps alone, and Rocq shows it is needed: share_rule_needs_thaw (closed, no premise) proves share_rule is not rule_sound at D = [] (thaw unbound: the target raises XUndefinedFun thaw where the source returns 1; its rec, literal equality, is sound at every D by lit_kref, proved directly), so by share_rule_sound_needs_thaw the FrontHyps-only form holds at D = [] only if FrontHyps sealed [] is false, which kref-fund's front_hyps is to prove it is not; accepting HT or requiring its discharge is the spec owner's decision. Mutants ShenJitFrontNoScope, ShenJitFrontShareElseSwap and ShenJitFrontShareThawAny are rejected at decision lemmas placed before every proof (fchk_rejects_unscoped, share_rejects_swap, share_rejects_thaw_other, vm_compute); ShenJitFrontSameFuel at the Fixpoint guard. Not proved: FrontHyps (the compatibility lemmas and KRef_refl), HT for the real D, share's reuse, norm's checkers.",
+     "reconciliation": "Front checker framework and share checker (F00), 9 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. r1-share-ht (branch p2/r1-share-ht): FrontHyps is derived, front_hyps : D_wf -> FrontHyps sealed D, every field from a closed theorem (JitKRefFund.KRef_refl, compat_trap, compat_app, compat_call; JitKRefCompatCtl.compat_lit, var, let, if, and, or, cond, type, defun; JitKRefCompatClo.compat_lambda, compat_freeze; front_scope_proved, front_anti_proved). The share link's check_share_sound is closed under its explicit premises HT, HP and D_wf (no FrontHyps, no Section hypothesis left), and share_needs_thaw_outright shows HT cannot be dropped: at D_hp (hd and tl as primitives, no thaw) D_wf, FrontHyps and HP hold and share_rule is not rule_sound. 323 audited statements, each Closed under the global context. Still open: norm's checkers (the second front link), and HT for the pinned D (OB-JIT-SHARE-THAW), without which the share link cannot be composed with call_preservation_src (ht_not_com).",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. r1-share-ht verifier fixes: share_needs_hd_tl (closed) proves both halves of HP necessary for share_rule's soundness; share_premises_sat (closed) shows HT, HP and D_wf jointly satisfiable at a model D, so check_share_sound is not vacuous (pinned D and sealed: UNKNOWN). The share link's 4 of 4 validated v0.6 share rewrites are KRef evidence conditional on HT, HP and D_wf, which with HT exclude Com on the current back end (ht_not_com): not an end-to-end link. ShenJitFrontShareChainFactUnchecked is a proof-level mutant (no decision of check_share changes); ShenJitFrontShareReuseOpBlind is the reuse relation's decision-level mutant. 328 audited statements.",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontInline.v",
+     "recorded": "2026-11-11: open. r1-f-inline: aeq_sound proved (JitFrontD.aeq_sound_statement, every sealed and D; first from Section hypotheses fund_below and prim_compat_statement, then instantiated), 16 statements audited (each Closed under the global context; 7 added after review: cx_not_KRef, bx_not_KRef, aeq_lam_cx_not_KRef, aeq_let_cx_not_KRef, reach_ret, KRef_ret, KRef_throw_any). inline_site_sound_statement and bind_site_sound_statement are FALSE as stated: inline_site_unsound and bind_site_unsound are Rocq-checked counterexamples (a frozen argument (freeze id_key) thawed in place reads the closure's own identity cell on the source side and the caller's id_key on the target side; neither frozen_free, hidden nor bind_site's disjointness guard excludes KLPort.id_key). JitFrontInline.bind_site_unsound is a second, independent witness of the refutation JitFrontProlog.bind_site_unsound (r1-f-prolog) also proves; both are kept (distinct qualified names). Proposed fix, not applied (JitFrontD.v is D00's; the owner or integrator decides whether to change the statement): reject a frozen argument with id_key free (inl_site_g, bind_site_g); the soundness of the guarded inline and bind checkers remains open (integer substitution, thaw-with, depth cut, fold, bound-now). Test, not proof (Rocq vm_compute of site_report on the decoded stage 0 table, stage0 ec9b3872..., witness set e45add98...): 5430 inline sites, 5424 accepted fold off and 5430 fold on, unchanged by the guard; 0 frozen arguments reading id_key; 37 bound-now sites, 37 accepted, unchanged by the guard. Mutants ShenJitFrontAeqLamNoRn, ShenJitFrontAeqLetIdKey, ShenJitFrontInlGuard, ShenJitFrontBindGuard, ShenJitFrontChainFinalThrow (5).",
+     "reconciliation": "r1-f-inline, Phase 2 front track, 11 November 2026; built on p2/int at 7cb676e."
+    },
+    {
+     "source": "rocq/JitFrontInline.v",
+     "recorded": "2026-11-11: open. p2/r1-f-inline merged with p2/int f42d6c4 (after r1-f-sugar and r1-f-prolog) on its own branch: no statement changed; the union has 539 Audit_Jit statements (523 + the 16 of JitFrontInline) and a proof-mutation pin of 234 (229 + the 5 r1-f-inline mutants). No count changes: the source judge accepts 148 of 955; the full-pipeline validated count is UNKNOWN (no full-pipeline judge was run). Evidence on e317b27 (buri-lps, Rocq 9.3): SKIP_DIFF=1 scripts/check-shen-jit.sh exit 0 (539 audited statements closed, rocqchk passed; stage0 148 accepted of 955; differential NOT RUN), log sha256 c921aa18...4130; site_report re-run (test, not proof): [5430; 5430; 5424; 5424; 5430; 5430; 0; 37; 37; 37], stage0 ec9b3872..., norm e45add98...b69dd1, log sha256 98a5afe7...6e22; the 5 r1-f-inline mutants rejected at aeq_shadow, aeq_let_cx, inl_site_g_cx, bind_site_g_cx, chain_final_raise, log sha256 005470f8...085. The full mutation suite, make prove and the differential were not run (UNKNOWN).",
+     "reconciliation": "r1-f-inline fix round, merge of p2/int f42d6c4, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open. r1-f-copy-fold-apply proved and audited (7 statements in rocq/Audit_Jit.v, 482 in all, each Closed under the global context): fold_cons_erase (erase of a folded pair constant equals erase of the unfolded [prim cons] node, so fold-cons is the identity at KLambda and the congruence checker accepts it), cfold_run and ERel_src_ret (source anti-reduction to a returned value), fold_arith_kref (+ and - of integer literals, nested, against the folded literal, given (+, FPrim PAdd) / (-, FPrim PSub) in D, checked by the checker, and every intermediate in jit_rules' fixnum range), cf_chk_sound_hyp (the checker cf_chk, congruence plus fold-arith, sound under Section hypotheses naming the compat_* statements and D_wf), cf_chk_sound (instantiated from JitKRefCompatCtl, JitKRefCompatClo and JitKRefFund; D_wf the only premise) and uncurry_not_kref (counterexample, no premise: uncurrying is not a KRef refinement). Not proved: freeze copying (let-frozen copy, frozen-late hoist, inline-frozen) and lambda copying (let-lambda); each needs a source-only known-closure environment fact KRef's environment relation does not carry, so source anti-reduction to an intermediate source term cannot state the use-site step. fold-arith accepts nothing on a D built by D_of (JitFrontD interface item 2: + and - are not sealed). Mutants ShenJitFrontFoldNoRange, ShenJitFrontFoldNoPrim, ShenJitFrontFoldMinusAdds and ShenJitFrontCfVarScope (mutation pin 220).",
+     "reconciliation": "r1-f-copy-fold-apply, Phase 2 front track, 11 November 2026; built on p2/int at 7cb676e."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open. r1-f-copy-fold-apply fix round (on c66e05e): 17 more statements in rocq/Audit_Jit.v (499 in all, each Closed under the global context). fold_arith_needs_store: counterexample, no premise, so fold-arith's D fact is necessary (interface item 2 decides whether any real D has it). Freeze and lambda copying: the known-closure relation KRefF (KRefF_nil: KRefF [] = KRef), congruence from the ERel-level lemmas (KRefF_let, KRefF_lam and the others) under Section hypotheses naming fund_gen_statement and prim_compat_statement, then instantiated; KRefF_letfrz and KRefF_letlam (the dropped let), ERel_thaw_site, KRefF_thaw and KRefF_thaw_call (a thaw, (X) or (thaw X) with the kernel thaw body in D, against the copied body), apply_chain, lam_krel, ERel_lam_site and KRefF_lamsite (a known lambda applied to all its parameters against nested lets); the copy checker cc with cc_same_sound, cc_sound_hyp, cc_sound (D_wf and a hook's soundness) and copy_chk_sound (no hook: D_wf alone). Not proved: the bind site under a known frozen closure (every let-frozen copy has one, lower.shen frozen-binds?), frozen-late hoist, inline-frozen's site rule (F-inline's; it can use ERel_thaw_site). cc was not run over stage 0 data: its count of the 955 definitions is UNKNOWN; source judge 148 of 955 unchanged. Mutants ShenJitFrontCopyLetScope, ShenJitFrontCopyNoDrop, ShenJitFrontLamArgScope, ShenJitFrontKcInvIdKey and ShenJitFrontThawNoD (mutation pin 225).",
+     "reconciliation": "r1-f-copy-fold-apply fix round, Phase 2 front track, 11 November 2026; built on p2/int at 7cb676e."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-12: open (no status changed). r21-front-land (branch p2/r21-front-land off p2/int 61f59e5) lands the three front branches with --no-ff merges: p2/r1-share-ht 0695f04 (4efdbbd), p2/r1-f-inline be367ab (56bb04d), p2/r1-f-copy-fold-apply 6278940 (9106846). No statement changed: rocq/JitFrontShare.v, JitFrontCheck.v and JitFrontChainTest.v are byte-identical to p2/r1-share-ht 0695f04, JitFrontInline.v to p2/r1-f-inline be367ab, JitFrontCopyFold.v to p2/r1-f-copy-fold-apply 6278940 (git diff --quiet <branch> 9106846 -- <file>), and every other file under rocq/ except the three registries (Audit_Jit.v, audit.d, modules.d) is identical to p2/int 61f59e5. Registries unioned append-only: Audit_Jit 821 statements (710 + 68 share-ht + 16 inline + 27 copy-fold; every Print Assumptions line of p2/int and of each branch head is present, none duplicated, every added line names a JitFront module), modules.d/70-jit.list and check-shen-jit.sh FILES gain JitFrontCheck JitFrontChainTest JitFrontShare JitFrontInline JitFrontCopyFold, mutation pin 290 (268 + 6 + 5 + 11), tests/mutate-shen-jit.py 139 names (117 + 22 ShenJitFront*), stage0_to_rocq.py gains --share (with share-ht's DEEP_MODES dispatch for --norm and --share, merged as is) and --uncurry. Refutations kept, each in Audit_Jit: JitFrontInline.inline_site_unsound, JitFrontInline.bind_site_unsound, JitFrontProlog.bind_site_unsound, JitFrontCopyFold.uncurry_not_kref, JitFrontCopyFold.fold_arith_needs_store, and the HT/HP counterexamples JitFrontShare.share_needs_thaw_outright, ht_not_com, ht_not_compiled, lit_kref, share_needs_hd_tl. Lane and mutant evidence: see the next entry.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontD.v",
+     "recorded": "2026-11-12: p2/D00 (head d9b7cff) is SUPERSEDED by p2/int, not merged: its content entered p2/int squashed, by p2/r1-d00-merge (3338413, an ancestor of p2/int; p2/D00 is not). Checked at r21-front-land: every Theorem/Lemma/Definition/Fixpoint/Inductive/Example of p2/D00's rocq/JitFrontD.v is in p2/int's with the same statement text (145 declarations, 0 dropped, 0 changed, comments stripped; p2/int has 211), every Print Assumptions line of p2/D00's Audit_Jit.v is in the union, and git diff p2/D00 p2/int -- rocq/JitFrontD.v deletes only comment lines (D00's progress note '111 of 955 ... validated (src)', its bind_site/D_compiled' test notes and its UNKNOWN for inl_site on real sites, all replaced by r1-d00-merge's Rocq-run results). Merging p2/D00 itself would only re-add those stale comments, so it is not merged; its statements bind_site_sound_statement and inline_site_sound_statement stay as stated and stay refuted (JitFrontProlog.bind_site_unsound, JitFrontInline.inline_site_unsound, bind_site_unsound).",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCheck.v",
+     "recorded": "2026-11-12: p2/F00 (head dd6d791) is SUPERSEDED by p2/r1-share-ht, which merged it (334c460; git merge-base --is-ancestor p2/F00 p2/r1-share-ht holds), so F00's commits land in p2/r21-front-land through 4efdbbd and F00 is not merged separately. Checked: JitFrontCheck.v (20 declarations) and JitFrontChainTest.v (18) have the same statement text as at F00; JitFrontShare.v keeps all 76 F00 declarations and changes 14 of them (base_chk, chain_chk, chain_why, chain_hyps, chain_hyps_mono, thaw_from_hyps, then_from_hyps, chain_base, chain_and, chain_let, chain_sound, check_share_sound, cx_tgt_runs, share_rule_needs_thaw) because r1-share-ht folded share's reuse into the rule and derived FrontHyps (front_hyps from D_wf, so check_share_sound no longer takes FrontHyps) and added the HP premise, which share_needs_hd_tl proves necessary (each half): F00's own check_share_sound, with FrontHyps and without HP, is replaced, not weakened. Every Print Assumptions line of p2/F00's Audit_Jit.v (214) is in the union. F00's HT counterexamples (share_needs_thaw_outright, lit_kref) are kept.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: still OPEN, awaiting Reuben (no decision recorded, nothing discharged). Decision items 5 (share HT/HP, p2/r1-share-ht 0695f04), 6 (uncurrying, p2/r1-f-copy-fold-apply 6278940) and 8 (guarded inline and bind statements, p2/r1-f-inline be367ab), recorded above as 'unmerged', are now merged by r21-front-land (branch p2/r21-front-land, 9106846), with their Rocq items in this tree's Audit_Jit; the recommended defaults are not applied and no statement was changed.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    },
+    {
+     "source": "scripts/check-shen-jit.sh",
+     "recorded": "2026-11-12: open (no status changed). r21-front-land lane and mutant evidence. Evidence on the proof tree of 9106846 (git archive 9106846 | shasum -a 256 = 4bd0dee6884d49f47973e2403c4c14b32e943b384f5c767c526694ef085bbbbe, extracted in buri-lps /work/p2-r21-front-land; later commits on the branch change only docs and the ledger): lane `SKIP_DIFF=1 JIT_OUT=/tmp/p2-r21-front-land-out /lps/bin/rocq-slot bash scripts/check-shen-jit.sh`, Rocq 9.3, 07:59:56Z to 08:39:28Z, LANE_RC=0, log sha256 bc9986ead6d7ca81355f05cb19a5c8491c61be6e85f1402af4ce849be6f5c83c: emit syntactic gate 0 violations, Audit_Jit.log 821 lines all 'Closed under the global context' and no other line (sha256 51b8a2db046449e4baf54f8e89d0e7c42ab47edd3f4991ce71d652a60b947aa4), rocqchk passed, emit term-level gate 0 violations over 285 constants of 4 modules, stage0 148 accepted, 807 rejected, 0 unreadable of 955 as recorded (source judge), image step as recorded, differential NOT RUN. Mutants: all 139 names of `python3 tests/mutate-shen-jit.py` (48 ShenJitFront*, the 22 new ones included), each `/lps/bin/rocq-slot timeout 2400 rocq compile -Q /tmp/p2-r21-front-land-out Buri <mutant>.v`, two at a time, 08:42Z to 09:28Z: 139 rejected with an Error, 0 accepted, 0 timeouts (results sha256 b31f3e8becff68812b5782736211d1825732231259c99178dd2c54b51d17f948, per-mutant error line and message sha256 1eb7ecc08e2047fc9db63d4bfcb639d75294ded377ff8e35f5d71f0070db6a74). Controls in the same -Q build: the unmutated JitFrontCheck, JitFrontChainTest, JitFrontShare, JitFrontInline and JitFrontCopyFold under fresh names, and the unmutated JitFrontD + JitFrontInline chain, each compile with rc 0. Counts: 148 of 955 (source judge); full-pipeline validated: UNKNOWN. NOT RUN, UNKNOWN: make prove (Coq 8.18), make report (pin 290 is arithmetic), the differential, the full-pipeline judge, check-shen-jit-norm.sh, gate_tests.sh.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-FRONT-PROLOG-UNIFY",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "KLambda to KLambda (lower.shen's unified-now)",
+   "identity": "rocq/JitFrontProlog.v",
+   "statement": "A norm rule for unified-now ((is X Y B L K (freeze E)) and is!, to a let chain calling shen-jit.unify= or shen-jit.unify=!) is sound against KRef for every store meeting D.",
+   "premises": [
+    "the target calls shen-jit.unify= or shen-jit.unify=!, port defuns over shen-jit.same? (pointer identity), shen-jit.deref, shen-jit.pvar? and shen-jit.pvar-offset, which under jit_rules are named calls into the store that no D entry can pin (no KL body exists for them)",
+    "decision-gated (identity primitives; port primitives without an approved source meaning): Reuben's call, defaulting to a named residual"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT",
+    "OB-JIT-PORT-PRIMS",
+    "OB-JIT-IDENTITY-MODEL"
+   ],
+   "evidence": [],
+   "completion_evidence": "Reuben's decision on the identity model and on the port primitives' source meaning, then a unified-now rule proved sound in rocq/JitFrontProlog.v; until then the 4 stage 0 definitions with unified-now sites stay named residuals.",
+   "sources": [
+    "rocq/JitFrontProlog.v",
+    "rocq/JitFrontD.v",
+    "docs/SHEN-JIT.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-11: open; decision-gated, named residual by default. No rule (rocq/JitFrontProlog.v header). Test, not proof (Rocq prolog_scan over the 955 parsed stage 0 sources): unified-now's source shape in 4 definitions, 7 sites, as the T02 census.",
+     "reconciliation": "r1-f-prolog, Phase 2 front track, 11 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-FRONT-PROLOG-DEREFEQ",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "KLambda to KLambda (lower.shen's deref=, v0.6)",
+   "identity": "rocq/JitFrontProlog.v",
+   "statement": "A norm rule for deref= ((= (shen.deref X B) (shen.deref Y B)) to (shen-jit.deref= X Y B)) is sound against KRef for every store meeting D.",
+   "premises": [
+    "shen-jit.deref= answers true through shen-jit.same? on one cell where = on the two deep copies compares contents, false on a NaN leaf (OB-JIT-NAN-IDENTITY), and it calls shen-jit.deref and shen-jit.pvar? through shen.lazyderef: identity primitives and port primitives with no approved source meaning",
+    "decision-gated (identity primitives): Reuben's call, defaulting to a named residual",
+    "vacuous for stage 0: the source shape occurs in no stage 0 definition (Rocq prolog_scan, 0 of 955), so no stage 0 verdict depends on this rule"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT",
+    "OB-JIT-IDENTITY-MODEL",
+    "OB-JIT-NAN-IDENTITY",
+    "OB-JIT-PORT-PRIMS"
+   ],
+   "evidence": [],
+   "completion_evidence": "Reuben's decision on the identity model (and the NaN case), then a deref= rule proved sound or refuted with a Rocq counterexample.",
+   "sources": [
+    "rocq/JitFrontProlog.v",
+    "rocq/JitFrontD.v",
+    "docs/SHEN-JIT.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-11: open; decision-gated, no rule. Test, not proof (Rocq prolog_scan over the 955 parsed stage 0 sources): 0 definitions with the source shape (the census's 0 firings).",
+     "reconciliation": "r1-f-prolog, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-12: open; decision-gated (item 1, port primitives with no approved source meaning; item 3, identity). No rule. Rocq counterexample deref_eq_unsound (closed, in Audit_Jit, with star_reach_user): with D holding the kernel's shen.deref, shen.lazyderef and shen.pvar? and the port's shen-jit.deref= (real bodies) and a store without shen-jit.same? (its jit_rules state), the deref= pair at the source shape (dx_src_shape) is not in KRef: the target raises (XUndefinedFun shen-jit.same?) after 78 steps, the source returns false after 150 steps and raises only resource errors. So no deref= rule is sound for every store meeting D until shen-jit.same? has an approved meaning. Test, not proof (prolog_scan re-run): 0 stage 0 sites.",
+     "reconciliation": "r22-front-cutderef, Phase 2 front track, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-FRONT-PROLOG-CUTFAIL",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "partial",
+   "boundary": "KLambda to KLambda (lower.shen's cut-fail, v0.6)",
+   "identity": "rocq/JitFrontProlog.v",
+   "statement": "A norm rule for cut-fail ((shen.cut B L K (freeze (when false B2 L2 K2 C))), all variables, to (if (shen.unlocked? L) (shen.lock K L) false)) is sound against KRef for every store meeting D.",
+   "premises": [
+    "cut_rule reads from D: shen.cut's body in the kernel's shape (let W (p4) (if (and (= W false) U) A W)), when's (if q1 _ false), = as FPrim PEqual and the kernel's do; a D whose lowered shen.cut has another shape is refused by the rule, not accepted",
+    "no D built by JitFrontD.D_of meets the rule today: D_of holds FUser rows only and = (a primitive, no stage 0 row, not in stage 0's sealed list, so not allowed by D_wf) is never in it; the rule needs (=, FPrim PEqual) in D, the same limit as fold-arith (JitFrontD interface item 2, decision item 9)",
+    "vacuous for stage 0: the source shape occurs in no stage 0 definition (Rocq prolog_scan, re-run by r22-front-cutderef: 0 of 955; 16 calls of shen.cut with a frozen fourth argument in 8 definitions, none freezing a when call), so no stage 0 verdict depends on this rule",
+    "partial, not discharged: it depends on OB-JIT-LOWER-FRONT (open), the front-end obligation the norm checker's rules compose into"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT"
+   ],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitFrontProlog.JitFrontProlog.cut_rule_sound",
+     "establishes": "model-proof",
+     "note": "D_wf -> rule_sound (cut_rule D), for every sealed and D; in Audit_Jit, Closed under the global context (lane on p2/r22-front-cutderef)"
+    }
+   ],
+   "completion_evidence": "A cut-fail rule with its store facts, proved sound in rocq/JitFrontProlog.v, with a mutant the lane rejects; or this obligation closed as out of scope for the pinned stage 0 by Reuben.",
+   "sources": [
+    "rocq/JitFrontProlog.v",
+    "rocq/JitFrontD.v",
+    "docs/SHEN-JIT.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-11: open; no rule, not proved. Test, not proof (Rocq prolog_scan): 0 of 955 stage 0 definitions have the source shape.",
+     "reconciliation": "r1-f-prolog, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontProlog.v",
+     "recorded": "2026-11-12: partial. r22-front-cutderef (branch p2/r22-front-cutderef off p2/int 5f7fc96): cut_rule, the v0.6 cut-fail rewrite as a front rule of F00's rule shape, proved sound for every store D from D_wf (cut_rule_sound, Rocq, closed): the source call anti-reduces by silent source steps (ERel_anti, ERel_push_run) through shen.cut's and when's bodies in D to shen.cut's residual U under and's and if's frames, with W bound to false; U and A are related to the target's U' and A' by beq (p2 read as L, p3 as K), the frames by KRel_andr_if, W to false by ERel_sval; no KRef transitivity. Audited: cut_rule_sound, ERel_push_run, KRel_andr_if, cut_run, cut_run2. Pins: cut_rule_accepts, cut_rule_rejects_when_true, cut_rule_rejects_swap, cut_rule_rejects_scope, cut_rule_rejects_when_body, cut_rule_rejects_user_eq. Mutants ShenJitFrontPrologCutWhen, ShenJitFrontPrologCutEq, ShenJitFrontPrologCutSwap, ShenJitFrontPrologCutScope. Test, not proof (prolog_scan re-run): 0 stage 0 sites. Count floor: T02 forecasts F-cut-deref at +0.",
+     "reconciliation": "r22-front-cutderef, Phase 2 front track, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-EQ-BUDGET-CORE",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "discharged",
+   "boundary": "KLambda = on related heaps of different lengths",
+   "identity": "rocq/JitEqBudget.v",
+   "statement": "eq_core_statement (rocq/JitEqBudget.v): for every port rules R, every profile P' whose num_cmp P' PEqual is symmetric and transitive, and every heap h with Forall (lok (length h)) h, cellcmp R P' h (length h) p q = cellcmp R P' h (S (length h)) p q for all p <> q. eq_budget_from_core proves that it implies JitLowerEquiv.eq_budget_statement.",
+   "premises": [
+    "the hypotheses are needed: eq_budget_refuted gives a five-cell heap where, with a tolerance number equality, = answers None at budget S (length h) and Some false at one more"
+   ],
+   "depends_on": [],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitEqBudgetCore.JitEqBudgetCore.eq_core",
+     "establishes": "model-proof",
+     "note": "eq_core_statement (jit_rules sealed) for every sealed set"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitEqBudgetCore.JitEqBudgetCore.eq_budget",
+     "establishes": "model-proof",
+     "note": "JitLowerEquiv.eq_budget_statement sealed, through eq_budget_from_core"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitEqBudgetCore.JitEqBudgetCore.eq_budget_closed",
+     "establishes": "model-proof",
+     "note": "relativized to a NoDup set of allocated cells closed under data pointers; no lok hypothesis"
+    }
+   ],
+   "completion_evidence": "eq_core_statement proved with no axioms. Estimated over 1,000 lines, in four parts: (1) the merge simulation, both the same-budget and the shifted direction, with a lemma that interchangeable leaves change no comparison; (2) depth-first stop positions over cyclic heaps, the ultrametric lemma and its two-smallest-equal consequence; (3) on a finite set, strict refinement of an equivalence adds a class; (4) the induction on closed sets of cells.",
+   "sources": [
+    "rocq/JitEqBudget.v",
+    "rocq/JitEqBudgetStep.v",
+    "rocq/JitEqBudgetWalk.v",
+    "rocq/JitEqBudgetCore.v"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitEqBudget.v",
+     "recorded": "2026-11-08: open. Paper proof in the file header: show tau(p,q) <= |S| for every set S of cells closed under data pointers, by induction on |S|. Merge step: redirect the least-budget distinct true pair x, y into one cell; answers are unchanged and tau grows by at most 1. Ultrametric base: with no true pair, an answer is one walk, and stop positions form an ultrametric because leaf agreement is a PER; each walk position refines the partition of S strictly, so the walk has at most |S| - 1 pairs. The merge step agreed on 5,804 random heaps (search-only Python copy of eq_depth_r; PER and NaN-like atoms, nested pairs, opaque values, n <= 6; 0 failures). Proved: the reduction (eq_budget_from_core), jit_eq_per, and eq_budget_refuted for the statement without its hypotheses.",
+     "reconciliation": "Eq budget spike, 8 November 2026."
+    },
+    {
+     "source": "rocq/Audit_Jit.v",
+     "recorded": "2026-11-09: open. On p2/int, eq_budget_refuted, jit_num_eq_iff, jit_eq_per, budget_from_step and eq_budget_from_core are in rocq/Audit_Jit.v and print Closed under the global context; eq_core_statement itself is not proved.",
+     "reconciliation": "Integrating wave 1 of the pass split on p2/int, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitEqBudgetStep.v",
+     "recorded": "2026-11-09: open. Part (1), the merge step, is proved with no axioms under S-relativized hypotheses (closed_in, lok_in; no global lok): least_true_pointers, closed_after, same_budget_sim, shifted_sim, xy_answers_true, xy_true_from_1, step_settled, least_true_exists, remove_length, remove_nodup, surgery_in, surgery_out, surgery_length, all in rocq/Audit_Jit.v. Mutant ShenJitEqStepNotLeast (least_true_pointers without its least-d premise) is rejected. Parts (2) to (4), the base and the assembly, are not proved.",
+     "reconciliation": "eq-step task on p2/eq-step, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitEqBudgetWalk.v",
+     "recorded": "2026-11-09: open. Base case proved on p2/eq-walk: walk_bound_pred (and walk_bound) says that for every R, every P whose num_cmp P PEqual is symmetric and transitive, every heap h and every list S of cell indices closed under the data pointers of its cells (closed_in h S) with no distinct p, q in S ever comparing true (no_true_pairs R P h S), a cell comparison cellcmp R P h d p q = Some b with p <> q in S gives cellcmp R P h (pred (length S)) p q = Some b. No lok, NoDup or bounds hypothesis. walk_bound_needs_trans refutes the statement without transitivity (tol on h5). Proof: token streams, first disagreement (link_cell), the walk (walk_of_answer), threshold equivalences E t from the ultrametric gt (gt_trans), strict refinement counting (count_thresholds). All print Closed under the global context in rocq/Audit_Jit.v. Open: the merge step and the assembly of eq_core_statement.",
+     "reconciliation": "eq-walk, Phase 2 eqbudget track, 9 November 2026."
+    },
+    {
+     "source": "rocq/JitEqBudgetCore.v",
+     "recorded": "2026-11-09: discharged on p2/eq-assembly. eq_core : forall sealed, eq_core_statement (jit_rules sealed) and eq_budget : forall sealed, JitLowerEquiv.eq_budget_statement sealed, from eq_budget_closed (for num_cmp P PEqual symmetric and transitive, a heap h and a NoDup list cs of allocated cells closed under the vector pointers in their data, = on operands whose pointers lie in cs answers at every budget >= S (length cs) what it answers at S (length cs); no lok hypothesis), proved by induction on length cs with step_settled and walk_bound and a case split on the decidable goal (no excluded middle). All three print Closed under the global context in rocq/Audit_Jit.v; eq_budget_refuted is still closed. Mutants ShenJitEqCoreNoTrans and ShenJitEqCoreNoClosure are rejected. eq_core_statement and eq_budget_statement are unchanged.",
+     "reconciliation": "eq-assembly, Phase 2 eqbudget track, 9 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-TERM",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "partial",
+   "boundary": "KLambda to KLambda (lower.shen's share and norm)",
+   "identity": "rocq/JitKRefTerm.v",
+   "statement": "The front passes preserve termination, stated as KTerm (rocq/JitKRefTerm.v): KTerm sealed D g e0 e := JitKTerm.KRef sealed D g e e0, KRef's step-indexed Kripke relation read with the expressions swapped, over jit_rules_nr sealed (jit_rules with no catchable resource failure; rocq/JitKTerm.v). From environments related on g, related stores meeting D and related continuations, every resource-free run of the source e0 to a terminal state (a value, an exception or a wrong state), after any IO trace, is matched by a resource-free run of the target e with the same trace to a terminal state of the same kind, with a related value and store, the same exception and a related store, or a wrong state; so a target with no terminal resource-free run has a source with none. A resource-free run is a jit_rules run (step_nr_sub). Precisely stated, partially discharged: the relation's fundamental property, every compatibility lemma, per-link adequacy, its divergence contrapositive, two-link composition, source reduction and one front rule are proved; front-link checkers establishing KTerm (KTerm_checker_statement) and the binding to the extended back end's invariant are open.",
+   "premises": [
+    "resource-free semantics only: a run that uses step_r_resource (a catchable out-of-memory or stack-overflow raise) is not one KTerm speaks of, and a source run that catches such a raise and then returns is not matched",
+    "the composed observation (KTerm_adequacy, KTerm_diverges, KTerm_compose) is for IO-free runs (empty trace) from a first-order environment and a well-formed store meeting D, to a first-order value or an exception, with GStore-related final stores, as KRef's adequacy is",
+    "D_wf for the fundamental property, trap, call and application, as for KRef",
+    "KTerm_lambda_app needs an atomic argument and id_key out of scope"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT"
+   ],
+   "evidence": [
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_refl",
+     "establishes": "model-proof",
+     "note": "KTerm's fundamental property, scoped form (JitKTermFund.KRef_refl read backwards)"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_fundamental",
+     "establishes": "model-proof",
+     "note": "fundamental property, EnvRelAll form"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_compat_app",
+     "establishes": "model-proof",
+     "note": "compatibility for application; with KTerm_compat_lit, var, let, if, and, or, cond, type, trap, lambda, freeze, call and defun, every constructor"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_adequacy",
+     "establishes": "model-proof",
+     "note": "one link: a resource-free source run to a first-order value or an exception is matched by a resource-free target run"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_diverges",
+     "establishes": "model-proof",
+     "note": "contrapositive of adequacy: a target with no terminal resource-free run has a source with none, constructively"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_compose",
+     "establishes": "model-proof",
+     "note": "KTerm_compose_statement: share then norm, through the first-order observation and GStore_trans, no transitivity of KTerm"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.ERel_red",
+     "establishes": "model-proof",
+     "note": "source reduction, the KTerm counterpart of KRef's source anti-reduction (ERel_red_let, _if, _cond, _type, _call, _app_lam)"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTermThm.JitKRefTermThm.KTerm_lambda_app",
+     "establishes": "model-proof",
+     "note": "norm's ((lambda X B) A) to (let X A B') for atomic A, as a compatibility rule"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTerm.JitKRefTerm.step_nr_sub",
+     "establishes": "model-proof",
+     "note": "a resource-free step is a jit_rules step"
+    },
+    {
+     "kind": "universal-theorem",
+     "ref": "JitKRefTerm.JitKRefTerm.KTerm_omega_refuted",
+     "establishes": "model-proof",
+     "note": "non-vacuity: a looping target does not refine a source raising (simple-error \"out of memory\"); false under jit_rules, mutant ShenJitKTermResourceSteps"
+    }
+   ],
+   "completion_evidence": "A termination relation with its own compatibility lemmas, proved with no axioms (done: KTerm), the front-link checkers proved to establish it (KTerm_checker_statement, open), and its binding to the extended back end's invariant JitEmitInv (open; JitEmitInv is not on p2/int).",
+   "sources": [
+    "rocq/JitKRefTerm.v",
+    "rocq/JitKRefTermThm.v",
+    "rocq/JitKTerm.v",
+    "rocq/JitKTermGround.v",
+    "rocq/JitKTermBase.v",
+    "rocq/JitKTermCompatClo.v",
+    "rocq/JitKTermPrim.v",
+    "rocq/JitKTermCompatCtl.v",
+    "rocq/JitKTermCompatCall.v",
+    "rocq/JitKTermFv.v",
+    "rocq/JitKTermFund.v",
+    "rocq/JitLowerEquiv.v"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitLowerEquiv.v",
+     "recorded": "2026-11-08: open. Kept separate from KRef, which is partial correctness: a divergence clause inside a step-indexed relation needs excluded middle to prove its congruences, while this direction gives divergence by contraposition, constructively, and its proofs do not reopen KRef's.",
+     "reconciliation": "Front-pass equivalence statements, 8 November 2026."
+    },
+    {
+     "source": "rocq/JitKRefTerm.v",
+     "recorded": "2026-11-11: precisely stated, partially discharged (r1-term, branch p2/r1-term on p2/int 5779555). KTerm is stated and its theory proved: rocq/JitKTerm.v and the eight JitKTerm proof files are JitKRef.v and its proof files with jit_rules replaced by jit_rules_nr (resource_exn := fun _ => None), srun_nil_Sstar and Section Compose left out, and three proofs that built a resource step (step_from_ret_top in JitKTermGround, fail_obs in JitKTermCompatClo, ObsT_fail in JitKTermCompatCtl) restated for an uncatchable Fail; no statement of KRef or its files is changed. 200 statements are added to rocq/Audit_Jit.v (463 in all: 40 from JitKRefTerm.v and JitKRefTermThm.v, 160 from the JitKTerm copies), each Closed under the global context. Mutants ShenJitKTermResourceSteps (resource field put back; om_srun must fail) and ShenJitKTermLamAppIdKey (KTerm_lambda_app without its id_key premise) are rejected (pin 203). Open: KTerm_checker_statement for the share and norm checkers (none exists yet; they also owe KRef, OB-JIT-LOWER-FRONT), per-rewrite lemmas for the front rules other than lambda-app (inline with non-atomic arguments, share's freeze Else, cond and sugar, folds, bind!/is!, cut-fail, deref=, uncurrying), and the binding to the extended back end's invariant JitEmitInv (on p2/emit-spec, not on p2/int; no *_statement is written for it on this branch). Status partial, never discharged, until those land.",
+     "reconciliation": "r1-term, Phase 2 term track, 11 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-FUNREL",
+   "kind": "artifact-correspondence",
+   "scope": "instance",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "Image to source store",
+   "identity": "rocq/JitLowerStep.v",
+   "statement": "In the running image, every function the source store defines is installed as a closure of code related to its definition, every name it does not define has no closure, and primitive names are fixed, as JitLowerStep.FunRel requires.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-IMAGE",
+    "OB-JIT-STAGE0"
+   ],
+   "evidence": [],
+   "completion_evidence": "Derived for the initialised image from the stage 0 validation and the image obligation.",
+   "sources": [
+    "rocq/JitLowerStep.v"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: open.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-LOWER-GENERAL",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "Lowerer for every input",
+   "identity": "src/lowerer/lower.shen",
+   "statement": "For every definition lower.shen accepts at runtime (eval-kl), its output is related to the input, so no per-definition check is needed. Needs a source-linked model of lower.shen.",
+   "premises": [],
+   "depends_on": [
+    "OB-JIT-LOWER-FRAGMENT",
+    "OB-JIT-LOWER-OPTIMIZATIONS"
+   ],
+   "evidence": [],
+   "completion_evidence": "A universal theorem over a source-linked lowerer model, or a proved checker run on every runtime lowering.",
+   "sources": [
+    "docs/SHEN-JIT.md",
+    "tests/shen-jit/stage0-residuals.txt",
+    "docs/decisions/p2-decisions.md"
+   ],
+   "history": [
+    {
+     "source": "docs/SHEN-JIT.md",
+     "recorded": "2026-11-06: open.",
+     "reconciliation": "Phase 2 of the Shen/JIT lane, 6 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt (generated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts at p2/int 2e45d67 on the pinned v0.6 stage 0 set ec9b3872 and norm witness e45add98; source judge 111 of 955, 844 residual) lists the definitions whose norm witness calls shen-jit.eval-kl (census): 3 with it as first label, 16 touching it, including shen.lambda-entry, rejected on src (its source form calls the KL primitive eval-kl) and accepted on nf, where norm has made that a call of shen-jit.eval-kl. Scope: eval-kl, both the KL primitive and norm's rewrite to a call of shen-jit.eval-kl, whose meaning is this obligation (the lowerer for every runtime input). Options: prove it (this obligation) or exclude it as a named exception. Default until Reuben decides: named residual; no rule for eval-kl is admitted.",
+     "reconciliation": "r1-residual-ledger, Phase 2 stage 0 track, 10 November 2026."
+    },
+    {
+     "source": "tests/shen-jit/stage0-residuals.txt",
+     "recorded": "2026-11-10: open; still a decision item, Reuben's decision, defaulting to a named residual. tests/shen-jit/stage0-residuals.txt regenerated by tests/shen-jit/stage0_residuals.py from the Rocq judge_split.sh verdicts on branch p2/eq-guard-merge (on p2/int 335348c), after = against a symbol constant was admitted; same stage 0 set ec9b3872 and norm witness e45add98; source judge 148 of 955 (was 111), 807 residual (was 844); file sha256 9044ef21fa22c35c7726d69495d400fbf9819839d92823a67c15b63dd993179e. For this item (census): 6 with a call of shen-jit.eval-kl as first label (was 3), 16 touching it (unchanged). Supersedes the counts in the entry above.",
+     "reconciliation": "Admitting = against a symbol constant at 0.6 (eq-guard-merge), 10 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: open; awaiting Reuben's decision (no agent can approve it; nothing discharged). Decision packet docs/decisions/p2-decisions.md (branch p2/r21-decisions off p2/int f42d6c4), item 2 (eval-kl). Rocq: JitKRefPrim.prim_param_eval_kl covers eval-kl's primitive step only; the source judge rejects all 16 callers. Affected (census): 16 definitions call shen-jit.eval-kl, 9 with no other decision item, 4 inside the 181-definition component. Recommended default: gated residual, runtime lowering out of Phase 2 scope. Cap impact: 0 with Q0; without Q0, 16 under D-low and 450 under D-src (forecast).",
+     "reconciliation": "r21-decisions, Phase 2 decision packet for Reuben, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-11: OPEN; no answer from Reuben. Decision intake (r21-decision-intake, branch p2/r21-decision-intake off p2/int 91718d4): the only message from Reuben received for this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer; nothing is approved and the status is unchanged. Item 2 (eval-kl). Standing default: named residual; runtime lowering outside the claim.",
+     "reconciliation": "r21-decision-intake, Phase 2 decision intake, 11 November 2026."
+    },
+    {
+     "source": "docs/decisions/p2-decisions.md",
+     "recorded": "2026-11-12: OPEN; no answer from Reuben. Decision intake (r22-decide, branch p2/r22-decide off p2/int 5f7fc96): Q0 and items 1 to 10 were sent to the orchestrator (main) on 2026-11-12, to present to Reuben and relay his verbatim words. No reply came back before commit. The only message from Reuben that reached this intake is the relayed workflow request \"we are back early -- resume the workflow\", which answers no item. No agent, script or computed task text may supply an answer, and none is inferred. Nothing is approved and the status is unchanged. Item 2 (eval-kl). Standing default: named residual; runtime lowering outside the claim.",
+     "reconciliation": "r22-decide, Phase 2 decision intake, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-SHARE-THAW",
+   "kind": "model-proof",
+   "scope": "instance",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "Initial function table and sealed set to the share link's premises",
+   "identity": "rocq/JitFrontShare.v",
+   "statement": "The share link's premises hold for the pinned build: the function table the image starts from binds thaw to the kernel's (defun thaw (V) (V)) (HT) and hd and tl to their primitives (HP), the pinned sealed list contains thaw, hd and tl (D_wf of a D holding them), and that table also meets Com, so that JitFrontShare.check_share_sound composes with call_preservation_src for the definitions whose share witness uses (thaw ElseN) or reuses a path.",
+   "premises": [
+    "HT is necessary: share_needs_thaw_outright (Rocq, closed) shows share_rule is not rule_sound at a D_wf D with HP and FrontHyps but no thaw",
+    "thaw's entry can come only from the initial store: under jit_rules no step changes a fixed name's function (thaw_stable) and defun of thaw raises XBadDefinition (thaw_defun_refused), the kernel's own defun included, although lower.shen's check-defun lowers the kernel's thaw at stage 0 (measured: sys.sbc line 1 is (code thaw 1 5 () ((move 4 2) (tail-call-value 3 0)) ...))",
+    "on the current back end HT excludes Com: Comp has no rule for a dynamic application (comp_no_app), so no store meeting a D with thaw has Com s m (ht_not_com) and D_compiled is false (ht_not_compiled)",
+    "HP is a premise this task added (r1-share-ht) for share's reuse; each half is necessary, proved in Rocq: share_needs_hd_tl (closed) gives, for o each of hd and tl, a D_wf D with HT and FrontHyps that leaves o open, and a store holding o as a user function with a store effect, where share_rule is not rule_sound. Its store side holds wherever call_preservation_src applies (hp_of_com: Com gives FunRel's fr_name). Its sealed side does not follow: D_wf puts every name of D in sealed, and sealed is the image's; jit_rules (hd :: tl :: sealed) and jit_rules sealed agree on every name (hd and tl are fixed names) but are not equal terms, so enlarging sealed is not free",
+    "HT, HP and D_wf are jointly satisfiable: share_premises_sat (closed) at D_share = [thaw as the kernel's; hd; tl as primitives] with sealed [thaw; hd; tl]. A model instance only: whether the pinned D and sealed meet them is UNKNOWN"
+   ],
+   "depends_on": [
+    "OB-JIT-IMAGE-CODE",
+    "OB-JIT-LOWER-FRAGMENT",
+    "OB-JIT-IMAGE-SEALING"
+   ],
+   "evidence": [],
+   "completion_evidence": "Comp (an emit family) relates thaw's 0-ary dynamic apply, so that ht_not_com no longer holds; the image's initial function table is shown in Rocq to bind thaw to the kernel's definition and hd and tl to their primitives (OB-JIT-IMAGE-CODE / OB-JIT-IMAGE-INIT); and the pinned sealed list contains thaw, hd and tl (OB-JIT-IMAGE-SEALING), or D_wf is widened to admit fixed names, whose function no run changes (fixed_step). Or the share link is restated so that it needs none of these.",
+   "sources": [
+    "rocq/JitFrontShare.v",
+    "docs/SHEN-JIT.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. Named residual for the share link's premises HT and HP (r1-share-ht). Not discharged for the pinned D: no stage 0 code can establish HT in the model (thaw's entry is the initial store's), with HT call_preservation_src's premises cannot all hold until emission admits a dynamic apply (ht_not_com), and D_wf of a D holding thaw, hd and tl needs them in the pinned sealed list, which is not established. Reported to the spec owner as necessary premises: HT with the Rocq counterexample share_needs_thaw_outright; HP by argument only.",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. r1-share-ht verifier fixes: HP's necessity is now proved in Rocq (share_needs_hd_tl, each half) and HT, HP and D_wf are shown jointly satisfiable at a model D (share_premises_sat); 328 audited statements. Correction to the entry above: 'reported to the spec owner' meant listed for the lead; no report to Reuben is evidenced. HT for the pinned D remains undischarged (thaw_stable, ht_not_com, ht_not_compiled) and awaits the lead's and Reuben's decision as a named residual.",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-11: open. r1-share-ht second verifier pass: HP's store side has HT's provenance, proved in Rocq: hd_tl_fixed (hd and tl are fixed names), hd_tl_defun_refused (defun of either raises XBadDefinition), hd_tl_stable (no srun changes their function), so a D binding them describes the image's initial store (OB-JIT-IMAGE), as thaw_stable does for HT. HT is not proved for the pinned D (no pinned D exists in Rocq; ht_not_com and ht_not_compiled exclude Com and D_compiled on this back end); it stays this named residual. The HT and HP premise decision was sent to the orchestrator (main session) for Reuben on 2026-11-11; no ruling is recorded. 331 audited statements.",
+     "reconciliation": "r1-share-ht, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontShare.v",
+     "recorded": "2026-11-12: status unchanged (open). Merged into p2/r21-front-land (9106846, --no-ff) with no statement changed; see OB-JIT-LOWER-FRONT's r21-front-land entries.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-FRONT-UNCURRY",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "lower.shen norm-apply against KRef (KLambda to KLambda)",
+   "identity": "rocq/JitFrontCopyFold.v",
+   "statement": "norm-apply's rewrite of a dynamic call (F A1 ... An), n >= 2, to ((F A1) ... An) is validated per definition against KRef, or each definition that needs it is a named residual with its reason.",
+   "premises": [
+    "JitFrontCopyFold.uncurry_not_kref (Rocq, no premise): KRef fails for (F 1 2) against ((F 1) 2) when F is bound to VPartial g [] with g of arity 2: the source calls g with both arguments and returns, the target calls g with one, which jit_rules refuses (arity errors), and raises XArity",
+    "independently, for a non-atomic An the source evaluates An before applying F to the earlier arguments and the witness after, an IO-order difference when F's application has effects (not checked in Rocq)",
+    "Under jit_rules no VPartial value is made (KLPort.call_named_r: arity_mismatch raises XArity before the Nat.ltb branch; shen-jit docs/semantics.md section 9 at 934cfa5: applying a closure to too few arguments raises), so the counterexample's value is reachable only through KRef's quantification over related environments; option (b) would also need atomic trailing arguments or a let-binding of them in lower.shen for the order difference",
+    "JitFrontCopyFold.uncurry_scan (test, Rocq vm_compute, stage0_to_rocq.py --uncurry over the 955 stage 0 sources at 934cfa5): 0 dynamic applications of two or more arguments, 0 with a non-atomic trailing argument; so this item changes no stage 0 verdict"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT"
+   ],
+   "evidence": [],
+   "completion_evidence": "Reuben's decision between (a) JitNorm.erase mapping an apply chain back to the multi-argument EApp of the source (uncurrying then the identity at KLambda, as fold-cons is; the emit relation then owns the chain, whose apply-all evaluates every argument first when they are variables or constants), (b) a KRef variant whose environments exclude partial applications (a reviewed statement change), or (c) every definition with a chain of two or more arguments a named residual; then the chosen option checked in Rocq.",
+   "sources": [
+    "rocq/JitFrontCopyFold.v",
+    "rocq/JitNorm.v",
+    "rocq/KLPort.v"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open; a decision item, Reuben's call. r1-f-copy-fold-apply proved uncurry_not_kref (audited, Closed under the global context); cf_chk rejects the curried witness (Example cf_uncurry_rejected). Census (spikes/pass-split/CENSUS.md, not proof): dynamic application in 40 stage 0 definitions, 157 sites, how many with two or more arguments not counted here (UNKNOWN).",
+     "reconciliation": "r1-f-copy-fold-apply, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open. r1-f-copy-fold-apply second fix round (p2/int f42d6c4 merged in): 3 more statements in rocq/Audit_Jit.v (550 in all, each Closed under the global context): KRel_ca_lastvar, KRefF_bindsite and cc_bind_sound, bound-now under a known frozen closure (cc_bind: JitFrontProlog.bind_rule's checks with the fourth argument the entry's name, proved through JitFrontProlog.beq_sound). Mutants ShenJitFrontCopyBindScope and ShenJitFrontCopyBindDrop (pin 240). uncurry_scan (test, Rocq vm_compute over the 955 stage 0 sources): 0 dynamic applications of two or more arguments.",
+     "reconciliation": "r1-f-copy-fold-apply second fix round, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-12: status unchanged (open). Merged into p2/r21-front-land (9106846, --no-ff) with no statement changed; see OB-JIT-LOWER-FRONT's r21-front-land entries.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    }
+   ]
+  },
+  {
+   "id": "OB-JIT-FRONT-COPY",
+   "kind": "model-proof",
+   "scope": "universal",
+   "owner": "E2E-38",
+   "packages": [],
+   "status": "open",
+   "boundary": "lower.shen let-frozen, frozen-late, inline-frozen and let-lambda against KRef (KLambda to KLambda)",
+   "identity": "rocq/JitFrontCopyFold.v",
+   "statement": "Every stage 0 site of freeze copying (let-frozen copy, frozen-late hoist, inline-frozen) and lambda copying (let-lambda) is accepted by a checker proved to establish KRef, or the definition is a named residual with its reason.",
+   "premises": [
+    "JitFrontCopyFold.cc_sound / copy_chk_sound (closed): the copy checker cc establishes KRef for the dropped let, thaws of a known frozen closure ((X), and (thaw X) with the kernel thaw body in D) against the copied body, and a known curried lambda applied to all its parameters against nested lets",
+    "let-frozen copy fires only with a (shen.bind! A B C X) use (frozen-binds?), which frozen-in turns into bound-now with the frozen body copied in; that site is proved: JitFrontCopyFold.cc_bind_sound / KRefF_bindsite (closed), JitFrontProlog.bind_rule's checks with the fourth argument the known closure's name. Every D holding shen.bind! fails D_compiled' today (shen-jit.pvar-offset, OB-JIT-PORT-PRIMS), so those definitions stay full-pipeline residuals",
+    "inline-frozen is part of F-inline's inline-site rule; ERel_thaw_site and KRefF_thaw are the lemmas it can use",
+    "frozen-late hoist evaluates a simple test twice in the target; simple-test? admits shen-jit.pvar?, a port primitive with no approved source meaning (OB-JIT-PORT-PRIMS)"
+   ],
+   "depends_on": [
+    "OB-JIT-LOWER-FRONT"
+   ],
+   "evidence": [],
+   "completion_evidence": "cc (with the frozen-late rule proved) run in Rocq over the stage 0 tables, every copying definition of spikes/pass-split/CENSUS.md (let-frozen copy 5, frozen-late hoist 3, inline-frozen 6, let-lambda 6) accepted or named as a residual with a Rocq-checked reason.",
+   "sources": [
+    "rocq/JitFrontCopyFold.v",
+    "rocq/JitFrontD.v",
+    "spikes/pass-split/CENSUS.md"
+   ],
+   "history": [
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open. r1-f-copy-fold-apply fix round proved the known-closure relation KRefF and the copy checker cc (cc_sound, copy_chk_sound; audited, Closed under the global context). Not proved: the frozen bind site, frozen-late hoist, inline-frozen's site rule. Not run on stage 0 data: the number of definitions cc accepts is UNKNOWN.",
+     "reconciliation": "r1-f-copy-fold-apply fix round, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-11: open. r1-f-copy-fold-apply second fix round (p2/int f42d6c4 merged in): 3 more statements in rocq/Audit_Jit.v (550 in all, each Closed under the global context): KRel_ca_lastvar, KRefF_bindsite and cc_bind_sound, bound-now under a known frozen closure (cc_bind: JitFrontProlog.bind_rule's checks with the fourth argument the entry's name, proved through JitFrontProlog.beq_sound). Mutants ShenJitFrontCopyBindScope and ShenJitFrontCopyBindDrop (pin 240). uncurry_scan (test, Rocq vm_compute over the 955 stage 0 sources): 0 dynamic applications of two or more arguments.",
+     "reconciliation": "r1-f-copy-fold-apply second fix round, Phase 2 front track, 11 November 2026."
+    },
+    {
+     "source": "rocq/JitFrontCopyFold.v",
+     "recorded": "2026-11-12: status unchanged (open). Merged into p2/r21-front-land (9106846, --no-ff) with no statement changed; see OB-JIT-LOWER-FRONT's r21-front-land entries.",
+     "reconciliation": "r21-front-land, Phase 2 front integration, 12 November 2026."
+    }
+   ]
   }
  ],
  "legacy_inventory_map": [

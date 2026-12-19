@@ -1,5 +1,5 @@
 (* Shen/JIT Phase 1: an executable semantics of Shen/JIT's register bytecode, at
-   pin b4ccf2d (0.3) (docs/bytecode.md, src/runtime/ops.h, loader.c, jit.c, prims.c,
+   pin 934cfa5 (0.6) (docs/bytecode.md, src/runtime/ops.h, loader.c, jit.c, prims.c,
    dict.c). This is a specification of the bytecode level. Nothing here relates
    it to the emitted machine code or to KLambda: those are open obligations in
    spec/obligations.json. `next` is a function, so one state has one move;
@@ -34,13 +34,22 @@ Fixpoint tset {A} (k : positive) (x : A) (m : tree A) : tree A := match m with
    | xO k => Node (tset k x l) v r
    | xI k => Node l v (tset k x r) end end.
 
-(* ---------- symbols: a name's bytes as one number, so a symbol is its name.
+(* ---------- symbols: a name as one number, so a symbol is its name.
+   src/runtime/objects.c interns by the name's bytes (memcmp), so two symbols are
+   the same exactly when their names are. The number is a prefix code of the name,
+   which is injective on every text, whatever its elements: each element n is
+   written, lowest bit first, as the bits of n+1 below its leading 1, each behind
+   a 1, then a 0. `text_of_sym` reads it back, and `text_of_sym_of_text` proves
+   the round trip, so `sym_of_text` is injective (`sym_of_text_inj`).
    A collection can drop a symbol nothing reaches; re-interning makes a new one
    that nothing can tell from the old (docs/semantics.md section 2), which is why
    the model needs no intern table. ---------- *)
+Fixpoint sym_push (q acc : positive) : positive := match q with
+ | xH => xO acc
+ | xO q => xI (xO (sym_push q acc))
+ | xI q => xI (xI (sym_push q acc)) end.
 Definition sym_of_text (s : text) : positive :=
- fold_left (fun acc b =>
-   Pos.add (Pos.mul acc 256) (match b with N0 => 256 | Npos p => p end)) s xH.
+ fold_right (fun n acc => sym_push (N.succ_pos n) acc) xH s.
 Definition sym (s : string) : positive := sym_of_text (t s).
 Definition S_move : positive := Eval vm_compute in sym "move".
 Definition S_const : positive := Eval vm_compute in sym "const".
@@ -71,13 +80,39 @@ Definition S_in : positive := Eval vm_compute in sym "in".
 Definition S_out : positive := Eval vm_compute in sym "out".
 Definition S_shen_fail_ : positive := Eval vm_compute in sym "shen.fail!".
 Definition S__home_directory_ : positive := Eval vm_compute in sym "*home-directory*".
-(* Bytes are stored as digits 1..256, so the encoding is injective; see JitMeta. *)
-Fixpoint text_of_sym_go (fuel : nat) (p : Z) (acc : text) : text := match fuel with
- | O => acc
- | S f => if Z.leb p 1 then acc else
-   let d := (Z.rem (p - 1) 256 + 1)%Z in
-   text_of_sym_go f (Z.quot (p - d) 256) (Z.to_N (Z.rem d 256) :: acc) end.
-Definition text_of_sym (p : positive) : text := text_of_sym_go 4096 (Zpos p) [].
+(* The name back from the number. `k` holds the bits of the element being read;
+   a number no name gives (ending in 1 then the leading 1) reads as the name so far. *)
+Fixpoint text_of_sym_go (p : positive) (k : positive -> positive) : text := match p with
+ | xH => []
+ | xO r => Pos.pred_N (k xH) :: text_of_sym_go r (fun x => x)
+ | xI (xO r) => text_of_sym_go r (fun x => k (xO x))
+ | xI (xI r) => text_of_sym_go r (fun x => k (xI x))
+ | xI xH => [] end.
+Definition text_of_sym (p : positive) : text := text_of_sym_go p (fun x => x).
+
+Lemma text_of_sym_go_push : forall q acc k,
+  text_of_sym_go (sym_push q acc) k = Pos.pred_N (k q) :: text_of_sym_go acc (fun x => x).
+Proof.
+ induction q as [q IH|q IH|]; intros acc k; simpl.
+ - exact (IH acc (fun x => k (xI x))).
+ - exact (IH acc (fun x => k (xO x))).
+ - reflexivity.
+Qed.
+
+(* The round trip: every text is the name of its symbol. *)
+Theorem text_of_sym_of_text : forall s, text_of_sym (sym_of_text s) = s.
+Proof.
+ induction s as [|n s IH]; [reflexivity|].
+ unfold text_of_sym; simpl. rewrite text_of_sym_go_push.
+ change (text_of_sym_go (sym_of_text s) (fun x => x)) with (text_of_sym (sym_of_text s)).
+ rewrite IH. f_equal. destruct n as [|n]; [reflexivity|apply Pos.pred_N_succ].
+Qed.
+
+(* Distinct names are distinct symbols, for every text the KLambda spec admits. *)
+Theorem sym_of_text_inj : forall s1 s2, sym_of_text s1 = sym_of_text s2 -> s1 = s2.
+Proof.
+ intros s1 s2 H. rewrite <- (text_of_sym_of_text s1), <- (text_of_sym_of_text s2), H. reflexivity.
+Qed.
 
 (* ---------- values, code, heap ---------- *)
 Inductive val :=
@@ -108,7 +143,7 @@ Inductive prim :=
  | PPointerString | PPointerBytes | PErrno | PCErrno | PPointerKill
  | PS32 | PS64 | PF32 | PF64 | PSetS32 | PSetS64 | PSetF32 | PSetF64
  | PPointerSized | PSetPointer | PPointerGuard | PPointerOwner | PPointersDead | PPointerReadOnly
- | PCollect
+ | PCollect | PWriteBytes
  | PRaiseCond.
 
 (* The primitive table in the order of primitive_table in prims.c. A gate compares
@@ -153,7 +188,7 @@ Definition prim_table : list (string * prim * nat) :=
  ;("shen-jit.pointer-sized",PPointerSized,2);("shen-jit.pointer!",PSetPointer,3)
  ;("shen-jit.pointer-guard",PPointerGuard,2);("shen-jit.pointer-owner",PPointerOwner,1)
  ;("shen-jit.pointers-dead",PPointersDead,0);("shen-jit.pointer-read-only",PPointerReadOnly,1)
- ;("shen-jit.collect",PCollect,0)
+ ;("shen-jit.collect",PCollect,0);("shen-jit.write-bytes",PWriteBytes,4)
  ;("raise-cond",PRaiseCond,0)].
 Local Open Scope N_scope.
 
@@ -209,9 +244,11 @@ Record env := Env { e_oom : N -> bool; e_stack : N -> bool; e_hash : text -> Z }
 
 Inductive jreq :=
  | JOpen (path : text) (d : stream_dir) | JClose (h : N)
- | JRead (h : N) | JWrite (h : N) (b : N) | JTime (run : bool) | JReadFile (path : text).
+ | JRead (h : N) | JWrite (h : N) (b : N) | JTime (run : bool) | JReadFile (path : text)
+ | JWrites (h : N) (bs : list N).   (* 0.6: shen-jit.write-bytes, one fwrite of these bytes *)
 Inductive jres :=
- | JOpened (h : N) | JFailed | JDone | JByte (b : N) | JEof | JTimeIs (bits : N) | JFile (bs : list N).
+ | JOpened (h : N) | JFailed | JDone | JByte (b : N) | JEof | JTimeIs (bits : N) | JFile (bs : list N)
+ | JReadFailed.   (* 0.6: a read error after a successful open (read-byte, shen-jit.read-file) *)
 
 Inductive stuck :=
  | RBadSlot (s : N)           (* read of a slot never written: excluded by check.shen's rules *)
@@ -306,6 +343,21 @@ Definition same (a b : val) : option bool := match a, b with
 
 Fixpoint text_eqb (a b : text) : bool := match a, b with
  | [], [] => true | x :: a, y :: b => (N.eqb x y && text_eqb a b)%bool | _, _ => false end.
+
+Lemma text_eqb_true_iff : forall a b, text_eqb a b = true <-> a = b.
+Proof.
+ induction a as [|x a IH]; intros [|y b]; simpl; split; intro H; try discriminate; try reflexivity.
+ - apply andb_true_iff in H as [H1 H2]. apply N.eqb_eq in H1. apply IH in H2. subst. reflexivity.
+ - injection H as H1 H2. subst. apply andb_true_iff. split; [apply N.eqb_refl|apply IH; reflexivity].
+Qed.
+
+(* So the machine's symbol test is the source's name test (VR_sym). *)
+Theorem sym_of_text_eqb : forall a b, Pos.eqb (sym_of_text a) (sym_of_text b) = text_eqb a b.
+Proof.
+ intros a b. destruct (text_eqb a b) eqn:E.
+ - apply text_eqb_true_iff in E. subst. apply Pos.eqb_refl.
+ - apply Pos.eqb_neq. intro H. apply sym_of_text_inj, text_eqb_true_iff in H. congruence.
+Qed.
 
 (* ---------- = (sj_equal) ---------- *)
 Inductive eqr := EqT | EqF | EqIdentity | EqCycle.
@@ -759,6 +811,19 @@ Fixpoint bucket_find (h : tree obj) (k : val) (c : val) : option (option (val * 
    | _ => None end
  | _ => None end.
 
+(* n->string from 0.6 (prims.c P_N_STRING): 0 to 255 as one byte, as the reader passes source bytes
+   through it; any other Unicode scalar value as its UTF-8 bytes; anything else None, which raises. *)
+Definition utf8_of (z : Z) : option (list N) :=
+ if orb (Z.ltb z 0) (orb (Z.ltb 1114111 z) (andb (Z.leb 55296 z) (Z.leb z 57343))) then None
+ else if Z.leb z 255 then Some [Z.to_N z]
+ else if Z.leb z 2047 then
+   Some [Z.to_N (192 + Z.shiftr z 6); Z.to_N (128 + Z.land z 63)]
+ else if Z.leb z 65535 then
+   Some [Z.to_N (224 + Z.shiftr z 12); Z.to_N (128 + Z.land (Z.shiftr z 6) 63); Z.to_N (128 + Z.land z 63)]
+ else
+   Some [Z.to_N (240 + Z.shiftr z 18); Z.to_N (128 + Z.land (Z.shiftr z 12) 63);
+         Z.to_N (128 + Z.land (Z.shiftr z 6) 63); Z.to_N (128 + Z.land z 63)].
+
 Definition bytes_of (m : machine) (l : positive) : list N :=
  match tget l (m_heap m) with Some (OBytes b) => b | _ => [] end.
 Definition put_bytes (m : machine) (l : positive) (b : list N) : machine :=
@@ -824,7 +889,7 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
  | PConsp, [v] => isb (match v with VPair _ _ => true | _ => false end)
  | PStringp, [v] => isb (match v with VStr _ => true | _ => false end)
  | PAbsvector, [v] => match v with
-   | VFix n => if Z.ltb n 0 then raise_v m "absvector: ~S is not a valid length" v else
+   | VFix n => if (Z.ltb n 0 || Z.leb 281474976710656 n)%bool then raise_v m "absvector: ~S is not a valid length" v else
      let '(l, m') := alloc m (OVec (repeat (VSym S_shen_fail_) (Z.to_nat n))) in ret_to m' d (VVec l)
    | _ => raise_v m "absvector: ~S is not a valid length" v end
  | PAbsvectorp, [v] => isb (match v with VVec _ => true | _ => false end)
@@ -875,9 +940,10 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
    | _ => raise_v m "tlstr: ~S is not a non-empty string" a end
  | PStr, [a] => ret (VStr (to_string_atom a))
  | PNString, [a] => match a with
-   | VFix z => if (Z.leb 0 z && Z.leb z 255)%bool then ret (VStr [Z.to_N z])
-               else raise_v m "n->string: ~S is not a byte" a
-   | _ => raise_v m "n->string: ~S is not a byte" a end
+   | VFix z => match utf8_of z with
+     | Some bs => ret (VStr bs)
+     | None => raise_v m "n->string: ~S is not a byte or a Unicode scalar value" a end
+   | _ => raise_v m "n->string: ~S is not a byte or a Unicode scalar value" a end
  | PStringN, [a] => match a with
    | VStr (c :: _) => ret (VFix (Z.of_N c))
    | _ => raise_v m "string->n: ~S is not a non-empty string" a end
@@ -901,7 +967,7 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
    | _ => raise_v m "~S is not an exit status" a end
  | PSymbolKind, [a] => ret (VFix (match a with VSym s => name_kind (text_of_sym s) | _ => 0 end))
  | PFilledVector, [a; x] => match a with
-   | VFix n => if Z.ltb n 0 then raise_v m "shen-jit.filled-vector: ~S is not a valid length" a else
+   | VFix n => if (Z.ltb n 0 || Z.leb 281474976710656 n)%bool then raise_v m "shen-jit.filled-vector: ~S is not a valid length" a else
      let '(l, m') := alloc m (OVec (repeat x (Z.to_nat n))) in ret_to m' d (VVec l)
    | _ => raise_v m "shen-jit.filled-vector: ~S is not a valid length" a end
  | PDictFind, [dv; k] => match dict_parts m dv with
@@ -1156,13 +1222,19 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
  | PClose, [s] => match s with
    | VStream l => match tget l (m_heap m) with
      | Some (OStream h dr true) =>
-       MIO (JClose h) (fun _ => set_stack (set_heap m (tset l (OStream h dr false) (m_heap m))) (swrite m d VNil))
+       (* The stream is closed either way; a failed flush or fclose raises (prims.c, 0.4). *)
+       let m1 := set_heap m (tset l (OStream h dr false) (m_heap m)) in
+       MIO (JClose h) (fun r => match r with
+         | JFailed => match raise_s m1 "close: the write failed" with MTau m' => m' | _ => m1 end
+         | _ => set_stack m1 (swrite m1 d VNil) end)
      | _ => ret VNil end
    | _ => raise_v m "close: ~S is not a stream" s end
  | PReadByte, [s] => match s with
    | VStream l => match tget l (m_heap m) with
      | Some (OStream h SIn true) => MIO (JRead h) (fun r => match r with
        | JByte b => set_stack m (swrite m d (VFix (Z.of_N b)))
+       (* 0.6: a read error raises (prims.c read_byte); the binary appends strerror. *)
+       | JReadFailed => match raise_s m "read-byte: the read failed" with MTau m' => m' | _ => m end
        | _ => set_stack m (swrite m d (VFix (-1))) end)
      | _ => raise_v m "read-byte: ~S is not an open input stream" s end
    | _ => raise_v m "read-byte: ~S is not an open input stream" s end
@@ -1171,8 +1243,10 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
      | Some (OStream h SOut true) => match b with
        | VFix z =>
          if (Z.leb 0 z && Z.leb z 255)%bool
-         (* fputc's result is not checked: a failed write is not an error here. *)
-         then MIO (JWrite h (Z.to_N z)) (fun _ => set_stack m (swrite m d b))
+         (* fputc returning EOF raises (prims.c, 0.4); buffering decides when the environment says so. *)
+         then MIO (JWrite h (Z.to_N z)) (fun r => match r with
+           | JFailed => match raise_s m "write-byte: the write failed" with MTau m' => m' | _ => m end
+           | _ => set_stack m (swrite m d b) end)
          else raise_v m "write-byte: ~S is not a byte" b
        | _ => raise_v m "write-byte: ~S is not a byte" b end
      | _ => raise_v m "write-byte: ~S is not an open output stream" s end
@@ -1185,8 +1259,29 @@ Definition prim_step (E : env) (ptab : tree (prim * nat)) (m : machine) (d : N) 
          set_stack m (swrite m d (match as_list with
            | VBool true => of_list (map (fun b => VFix (Z.of_N b)) bs)
            | _ => VStr bs end))
+       (* 0.6: a read error after the open raises, with no partial data (prims.c read_file). *)
+       | JReadFailed => match raise_s m "read-file: the read failed" with MTau m' => m' | _ => m end
        | _ => match raise_v m "open: cannot open ~S" path with MTau m' => m' | _ => m end end)
    | _ => raise_v m "open: ~S is not a string" path end
+ | PWriteBytes, [b; i; n; s] =>
+   (* 0.6, prims.c write_bytes: the buffer, then the range, then the stream, then one fwrite,
+      which N = 0 skips. It returns N. *)
+   match b with
+   | VBytes l => match i, n with
+     | VFix iz, VFix nz =>
+       if orb (orb (Z.ltb iz 0) (Z.ltb nz 0)) (Z.ltb (Z.of_nat (List.length (bytes_of m l))) (iz + nz))
+       then raise_v m "shen-jit.write-bytes: ~S is not a valid range" i
+       else match s with
+         | VStream ls => match tget ls (m_heap m) with
+           | Some (OStream h SOut true) =>
+             if Z.eqb nz 0 then ret n
+             else MIO (JWrites h (firstn (Z.to_nat nz) (skipn (Z.to_nat iz) (bytes_of m l)))) (fun r => match r with
+               | JFailed => match raise_s m "shen-jit.write-bytes: the write failed" with MTau m' => m' | _ => m end
+               | _ => set_stack m (swrite m d n) end)
+           | _ => raise_v m "shen-jit.write-bytes: ~S is not an open output stream" s end
+         | _ => raise_v m "shen-jit.write-bytes: ~S is not an open output stream" s end
+     | _, _ => raise_v m "shen-jit.write-bytes: ~S is not a valid range" i end
+   | _ => raise_v m "bytes: ~S is not a byte buffer" b end
  | q, _ => if is_excluded q then MStuck (RExcluded q) else MStuck RArgs end.
 
 (* ---------- entering a procedure ---------- *)

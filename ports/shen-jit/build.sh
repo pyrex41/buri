@@ -3,10 +3,12 @@
 # Run inside a fresh ubuntu:24.04 linux/arm64 container, with this directory readable:
 #   docker run --rm --platform linux/arm64 -v "$PWD":/ports ubuntu:24.04 bash /ports/build.sh [OUT]
 # OUT defaults to /tmp/shen-jit-rv64. The binary needs qemu-riscv64 (or RISC-V) to run.
+# The hash depends on OUT, since -g records the build directory: the named binary (toolchain.lock.json)
+# is built with OUT=/lps/p6/sj (JOBS=2); at 0.6 the same command gave the same bytes in buri-lps and in two fresh containers.
 set -euo pipefail
 SPIKE=$(cd "$(dirname "$0")" && pwd)
 OUT=${1:-/tmp/shen-jit-rv64}
-COMMIT=b4ccf2dff97031ee624692bb32d2addd18cacb39
+COMMIT=934cfa56a5723165c63bf679f15d2d5214955a5d
 ZIG=zig-linux-aarch64-0.13.0
 ZIG_SHA256=041ac42323837eb5624068acd8b00cd5777dac4cf91179e8dad7a7e90dd0c556
 
@@ -20,7 +22,11 @@ if [ ! -x /opt/$ZIG/zig ]; then
   echo "$ZIG_SHA256  /opt/zig.tar.xz" | sha256sum -c -
   tar -C /opt -xf /opt/zig.tar.xz
 fi
-export ZIG_GLOBAL_CACHE_DIR=/tmp/zg ZIG_LOCAL_CACHE_DIR=/tmp/zl
+# A private, empty Zig cache: zig cc reuses a cached object whose debug info names the directory it was first
+# compiled in, so a cache shared with another checkout changes the bytes (found at the 0.6 re-pin).
+# Its path is fixed by OUT, since the objects it holds record it too.
+ZC=$OUT.zig-cache; rm -rf "$ZC"
+export ZIG_GLOBAL_CACHE_DIR=$ZC/g ZIG_LOCAL_CACHE_DIR=$ZC/l
 CC_RV=/usr/local/bin/cc-rv64
 cat > $CC_RV <<EOF
 #!/bin/sh
@@ -39,8 +45,9 @@ make build/stage0/.done >/dev/null
 echo "stage 0 matches generated.sha256"
 
 $CC_RV -std=c11 -O2 -g ${SPIKE_ARENA_CFLAGS:-} -c spikes-overlay/arena.c -o spikes-overlay/arena.o
-make -j"$(nproc)" build/runtime CC=$CC_RV >/dev/null 2>&1
+make -j"${JOBS:-$(nproc)}" build/runtime CC=$CC_RV >/dev/null 2>&1
 ( cd build
   qemu-riscv64 ./runtime --stage1 stage0 shen-jit.img
   cat runtime shen-jit.img > shen-jit; chmod +x shen-jit
   sha256sum runtime shen-jit.img shen-jit )
+rm -rf "$ZC"
