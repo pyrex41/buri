@@ -31,4 +31,17 @@ fun loop i =
    in loop (i+1) end;
 val _ = loop 0;
 val _ = TextIO.closeIn input;
+val hdr = TextIO.openIn "header.txt";
+fun line () = hd (String.tokens Char.isSpace (valOf (TextIO.inputLine hdr)));
+val header = bytes (line ());
+val hashes = listSyntax.mk_list
+  (map (numSyntax.mk_numeral o Arbnum.fromString) (String.tokens (fn c => c = #",") (line ())),
+   numSyntax.num);
+val _ = TextIO.closeIn hdr;
+val _ = check T ``image_prefix ^header ^hashes``;
+val _ = List.app (check F)
+  [``image_prefix ^header (REVERSE ^hashes)``,
+   ``le_bytes (DROP 112 ^header) = image_checksum 0 (TAKE 148 ^hashes)``,
+   ``le_bytes (DROP 112 ^header) = image_checksum 0 (TAKE 147 ^hashes ++ [LAST ^hashes])``,
+   ``le_bytes (DROP 112 ^header) = image_checksum 0 ^hashes``];
 val _ = export_theory ();

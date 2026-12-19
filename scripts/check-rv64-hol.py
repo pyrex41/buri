@@ -20,6 +20,26 @@ def octets(data):
 
 with tempfile.TemporaryDirectory() as temp:
     work = Path(temp)
+    lock = json.loads((root/'ports/shen-jit/v021.lock.json').read_text())
+    size = int.from_bytes(raw[-16:-8], 'little')
+    image = raw[-size:]
+    if (not 136 <= size <= len(raw) or raw[-8:] != b'SJHI-END'
+            or hashlib.sha256(image).hexdigest() != lock['image_sha256']):
+        raise SystemExit('image mismatch')
+    rows = manifest['records']
+    if rows[147]['id'] != 'PRIM_RAISE_COND':
+        raise SystemExit('wrong image cutoff')
+    def blob(path):
+        return subprocess.check_output(['git','-C',sys.argv[2],'cat-file','blob',
+                                        lock['commit']+':'+path], timeout=20)
+    if b'IMAGE_PRIMITIVES = PRIM_RAISE_COND' not in blob('src/runtime/image.c'):
+        raise SystemExit('loader cutoff changed')
+    (work/'xxhash.h').write_bytes(blob('vendor/xxhash/xxhash.h'))
+    subprocess.run(['cc','-I',work,root/'scripts/primitive-hashes.c','-o',work/'hashes'],
+                   check=True, timeout=30)
+    hashes = subprocess.check_output([work/'hashes',*[r['name'] for r in rows]],
+                                     text=True, timeout=10)
+    (work/'header.txt').write_text(octets(image[:120])+'\n'+hashes+'\n')
     for suffix in ('', 'Checks'):
         shutil.copy(root / f'hol4/buriRVPrimitive{suffix}Script.sml', work)
     with (work / 'records.txt').open('w') as out:
@@ -30,4 +50,4 @@ with tempfile.TemporaryDirectory() as temp:
                   octets(raw[addr:addr+len(name)+1]), octets(name), row['arity'], file=out)
     subprocess.run([root / 'scripts/hol4', '-j1', 'buriRVPrimitiveChecksTheory.uo'],
                    cwd=work, check=True, timeout=120)
-print('149 ground HOL4 record checks and five negative probes. Runtime correctness UNKNOWN.')
+print('149 HOL4 record checks, 147-name image checksum and nine negative probes. Runtime correctness UNKNOWN.')

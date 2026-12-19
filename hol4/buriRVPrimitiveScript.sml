@@ -17,4 +17,19 @@ Definition primitive_record_def:
     ~MEM 0 name /\ payload = name ++ [0]
 End
 
+(* Input hashes come from the release's XXH3 implementation. *)
+Definition image_checksum_def:
+  (image_checksum h [] = h:num) /\
+  (image_checksum h (x::xs) =
+     image_checksum ((31 * h + x) MOD 18446744073709551616) xs)
+End
+
+Definition image_prefix_def:
+  image_prefix header hashes <=>
+    LENGTH header = 120 /\ LENGTH hashes = 149 /\
+    TAKE 8 header = [83;74;72;73;8;0;0;0] /\
+    le_bytes (TAKE 8 (DROP 40 header)) = 8 /\
+    le_bytes (TAKE 8 (DROP 104 header)) = 147 /\
+    le_bytes (DROP 112 header) = image_checksum 0 (TAKE 147 hashes)
+End
 val _ = export_theory ();

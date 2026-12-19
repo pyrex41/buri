@@ -159,3 +159,25 @@ tree during research. The eventual toolchain lock must record repository URL,
 commit, HOL4 version, Sail version, generated artifact hashes and the exact
 configuration file. No generated model or external binary should be accepted
 by path alone.
+
+## v0.21 primitive records and image boundary
+
+Run `make check-stage0-primitives RV64_ELF=path/to/shen-jit STAGE0_CAPTURE=path/to/trace`
+with the pinned repository available at `SHEN_JIT_REPO` (default `../shen-jit`).
+The capture directory is the output of `ports/shen-jit/v021/trace-stage0.sh`.
+Use `make hol-rv64-primitives` for just the executable and appended image.
+
+The ELF has 149 records. The version 8 loader uses the index of
+`PRIM_RAISE_COND` as an exclusive bound. Its checksum covers the first
+147 names, excluding `raise-cond` and `shen-jit.field`. HOL4 evaluates
+the little-endian record fields and the 64-bit rolling checksum against
+the pinned slices. Including either excluded name, including both, and
+reversing the order fail the checksum probes on this input.
+
+The byte extraction, address mapping, C layout, name list and individual
+XXH3 values are external inputs. The host helper uses the release's
+vendored header. No theorem about XXH3, executable loading or dispatch
+follows. The stage-0 reader separately counts symbolic instructions across
+all 25 files and their nested code. Of 41,518 primitive uses, 1,386 refer to
+moved names and 338 to names absent from the old table. This leaves the
+actual encoded operands, reachability and runtime transitions to verify.

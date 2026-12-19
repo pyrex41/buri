@@ -207,7 +207,7 @@ check-rv64-primitives:
 
 .PHONY: hol-rv64-primitives
 hol-rv64-primitives: check-rv64-primitives
-	python3 scripts/check-rv64-hol.py "$(RV64_ELF)"
+	python3 scripts/check-rv64-hol.py "$(RV64_ELF)" "$(SHEN_JIT_REPO)"
 
 .PHONY: hol-sbcl-repr
 hol-sbcl-repr:
