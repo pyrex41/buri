@@ -199,3 +199,11 @@ replacing it. The packager verifies query manifests, source and staged bytes.
 The merge retains existing records, adds missing objects or query captures
 and stops for conflicting declaration lists. Query hashes record capture
 only. Assumption review and semantic correspondence are separate tasks.
+
+The 8.18 build of JitFrontCopyFold loads migration/list-818.v.in via
+coqc -l. Its parsing aliases resolve length_rev and length_app to the
+existing rev_length and app_length library lemmas. The unmodified source
+failed at line 894 without that prelude. The recovery object uses the
+prelude and unchanged historical source. The scratch copy with renamed
+lemmas is excluded. A compiled object alone does not establish that the
+whole proof suite or assumption audit passed.

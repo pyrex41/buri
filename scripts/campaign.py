@@ -41,7 +41,7 @@ def snapshot():
         'sources.json','terms.json','proof-definitions.json','queue.json','core-818.jsonl','jit-818.jsonl',
         'audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
         'hol4/toolchain.lock.json','ports/shen-jit/v021.lock.json','rocq-packages.lock',
-        'scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
+        'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
     inputs.extend(['scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])

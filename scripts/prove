@@ -211,7 +211,13 @@ for module in $all; do
 done
 cd _build/rocq
 for module in $all; do
-  if ! "$root/scripts/rocq" coqc -Q . Buri "$module.v" > "$module.log" 2>&1; then
+  set --
+  # This proof uses the newer spellings of two List lemmas.
+  if [ "$module" = JitFrontCopyFold ]; then
+    cp "$root/migration/list-818.v.in" ../list-818.v
+    set -- -l ../list-818.v
+  fi
+  if ! "$root/scripts/rocq" coqc "$@" -Q . Buri "$module.v" > "$module.log" 2>&1; then
     cat "$module.log"; exit 1
   fi
 done
