@@ -1,0 +1,7229 @@
+{
+  "schema": 1,
+  "inputs": {
+    "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+    "migration/terms.json": "d097aa819f89b1fe5f436e804037fa2697c4b1cdfb431870914dede76d650f73",
+    "migration/queue.json": "58b89a9f7ac304295e811693cf22d2c427c32127e60386d2c33a99c1cf441266",
+    "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+    "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+    "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+    "docs/SHEN-MACHINE-CODE.md": "edd8876f175725705a1a3730e4d69cbbf2703e70cf7d205de40e610250d7d0fd",
+    "docs/HOL4-MIGRATION.md": "68654bd3dfe1b04c7fa0fd03874e953e8749d09f6132f6a039263a7461d5d4de",
+    "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+    "ports/shen-jit/v021.lock.json": "19f1344657ebb9cb3da544bb7c744527118f16c0eb1a82ce9e3b9f19850651a0",
+    "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+    "scripts/hol-queue.py": "acdd38b252b577f1b5da389e1084bf80e08db56a2b47fb01de707016d47f0a5c",
+    "scripts/campaign.py": "5df5aaaee4934a13aff867d34f5c794d7537c1399e5942f44bf987a0fd1c9ddc",
+    "scripts/source-declarations.py": "3f7d0531feb83f9eb28f4d9328f79d4d746eda3a021ffac12b66fb659e146735",
+    "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
+    "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
+    "migration/ISA.md": "91dc7867a45a22583acb5083cfa41195e90ea26a3502d0b61cb1e8c5b53d82a6",
+    "hol4/buriArithmeticScript.sml": "7fdc8c8128319a50962f529e25d28affbfb59e385c4271cd56670552987dbf88",
+    "hol4/buriBindingVersionsScript.sml": "a23cabab616573310b436bb3f6803a841a0113a661e067ef56de901cb59becf1",
+    "hol4/buriCLPortCaptureScript.sml": "84a8ef1663d96a1dde875a65f6205398ac17d49f372cd12ba02e2e2f8fd2d144",
+    "hol4/buriCLPortGuardScript.sml": "44b501900f5049a47fb72eed564419d9d17d1d32afb3b67856d3b4461787230f",
+    "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
+    "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
+    "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+    "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
+    "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
+    "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
+    "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
+    "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+    "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
+    "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
+    "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
+    "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8"
+  },
+  "tasks": [
+    {
+      "id": "G0.source-scan",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "active",
+      "next_action": "Reconcile lexical records against compiled modules and generated obligations.",
+      "evidence_kind": "UNKNOWN",
+      "replay": "python3 scripts/source-declarations.py --json",
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.objects",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "objects",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.queries",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "queries",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.dependencies",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "dependencies",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.assumptions",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "assumptions",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.generated",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "generated",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.locals",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "locals",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.audits",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "audits",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.counterexamples",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "counterexamples",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.evidence-boundaries",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "evidence-boundaries",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.version-deltas",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "version-deltas",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G0.recapture",
+      "owner": "inventory",
+      "reviewer": null,
+      "after": [],
+      "state": "open",
+      "next_action": "recapture",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G1.definitions",
+      "owner": "semantics",
+      "reviewer": null,
+      "after": [
+        "G0"
+      ],
+      "state": "open",
+      "next_action": "definitions",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G1.goal-coverage",
+      "owner": "semantics",
+      "reviewer": null,
+      "after": [
+        "G0"
+      ],
+      "state": "open",
+      "next_action": "goal-coverage",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G1.scope-correspondence",
+      "owner": "semantics",
+      "reviewer": null,
+      "after": [
+        "G0"
+      ],
+      "state": "open",
+      "next_action": "scope-correspondence",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G1.native-statements",
+      "owner": "semantics",
+      "reviewer": null,
+      "after": [
+        "G0"
+      ],
+      "state": "open",
+      "next_action": "native-statements",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G1.independent-review",
+      "owner": "semantics",
+      "reviewer": null,
+      "after": [
+        "G0"
+      ],
+      "state": "open",
+      "next_action": "independent-review",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.typed-interchange",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "typed-interchange",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.equality",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "equality",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.induction",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "induction",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.case-splits",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "case-splits",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.planning",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "planning",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.arithmetic",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "arithmetic",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.bit-vectors",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "bit-vectors",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.reconstruction",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "reconstruction",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.historical-parity",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "historical-parity",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.clean-replay",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "clean-replay",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G2.cutover",
+      "owner": "migration",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "cutover",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.parse",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "parse",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.expansion",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "expansion",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.types",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "types",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.primitives",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "primitives",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.klambda",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "klambda",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.evaluation-order",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "evaluation-order",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.transformations",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "transformations",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.bytecode",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "bytecode",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.image-decode",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "image-decode",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.thaw",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "thaw",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G3.store-satisfiability",
+      "owner": "frontend",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "store-satisfiability",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.model-selection",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "model-selection",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.instruction-coverage",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "active",
+      "next_action": "Classify extensions and capture dynamic code. No proof work before G1.",
+      "evidence_kind": "empirical",
+      "replay": "scripts/rv64-inventory _build/rv64-v021/shen-jit",
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": [
+        {
+          "path": "migration/rv64-static.txt",
+          "sha256": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611"
+        }
+      ]
+    },
+    {
+      "id": "G4.rv64gc-decode",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "rv64gc-decode",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.memory",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "memory",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.floating-point",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "floating-point",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.atomics",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "atomics",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.abi",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "abi",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G4.loader",
+      "owner": "isa",
+      "reviewer": null,
+      "after": [
+        "G1"
+      ],
+      "state": "open",
+      "next_action": "loader",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.tagging",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "tagging",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.heap",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "heap",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.closures",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "closures",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.globals",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "globals",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.stack",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "stack",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.exceptions",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "exceptions",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.allocation",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "allocation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.gc-roots",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "gc-roots",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.relocation",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "relocation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.primitive-helpers",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "primitive-helpers",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G5.ffi",
+      "owner": "runtime",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "ffi",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.function-contract",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "function-contract",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.baseline-emitter",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "baseline-emitter",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.production-validation",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "production-validation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.registers",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "registers",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.frame-layout",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "frame-layout",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.branches",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "branches",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.calls",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "calls",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.tail-calls",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "tail-calls",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.slow-paths",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "slow-paths",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.vector-lanes",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "vector-lanes",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.recursive-linking",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "recursive-linking",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.mixed-calls",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "mixed-calls",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G6.production-coverage",
+      "owner": "backend",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4"
+      ],
+      "state": "open",
+      "next_action": "production-coverage",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.publication",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "publication",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.cache-sync",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "cache-sync",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.relocation",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "relocation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.code-lifetime",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "code-lifetime",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.invalidation",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "invalidation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.stale-pointers",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "stale-pointers",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.write-discipline",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "write-discipline",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.dynamic-apply",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "dynamic-apply",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G7.interpreter-transitions",
+      "owner": "execution",
+      "reviewer": null,
+      "after": [
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "state": "open",
+      "next_action": "interpreter-transitions",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.kernel",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "kernel",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.bootstrap",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "bootstrap",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.self-compilation",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "self-compilation",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.artifact-soundness",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "artifact-soundness",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.compiler-coverage",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "compiler-coverage",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.system-correctness",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "system-correctness",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.progress",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "progress",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.resource-adequacy",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "resource-adequacy",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.divergence",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "divergence",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.mutations",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "mutations",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.audit",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "audit",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.fresh-replay",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "fresh-replay",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.ci",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "ci",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    },
+    {
+      "id": "G8.release",
+      "owner": "composition",
+      "reviewer": null,
+      "after": [
+        "G2",
+        "G7"
+      ],
+      "state": "open",
+      "next_action": "release",
+      "evidence_kind": "UNKNOWN",
+      "replay": null,
+      "blocker": null,
+      "assumptions": null,
+      "artifacts": []
+    }
+  ],
+  "sources": [
+    {
+      "source": "ports/arm/coq/BuriArmAdds.v",
+      "sha256": "19511e1acbf34b7986c21bae1ca6e230bac6b70c83ad31ce08c5aa562c5c78e0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmBridge.v",
+      "sha256": "a1393502ad7b66a63d6b03dcbf4a65976a1ac72cbab75d2d3dddecb30fe288b9",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmBridgeLib.v",
+      "sha256": "437590d5ad2042884e59373c9b84e7c243acdd97b8064b501568b1288a61af62",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmBridgeValues.v",
+      "sha256": "0fbdbe881a78dcb2c05a713d52ad9bcaa8ac8256f558b67308844412633ad638",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmBridgeValues2.v",
+      "sha256": "5b983798f1993cbc5920d03473fddbaa0359d9755878cdfdd8555aebcadcbaa5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmDecode.v",
+      "sha256": "e769cb236d26ce9d70377d98e08d8245b23cb8f929edfd73e730077e53737585",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmFastPath.v",
+      "sha256": "f85ccff00be863ef8eadbe2521845511ac67bdd696a56e47be8e7595e276248d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmFastPathBridge.v",
+      "sha256": "1236eed78b6dd0ba80b12d1513e0602ea0e52f15b3f94929847af41482e7e320",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmPC.v",
+      "sha256": "ba7c58b3a02347b77eebaefdc435103c758f645e9eb50ad01a9ebac1788e32e3",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriArmSeq.v",
+      "sha256": "0ff174a8e84014902e37aac16f6f248f82d21a24f3f156246cf60db801a25411",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/coq/BuriDecodeProbe.v",
+      "sha256": "e2e99c7cf0cceb498bc8c7dfa407579a7b089af8102c3a1a74e2fec129b7a032",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/buri_chez_add.v",
+      "sha256": "17a63dac2327eed8137122b662d680c8797b73f83913300315b8a10bf4c75117",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/buri_chez_add_shen.v",
+      "sha256": "7ce6c4be1b718bc2b2a9206c86a310b086bbf421874e8a4a79edff3499fdd2a5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a0.v",
+      "sha256": "34d88dffe3b130ad37f053fbee9a2dc08e44649407981be8c33d1ef8416ec687",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a10.v",
+      "sha256": "c762255fa41141b8a52c717e7254976aa952d11b02f65d2fa41b34c8a50e0fec",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a14.v",
+      "sha256": "7f6a2c93afecec06fa9f4f86a504d6b3b8cdcfdee2dc3161528c05dbda214a0f",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a18.v",
+      "sha256": "16bdb622f2391fbe11e59afaa91e7ad238f9da587fadeda06b78b955ab5f20e5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a1c.v",
+      "sha256": "07d1cf24c77c8e7ec0a4b151d27b1ec2bb4e966938bccc341092b57e52627a17",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a20.v",
+      "sha256": "2c9d939e10bdc117bffc382594c47a645c9c06150529b15dab5db6801505e25d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a4.v",
+      "sha256": "45d1b82be8f2851e2557d5d9e8184fc8a86b8fd5eec8ed8af7ff65429f9727d1",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/a8.v",
+      "sha256": "958b2fd89fe4ae68f1a96749b21b195a4bdbc85a44495541a57449958c1a31e4",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/ac.v",
+      "sha256": "2b3a90698b7130232797e811d9618a4a410a04560faa7027c2b12209e0e50a93",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add-isla-e9b5d945/instrs.v",
+      "sha256": "bba086cb4d2525c7881d45f3c503fe3401dd5409d50a26a3c2774193fcd9f765",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a0.v",
+      "sha256": "7adb53a647390383da94ea9e7d77b8b7bb1eafc9e46dab95cac7cad6d7097afb",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a10.v",
+      "sha256": "c762255fa41141b8a52c717e7254976aa952d11b02f65d2fa41b34c8a50e0fec",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a14.v",
+      "sha256": "fe867d6e7fc34c0b5d64b233e34cd838c7f28a71c99965e76f873e865e99ac1d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a18.v",
+      "sha256": "16bdb622f2391fbe11e59afaa91e7ad238f9da587fadeda06b78b955ab5f20e5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a1c.v",
+      "sha256": "07d1cf24c77c8e7ec0a4b151d27b1ec2bb4e966938bccc341092b57e52627a17",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a20.v",
+      "sha256": "2c9d939e10bdc117bffc382594c47a645c9c06150529b15dab5db6801505e25d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a4.v",
+      "sha256": "45d1b82be8f2851e2557d5d9e8184fc8a86b8fd5eec8ed8af7ff65429f9727d1",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/a8.v",
+      "sha256": "958b2fd89fe4ae68f1a96749b21b195a4bdbc85a44495541a57449958c1a31e4",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/ac.v",
+      "sha256": "0d3f7ebd120ebe930e6666af4c1ee1a2e5ef319b7bdc5cff23d4882fd91eb445",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "ports/arm/islaris/instructions/buri_chez_add/instrs.v",
+      "sha256": "bba086cb4d2525c7881d45f3c503fe3401dd5409d50a26a3c2774193fcd9f765",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/AdapterCorrect.v",
+      "sha256": "0fb6f019862b8de74bed8235b2accb14d5ac5753dac652e44c11b337aca93ec9",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.AdapterInput",
+        "Buri.CaptureTag",
+        "Buri.EncoderFrontend",
+        "Buri.Native",
+        "Buri.NativeCodec",
+        "Buri.NativeComposition",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.SealedInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/AdapterInput.v",
+      "sha256": "5222267416d0b0619af7d34f4673a2c36a1fd031abb9620a554a044b15040ebf",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeHelpers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Arithmetic.v",
+      "sha256": "bfa234f3a149762cfe4a24fa0d7dd7f2b4c4fc59831b27eddc3ff5dfcf9c03be",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit.v",
+      "sha256": "158dc5be11bfda6d67eff4f345784d9abbe05b55767274ad232ed595c700b005",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Chezprim.v",
+      "sha256": "49798a514824021c96e7ec19a30399f1c934132066f9ae61fd0e3a56bc83fa4a",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.ChezPrimBlocks",
+        "Buri.ChezPrimExpand",
+        "Buri.ChezPrimRaw",
+        "Buri.ChezPrimRawInput",
+        "Buri.ChezPrimValidate"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Clcontracts.v",
+      "sha256": "7ba6ad8db40bb43a563629f50c1513660e47c6b4ce41c77894c992dcbed4f861",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.CLContracts",
+        "Buri.CLLowering",
+        "Buri.CLLoweringCapture",
+        "Buri.CLWrappers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Contracts.v",
+      "sha256": "17ab412b912cc4b38eeabd2a28f31ef2cc6b292881dc72398433c16a2c9d015d",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.ContractCert",
+        "Buri.ContractCertExample",
+        "Buri.ContractExample",
+        "Buri.ContractLogic",
+        "Buri.ContractPrims",
+        "Buri.ContractTransport"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_E2e07b.v",
+      "sha256": "b21629b08e79b9b5a9f0ba88ac849416a10577f679bb73e809bfb4db02ca89ff",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.KLambdaEvaluatorComplete",
+        "Buri.KLambdaEvaluatorExtended",
+        "Buri.KLambdaEvaluatorForward",
+        "Buri.KLambdaEvaluatorGlobal",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.KLambdaEvaluatorSamples"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Jit.v",
+      "sha256": "d73fefe7e3c3dab195938aa4694883244f19e08cb1f5a7e75adffb3cfba8b337",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Nanopass.v",
+      "sha256": "62b49c8fbaaad22e3e365f5f96f3326f6a4ea890e92d9c94c05ffb0dc7f10844",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.ChezNpCaptureInput",
+        "Buri.ChezNpCore",
+        "Buri.ChezNpGrammar",
+        "Buri.ChezNpGrammarCheck",
+        "Buri.ChezNpLanguagesInput",
+        "Buri.ChezNpReader",
+        "Buri.ChezNpReloc",
+        "Buri.ChezNpSyntax",
+        "Buri.ChezNpValidate"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Portfix.v",
+      "sha256": "cbcf903179d2273573252ed3a70b16d04f7e624f5c00bbe92ddff5ee38fe2a64",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.CLLoweringPatch",
+        "Buri.CLLoweringPatchCapture",
+        "Buri.CLMultiplyPatched",
+        "Buri.CompilerBranchesPatchedInput",
+        "Buri.PatchedPrimitiveSources",
+        "Buri.SchemePatched"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Prims2.v",
+      "sha256": "fdcd25ed431a06238dbc2394767e05dbe9a904d383f131d6003bd201011c9057",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.CLStrings",
+        "Buri.Prims2Sources",
+        "Buri.SchemeIntern"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Repr.v",
+      "sha256": "80c2cb92e5539e248e36997c97b65940a4a6ad49402198811edc5d369070737d",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.ChezLayout",
+        "Buri.ChezRepr",
+        "Buri.ChezWord",
+        "Buri.SbclLayout",
+        "Buri.SbclRepr"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Sbclnative.v",
+      "sha256": "2bf18324ffda1cbeeae1b63611029ff900c7533b364a8b720205262208bb74b1",
+      "next": "map_audit",
+      "objects": [
+        "audit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.SbclA64",
+        "Buri.SbclHostOps",
+        "Buri.SbclTests",
+        "Buri.SbclTypeTests",
+        "Buri.SbclValues",
+        "Buri.SbclWord"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Audit_Termination.v",
+      "sha256": "baf547a9192aa15f9d232207bb76e79db3ec13dfb692874e42156dc785f97678",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/BindingVersions.v",
+      "sha256": "385c64e4688de7564cb7c42ee4bef2a4989157a1b1fe26526c72d1cb1cd5ae29",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/BootstrapCorrect.v",
+      "sha256": "3d5c4635bbb8ab5ce369c373cf4f417c9960c91e84601603d50bc0d1ca0c9897",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.AdapterCorrect",
+        "Buri.BootstrapInput",
+        "Buri.CaptureTag",
+        "Buri.EncoderFrontend",
+        "Buri.Native",
+        "Buri.NativeCodec",
+        "Buri.NativeComposition",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.SealedInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/BootstrapInput.v",
+      "sha256": "1da2f1a262cb11cb57314760ba043e503999475d8e8fe8bc49186c67247f4fe5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ByteDomain.v",
+      "sha256": "e5572b48315500b35b9486d03ae961dc7edb4dc6ac8003f6a40ee2767a8903a6",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLContracts.v",
+      "sha256": "e712f8edd3db4fd0f719a3d8e0fd7ac945a1da5707f61065ab8b7a26c1351c96",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.CLLoweringCapture",
+        "Buri.CLWrappers",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLLowering.v",
+      "sha256": "00650e2ceed9aad40312f4cd8c027efeba9eebb478dc026d1cacac6db86d0f45",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLLoweringCapture.v",
+      "sha256": "649091b0072c8a365e9505569fe15efd519e91baca084b25ca2f3c46ceca08db",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLLoweringPatch.v",
+      "sha256": "2f01be0dfcf2f48a63017fc1a57338ecbb8ce2b86b7ac4847ec967997a6d3940",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.CLWrappers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLLoweringPatchCapture.v",
+      "sha256": "bff7ee7575a6c24ab994d9650b363956f8e53c05f8710cb8e595057b38380f06",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.CLLoweringPatch"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLLoweringSamples.v",
+      "sha256": "7c7441ff379e9345aceaccd75c8502d3138072c02910a130a1c3d6e553fe98c5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.CLLoweringCapture"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLMultiplyPatched.v",
+      "sha256": "27fad0d35b1db796e577002d2184fc2d90538f2f6de48f73fe9966d4bfa24c98",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.CLWrappers",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.PatchedPrimitiveSources",
+        "Buri.PortReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLPortCapture.v",
+      "sha256": "ae363d17908abddc84a7ae460da854667fb8125c9fde42a646282f9de3554794",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLPortGuard.v",
+      "sha256": "43ae84e0fe9214fdef949ef901d771a0651e13d394267cb56cb92cad697b5cfa",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLStrings.v",
+      "sha256": "09416824cc9ded4a36b18d8b8e71a6df819719f9ec484a290ee57e9565307a41",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLContracts",
+        "Buri.CLLowering",
+        "Buri.CLWrappers",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Native",
+        "Buri.PortReader",
+        "Buri.Prims2Sources",
+        "Buri.SchemeWrappers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CLWrappers.v",
+      "sha256": "ffae3551c6a36a01402e47510cbc8daef8c96a1853112dd686e17d4d89200469",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Native",
+        "Buri.Observation",
+        "Buri.PortReader",
+        "Buri.PrimitiveSources"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CallRefinement.v",
+      "sha256": "c04d535b9f565968f3cc45876d2c7c753308e5cfb9e5785a2bd87ba24c13a1ee",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CaptureTag.v",
+      "sha256": "7ebd00b06600f4b6de665db69a67bcb60c74580abd9885ce8f36c9b90c61fd03",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CheckedFileIO.v",
+      "sha256": "76a5ede17b32462db452d844daabe14c75438d36de5d3ea3e6b7cffbf6aeb7b4",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedIOInput",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CheckedIOInput.v",
+      "sha256": "174eba3d3f17dce50d6603d1820827919e26405046c557f45bfcbda685bde23d",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezLayout.v",
+      "sha256": "5fce26d5cd34fa4f6a38c2d70db1e263822b8ca3f0014b713762b1524a13b881",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpCaptureInput.v",
+      "sha256": "483a0e019d7ec332a2bd5e67de4f019a74201e8bd4b02101d52ea25cf826d84a",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpCore.v",
+      "sha256": "01c23cb84b58b41373aff1074664a8a5f5e68c1ba45c13c7961b1b41857ba8d0",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpGrammar.v",
+      "sha256": "fcc6deae7e1c140ac4f673077ea8385f8e9cbaac05d8284d60ae8a822add1d9f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpGrammarCheck.v",
+      "sha256": "30c07e7f542244669f4a2750695a6d5ae027c646651b721513b09b986d4e405e",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpGrammar",
+        "Buri.ChezNpLanguagesInput",
+        "Buri.ChezNpReader",
+        "Buri.ChezNpSyntax"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpLanguagesInput.v",
+      "sha256": "643215f008d9b16f08b2aac4e626ecd59367c056f515aca47687ebee325a684a",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpReader.v",
+      "sha256": "436874dfb819a1cc37e1bda6c6422e5e235b0aed124897827d16f45f5330d2ba",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpReloc.v",
+      "sha256": "d5a527ad0307f7aa10ce662cf644f7dba21a24b78fc5e35686ca33c3dcfe4eae",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpCore",
+        "Buri.ChezNpReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpSyntax.v",
+      "sha256": "2a286e9c3f938c68a795852be3bf9a7011438cda45b8460620edcb1c3da019a7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpGrammar",
+        "Buri.ChezNpReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezNpValidate.v",
+      "sha256": "eba07854eb7856412afac6c4acfb505b19936e5c6b61b39af4f0cf2f4d2be4fa",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpCaptureInput",
+        "Buri.ChezNpCore",
+        "Buri.ChezNpReader",
+        "Buri.ChezNpReloc"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezPrimBlocks.v",
+      "sha256": "a126e0a13dc45a63a854286fc62f22eb8dfab90b23ccfd7bee5c29382dfdea17",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezPrimExpand.v",
+      "sha256": "fb282235be2b110274075081f825114e197be471f7201eb8b2d162d804b7db01",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezLayout",
+        "Buri.ChezNpCore",
+        "Buri.ChezNpReader",
+        "Buri.ChezPrimRaw",
+        "Buri.ChezWord"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezPrimRaw.v",
+      "sha256": "841cf0f3d76f622deb8c01864a31f1c57bc53a1e483221b7e30d2d6f0de4b688",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezNpCaptureInput",
+        "Buri.ChezNpCore",
+        "Buri.ChezNpReader",
+        "Buri.ChezNpValidate",
+        "Buri.ChezPrimRawInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezPrimRawInput.v",
+      "sha256": "f3df0bd582b41cfdd3eda968744cd34ab795eef7f3f3d3ddd49fdbdb8f9bad0f",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezPrimValidate.v",
+      "sha256": "a844f106258b6331bf7c9cfa25fd6edf4d49a14ad9b4f305cfd6d2324c1572ee",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezLayout",
+        "Buri.ChezNpCore",
+        "Buri.ChezNpReader",
+        "Buri.ChezPrimBlocks",
+        "Buri.ChezPrimExpand",
+        "Buri.ChezPrimRaw",
+        "Buri.ChezPrimRawInput",
+        "Buri.ChezWord"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezRepr.v",
+      "sha256": "ba1907a2a66177a96a8887013c9a26141d0fdc4fe72c33015ed8c1a339d18408",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezLayout",
+        "Buri.ChezWord",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ChezWord.v",
+      "sha256": "eb3676ed21a9fc2a59cf96c6cd52059604ed7563e73458cb33f3f2f00e4608bf",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ChezLayout"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CodecCorrespondence.v",
+      "sha256": "6df0e7030b8038eddbe46de83d29789910af682ca9a5c949ab784665c0a5727c",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.AdapterCorrect",
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames",
+        "Buri.EncoderScheme",
+        "Buri.EncoderSource",
+        "Buri.Native",
+        "Buri.NativeCodec",
+        "Buri.NativeRuntime",
+        "Buri.ObservedCapture",
+        "Buri.ObservedEncoder",
+        "Buri.Sealed",
+        "Buri.SealedInput",
+        "Buri.SourceReader"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CompilerBindings.v",
+      "sha256": "83a0ea46bab0ee5bcb8307a9082d92238405735651f2a10a0acec9159e0162d4",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CompilerPassCorrect",
+        "Buri.CompilerPassInput",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CompilerBranchesInput.v",
+      "sha256": "f4593c4d5217281c352aea29ed96b87155c24d3b0dda62b31bc5c083809c6b62",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CompilerBranchesPatchedInput.v",
+      "sha256": "ca216659db7eeedc8573deb075a69a5801583965ccd95799c4b19bf421493647",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CompilerPassCorrect.v",
+      "sha256": "7ad7f04a54e10a1e57cfcadf909a4db784d7d45e5e521228e72bfea95b9abcc7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CompilerPassInput",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/CompilerPassInput.v",
+      "sha256": "d3e11184a3ce6c138e5f08f01d20341d16cc9027fbf4afc23a4e292f2bf90260",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ConstructorInput.v",
+      "sha256": "7c929446707d6001b1e2e0d023400c6620b2cf334fd77fa4a6fbb0e039035b1b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.Sealed"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractCert.v",
+      "sha256": "f041c92b13c6ef0e4a741053be8e7f79411fb2a543b68931b42811894a77a162",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractCertExample.v",
+      "sha256": "d69de7df578bf59c0524b51df8c1b9e09a471a1901f800d55850424715416ac5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ContractCert",
+        "Buri.ContractExample",
+        "Buri.ContractTransport",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractExample.v",
+      "sha256": "0cb2c55dc8b6701df3c815b045089f4086503923a4fef2b82594008f001cbf0d",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ContractLogic",
+        "Buri.ContractPrims",
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractLogic.v",
+      "sha256": "c8f93d3bce42fdcb6f17bf2ab8ea1d787c7258b30debad51f89d0947113f3b7d",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractPrims.v",
+      "sha256": "8c29d3a5bbba207bb888625c45500c9c03988089da800a5e67d2d504ee7a8fb7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ContractLogic",
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ContractTransport.v",
+      "sha256": "8e0449965d99f5c6de0e145a125a676db9eb9ccc116eaf19addb118a3aefd147",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ContractExample",
+        "Buri.ContractLogic",
+        "Buri.ContractPrims",
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorComplete",
+        "Buri.KLambdaEvaluatorExtended",
+        "Buri.KLambdaEvaluatorGlobal",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Native",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/DecodeFacts.v",
+      "sha256": "7688d8cc1f6921d3478e8c0980bdb4b082dd6b9f7e4b822e288feed9b1058516",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EffectBigStep.v",
+      "sha256": "04c6e68fe289dd922b81ce7a9541c6520cbf08fbd0b1d197742d83411ce66f76",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CallRefinement",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EffectContract.v",
+      "sha256": "a980d808e5478d588122ebdfc47dd70d728480a0158f054fe437ff73c4814ca8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Encoder.v",
+      "sha256": "ccae7d15167f95350f80ed668ca42c010037ea871d5af537b885c98c1f56528b",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderFrontend.v",
+      "sha256": "0a74e980d1964f01ece2f689c81d7ce864f5ecc66b8bb419422e819cc1172b62",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderNames"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderFrontendTests.v",
+      "sha256": "ae2e5cdd4a27d5c9ff9f8edc7ab4d333a14d016b491533868e29cdd90dede752",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderKLambda.v",
+      "sha256": "851acd43d3bdf08e84d1e8cca7fd463aa99d87ac416dab646b54d61aedb71f08",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames",
+        "Buri.EncoderSource"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderNames.v",
+      "sha256": "f35f0d2430a1a6bb44f5d5779af4e8bdfd5f92cf7a4c153571d9e1ed719aafcf",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderScheme.v",
+      "sha256": "34e8832c12958695a0af136493e276fdd5946c4bdd7bda374abadeaf3b88d517",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderSource.v",
+      "sha256": "ac8e67d71645d929558278b08f418d87cf407ca5780405abb5f16720e4f51f3e",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EncoderTests.v",
+      "sha256": "1bbaf67002689064c924bb0ae62b11448c4079998d2547b0f812d7b291912a6c",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Equality.v",
+      "sha256": "82aafde5824b06ac51b35d2228e42e28f3c84b5880e2d2562d6c94b986cb7ee7",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityAdmission.v",
+      "sha256": "bf311a9aee8f129b0a8e6bf1ed75fb9df65c52c5f6246a358f48365678ca33ec",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityCoreCorrect",
+        "Buri.Native",
+        "Buri.NativeRuntime"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityCoreCorrect.v",
+      "sha256": "a2d57fff390ab5238a91c105f373efb4aa6d98732b5e2e95fcda60b15b31f9b5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityCoreInput",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityCoreInput.v",
+      "sha256": "53e69e8c3fe9da5a68678304ebe2fb4c1e34d92aa592ff3ee754a3a3a3b57ec4",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionBaseInput.v",
+      "sha256": "994f2a5a1767cee4e39f1a1cf9114ed581bb4dc41190dc4163bd55a8499632ca",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionDrivers.v",
+      "sha256": "b572c5563e700e5862633e2a88db3564968aa102d92ed7c47e8add483730fd43",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionSpecs",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionEquationsInput.v",
+      "sha256": "a8750ed079f6063417fb8549bd45c73470979c880c506dadf4b631a26a021ac8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionHelpers.v",
+      "sha256": "bb266711e5e566d28caf5a6cba7031f01820db1d250eb9bab22a54e7c4fbbeb2",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionKernelInput",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionSpecs",
+        "Buri.Native",
+        "Buri.NativeHelpers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionKernel.v",
+      "sha256": "977c3154ccb6e7983ed6f1059a6eca1d65fc2cd773fff7e4772a3767a1a39920",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionModel",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionKernelInput.v",
+      "sha256": "d7ac533ab09f06d264d275b7344905d069d4ad26ad114cd561c077a9f41c19d7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionModel.v",
+      "sha256": "400fbb5b69f9aaf97e29a925ab8bfa1c400453021516792b56b7f390c6dec326",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionOracle.v",
+      "sha256": "bf2e4b2601ab3ade6eb7ede38fdcf5b8453fe1aa372f36541fcccb6f12c07619",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeSimulation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionRefinement.v",
+      "sha256": "db005798064eb900733f3942bc560a67c58d090a54db543fa75fd65f2e7bdb20",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.EqualityInductionDrivers",
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionSpecs",
+        "Buri.Native",
+        "Buri.NativeSimulation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionSamples.v",
+      "sha256": "185c674b0f8e1b3bf22a5bce5b6e2925b8492086387c0bcf1fce3da5d09a736a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionSpecs",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionSpecs.v",
+      "sha256": "8b7571909fdc18938cebced964a9969c681bfed819f71a1d343782e027d56007",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionBaseInput",
+        "Buri.EqualityInductionEquationsInput",
+        "Buri.EqualityInductionKernelInput",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionTheoryInput",
+        "Buri.Native",
+        "Buri.NativeHelpers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionTermination.v",
+      "sha256": "5901e16fede8ea9a7f6400b1ca0271e2c4f568b99cd4017c512f0f52e4a49435",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.EqualityInductionDrivers",
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionRefinement",
+        "Buri.EqualityInductionSpecs",
+        "Buri.EqualityInductionTotalBase",
+        "Buri.EqualityInductionTotalTerms",
+        "Buri.EqualityInductionTrace",
+        "Buri.Native",
+        "Buri.NativeComposition"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionTheoryInput.v",
+      "sha256": "886406505dd2441bbbb726a2690231e840a24387a3d4b2b6a288c37347b54b66",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionTotalBase.v",
+      "sha256": "b5c7d336e19b3327eebd50da6722cb4740c0e98edc6766768d5ade1a920dd8a6",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.EqualityInductionDrivers",
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionRefinement",
+        "Buri.EqualityInductionSpecs",
+        "Buri.EqualityInductionTrace",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionTotalTerms.v",
+      "sha256": "71cd49a67b3cb48c5254acdb62794ebcdfcee641ada441db1ca4f81086ead026",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.EqualityInductionDrivers",
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionRefinement",
+        "Buri.EqualityInductionSpecs",
+        "Buri.EqualityInductionTotalBase",
+        "Buri.EqualityInductionTrace",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualityInductionTrace.v",
+      "sha256": "0139edc87cb9e2c9ac59755d0fdc810b67ce5a0677dd78097552552e962391fb",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.EqualityInductionDrivers",
+        "Buri.EqualityInductionHelpers",
+        "Buri.EqualityInductionKernel",
+        "Buri.EqualityInductionModel",
+        "Buri.EqualityInductionOracle",
+        "Buri.EqualityInductionSpecs",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeSimulation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualitySealCorrect.v",
+      "sha256": "8f6090f396459eef48cd617275ff8d2600f7457e1db9c375ad45c16a1e3fb549",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityAdmission",
+        "Buri.EqualityCoreCorrect",
+        "Buri.EqualityCoreInput",
+        "Buri.EqualitySealInput",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EqualitySealInput.v",
+      "sha256": "1d11446354380bf20eb35b98522d73a31c3382035364bd57a25b266445a910a8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/EquationBridge.v",
+      "sha256": "a95a5b14f1538a5c2156ab400a8a0ecc32b0382af19259d549ee54f342555732",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/FreshSupply.v",
+      "sha256": "c9f4eb9f52766f8b873c2134fcb3c1a015909005fcd651823a9485da5ec2bf3b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.ObserverPipeline",
+        "Buri.OrderCallCorrect"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/IOReadCorrect.v",
+      "sha256": "900281844854e588b583d0ff5b5539175888ecb7803c39990aa730e9ab42def1",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.IOReadInput",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.ObserverPipeline"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/IOReadInput.v",
+      "sha256": "8298fa822d7164497307e6934a20e6adbf4ebc78580a41dbdda2e11a1def1023",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitBytecode.v",
+      "sha256": "0ebba6444da81ee10f78e16c83ee17ab0106fb36dccb4eb88cf9d9401cfb2b4e",
+      "next": "complete_translation",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitFloat"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitCheck.v",
+      "sha256": "6d511671e138a275cfa5e9b7f3cd114ee6e8d56b1847f6dc3baa21f39e5919dc",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitInv.v",
+      "sha256": "c64c51929313cfe5e0c7436bff7031e6c24c0bc9bb5207b89a4cfc25ac36a84f",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitKont.v",
+      "sha256": "661557bd718345ef34d21b9afd868bfb43e4c6582975d8f2d3ba53463b299e01",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitEmitRel",
+        "Buri.JitFloat",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerRel",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitNestTest.v",
+      "sha256": "4b4c2da8dd32a680098e7ce42e7a5db55f793ae9fd149be6c37826b73a1b2c79",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerRel",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRel.v",
+      "sha256": "48869bae3d40db202ed47cd2d509dde8d7a031c096db6e937af1843a83c1280a",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitEmitRuleApp",
+        "Buri.JitEmitRuleClo",
+        "Buri.JitEmitRuleDoFold",
+        "Buri.JitEmitRuleEq",
+        "Buri.JitEmitRulePrim",
+        "Buri.JitEmitRuleStore",
+        "Buri.JitEmitRuleTrap",
+        "Buri.JitFloat",
+        "Buri.JitLowerRel",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleApp.v",
+      "sha256": "efd5ac761311c568862cfd5b155cebfb3c7a8eb7a74bb6cba31cd081aba8b2a9",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleClo.v",
+      "sha256": "19e6013a2ea982c91370d58bcbd078cf3d70068b7fe4c2e838124bcc4201dc3d",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleDoFold.v",
+      "sha256": "86f0c9d97251a3afc0ecd962643744aa4099ff799a1884d6a4be6c6b1b18460c",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleEq.v",
+      "sha256": "9102eb2ce0c83319ea3175a715ebe6c609df9d11706fc12b35c3017eb3b05863",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRulePrim.v",
+      "sha256": "6d288c83fd5d6a357ea60f5ddb5c4cddddb52c3b90553bdad99d129732c4147a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleStore.v",
+      "sha256": "6ee69fdcf154fa85c36f4a604a7202df00b6427342ca66ee101d8f6a4a58c2e1",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitRuleTrap.v",
+      "sha256": "5a77a68ae1fd440d83e073053733315c51bf7f4c0de45a4dff5754fc4eeb707b",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerRel",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEmitSim.v",
+      "sha256": "b39062c892884f3ac7beeb6e27ee268daf202ee88981be4850d42a015fe955b8",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEqBudget.v",
+      "sha256": "776873345a8e3bc4ac66425e5f6da6b85c2c26d1947abee201b1710698a1b9b7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerEquiv",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEqBudgetCore.v",
+      "sha256": "1c62765a17d12bf0b1ae984ddb0666af0fa50b0d62da753c6a1aec472c075ec1",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitEqBudget",
+        "Buri.JitEqBudgetStep",
+        "Buri.JitEqBudgetWalk",
+        "Buri.JitLowerEquiv",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEqBudgetStep.v",
+      "sha256": "1f33d62c03ed8115bf7853c94c1a4db39fc8be64be3de21a00a1e76afa413f13",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitEqBudget",
+        "Buri.KLPort",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitEqBudgetWalk.v",
+      "sha256": "7fd5de6f21ae94c1996b186d94cfec6aab511b98bcae613296684d7eebfdc79f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitEqBudget",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFloat.v",
+      "sha256": "931537868c630fb808284b86d8d42a61c62f1ef0f6140fc3bf42d4df6700f60d",
+      "next": "inspect_translation",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontChainTest.v",
+      "sha256": "eae3e7b88d38407eaca655fccf8e5c1c8efce78aede1d3486d7c7a0f714aaf45",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontCheck",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontCheck.v",
+      "sha256": "cb72e27db7970fb24d668b3e6ca26c2fb586896065bd4f7cf1af0d29617a9254",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontCopyFold.v",
+      "sha256": "139526ad7bb0064845637f766099d02c13c6f06165c2841eb5481085ee1b96fb",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontD.v",
+      "sha256": "26fbcc3c266a5e54e39f0de20d2d49eea1f052cb8d0854e55410f552bd842c50",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitNorm",
+        "Buri.JitNormStage0",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontInline.v",
+      "sha256": "0abdea42c8fb58f07ca17a16f1a86eb6f87f75b026157c397cb54cbc857ca615",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontD",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefFund",
+        "Buri.JitKRefFv",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitNorm",
+        "Buri.JitNormStage0",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontProlog.v",
+      "sha256": "350215fe56b08157336fceed9ab9cef33fcfaf9cc5cf80c80a297fe2e3060d38",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontD",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefFund",
+        "Buri.JitKRefFv",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitNorm",
+        "Buri.JitNormStage0",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontShare.v",
+      "sha256": "5ee7d744cebc093ef151ffa9bfbc42c354f22c55d21bf578e37a3fa40a2aa8f3",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontCheck",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefFund",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitFrontSugar.v",
+      "sha256": "c0cee70ff82c661b621029f069fe3d3876528b0c59d458cbb32fec7c1e328769",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontD",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefFund",
+        "Buri.JitKRefFv",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitNorm",
+        "Buri.JitNormStage0",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitImage.v",
+      "sha256": "a7b24b12af58b3fffe7ababb76b7bbc0c71e8978086d1bc751a1e959265bccbb",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRef.v",
+      "sha256": "890c401a05176ecb4395d233e4216d48e5aa9bdb51102735de4b1b3aee33249c",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefBase.v",
+      "sha256": "8b0cfd1fe3b84c156ef17cff54db7d13ed1c57cbe71e822583a5da3b99d080f6",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefCallNoTableCex.v",
+      "sha256": "22ed774245081ad0b58291295a72a0b45d5befa0975ec408d124b5174e359f95",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFrontD",
+        "Buri.JitFrontProlog",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefFund",
+        "Buri.JitKRefFv",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitNorm",
+        "Buri.JitNormStage0",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefCompatCall.v",
+      "sha256": "2b170d51e6a0bbdb1dd6d95718efb320259bb64d8b2407ff5d35a5d7bffd89d0",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefCompatClo.v",
+      "sha256": "5093ab389c3a1798f1571a9a2a132b2f72fd32d3e2235b746ab38f7f71d9a71f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefCompatCtl.v",
+      "sha256": "76f95cfaf6ad85a7a8752ea44497d495e402300a1e3dd531596167d1435047e3",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefCompose.v",
+      "sha256": "88731f42ff1abbecf79c87529c3e6454573d7ee4f417dccff887c36668ef185f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefFund.v",
+      "sha256": "2ad18851289112b46e7539c87f015ad23aed55cf352d4f8b3bb0e94b4d66d0de",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefCompatCall",
+        "Buri.JitKRefCompatClo",
+        "Buri.JitKRefCompatCtl",
+        "Buri.JitKRefCompose",
+        "Buri.JitKRefFv",
+        "Buri.JitKRefGround",
+        "Buri.JitKRefPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefFv.v",
+      "sha256": "58945e5fe7ca0f961a414c998132c3c8e185a176b52fe36d8cfa61db254ee3cc",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitKRef",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefGround.v",
+      "sha256": "a124a04cf8cebac7f6f4e0949d2b1e2f6f0cc6addf85118fd49b5844679503ed",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefPrim.v",
+      "sha256": "941fb0411a4029c447257a1dee4436eaed256c904b6900b2ec37ba1d563feebd",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitEqBudget",
+        "Buri.JitEqBudgetCore",
+        "Buri.JitEqBudgetStep",
+        "Buri.JitKRef",
+        "Buri.JitKRefBase",
+        "Buri.JitKRefGround",
+        "Buri.JitLowerEquiv",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefTerm.v",
+      "sha256": "25e19a01be98da7c93707d47dad47c5c18089fdcf7e4ea04001d9c4d435eadc6",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKRefTermThm.v",
+      "sha256": "e8c86447fcc77b6d9bcc33e5a697cf34f256bca2d45e9af86ccc6bbd73832bd5",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRefTerm",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermCompatCall",
+        "Buri.JitKTermCompatClo",
+        "Buri.JitKTermCompatCtl",
+        "Buri.JitKTermFund",
+        "Buri.JitKTermFv",
+        "Buri.JitKTermGround",
+        "Buri.JitKTermPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTerm.v",
+      "sha256": "11719fec66d3e78a98e8f589aeeebbc38ca17a150b738dc70a79fea2ab5758e6",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermBase.v",
+      "sha256": "40b36497eeae710e65b659389e690bb8877416bd299360202ab6a7eb6b1669d8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermCompatCall.v",
+      "sha256": "afa442797cd4c46320897c6956096b1f49a8582b1bc89017f108afcb87eea1f1",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermCompatClo",
+        "Buri.JitKTermCompatCtl",
+        "Buri.JitKTermGround",
+        "Buri.JitKTermPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermCompatClo.v",
+      "sha256": "797b9de0fcc9f683c89d8952ec5c15cc393ac2739846404283a04418ac9ac153",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermGround",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermCompatCtl.v",
+      "sha256": "160d93f90e18bb25b46e6acf88c1cd595db48cea0012836792a92e6f6e7d62f1",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermGround",
+        "Buri.JitKTermPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermFund.v",
+      "sha256": "81d43dda6a8499b8d31bf9ade3702a39c1c712a97dd600a922035532f88cba77",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermCompatCall",
+        "Buri.JitKTermCompatClo",
+        "Buri.JitKTermCompatCtl",
+        "Buri.JitKTermFv",
+        "Buri.JitKTermGround",
+        "Buri.JitKTermPrim",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermFv.v",
+      "sha256": "5b28730331d5b8c9162d1d577ed1e3a25df3ad9c0ce4d6f88d56b5f7d36535b6",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitKTerm",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermGround.v",
+      "sha256": "cf7cb0f039a356bc50c35e57c910db4a491d64cf0e7b03b943d87041867d41a8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKTerm",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitKTermPrim.v",
+      "sha256": "f37e9089900220c34c20df507438ee9059569aeac0c39ec5db3a88e743edfd54",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitEqBudget",
+        "Buri.JitEqBudgetCore",
+        "Buri.JitEqBudgetStep",
+        "Buri.JitKTerm",
+        "Buri.JitKTermBase",
+        "Buri.JitKTermGround",
+        "Buri.JitLowerEquiv",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerCheck.v",
+      "sha256": "df5664a10809959397f7c39a28625430daf019481872b2c989f64f2283fb4603",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerRel",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerEquiv.v",
+      "sha256": "dac78c95b79d2eef75b9af879b1605a294a0b5a4805c84763898970edb8cebda",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitKRef",
+        "Buri.JitKRefCompose",
+        "Buri.JitKRefGround"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerKont.v",
+      "sha256": "4be6c6b043581e99c87c6491a4bb6f5652f01e3459b1e768a55568e325de41ab",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerRel",
+        "Buri.JitMeta",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerPrim.v",
+      "sha256": "30a04f43316355e30e615a122bd8c7b4a6f39bdcbc880e9289855c03a446df37",
+      "next": "capture_queries",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerRel",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerRel.v",
+      "sha256": "a2c241d06136b25bb06a5ada1bb13e20f9659b73e8f05e3eefeb7c556875d636",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerStable.v",
+      "sha256": "7227e8ddd15f697ab3a0f1c43bacadb4a14e91470d538b16c0fbec7ef572073f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerRel",
+        "Buri.JitMeta",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerStage0.v",
+      "sha256": "c08754c83e560fea61a8e2fa5c2270d17eefd64de548fd746b4e7c2cba8153db",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerRel",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerStep.v",
+      "sha256": "27a5350027a768b904e692458afca68c4e8abc86f46662fe0f80f84a90b4a900",
+      "next": "capture_queries",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStable",
+        "Buri.JitMeta",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitLowerThm.v",
+      "sha256": "f1f4e9afb48c5c44ecf1d9159b5d94dec2a3bd5b49743a73636682c7d2f8cbe4",
+      "next": "capture_queries",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStable",
+        "Buri.JitLowerStep",
+        "Buri.JitMeta",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitMeta.v",
+      "sha256": "7e912aee0fa8484ecdd3a11ab4db8343fd3f06cc7d954a811d15a4cde9c1c728",
+      "next": "capture_queries",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitNorm.v",
+      "sha256": "d18e449e5c9b6107d265a5880fa70a03ebf02f71b06915f2ff0a3a2c1e5580cb",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerRel",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitNormStage0.v",
+      "sha256": "ec23b2fecaf795d88498740463e1a80fb1214a85ea0bda91af6f34008528d184",
+      "next": "capture_queries",
+      "objects": [
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitNorm",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/JitProfile.v",
+      "sha256": "c4d1083381ff2b23efe435d75a4a87daba275b867043032477c5c3681e9fa9d5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "jit"
+      ],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitFloat",
+        "Buri.KLPort",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLBridge.v",
+      "sha256": "4f4fb657a94a4d200b66060e8620cf718fefd7c5c8738d2ba8ab4f45764ce088",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLExamples.v",
+      "sha256": "bfbdb0fb804b05308fcd192618ec49e06ed98990d5f57ecf995e90a2a2406c66",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLMetatheory.v",
+      "sha256": "2ed6c64558bbe1894355f0e57497ea0deb36cc9608cd5242e948b5bad11f05f3",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLPort.v",
+      "sha256": "557456ee6a4470e9bc45e490513c086cd8a5bcf4d7ca6ad1c448b85ffa990d8a",
+      "next": "capture_queries",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLSemantics.v",
+      "sha256": "2652db6feb7342b918121b30d52cea2349309c5229e06316f7143216189a0b84",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLSyntax.v",
+      "sha256": "649f69fddab22ae1acc3dceac29e108d8fca7f7fb242ab144303253adb135cdd",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLTail.v",
+      "sha256": "cde47bfa0d483d0f1a4fa7337fd7f738a65ce444bdd89943ed69c2052c870ff2",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLValue.v",
+      "sha256": "83663448730eaab7be030d87450be99b99c9be577cf4c246bb5d753dac22601e",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSyntax",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLWellFormed.v",
+      "sha256": "879886f091a7dcb6b60c23cd4d6286953d18c8d7f4614cc838c6c4a134067ddc",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorCapture.v",
+      "sha256": "1e61b5c7d3f7e7aadf95a6f68f9e79a6ecf22b7a0f4aeab4a50ff7fd71c4049c",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionBaseInput",
+        "Buri.EqualityInductionKernelInput",
+        "Buri.EqualityInductionOracle",
+        "Buri.KLambdaEvaluatorInput",
+        "Buri.Native",
+        "Buri.NativeHelpers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorComplete.v",
+      "sha256": "333aef48af0a8af624b61761c0966c9f97ba259052a645d7c205d9656ebe2c24",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionOracle",
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorEquations",
+        "Buri.KLambdaEvaluatorExtended",
+        "Buri.KLambdaEvaluatorForward",
+        "Buri.KLambdaEvaluatorGlobal",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorEquations.v",
+      "sha256": "812524e800c5c27632bdefac87913019f6e72e06126017f571941b07f80e87b4",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorExtended.v",
+      "sha256": "d6733ec821277cc527d93fdd905d3dd0c1cd3ad5a88593cde572fd82331e0cd8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorEquations",
+        "Buri.KLambdaEvaluatorGlobal",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Native",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorForward.v",
+      "sha256": "e531c48a69cfea666869a2922df3ab3dca243af60cff04a5a6c0a88eed351c8a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EqualityInductionOracle",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorGlobal",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorGlobal.v",
+      "sha256": "04d05dfc69fd60f3ba467f71efda225475920c1a281b0804318b8a024864a83b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorInput.v",
+      "sha256": "79f64194c9758d588ee3d79b5017e9faec4f0770439c1e96175c80090b32e24b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorPrimitives.v",
+      "sha256": "8995983edf26d28a811135860a24b6076967144e4360e24287084dfd1a395315",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorRefinement.v",
+      "sha256": "e117312786bd7f379d1ab6cbc67fb407dbaef75a47f2e6c515c5e51829a3e5c9",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLMetatheory",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorEquations",
+        "Buri.KLambdaEvaluatorPrimitives",
+        "Buri.Native",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KLambdaEvaluatorSamples.v",
+      "sha256": "d63ca7d11966bfaea7c0ac66cc1708de36e84c50173fcfb17a076badb527c3b2",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.KLambdaEvaluatorCapture",
+        "Buri.KLambdaEvaluatorRefinement",
+        "Buri.Native",
+        "Buri.Observation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KernelElementInput.v",
+      "sha256": "f0057ac057b5db19fd2a1cc54e6f0ca3288d2ad597615a98cc1ea0d450dc4b96",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/KernelListInput.v",
+      "sha256": "16b02a6e369da211451b6c9f7c501e6a5703aa9a1358df3184a2f533c9c84ed5",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Lambda.v",
+      "sha256": "50c96cef2b9af0be816936c1d766232cb0b63020a8bfefbb031b526c7ef48939",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Native.v",
+      "sha256": "2ad47cef70cc9fd9def355af1de4b65e882fa71f43386b6d5732c7654230a926",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EncoderFrontend"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeApplications.v",
+      "sha256": "78265872ab1d363f30802f485c194319c4901c1e9cc50824feb4cc5eff18565f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.ConstructorInput",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.Sealed"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeArithmetic.v",
+      "sha256": "d966eee089e56c986a22ec78e8033eeaf36353bf3e81308bcf8bafea0d8cad43",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeCapture.v",
+      "sha256": "bcc0ffa3d57f44afcc33d7a52d522e090436625f8dd5eb0653e3ab9cfb8c7b8f",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeCodec.v",
+      "sha256": "e78e654ed1df789c8538327e99fbb52218a6c7800362644be78f87d940f092a8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.SealedInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeComposition.v",
+      "sha256": "b3c873eed28d1e78f473e84f96e75c9f7a95647d14ae775cc07ecaf6878dd8ee",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeSimulation"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeHelpers.v",
+      "sha256": "1a11cc01d93e5e46877d96a5bb4e007d89239fcfbb45e317a8febe867972db52",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EncoderFrontend",
+        "Buri.Native",
+        "Buri.NativeRuntime",
+        "Buri.Sealed"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeOutput.v",
+      "sha256": "daf4a00ee1c62469e42a202fc47fb3af4da329b15876c04f7f303eab3aaf7c72",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeReverse.v",
+      "sha256": "bea61d853507c6856fa2ac6ec926cac04e38d5118df99fcf2f4a30964bc88505",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.PureEffectBridge"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeRuntime.v",
+      "sha256": "88820e3a455fe7b6dcdd6914de659121a5d6498b55909f800928d77cc1cf210e",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeSimulation.v",
+      "sha256": "77e5915bf32aed19c7b9647441bb1cd1a78dc19d8615afcb24e4372b3e49148d",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeRuntime"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeTests.v",
+      "sha256": "1a5ae3d7fd9ece40e60c9047f828f9bc4c25e4504f5f0a86d8fad3ad43774762",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.NativeRuntime"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/NativeValidation.v",
+      "sha256": "e9d530e1db5bba28a22f80144f2c7b6bd41da1d4ca0543e896115837ede432ef",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Normalize.v",
+      "sha256": "c1e2b1c78ce9813f4238a8247c0549d7a76dcc124da493dfd9d69fda401de6d0",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Observation.v",
+      "sha256": "1c37ac1277882acb52d72b1ad24a72b7eef3c0aa12ca12b4b903f11d157b9494",
+      "next": "inspect_translation",
+      "objects": [
+        "core",
+        "jit"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObservedCapture.v",
+      "sha256": "a30995f36c4e3d3f8f61a8723bcc437922e06bba7a90513553f2fea10fd2be1f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderNames",
+        "Buri.EncoderScheme",
+        "Buri.EncoderSource",
+        "Buri.ObservedEncoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObservedEncoder.v",
+      "sha256": "4bae645b745e732697ff0054a357e3a9b48d9e2c5cae6c0d21e837522fa45b2f",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames",
+        "Buri.EncoderScheme"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObservedTests.v",
+      "sha256": "8ad056d92845625b6ad4bd3eccae85be94efad58d8dfca9085f63015253b2c1b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames",
+        "Buri.ObservedEncoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverEffects.v",
+      "sha256": "7301baa7bf7cd8ba318a9aff3fe502fe0cf2a440dc188ec16797d21267e5d6e4",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.ObserverInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverFormsInput.v",
+      "sha256": "4459ac62887e82ac7aff7fc12cd8c00f35cbdd58272f927ccd7016462a369ae3",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverIO.v",
+      "sha256": "04eb9e5410ecb6b6f866c54cd4d9ed4df75958716388e9762b751fa27a328466",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native",
+        "Buri.ObserverInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverInput.v",
+      "sha256": "90cdd1b59012ac57dc1bafcdb8204ca0359dce4a4a9ddcbfe101ed0ef05cd556",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverPipeline.v",
+      "sha256": "b41b0629b47de507cb5abcda26f1ba4eb24ae7d7c6a4cd783664113bd0aa1c37",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.ObserverFormsInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/ObserverTotal.v",
+      "sha256": "4c2b50a6e98309c8cf64c97497328ccd0471263b26da4d4d7df63cf0e4bdaaaa",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.ObserverPipeline"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/OrderCallCorrect.v",
+      "sha256": "1c837cea65625a5cd353a5e5c8a9a5de8122f2a3051b4294c85425545823215a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/OrderCallInput.v",
+      "sha256": "67381f1f7539f2f50ad18996ad0b6ecebcd51a058f30074e4f08f31231d54d2c",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Native"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/OrderCallPass.v",
+      "sha256": "008ac408d44fdfd223553f7e8e7ea20e987c2334f7edb35b68059797d7d5750a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.KernelListInput",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallCorrect",
+        "Buri.OrderCallInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/OrderCallPreserve.v",
+      "sha256": "f1636f591af4c2c3c3ac202a6ed36092aa825ecbf4e93a59a5cf800c8f2e476b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.DecodeFacts",
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallCorrect",
+        "Buri.OrderCallPass"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/OrderCallProgress.v",
+      "sha256": "49c483b65392a354047c0e36d89657f9810995da0e5f0f3bddfe916d44a9818d",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.DecodeFacts",
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallCorrect",
+        "Buri.OrderCallPass",
+        "Buri.OrderCallPreserve",
+        "Buri.SchemeBranches",
+        "Buri.SchemeCompose"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/PatchedPrimitiveSources.v",
+      "sha256": "41887b4e1e4e3bfbb6e1b2e8ea07fa0ae26fe7206995927e7304f650c6cb186d",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/PortReader.v",
+      "sha256": "48ecd8f8234da8b49d8d480fe011e3e478fe85db8e31daa3d7b0855bac121f9b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/PrimitiveSources.v",
+      "sha256": "19895d408b6f9880984f8578ce04191bfd1c4db9db027c4174eec6af5fe0a54b",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Prims2Sources.v",
+      "sha256": "36c234db69a68ac99d9d6073be2b7a87f8e074b1fe637433b369ce7c60bef196",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/PureEffectBridge.v",
+      "sha256": "b72f7e683497c4a6c253cd8b47edc45fa59a22ccecd49fe6a77f1e05fa62f2b8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CallRefinement",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.NativeSimulation",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Resolve.v",
+      "sha256": "32451a0e8594489386005298bc7a5bab2b7f8a0f89425b617009393d830f9348",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclA64.v",
+      "sha256": "8098d6e302774489cfaff91b24035f530a607e875e8f2ad2a335b3ef07aa8e8a",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclHostOps.v",
+      "sha256": "0d768a21374d946783ea3045009d0ae34a97c5ac3098b9eec41481e1f6ac1814",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.CLContracts",
+        "Buri.CLLowering",
+        "Buri.CLLoweringCapture",
+        "Buri.CLWrappers",
+        "Buri.KLSyntax",
+        "Buri.Native",
+        "Buri.SbclA64",
+        "Buri.SbclLayout",
+        "Buri.SbclTests",
+        "Buri.SbclValues",
+        "Buri.SbclWord"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclLayout.v",
+      "sha256": "ab1ae5f768e1ce6f94ae363637a32ee6de16baa9f793b21fbbe5cfde67bafe57",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclRepr.v",
+      "sha256": "f4de9609871eaff4f0d3d34d287b55c79b29e77db7e9e355ee4de4f64ca860b9",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.SbclLayout"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclTests.v",
+      "sha256": "9e513c47580e3edffc294e2d1445846ba67796071ba4cce93da9c74032a1e369",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.SbclA64",
+        "Buri.SbclLayout",
+        "Buri.SbclTypeTests"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclTypeTests.v",
+      "sha256": "cb4ac3f08879611d813e26550bea151d8a9b5c560614f0dcc781aad612b59d3b",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.SbclLayout"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclValues.v",
+      "sha256": "3fcac815f551a4d39e4fd0d990d5e155148b11a74ab174831deddc558c8f23b4",
+      "next": "capture_queries",
+      "objects": [
+        "core"
+      ],
+      "queries": [],
+      "remaining_references": [
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Observation",
+        "Buri.SbclA64",
+        "Buri.SbclLayout",
+        "Buri.SbclTests",
+        "Buri.SbclWord"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SbclWord.v",
+      "sha256": "971dc4f891d66086f0b8772e7d1d294fc93cc4266b327260396c746862cde6f1",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.SbclLayout"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemeBranches.v",
+      "sha256": "cfbffb620362d4dbc2da90db6215b7f9b84526e920a4602fc807591af3014530",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CallRefinement",
+        "Buri.CompilerBranchesInput",
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.KernelElementInput",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallInput",
+        "Buri.OrderCallPass"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemeCompose.v",
+      "sha256": "4d7c7aeecdf393fb3046e0901a1ad97cf1f31f2a231e8e5e3b2fbdd2abdbc061",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.DecodeFacts",
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallCorrect",
+        "Buri.OrderCallPass",
+        "Buri.OrderCallPreserve",
+        "Buri.SchemeBranches"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemeIntern.v",
+      "sha256": "739b3ab3dbd07e7d0b3d164e0d9c7b8b3eeb7a8c69e5875d7216a1bd82328288",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.PortReader",
+        "Buri.Prims2Sources",
+        "Buri.SchemeWrappers"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemePatched.v",
+      "sha256": "b1814a4977da70a8c2d7bb2ff73dd14bc4e1eaf67291c828cf8e59ef52de71c8",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CallRefinement",
+        "Buri.CompilerBranchesPatchedInput",
+        "Buri.DecodeFacts",
+        "Buri.EffectBigStep",
+        "Buri.EffectContract",
+        "Buri.KernelElementInput",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.OrderCallInput",
+        "Buri.OrderCallPass",
+        "Buri.OrderCallPreserve",
+        "Buri.SchemeBranches",
+        "Buri.SchemeCompose"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemePortMerge.v",
+      "sha256": "57fbaaee9e972f2dd1cd5f6d6d27c7c189fd8beb7fc67628634bce4aeac887eb",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CompilerPassCorrect",
+        "Buri.CompilerPassInput",
+        "Buri.Native",
+        "Buri.NativeComposition",
+        "Buri.NativeRuntime",
+        "Buri.NativeSimulation",
+        "Buri.ObserverEffects"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SchemeWrappers.v",
+      "sha256": "4dd94547959eb91740495d8c644fb08840e0a6cd6f4e2e6444cd70ab92095e41",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CLLowering",
+        "Buri.KLSemantics",
+        "Buri.KLSyntax",
+        "Buri.KLValue",
+        "Buri.Native",
+        "Buri.Observation",
+        "Buri.ObserverEffects",
+        "Buri.PortReader",
+        "Buri.PrimitiveSources"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Sealed.v",
+      "sha256": "6f1a04d0c0cfff20cf7a221192483ad1531578041c8b2a7461ab0e1074a69a91",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EncoderFrontend",
+        "Buri.EncoderNames",
+        "Buri.ObservedEncoder"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SealedInput.v",
+      "sha256": "177164e1ec99947e7e5ff6a224479b6e667240652d92095fc5e5ad3450c38984",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.EncoderFrontend",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.NativeRuntime",
+        "Buri.Sealed"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/SourceReader.v",
+      "sha256": "2a909eeec9288b426568e51f5f2ad1c9a964cbdd6094dbb6420d54075daa91a7",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.Encoder",
+        "Buri.EncoderFrontend",
+        "Buri.EncoderSource"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/StageTests.v",
+      "sha256": "3ef1534af08b5946a92a3a491587900c92b0d7eabc837ebc863f40c23a12a92e",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CallRefinement",
+        "Buri.EffectContract",
+        "Buri.EqualityAdmission",
+        "Buri.EqualityCoreCorrect",
+        "Buri.FreshSupply",
+        "Buri.Native",
+        "Buri.NativeReverse",
+        "Buri.NativeRuntime",
+        "Buri.NativeTests",
+        "Buri.ObserverEffects",
+        "Buri.ObserverPipeline",
+        "Buri.ObserverTotal",
+        "Buri.PureEffectBridge",
+        "Buri.StockDivisionGeneral"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/StockDivision.v",
+      "sha256": "cc51c87430f4eb4711b169093d32757dc01ba1fd1d7707cccdbeef1ec199b2da",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.Native",
+        "Buri.NativeHelpers",
+        "Buri.ObserverEffects",
+        "Buri.SourceReader",
+        "Buri.StockDivisionInput"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/StockDivisionGeneral.v",
+      "sha256": "b926db87b109dafc3ba90f3d42fcae120bdb2cddedd964c031aae5fabacf861a",
+      "next": "waiting_for_definitions",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [
+        "Buri.CheckedFileIO",
+        "Buri.Native",
+        "Buri.ObserverEffects",
+        "Buri.StockDivision"
+      ],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/StockDivisionInput.v",
+      "sha256": "f93ea5715e28c69fb5fe7cf9aab1b3ad795974729a714383f23fedbd2fc8071c",
+      "next": "inspect_translation",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/Wire.v",
+      "sha256": "9ff07c6dccf59bd3fd3441701a3ed47c323c009296612eaf1a1c43636943fbd8",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "rocq/WireTests.v",
+      "sha256": "a6a202f5076516ed0bd391bcf412cae0a88d384806fbe00b80b1f299562c2e31",
+      "next": "semantic_review",
+      "objects": [
+        "core"
+      ],
+      "queries": [
+        "core"
+      ],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/PeerSplit.v",
+      "sha256": "2ed0659d084ca41a26703e6943522fbf8cbc0a981026aacdce9965752d161910",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinAudit.v",
+      "sha256": "a8f19c249c18493d90dd126c51f18d66c6e1edf4917f15c8784b521902e591fb",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinBits.v",
+      "sha256": "c784b97c19df9f7c5be32fa0c51a3f6a9173168b6efd7791ec9e81ff6aa15efd",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinGcMem.v",
+      "sha256": "31b65a104bd8b84c19861b3fce16b21ff33093ff61c0d639e03bd121c9dc0031",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinGcStep.v",
+      "sha256": "cd863882c7bb8f7aaadde2d3e59ab37d5a445e5ff7f6519f697e3d728187a697",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinGcTac.v",
+      "sha256": "92847152b9c46f09926a9a995665c168036d8cce74b44d825c28a1f4ee488737",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinMem.v",
+      "sha256": "62fbc76ff9e530a3b388dc296d0cd1d7369cdb9f7725e4aef0be720200d13326",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinMoveStep.v",
+      "sha256": "33eef4db6b0f4db913835450ed8843f094639044e17d2beb4ff77fef87ba575b",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/BinRun.v",
+      "sha256": "442508d57722ea08ed1171c1bb08e52b42af8b38f1757eab4d70abe10695683d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/DecContract.v",
+      "sha256": "1692981f9a033bdc83d99d535c126f2cb2d7dfeac597f6f283f603c92d37383c",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/DecModel.v",
+      "sha256": "58b832c9a7d67a721a8e1b803fa15dc592619f10c3ad461c72bbaca8e0cbd1e5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/DecPost.v",
+      "sha256": "5113c18d3682275e919755198ac8ee3ed9ab4a6ab28213fc6fe87ac2705e56c0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/DecSpec.v",
+      "sha256": "43122129f4b11dd53f5b34c3dbfb4e3192713648289a0815739588ce3deac8f5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/RbContract.v",
+      "sha256": "6ea51319cc08105e0fb01e295de2cecbd1fdd6ded0a0792b3afaf0174beab1d5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/RbSpec.v",
+      "sha256": "e6180e55dbc9beb7eb7ee23735602a28a7c27410e8488e71f5c2d3d208b86039",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-bin/wip/DecContract32.v",
+      "sha256": "35084bf0f26896818792b1a04436f0dc1ba6b4aba193d5a8db10591f6b311e4d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfAudit.v",
+      "sha256": "bb34089ff92a79fdebc5ff296774b61a9b272833c3d786d71b168ebf8d335711",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfCall.v",
+      "sha256": "1061ad477f6d68dedd3b50025e8e99fa66421d6b25e9286de2798744eb249891",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfCaptured9.v",
+      "sha256": "cdaf73f295bc776d8071fbbc76325c9184531055af3c3d11c58d250045296f99",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfCases.v",
+      "sha256": "f6538e1d4e97b1040e948f61a01b3efea108604b2a91e2307ca42b01d1e429fb",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfCons.v",
+      "sha256": "ede98281682ec6a0beab8035116e7657ad26bcfc9dabe1fa63ea62d662b197c6",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfDefs.v",
+      "sha256": "ae438754bed8075d5bbfdeecef2451082abef889b4d994a7e4bf5b1a59fa8b0c",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfInstance9.v",
+      "sha256": "1243cb518ee3d9f5e7686baf7447ca094e58666bafd043ca9107db0f1b48d74a",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfRun.v",
+      "sha256": "93206566c899a061697755fd50e7347f9ca04e663a217bc520c727e1aa7c5a25",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfSound.v",
+      "sha256": "b6cae90cceb34ea4d849ce76888bc3e28841df02d9ebae058b0229248c4c09b7",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfStep.v",
+      "sha256": "6f8051c7071f8a440db380313d6906d327a43be4cdb1c569f12aadbb17951cdb",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfStepSim.v",
+      "sha256": "c314431ff8904716c56e314270e4cf3af16cbcad48fb93c1b9b9d5416d73434e",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-phase3/coq-p3/CfTop.v",
+      "sha256": "99224da06957b3ee7ef8e4be6cb92de4826f53a241fb465825a85fe7c54b9db7",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfAudit.v",
+      "sha256": "16bfab68ca21959eb344e7e90f939197f5e54907e5445c27d4897135ce15372e",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfCaptured.v",
+      "sha256": "e2371891f6734b61f315b766f2034d6935013ddb3ce6a2b530e1a6254bb9aeb1",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfCases.v",
+      "sha256": "25707bea20a3c878485bb809842f5b5f9c975bca82f626eb8b729f5b9b719bbe",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfCons.v",
+      "sha256": "9a136dc3b9e008a87109b5bc5927f2c083f0f60f00deaf520f5f06efce5fe134",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfDefs.v",
+      "sha256": "4a0c60e7cc763819f6f6946b43b55425fe827987100c084b498f0300f0540b29",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfInstance.v",
+      "sha256": "ab6f5dabb98e0cce2e6b489a28ac856f32233bc61b1a62bb622e406968ef0251",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfRun.v",
+      "sha256": "289701656c0951cf9a508e19be84830b5cc81e2df52d67b4b2ca8680d7a1ff70",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfSound.v",
+      "sha256": "34832a08e505dc27084ca12d8eaaea458ad69f23238e364efea6cdedc5458b1b",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfStep.v",
+      "sha256": "dc3529676db05a778eed28ee46c1d03e2239003239a2091f369e05b018157463",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfStepSim.v",
+      "sha256": "d1b1c57b7d1ba20346c669d3b66679bd7dc2a0d6d8a9acb91f7a26e86b0ea4e3",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter-risks/coq/CfTop.v",
+      "sha256": "ae1b9261b7e0870a7badb071b17dc375ab7c74038ed109bd1b865f8df627315e",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq-a/EmitKind.v",
+      "sha256": "30c4e70f768547c86784e689386c225bd5c8298fb99f7a962aa44ad086d25f1d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq-a/EmitPush.v",
+      "sha256": "f30dfaa9918e543e2e4214772966ac8ff760f2378cbd532312508ace781b8d59",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq-a/GcMem.v",
+      "sha256": "2baddb0672e17a25e42c5a66f35c5193521dea77c3f7f5454a3fc07dc9549fcc",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/GcStep.v",
+      "sha256": "f04aa7a8441ea57b682260e2b5c7aab013e8ee3711d710e7bdaf77c0c8934a30",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/GcTac.v",
+      "sha256": "109f77bbf3854459b0d0b5bd83ff074678263b64488f96b816930d75e94b4fcf",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveAudit.v",
+      "sha256": "355a42bdd876106a253bb2c9bb04f03026d8aded01d7ab1b7d90c242c76dec62",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveCompare.v",
+      "sha256": "6bd55eb78a3e4b1eef9caba62d4929a98b6feb80bde5b67affa8077d7d518061",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveContract.v",
+      "sha256": "d2fb242d4cda9bb2ff7b77d84db8276d6c66a4eac93a12195a88d3f143f47481",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveDecode.v",
+      "sha256": "f5fa9bd497ecef256496aff5771f0cd57c12f9781c343ae879382a5a9528d896",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveStep.v",
+      "sha256": "b85a3a13067467b6ef13ec79519a491d01293591f3315ea08187f2e57acfb04b",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/emitter/coq/MoveTemplate.v",
+      "sha256": "fcb9a86a8005e65b6f4ff8d3eee1e675a870a4c1cd7dc18e4b694c871bad2091",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/GcAudit.v",
+      "sha256": "ed15935df78899d6a898f76019f4363ea2d4de0562381fe98419509555bd60e0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/GcMem.v",
+      "sha256": "ddd9a1fd0f421e75569b7cea3a2694546bab8c6bd0f198112fdd8a2bb3fc084d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/GcStep.v",
+      "sha256": "f04aa7a8441ea57b682260e2b5c7aab013e8ee3711d710e7bdaf77c0c8934a30",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/GcTac.v",
+      "sha256": "2126618d7835497ea0a563fe6cd8dd6b97b7e97f6bdade4b01e20c1440ec8d57",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung1ObjWords.v",
+      "sha256": "f846b479b0455f0c2bb5a1bfbbc4caa736879ebb67665e4f7f7cc3c612b9dd76",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung2Frame.v",
+      "sha256": "193d79f0d1eb5f56b56a4d09d2e9b17c7b653babcade65c376867b4e26d22177",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung2ObjSize.v",
+      "sha256": "cf0bbea41b8607635d44a068fd93c6ce6755a6358a9beec1d617f878eb28868e",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung2Paths.v",
+      "sha256": "34dd6bb1deefbceb74c96d5517cd91c207902990277f3ea23e9574fe325683a1",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung2Pointer.v",
+      "sha256": "9cc35f051f39df005b5760404d3b75bf30c0fe6e74250e8d4c860b8874c9d570",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung2Spine.v",
+      "sha256": "7e51c40b7021902f50295525da2e27adff9121082c5af0362c0122a055964067",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung3Scan.v",
+      "sha256": "a7f6da20cdf306a1c2ebe69fee9671cc7a2530b7e96faf080058236cc8f9836d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung4Graph.v",
+      "sha256": "7b65441a3c8b2b38abad25703e53164b6261f2402de35fcda380e8ee9da8b177",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/gc-rate/coq/Rung4Witness.v",
+      "sha256": "c0e3910b7400b01fbef80cf07f472ab8f8557ea27e98e227baef7f94c6d13568",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/image-decode/ImgMut.v",
+      "sha256": "d7f0a0a25d69f1388f8ee9f4fb846aafa26e21817a0a0913143d9b5fb5177014",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/image-decode/ImgRun.v",
+      "sha256": "b45b1ded59cdece3e6f9b3d2b1510f0c94a0576db7657859866036d7b8e49036",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/image-decode/ImgSum.v",
+      "sha256": "c7db10b3622feae12870e8b7ba88373980314d89bf4e4767c0983f65173cbc09",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model-aarch64/coq/BuriJitMem.v",
+      "sha256": "90d23856f0b3e693d18586a36fc3b00ccb2724329d9ef6f3ff1809630b43e913",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model-aarch64/coq/BuriJitModels.v",
+      "sha256": "e89e594f3301206b68defabfa99b6d8bdd760e24a0d5c0801f60ebd51e687df0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model-aarch64/coq/BuriJitWords.v",
+      "sha256": "0722ce793ac498cacc0603b649d7e04a4a13fc62da6649e5a55a93c487f2c487",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+      "sha256": "961b4f979c74d3923ffdd956c7aef751f90138ae7882e095994f71fa85299035",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model/coq/Proof.v",
+      "sha256": "100c1cdd45e0febcdb4977299135ea4a2dbdadb3185aed397aa64d279c3515b0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model/coq/jit_write_run_ns_defs.v",
+      "sha256": "e1a4567db173c629f00560ce236f1cde988e5fc9d204be9b0f359ff64b184cda",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model/coq/jit_write_run_ns_source.v",
+      "sha256": "fafb340bf32b909aaf77c5e05864b4f94ff9b01e7b3cae1bf76d85d67c923ef0",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-in-model/coq/jit_write_run_ns_target.v",
+      "sha256": "958b190b7514d02ac0c350fdea1bf1803fae12002cadcc8597198691c1e561f1",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceBytecode.v",
+      "sha256": "eac75f92af58e107c4efc69d4ca18e5976db5045a09ff486b2f96f4bc07988a3",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceCode.v",
+      "sha256": "ddc0e6f04284818badf4bb6233becce0d7454a4bfe4af32cfc3faa3f70f90430",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceFacts.v",
+      "sha256": "8653a7c0507a7c3600254826781d7c69b27ffa45a37a06462ead6ed4e6b015d5",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceProof.v",
+      "sha256": "51d5c12464f23655d6718546d6c57d73e43d86bd1a6a45922af0e62822d7dc95",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceStep.v",
+      "sha256": "d01f3a551e39f87a1d30b275ca497b40744209a27d9062b84badfecf859bee9d",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "spikes/jit-slice/coq/SliceWitness.v",
+      "sha256": "b94b4c857121247dc26d061925e4be76c980c12907743b4759e361a10aadd2f3",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    },
+    {
+      "source": "tests/shen-jit/JitDiffLib.v",
+      "sha256": "d4f0bf57e12ec1f71ee46dfbe7672928f80437cf2da3ff46538e88ad5da2a187",
+      "next": "capture_object",
+      "objects": [],
+      "queries": [],
+      "remaining_references": [],
+      "proof": "UNKNOWN"
+    }
+  ],
+  "proof_authority": "HOL4",
+  "proof_work": "blocked_pending_G1",
+  "history": [
+    {
+      "inputs": {
+        "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+        "migration/terms.json": "34d950fa12aa02e02372a84b5e791ec4d9d8fb06dd482b9b266778d269eaa431",
+        "migration/queue.json": "9a5a84906649e49c00cddb53be350181b95da8cb6ff21d25c7a1e61ab53edc60",
+        "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+        "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+        "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+        "docs/SHEN-MACHINE-CODE.md": "edd8876f175725705a1a3730e4d69cbbf2703e70cf7d205de40e610250d7d0fd",
+        "docs/HOL4-MIGRATION.md": "68654bd3dfe1b04c7fa0fd03874e953e8749d09f6132f6a039263a7461d5d4de",
+        "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+        "ports/shen-jit/v021.lock.json": "19f1344657ebb9cb3da544bb7c744527118f16c0eb1a82ce9e3b9f19850651a0",
+        "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+        "scripts/hol-queue.py": "acdd38b252b577f1b5da389e1084bf80e08db56a2b47fb01de707016d47f0a5c",
+        "scripts/campaign.py": "dc2e36c2272117a396ad596b3e181f0d2131bfd931e3ae955d76a1e5e51cf00a"
+      },
+      "tasks": []
+    },
+    {
+      "inputs": {
+        "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+        "migration/terms.json": "34d950fa12aa02e02372a84b5e791ec4d9d8fb06dd482b9b266778d269eaa431",
+        "migration/queue.json": "9a5a84906649e49c00cddb53be350181b95da8cb6ff21d25c7a1e61ab53edc60",
+        "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+        "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+        "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+        "docs/SHEN-MACHINE-CODE.md": "edd8876f175725705a1a3730e4d69cbbf2703e70cf7d205de40e610250d7d0fd",
+        "docs/HOL4-MIGRATION.md": "68654bd3dfe1b04c7fa0fd03874e953e8749d09f6132f6a039263a7461d5d4de",
+        "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+        "ports/shen-jit/v021.lock.json": "19f1344657ebb9cb3da544bb7c744527118f16c0eb1a82ce9e3b9f19850651a0",
+        "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+        "scripts/hol-queue.py": "acdd38b252b577f1b5da389e1084bf80e08db56a2b47fb01de707016d47f0a5c",
+        "scripts/campaign.py": "794c1afc4c7ba17689a2794f5974510ee7761c2dcc9395715b96bef0c999747b",
+        "hol4/buriArithmeticScript.sml": "7fdc8c8128319a50962f529e25d28affbfb59e385c4271cd56670552987dbf88",
+        "hol4/buriBindingVersionsScript.sml": "a23cabab616573310b436bb3f6803a841a0113a661e067ef56de901cb59becf1",
+        "hol4/buriCLPortGuardScript.sml": "44b501900f5049a47fb72eed564419d9d17d1d32afb3b67856d3b4461787230f",
+        "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
+        "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
+        "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+        "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
+        "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
+        "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
+        "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
+        "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+        "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
+        "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
+        "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
+        "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8"
+      },
+      "tasks": []
+    }
+  ]
+}

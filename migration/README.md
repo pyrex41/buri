@@ -105,3 +105,18 @@ quantifies over all modeled values and has no admission premise in its
 statement. The historical proof uses admission. Independent review found
 the literal and both scopes aligned. Neither goal certifies CL execution
 or establishes capture provenance. See cl-port-capture.sha256 and terms.json.
+
+## Resuming the machine-code campaign
+
+Run `python3 scripts/campaign.py` to check the G0–G8 work list and source
+rows against the current inputs. For lexical scopes and byte ranges run
+`python3 scripts/source-declarations.py --json > _build/declarations.json`.
+Review module aliases, generated names and section parameters against
+elaboration. The lexical output alone cannot establish completeness.
+
+Edit task progress in campaign.json. Use open, active, blocked, review or
+observed. An observation requires separate review, replay data and artifact
+digests. No state implies theorem validity. After input changes inspect the
+diff and run `python3 scripts/campaign.py --refresh`. This conservatively
+reopens the entire list and retains prior non-open observations in history.
+The G1 proof gate stays closed pending explicit independent review.
