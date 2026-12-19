@@ -18,6 +18,7 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(all(r['name_matches_bytes'] for r in typed))
         self.assertEqual(len(typed),len(json.loads((ROOT/'migration/terms.json').read_text())))
         self.assertTrue(any(r['qualified']=='Buri.CLPortCapture.captured_guard_correct' for r in typed))
+        self.assertTrue(any('recovery' in r.get('glob', {}) for r in result))
 
     def test_orphan_goal(self):
         with tempfile.TemporaryDirectory() as work:

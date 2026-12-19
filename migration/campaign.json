@@ -9,15 +9,16 @@
     "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
     "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
     "migration/harness-818.jsonl": "25447dfd40072f01297d5709f2eb0664b181fe688b2bb094b86d93c54b9f0676",
+    "migration/recovery-818.jsonl": "0ec292f3e66ac2fe41e61b59451c07d308c81cad1de3c2addf308f08ad5da97b",
     "docs/SHEN-MACHINE-CODE.md": "edbd40185e2ca1183ca255a19375109aceaa131afaaa70b831ff4bda43a12e06",
     "docs/HOL4-MIGRATION.md": "55a28ee2db89f95fcbe7c84d32ad3bdaedf82e3b3578451a969961febaad2520",
     "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
     "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
-    "scripts/hol-queue.py": "9977f20016d3934e6b7db1504115c2812028b96fe6aa8bafd35758206eead1d5",
-    "scripts/declaration-queue.py": "9b08bdda06f72b7b4c61706da9cfccb2b7e2530ea1e4d2b40f9c8dcdeef39c0f",
+    "scripts/hol-queue.py": "7114c930f73a3c1c07a42ac0589eddb0ff37436f33fa23748195f3f334d8c070",
+    "scripts/declaration-queue.py": "f66eed367597ee1d30fcdc3892d242cce23e323fb4378445901753d4d0d2930a",
     "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
-    "scripts/campaign.py": "2ca5eb0bc3175b37723655be4da36779d8cb162628f249d0bd96fd134018ec6d",
+    "scripts/campaign.py": "c24efaa0da8656e3e364c5506c2c407d166a573a5a61e679e714529f68911f99",
     "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
     "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
     "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
@@ -45,6 +46,8 @@
     "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
     "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
     "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8",
+    "scripts/recover-index.py": "190fac5e8715f7bae539aa7bd6266db77aa3f23b007920a33e779cb4f621815d",
+    "scripts/package-rocq-index.py": "473756ae542a96bdfdab1205c0b7ceb62c9db120c8ae813451d22ef48697eadc",
     "scripts/check-cost": "4c6860a0c841e1c000061d2816b601765fbb9bf1794ab0eee6a92d17b8b35524",
     "tests/cost-negative.shen": "e88f8c22cb2fdbc1a6daf5999e59fdc8a20068732ba57c5ede459b381decf2de",
     "hol4/cost/buriCostScript.sml": "d9a023f92f44b59855b77d099728078ee431e354e70d4c8b2fa87cdbef2ec229",
@@ -3506,29 +3509,78 @@
     {
       "source": "rocq/JitEmitCheck.v",
       "sha256": "6d511671e138a275cfa5e9b7f3cd114ee6e8d56b1847f6dc3baa21f39e5919dc",
-      "next": "capture_object",
-      "objects": [],
+      "next": "capture_queries",
+      "objects": [
+        "recovery"
+      ],
       "queries": [],
-      "remaining_references": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitEmitRel",
+        "Buri.JitEmitRuleApp",
+        "Buri.JitEmitRuleClo",
+        "Buri.JitEmitRuleDoFold",
+        "Buri.JitEmitRuleEq",
+        "Buri.JitEmitRulePrim",
+        "Buri.JitEmitRuleStore",
+        "Buri.JitEmitRuleTrap",
+        "Buri.JitFloat",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStage0",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics"
+      ],
       "proof": "UNKNOWN"
     },
     {
       "source": "rocq/JitEmitInv.v",
       "sha256": "c64c51929313cfe5e0c7436bff7031e6c24c0bc9bb5207b89a4cfc25ac36a84f",
-      "next": "capture_object",
-      "objects": [],
+      "next": "capture_queries",
+      "objects": [
+        "recovery"
+      ],
       "queries": [],
-      "remaining_references": [],
+      "remaining_references": [
+        "Buri.JitBytecode",
+        "Buri.JitEmitKont",
+        "Buri.JitEmitRel",
+        "Buri.JitEmitRuleApp",
+        "Buri.JitEmitRuleClo",
+        "Buri.JitEmitRuleDoFold",
+        "Buri.JitEmitRuleEq",
+        "Buri.JitEmitRulePrim",
+        "Buri.JitEmitRuleStore",
+        "Buri.JitEmitRuleTrap",
+        "Buri.JitFloat",
+        "Buri.JitKRef",
+        "Buri.JitKRefCompose",
+        "Buri.JitKRefFund",
+        "Buri.JitLowerCheck",
+        "Buri.JitLowerKont",
+        "Buri.JitLowerPrim",
+        "Buri.JitLowerRel",
+        "Buri.JitLowerStep",
+        "Buri.JitLowerThm",
+        "Buri.JitMeta",
+        "Buri.JitProfile",
+        "Buri.KLPort",
+        "Buri.KLSemantics"
+      ],
       "proof": "UNKNOWN"
     },
     {
       "source": "rocq/JitEmitKont.v",
       "sha256": "661557bd718345ef34d21b9afd868bfb43e4c6582975d8f2d3ba53463b299e01",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitEmitRel",
@@ -3545,11 +3597,14 @@
     {
       "source": "rocq/JitEmitNestTest.v",
       "sha256": "4b4c2da8dd32a680098e7ce42e7a5db55f793ae9fd149be6c37826b73a1b2c79",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitFloat",
@@ -3563,11 +3618,14 @@
     {
       "source": "rocq/JitEmitRel.v",
       "sha256": "48869bae3d40db202ed47cd2d509dde8d7a031c096db6e937af1843a83c1280a",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitEmitRuleApp",
@@ -3588,11 +3646,14 @@
     {
       "source": "rocq/JitEmitRuleApp.v",
       "sha256": "efd5ac761311c568862cfd5b155cebfb3c7a8eb7a74bb6cba31cd081aba8b2a9",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitLowerRel"
@@ -3602,11 +3663,14 @@
     {
       "source": "rocq/JitEmitRuleClo.v",
       "sha256": "19e6013a2ea982c91370d58bcbd078cf3d70068b7fe4c2e838124bcc4201dc3d",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitLowerRel"
@@ -3616,11 +3680,14 @@
     {
       "source": "rocq/JitEmitRuleDoFold.v",
       "sha256": "86f0c9d97251a3afc0ecd962643744aa4099ff799a1884d6a4be6c6b1b18460c",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitLowerRel"
@@ -3678,11 +3745,14 @@
     {
       "source": "rocq/JitEmitRuleTrap.v",
       "sha256": "5a77a68ae1fd440d83e073053733315c51bf7f4c0de45a4dff5754fc4eeb707b",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitLowerRel"
@@ -3789,11 +3859,14 @@
     {
       "source": "rocq/JitFrontChainTest.v",
       "sha256": "eae3e7b88d38407eaca655fccf8e5c1c8efce78aede1d3486d7c7a0f714aaf45",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitFrontCheck",
@@ -3815,11 +3888,14 @@
     {
       "source": "rocq/JitFrontCheck.v",
       "sha256": "cb72e27db7970fb24d668b3e6ca26c2fb586896065bd4f7cf1af0d29617a9254",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitKRef",
@@ -3849,11 +3925,14 @@
     {
       "source": "rocq/JitFrontD.v",
       "sha256": "26fbcc3c266a5e54e39f0de20d2d49eea1f052cb8d0854e55410f552bd842c50",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitKRef",
@@ -4008,11 +4087,14 @@
     {
       "source": "rocq/JitImage.v",
       "sha256": "a7b24b12af58b3fffe7ababb76b7bbc0c71e8978086d1bc751a1e959265bccbb",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitLowerStage0",
@@ -4222,11 +4304,14 @@
     {
       "source": "rocq/JitKRefFund.v",
       "sha256": "2ad18851289112b46e7539c87f015ad23aed55cf352d4f8b3bb0e94b4d66d0de",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitKRef",
@@ -4319,11 +4404,14 @@
     {
       "source": "rocq/JitKRefTerm.v",
       "sha256": "25e19a01be98da7c93707d47dad47c5c18089fdcf7e4ea04001d9c4d435eadc6",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitBytecode",
         "Buri.JitKTerm",
@@ -7311,6 +7399,63 @@
         "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
         "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
         "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8"
+      },
+      "tasks": []
+    },
+    {
+      "inputs": {
+        "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+        "migration/terms.json": "b41e8aabf2a1a388eab46932e894e31b52a3eccd0b2cca953f7b22461f06bca7",
+        "migration/proof-definitions.json": "ccc60c1bf9ee2d3a80f3bf6570fd2c1726bcf260e93d57850a14b93c53a0fbc9",
+        "migration/queue.json": "740bb97fc5d14f74889d423af06bf0a0e269d6937a7774787aab4709ffd1774e",
+        "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+        "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+        "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+        "migration/harness-818.jsonl": "25447dfd40072f01297d5709f2eb0664b181fe688b2bb094b86d93c54b9f0676",
+        "docs/SHEN-MACHINE-CODE.md": "edbd40185e2ca1183ca255a19375109aceaa131afaaa70b831ff4bda43a12e06",
+        "docs/HOL4-MIGRATION.md": "55a28ee2db89f95fcbe7c84d32ad3bdaedf82e3b3578451a969961febaad2520",
+        "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+        "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
+        "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+        "scripts/hol-queue.py": "9977f20016d3934e6b7db1504115c2812028b96fe6aa8bafd35758206eead1d5",
+        "scripts/declaration-queue.py": "9b08bdda06f72b7b4c61706da9cfccb2b7e2530ea1e4d2b40f9c8dcdeef39c0f",
+        "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
+        "scripts/campaign.py": "2ca5eb0bc3175b37723655be4da36779d8cb162628f249d0bd96fd134018ec6d",
+        "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
+        "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
+        "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
+        "migration/ISA.md": "91dc7867a45a22583acb5083cfa41195e90ea26a3502d0b61cb1e8c5b53d82a6",
+        "hol4/buriArithmeticScript.sml": "7fdc8c8128319a50962f529e25d28affbfb59e385c4271cd56670552987dbf88",
+        "hol4/buriBindingVersionsScript.sml": "a23cabab616573310b436bb3f6803a841a0113a661e067ef56de901cb59becf1",
+        "hol4/buriCLPortCaptureScript.sml": "84a8ef1663d96a1dde875a65f6205398ac17d49f372cd12ba02e2e2f8fd2d144",
+        "hol4/buriCLPortGuardScript.sml": "44b501900f5049a47fb72eed564419d9d17d1d32afb3b67856d3b4461787230f",
+        "hol4/buriChezLayoutScript.sml": "ad7c84dfbf1c45ddded73a600220828f2a556f196de32580e2f08b57887d8af2",
+        "hol4/buriEncoderScript.sml": "613299f0be8e249f58d71a9ef2aaeaf154dbe77baf341647eb47cdcb3d4a945a",
+        "hol4/buriEncoderSourceScript.sml": "e7541d727736e79507f8ca16f80f1aa7e20c98faad830873f7eb88cda831eb12",
+        "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
+        "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
+        "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+        "hol4/buriKLSyntaxScript.sml": "2977033d9aef0c520928e6bdcca00ea3a53bab2ec5675ba2aef8e50cc9fe7c9e",
+        "hol4/buriKLValueScript.sml": "e75980d232ff6a6b0838ebc577977a2413e2f0b596dda6a3be2614a28112ecd6",
+        "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
+        "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
+        "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
+        "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
+        "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+        "hol4/buriObservationScript.sml": "d7a17928c9af857ed76c1fcd3ff4f88b15bf6eb0e9e4f71b524ef6b39ea2bb0e",
+        "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
+        "hol4/buriSbclLayoutScript.sml": "b24e87f5a42ca448392fe36ae21c4a553160cdffe14d3775c0ea9b100ba4ce49",
+        "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
+        "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
+        "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8",
+        "scripts/check-cost": "4c6860a0c841e1c000061d2816b601765fbb9bf1794ab0eee6a92d17b8b35524",
+        "tests/cost-negative.shen": "e88f8c22cb2fdbc1a6daf5999e59fdc8a20068732ba57c5ede459b381decf2de",
+        "hol4/cost/buriCostScript.sml": "d9a023f92f44b59855b77d099728078ee431e354e70d4c8b2fa87cdbef2ec229",
+        "hol4/cost/reverse.plan": "9bbdbeb7383013dae1eacc298f63f8c0a499ca886bca1ebaa29d2c428cf43e75",
+        "hol4/cost/synthetic.plan": "72112aeec43926bebc354f5988fd6c1867cd2110bfc7ebb469b9df3dad939106",
+        "shen/cost-fixture.shen": "4146dbe9a4a4ed6b006bcd585bc093f9fb7de0a2703526b007de12f7ff199114",
+        "shen/cost-replay.shen": "f135cf554eba5bff9d487720c0164ef231edd56eb2b5bb1d101553ed263e9719",
+        "shen/cost-reverse.shen": "3911f815918d2cd1c015a34525db6bc873ac3c9cee640a063a3967daebedc46b"
       },
       "tasks": []
     }

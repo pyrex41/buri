@@ -21,6 +21,18 @@ def rows():
         for entry in records:
             if 'object' in entry:
                 snapshots.setdefault(entry['path'], {})[lane] = entry
+    # Recovery evidence is additive. It may repeat a module whose object was
+    # already captured, because its independent query transcript is new.
+    recovery = DATA / 'recovery-818.jsonl'
+    with recovery.open() as stream:
+        for entry in map(json.loads, stream):
+            path = entry['path']
+            if bindings.get(path) != entry['source']:
+                sys.exit(f'unbound recovery source: {path}')
+            lanes = snapshots.setdefault(path, {})
+            if 'object' not in entry or 'recovery' in lanes:
+                sys.exit(f'invalid recovery entry: {path}')
+            lanes['recovery'] = entry
     with (DATA/'audits-818.jsonl').open() as stream:
         for entry in map(json.loads, stream):
             path = entry['path']
