@@ -195,6 +195,8 @@
   "Resolve.Resolve.resolve_preserves": "e0764c2badfde98782058f2d55c85611b07368949dbac4a27df21f54e0d64617",
   "Resolve.Resolve.resolved_equal_sound": "0b2d186605b491fd22d7a0379ed7fe072a30fb14a2dc3c9abef7662017fbdb6b",
   "Resolve.Resolve.valuation_corresponds": "1e89c17be0341336c9fa0cfcc9a3f34a5b9fe2833c1770e86fca4698bc036c50",
+  "SbclRepr.SbclRepr.sbcl_layout_facts": "a4b799794154ec798308e5b7abc1ffdbc4317cc15ff195427a57cbec1322f993",
+  "SbclRepr.SbclRepr.sbcl_source_matches_image": "16c0fce70af45ebaf7ce5163e92d793e045e7e28e44ff58ea4ec1ba27a97d0bc",
   "Wire.Wire.capture_exact": "b6007e9c19db8938f07301b223f6429fa528b5a2d03ff59e3b1307860dfc02fa",
   "Wire.Wire.capture_roundtrip": "1a314f57ba33fac6291f87e80f23aa132f5613f3d761fd656a0b773389e81da2",
   "Wire.Wire.decode_encode": "77fb435c51760c3611317e6cac606467fc3ee1d037810c8787494095162a049b",

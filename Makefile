@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+hol-pilot: hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -208,3 +208,7 @@ check-rv64-primitives:
 .PHONY: hol-rv64-primitives
 hol-rv64-primitives: check-rv64-primitives
 	python3 scripts/check-rv64-hol.py "$(RV64_ELF)"
+
+.PHONY: hol-sbcl-repr
+hol-sbcl-repr:
+	./scripts/check-hol-module SbclRepr

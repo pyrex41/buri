@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
+  SbclRepr) name=SbclRepr; count=2; manifest=migration/sbcl-repr.sha256 ;;
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
