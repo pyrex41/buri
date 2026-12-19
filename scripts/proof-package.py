@@ -1,0 +1,212 @@
+"""Build disjoint work packages and check inert returns against the local inventory."""
+import argparse
+import collections
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+QUEUE = runpy.run_path(str(ROOT/'scripts/proof-shards.py'))
+RUN = runpy.run_path(str(ROOT/'scripts/package-runner.py'))['run']
+COUNT = 4
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def serialize(obj):
+    return (json.dumps(obj,indent=2,ensure_ascii=True)+'\n').encode()
+
+
+def packages():
+    jobs = QUEUE['inventory']()
+    notes = (json.loads(f.read_text()) for f in sorted((ROOT/'migration/work').glob('*.json')))
+    QUEUE['apply_notes'](jobs,notes)
+    groups = collections.defaultdict(list)
+    for job in jobs.values():
+        module = Path(job['source']['path']).stem
+        stage = 'review' if job['term_sha256'] else 'translate'
+        groups[module,stage].append(job)
+    for (module,stage),items in sorted(groups.items()):
+        for offset in range(0,len(items),COUNT):
+            part = items[offset:offset+COUNT]
+            yield f'{module}-{stage}-{offset//COUNT+1:03}',stage,part
+    yield 'demo','solve',[]
+
+
+def find(name):
+    for spec in packages():
+        if spec[0] == name:
+            return spec
+    raise ValueError('unknown package '+name)
+
+
+def files(spec):
+    name,stage,items = spec
+    data = {}
+    def add(local,source):
+        raw = (ROOT/source).read_bytes()
+        if local in data and data[local]!=raw:
+            raise ValueError('colliding input '+local)
+        data[local] = raw
+    add('run.py','scripts/package-runner.py')
+    add('TASK.md','migration/PACKAGE-TASK.md')
+    add('toolchain.lock.json','hol4/toolchain.lock.json')
+    theory = None
+    if stage=='solve':
+        add('theory/buriProofReplay.sml','hol4/packages/buriProofReplay.sml')
+    if name=='demo':
+        theory='buriPackageDemo'
+        terms={'Demo.reflexive':None,'Demo.transitive':None}
+        add('theory/buriPackageDemoScript.sml','hol4/packages/buriPackageDemoScript.sml')
+        add('theory/buriTerm.sml','hol4/buriTerm.sml')
+    else:
+        terms={j['id'].removeprefix('Buri.'):j['term_sha256'] for j in items}
+        for j in items:
+            path=j['source']['path']
+            add('source/'+path,path)
+            for ref in j['resources']:
+                if ref['locator'].startswith('repo:'):
+                    path=ref['locator'][5:]
+                    add('source/'+path,path)
+        if stage in ('review','solve'):
+            script=items[0]['theory']['path']
+            theory=Path(script).name.removesuffix('Script.sml')
+            module=Path(items[0]['source']['path']).stem
+            checker=(ROOT/'scripts/check-hol-module').read_text()
+            match=re.search(r'^  '+re.escape(module)+r'\).* manifest=(migration/[\w-]+\.sha256) ',checker,re.M)
+            if not match:
+                raise ValueError('missing dependency manifest '+module)
+            for line in (ROOT/match[1]).read_text().splitlines():
+                expected,path=line.split(None,1)
+                local=('theory/' if path.startswith('hol4/') or path=='shen/wire.shen'
+                       else 'source/'+str(Path(path).parent)+'/')+Path(path).name
+                add(local,path)
+                if sha(data[local])!=expected:
+                    raise ValueError('manifest drift '+path)
+            if 'theory/'+Path(script).name not in data:
+                raise ValueError('missing theory')
+    manifest=dict(schema=1,package=name,stage=stage,theory=theory,terms=terms,
+                  goals=items,inputs={k:sha(v) for k,v in sorted(data.items())})
+    data['package.json']=serialize(manifest)
+    data['return/binding.json']=serialize(dict(package=name,sha256=sha(data['package.json'])))
+    data['return/proof.plan']=''.join(k+'\tTODO\n' for k in terms).encode()
+    data['return/notes.txt']=b''
+    return data
+
+
+def write(root,data):
+    root.mkdir(parents=True,exist_ok=False)
+    for path,raw in data.items():
+        dest=root/path
+        dest.parent.mkdir(exist_ok=True,parents=True)
+        dest.write_bytes(raw)
+
+
+def read_return(folder,data):
+    if folder.is_symlink() or {f.name for f in folder.iterdir()}!={'binding.json','proof.plan','notes.txt'}:
+        raise ValueError('unexpected return files')
+    for file in folder.iterdir():
+        if file.is_symlink() or not file.is_file():
+            raise ValueError('regular return files required')
+        with file.open('rb') as stream:
+            raw=stream.read(65537)
+        if len(raw)>65536:
+            raise ValueError('oversized return')
+        raw.decode('utf-8')
+        key='return/'+file.name
+        if key.endswith('binding.json') and raw!=data[key]:
+            raise ValueError('wrong package or stale binding')
+        data[key]=raw
+
+
+def receive(spec,folder,partial):
+    data=files(spec)
+    read_return(folder,data)
+    if partial:
+        if not data['return/notes.txt'].strip():
+            raise ValueError('partial work needs a handoff')
+    else:
+        if spec[1]!='solve':
+            raise ValueError('proof discharge blocked pending G1')
+        with tempfile.TemporaryDirectory() as temp:
+            work=Path(temp)/'trusted'
+            write(work,data)
+            RUN(work,'replay')
+    return {p.removeprefix('return/'):raw for p,raw in data.items() if p.startswith('return/')}
+
+
+def bundle(directory):
+    directory.mkdir(parents=True,exist_ok=False)
+    index=[]
+    for spec in packages():
+        name,stage,items=spec
+        data=files(spec)
+        archive=directory/(name+'.zip')
+        with zipfile.ZipFile(archive,'x') as z:
+            for path,raw in sorted(data.items()):
+                z.writestr(zipfile.ZipInfo(name+'/'+path),raw,compress_type=zipfile.ZIP_DEFLATED)
+        index.append(dict(package=name,stage=stage,sha256=sha(archive.read_bytes()),
+                          ids=list(json.loads(data['package.json'])['terms']),
+                          deferred=[j['id'] for j in items if j['state']=='deferred']))
+    (directory/'index.json').write_bytes(serialize(index))
+    print(len(index),'packages in',directory)
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    sub=cli.add_subparsers(dest='command',required=True)
+    sub.add_parser('bundle').add_argument('directory',type=Path)
+    listing=sub.add_parser('list')
+    listing.add_argument('--module')
+    listing.add_argument('--stage',choices=['review','translate','solve'])
+    for cmd in ('export','receive','replay'):
+        p=sub.add_parser(cmd)
+        p.add_argument('name')
+        if cmd!='replay':
+            p.add_argument('directory',type=Path)
+        if cmd=='receive':
+            p.add_argument('--partial',action='store_true')
+    args=cli.parse_args()
+    if args.command=='bundle':
+        bundle(args.directory)
+        return
+    if args.command=='list':
+        for name,stage,items in packages():
+            if args.module and not name.startswith(args.module+'-'):
+                continue
+            if not args.stage or stage==args.stage:
+                print(name,stage,*(j['id'] for j in items))
+        return
+    spec=find(args.name)
+    if args.command=='export':
+        write(args.directory,files(spec))
+        return
+    if args.command=='replay':
+        receive(spec,ROOT/'proof-packages'/args.name,False)
+        return
+    result=receive(spec,args.directory,args.partial)
+    if args.partial:
+        dest=ROOT/'_build/package-handoffs'/args.name/sha(serialize({k:sha(v) for k,v in result.items()}))
+        print('Partial handoff only. Proof UNKNOWN.',dest)
+    else:
+        dest=ROOT/'proof-packages'/args.name
+        print('Replayed against local package.',dest)
+    if dest.exists() and not dest.is_symlink() and {f.name for f in dest.iterdir()}==set(result) and all(
+            (dest/k).is_file() and not (dest/k).is_symlink() and (dest/k).read_bytes()==v for k,v in result.items()):
+        return
+    write(dest,result)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (KeyError,ValueError,OSError,subprocess.SubprocessError) as err:
+        sys.exit(str(err))

@@ -177,3 +177,8 @@ check-work:
 	python3 tests/proof_shards.py
 	./scripts/check-typed-proof
 	python3 scripts/proof-shards.py --summary
+
+.PHONY: check-packages
+check-packages:
+	HOL4_ROOT="$${HOL4_ROOT:-$$PWD/.tools/hol4-k14}" python3 tests/proof_packages.py
+	HOL4_ROOT="$${HOL4_ROOT:-$$PWD/.tools/hol4-k14}" python3 scripts/proof-package.py replay demo

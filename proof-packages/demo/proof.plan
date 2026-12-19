@@ -1,0 +1,2 @@
+Demo.reflexive	GEN THEN REFL
+Demo.transitive	GEN THEN GEN THEN GEN THEN STRIP THEN METIS

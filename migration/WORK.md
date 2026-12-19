@@ -89,3 +89,5 @@ The local segment composition lemmas require progress along all permitted
 branches. The countdown result handles a finite schedule only. The search
 catalogue indexes further resources. No external result is imported as a
 HOL4 theorem.
+
+For portable ZIP assignments and HOL4 return checks see [proof packages](PACKAGES.md).

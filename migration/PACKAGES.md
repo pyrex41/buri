@@ -1,0 +1,89 @@
+# Handing a proof package to another agent
+
+One ZIP is one assignment. Each package contains one to four fixed goals
+from one module, their source files, an assignment, input hashes, a local
+checker and a return directory. Packages with typed goals include the
+theory inputs. Install the pinned HOL4 toolchain separately. No Git access
+or Búri checkout is required on the worker.
+
+## Dispatch
+
+From a clean, fixed revision, generate a new output directory. Preserve its
+index with the job assignments. Reusing a directory is refused.
+
+```sh
+python3 scripts/proof-package.py bundle _build/agent-packages
+python3 scripts/proof-package.py list --module JitBytecode
+```
+
+Use index.json to assign distinct archives. The digest identifies the ZIP
+and the binding in each return identifies the exact task. A filename alone
+does not identify a revision. Do not give a deferred item a proof budget
+until its prerequisites are ready. Assign individual agents a time and
+token budget independently of package size.
+
+For a single unpacked assignment, run
+
+```sh
+python3 scripts/proof-package.py export JitBytecode-review-001 _build/worker-one
+```
+
+Send this prompt with an archive.
+
+> Extract your assigned package. Read TASK.md and package.json. Work only
+> on those IDs at the assigned stage. For a solve package, prove every
+> goal and run the included replay. Keep the original assumptions, scope
+> and order. If blocked, record the exact remaining goal and reusable
+> partial work. Return only the three files in return/ and your test result.
+
+## Stages
+
+* **translate** locates the source declaration and historical proof.
+  An agent drafts the corresponding definitions and statement.
+* **review** includes the HOL4 statement and original theorem. The agent
+  checks their correspondence and runs `python3 run.py check`.
+* **solve** requires an independent G1 decision. Only the isolated
+  two-goal demo is enabled today. The dispatcher fails closed if the
+  campaign gate changes. Enabling historical solving requires a reviewed
+  change to scheduling policy. No flag in a worker's return enables it.
+
+New statements, tactics and reusable lemmas go through normal source
+review. Return those changes as a separate patch. No received script,
+theory object or executable is loaded by the receiver.
+
+## Taking work back
+
+From Búri, set HOL4_ROOT to the pinned installation. Pass a directory of
+regular files. The example paths refer to a worker's extracted package.
+
+```sh
+export HOL4_ROOT="$PWD/.tools/hol4-k14"
+python3 scripts/proof-package.py receive demo /path/to/demo/return
+python3 scripts/proof-package.py replay demo
+python3 scripts/proof-package.py receive JitBytecode-review-001 /path/to/return --partial
+```
+
+Partial results require notes. They are quarantined under
+`_build/package-handoffs` by digest. Review them and record reusable results
+in the [work notes](WORK.md). They never enter the proof registry.
+A successful full return is stored in `proof-packages/NAME`. Review and
+commit it. An identical return is idempotent. A different result cannot
+overwrite the first. The repository includes an independently produced
+demo return for fresh replay.
+
+The integration process regenerates the package from local inputs, compares
+the binding, builds in an empty directory and applies an allowlist of HOL4
+tactics to the selected original terms. Each line contains an ID, a literal
+tab and up to 64 tokens. Supported tokens are GEN, STRIP, CONJ, REFL, SIMP,
+EVAL, DECIDE and METIS. THEN is an optional separator. Plans are data.
+No external theorem names, proof objects or arbitrary ML are accepted.
+
+The checker requires matching conclusions, closed terms, no hypotheses
+and empty or HOL4 disk-only tags. Disk-only tags reflect dependencies
+loaded from the local HOL4 installation. This assumes a trusted build of
+the pinned tools and local sources. It does not provide the independent
+bootstrap audit required for release. A replay does not certify source
+correspondence or production machine code.
+
+Run `make check-packages` for the partition tests, bad return cases,
+negative HOL4 replays and the checked-in agent return.
