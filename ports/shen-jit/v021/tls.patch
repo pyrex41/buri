@@ -1,0 +1,21 @@
+--- a/spikes-overlay/arena.lds
++++ b/spikes-overlay/arena.lds
+@@ -1,6 +1,6 @@
+ /* One RWX LOAD segment holding ELF headers, code, data, and the code arena last.
+    Adapted from Theorem's theories/Examples/rwx_flag_ns/source/rwx.lds. */
+-PHDRS { seg PT_LOAD FLAGS(7) FILEHDR PHDRS; }
++PHDRS { seg PT_LOAD FLAGS(7) FILEHDR PHDRS; tls PT_TLS FLAGS(4); }
+ ENTRY(_start)
+ SECTIONS {
+   . = 0x10000 + SIZEOF_HEADERS;
+@@ -12,7 +12,9 @@
+   .data : { *(.data*) }
+   .got : { *(.got*) }
+   .sdata : { __global_pointer$ = . + 0x800; *(.sdata*) }
+-  .bss : { *(.sbss*) *(EXCLUDE_FILE(*arena.o) .bss*) *(COMMON) }
++  .tdata : { *(.tdata*) } :seg :tls
++  .tbss : { *(.tbss*) } :seg :tls
++  .bss : { *(.sbss*) *(EXCLUDE_FILE(*arena.o) .bss*) *(COMMON) } :seg
+   . = ALIGN(4096);
+   .arena (NOLOAD) : { *(.bss.spike_arena) }
+   _end = .;

@@ -43,6 +43,9 @@ if s.count(old) != 1:
     raise SystemExit(f'expected one MADV_HUGEPAGE guard, found {s.count(old)}')
 p.write_text(s.replace(old, new))
 PY
+git apply "$SPIKE/scalar.patch"
+git apply "$SPIKE/tls.patch"
+cp "$SPIKE/scalar-vector.h" src/runtime/
 make deps >/dev/null
 make build/stage0/.done >/dev/null
 ( cd build && grep ' stage0/' ../generated.sha256 | sha256sum -c --quiet - )

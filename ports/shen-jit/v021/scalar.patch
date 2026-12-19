@@ -1,0 +1,104 @@
+--- a/src/runtime/jit.c
++++ b/src/runtime/jit.c
+@@ -46,10 +46,16 @@
+ #define CACHED_MEMORY (MANY_GPRS ? 8 : 4)
+ #define RAW_INTEGERS (WORD_REGISTERS + 3 * CACHED_MEMORY)
+ /* Vector registers are the float registers here, declared again as vectors for SLJIT's checks. */
++#if defined(SLJIT_CONFIG_RISCV_64) && SLJIT_CONFIG_RISCV_64
++#define SCRATCHES ((5 + WORD_GPRS) | SLJIT_ENTER_FLOAT(3 + FLOAT_FPRS))
++#define VECTOR_HOMES ((FLOAT_REGISTERS + RAW_INTEGERS) * (sljit_s32)sizeof(sljit_sw))
++#define LOCALS (VECTOR_HOMES + (VECTOR_REGISTERS + 1) * 16)
++#else
+ #define SCRATCHES ((5 + WORD_GPRS) | SLJIT_ENTER_FLOAT(3 + FLOAT_FPRS) | SLJIT_ENTER_VECTOR(3 + FLOAT_FPRS))
+ /* Vectors wait in 16 bytes each, after the words of the float registers and raw integers. */
+ #define VECTOR_HOMES ((FLOAT_REGISTERS + RAW_INTEGERS) * (sljit_s32)sizeof(sljit_sw))
+ #define LOCALS (VECTOR_HOMES + VECTOR_REGISTERS * 16)
++#endif
+ /* Registers S4 and up hold the slots of a loop that keeps them in registers
+    (Emit.homes): six on arm64, fewer where SLJIT has fewer saved registers. Where
+    that leaves fewer than six, scratch registers R5 and up serve too, if code written
+@@ -777,6 +783,7 @@
+     return e->float_place[n] < e->float_fprs ? float_kind(e, n) : SLJIT_FR0;
+ }
+
++#if !defined(SLJIT_CONFIG_RISCV_64) || !SLJIT_CONFIG_RISCV_64
+ /* The machine register vector n is in, or 0 when it lives in the native frame. */
+ static sljit_s32 vector_machine(const Emit *e, uint32_t n)
+ {
+@@ -806,6 +813,7 @@
+         sljit_emit_simd_mov(e->c, VECTOR_TYPE | SLJIT_SIMD_STORE, r, VECTOR_HOME(n));
+ }
+
++#endif
+ /* C keeps saved registers, and these are the ones it does not. */
+ static bool raw_scratch(uint32_t place) { return (sljit_s32)place < WORD_GPRS; }
+
+@@ -1467,10 +1475,14 @@
+     places_by_use(float_use, e->float_place, FLOAT_REGISTERS);
+     places_by_use(raw_use, e->raw_place, RAW_INTEGERS);
+     places_by_use(vector_use, e->vector_place, VECTOR_REGISTERS);
++#if defined(SLJIT_CONFIG_RISCV_64) && SLJIT_CONFIG_RISCV_64
++    e->vector_fprs = 0;
++#else
+     sljit_s32 vectors_used = 0;
+     for (uint32_t k = 0; k < VECTOR_REGISTERS; k++)
+         vectors_used += vector_use[k] != 0;
+     e->vector_fprs = vectors_used < FLOAT_FPRS / 2 ? vectors_used : FLOAT_FPRS / 2;
++#endif
+     e->float_fprs = FLOAT_FPRS - e->vector_fprs;
+     sljit_s32 used = 0;
+     for (uint32_t k = 0; k < RAW_INTEGERS; k++)
+@@ -1715,10 +1727,12 @@
+         else
+             sljit_emit_fop1(e->c, SLJIT_MOV_F64, FLOAT(e, k), FLOAT_SAVED(e->float_place[k]));
+     }
++#if !defined(SLJIT_CONFIG_RISCV_64) || !SLJIT_CONFIG_RISCV_64
+     sljit_s32 move = direction == SAVE_RAW ? SLJIT_SIMD_STORE : SLJIT_SIMD_LOAD;
+     for (uint32_t k = 0; k < e->vectors; k++)
+         if (vector_machine(e, k))
+             sljit_emit_simd_mov(e->c, VECTOR_TYPE | move, vector_machine(e, k), VECTOR_HOME(k));
++#endif
+     for (uint32_t k = 0; k < WORD_REGISTERS + 3 * e->nmemory; k++) {
+         if ((k >= e->word_regs && k < WORD_REGISTERS) || !raw_scratch(e->raw_place[k]))
+             continue;
+@@ -2364,6 +2378,9 @@
+ #endif
+ }
+
++#if defined(SLJIT_CONFIG_RISCV_64) && SLJIT_CONFIG_RISCV_64
++#include "scalar-vector.h"
++#else
+ /* The bytewise operations SLJIT has none for: vector d := a op b, by an arm64 instruction on three
+    registers, given without them, or by an SSE2 one, 66 0F op /r, which writes its first operand.
+    Where op commutes, that may be either. Otherwise, with d the same as b, it works in FR2, which
+@@ -2456,6 +2473,7 @@
+ #endif
+ }
+
++#endif
+ /* Instructions on raw word, float and vector registers. */
+ static void emit_raw(Emit *e, const uint32_t *p)
+ {
+@@ -2606,6 +2624,14 @@
+         sljit_emit_op2(c, op[p[0] - OP_WORD_ADD], RAW(e, p[1]), WORD_OPERAND(e, p[2]), WORD_OPERAND(e, p[3]));
+         break;
+     }
++#if defined(SLJIT_CONFIG_RISCV_64) && SLJIT_CONFIG_RISCV_64
++    case OP_VEC_LOAD: case OP_VEC_STORE: case OP_VEC_SPLAT: case OP_VEC_MOVE:
++    case OP_VEC_EQ: case OP_VEC_AND: case OP_VEC_OR: case OP_VEC_XOR:
++    case OP_VEC_SHR: case OP_VEC_LOOKUP: case OP_VEC_MIN: case OP_VEC_MAX:
++    case OP_VEC_ADD: case OP_VEC_SUB: case OP_VEC_ANDNOT: case OP_VEC_MASK:
++        scalar_vector(e, p);
++        break;
++#else
+     case OP_VEC_LOAD: case OP_VEC_STORE: {
+         /* 16 bytes at a checked index, at any alignment, through an address in R4. */
+         sljit_s32 at = emit_raw_access(e, p, access);
+@@ -2692,6 +2718,7 @@
+         sljit_emit_op1(c, SLJIT_MOV, RAW(e, p[1]), R0);
+         break;
+     }
++#endif
+     case OP_WORD_CTZ: case OP_WORD_CLZ:
+         /* Of 64 bits, where SLJIT counts 64 in a zero word. */
+         sljit_emit_op1(c, SLJIT_MOV, R0, WORD_OPERAND(e, p[2]));

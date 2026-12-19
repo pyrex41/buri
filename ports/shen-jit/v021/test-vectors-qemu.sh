@@ -13,10 +13,17 @@ if [ -z "$container" ]; then
   exit 2
 fi
 
-output=$(docker exec "$container" qemu-riscv64 "$bin" eval -m native -l "$tests" 2>&1)
+lock=$(dirname "$0")/../v021.lock.json
+check_digest() {
+  expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$lock" "$1")
+  actual=$(docker exec "$container" sha256sum -- "$2")
+  test "${actual%% *}" = "$expected" || { echo "digest mismatch for $2" >&2; exit 1; }
+}
+check_digest binary_sha256 "$bin"
+check_digest native_test_sha256 "$tests"
+output=$(docker exec "$container" timeout 120 qemu-riscv64 -cpu rv64,v=false "$bin" eval -m native -l "$tests" 2>&1)
 printf '%s\n' "$output"
-case "$output" in
-  *'323 passed, 0 failed'*) ;;
-  *) echo 'deterministic native vector corpus did not pass' >&2; exit 1 ;;
-esac
+printf '%s\n' "$output" | grep -Fxq '323 passed, 0 failed'
 echo 'SHEN_JIT_V021_QEMU_VECTOR_TESTS_OK install-code=deterministic passed=323 failed=0'
+output=$(docker exec -i "$container" timeout 120 qemu-riscv64 -cpu rv64,v=false "$bin" eval -m native -l /dev/stdin <"$(dirname "$0")/mask.shen")
+printf '%s\n' "$output" | grep -Fx 'BURI_MASK_OK 16'

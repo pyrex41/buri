@@ -5,5 +5,7 @@
   "source": "https://github.com/tizoc/shen-jit.git",
   "format8_float_encoding_changed": true,
   "symbolic_instruction_set_changed": false,
-  "binary_sha256": null
+  "target": "riscv64-linux-musl-static-arena",
+  "binary_sha256": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "native_test_sha256": "c02c338ae20c04d23b3d4ccf06aa751222e1a2a2bb203705c3318bedfa685930"
 }

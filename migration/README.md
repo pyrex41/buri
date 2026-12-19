@@ -90,4 +90,4 @@ approve a statement or authorize proof work. All rows retain UNKNOWN.
 `scripts/check-shen-jit-v021.sh` builds the host in a fresh temporary
 checkout by default and checks a REPL result. The optional external binary
 override does not establish binary provenance. See ports/shen-jit/v021 for
-the blocked RV64 build. The legacy v0.6 binary remains a separate target.
+the reproducible RV64 build and QEMU tests. The legacy v0.6 binary remains a separate target.

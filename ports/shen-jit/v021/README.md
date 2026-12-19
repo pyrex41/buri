@@ -1,13 +1,23 @@
 # Shen/JIT v0.21 RV64 lane
 
-`build-rv64.sh` is the bounded arm64-container attempt for a static RV64GC
-build at commit `264d552e81bbd81e7005620435379cd84c62cadd`. It verifies a clean
-checkout before compiling, requires the arena patch to apply cleanly, checks
-stage0 hashes, and runs the result under `qemu-riscv64`.
+Run from Búri's root on a Docker host with arm64 Linux support.
 
-The script adapts the heap guard to v0.21 and applies the arena files plus the
-RISC-V `fsqrt.d` emitter from the legacy patch. The arm64-container attempt
-successfully compiled the arena object and reached `src/runtime/jit.c`, then
-stopped on three upstream vector gaps: bytewise vector operations, vector
-shift, and vector lookup. No binary hash or QEMU result is claimed until those
-v0.21 operations have a reviewed RISC-V implementation.
+```sh
+id=$(docker run -d --platform linux/arm64 --cpus 3 --memory 4g \
+  -v "$PWD/ports/shen-jit:/ports:ro" ubuntu:24.04 sleep 1200)
+docker exec "$id" bash /ports/v021/build-rv64.sh &&
+  SHEN_JIT_V021_CONTAINER="$id" ports/shen-jit/v021/test-vectors-qemu.sh
+docker rm -f "$id"
+```
+
+Two clean runs at the default path produced identical executables.
+The QEMU gate checks the executable and native suite against v021.lock.json
+and runs with RVV disabled. The 323 upstream checks include vector operations.
+An additional test isolates the high bit in each of 16 lanes. These are
+empirical checks. The Docker base and apt repositories remain mutable.
+
+This research executable uses a single RWX arena segment and explicit TLS.
+It retains the legacy arena and fsqrt.d changes and adjusts the heap guard.
+Scalar operations use 16 byte lanes in the frame, with an extra temporary
+for aliased lookups. The build does not qualify earlier compiler witnesses,
+prove emitter correctness or replace the v0.6 evidence target.
