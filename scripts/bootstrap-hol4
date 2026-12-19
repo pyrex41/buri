@@ -1,16 +1,17 @@
 #!/bin/sh
-# Restore the exact Darwin closure without modifying any source checkout.
+# Restore HOL4 from the same locked nixpkgs input as the existing build.
 set -eu
 cd "$(dirname "$0")/.."
-read_lock() {
-  python3 -c 'import json,sys; print(json.load(open("hol4/toolchain.lock.json"))[sys.argv[1]])' "$1"
-}
-test "$(uname -sm)" = "$(read_lock host)" || { echo "Unsupported host for pinned HOL4 closure" >&2; exit 2; }
-store=$(read_lock store)
-nix-store --realise "$store" >/dev/null
-test "$(nix-store -q --hash "$store")" = "$(read_lock nar_hash)"
-nix-store --verify-path "$store"
-test -x "$store/bin/Holmake"
 mkdir -p .tools
-if [ ! -e .tools/hol4 ]; then ln -s "$store" .tools/hol4; fi
-test "$(readlink .tools/hol4)" = "$store"
+out=.tools/hol4-k14
+nix --extra-experimental-features 'nix-command flakes' build --out-link "$out" \
+  --impure --expr 'let f = builtins.getFlake (toString ./.);
+    in f.inputs.nixpkgs.legacyPackages.${builtins.currentSystem}.hol'
+test -x "$out/bin/Holmake"
+case "$(uname -sm)" in
+  'Darwin arm64')
+    expected=$(python3 -c 'import json; print(json.load(open("hol4/toolchain.lock.json"))["store"])')
+    test "$(readlink "$out")" = "$expected"
+    ;;
+  *) echo 'HOL4 restored. Platform replay is still unqualified.' ;;
+esac

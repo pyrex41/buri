@@ -1,6 +1,6 @@
 {
   "schema": "buri-hol4-toolchain-1",
   "host": "Darwin arm64",
-  "store": "/nix/store/qp9n5ifwnc3xj39hdnrg5q4fmwa1mrgi-hol4-k.14",
-  "nar_hash": "sha256:1df6sxnmk3c6sq7zm2iz90s3dz6ds7vvx7l4awy3cn3ld5myjjsm"
+  "store": "/nix/store/m13m0vhk3iqlcfscn006p5xs61id2m33-hol4-k.14",
+  "nar_hash": "sha256:0glk5zdmc9507b4ca33xx9sn37q8g4ybp1pw3s6wkp6khb6cg6n8"
 }
