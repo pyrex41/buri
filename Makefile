@@ -204,3 +204,7 @@ SHEN_JIT_REPO ?= ../shen-jit
 .PHONY: check-rv64-primitives
 check-rv64-primitives:
 	python3 scripts/rv64-primitives.py --check "$(SHEN_JIT_REPO)" "$(RV64_ELF)"
+
+.PHONY: hol-rv64-primitives
+hol-rv64-primitives: check-rv64-primitives
+	python3 scripts/check-rv64-hol.py "$(RV64_ELF)"
