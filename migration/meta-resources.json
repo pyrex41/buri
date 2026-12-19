@@ -1,0 +1,144 @@
+[
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "shen-hol/kernel.shen",
+    "sha256": "9196757ea696c120e86da97e20fe3ce8cf6d5cf40410aa0b686a965f7b99165f",
+    "anchor": "define hol.join",
+    "tasks": [
+      "G2.typed-interchange",
+      "G2.equality"
+    ],
+    "goals": [],
+    "use": "Inspect typed equality composition and rejection of mismatched intermediate terms."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "shen-hol/search.shen",
+    "sha256": "e744ad0fca108bb42a0c1785073c6575d8647aae13a69c32aed0b4d2aa015d2c",
+    "anchor": "define hol.search",
+    "tasks": [
+      "G2.planning"
+    ],
+    "goals": [],
+    "use": "Compare congruence search with ANVIL plans."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "shen-hol/Refine.v",
+    "sha256": "cbdb4519dbec93d62fd8dfb49f30158e9c69a83c68c0e00f1ac0bf72dd6870c0",
+    "anchor": "Theorem replay_ok",
+    "tasks": [
+      "G2.reconstruction"
+    ],
+    "goals": [],
+    "use": "Map the evaluator correspondence argument to Shen replay."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "shen-hol/Certificate.v",
+    "sha256": "e57b5ed0b3d04572b78adcebfe752b6a96be423219ae3c67fc92fba6c978ed55",
+    "anchor": "Theorem accepted_sound",
+    "tasks": [
+      "G2.reconstruction"
+    ],
+    "goals": [
+      "Buri.Wire.Wire.capture_roundtrip"
+    ],
+    "use": "Compare theorem binding and canonical encoding. The certificate grammar differs."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "shen-hol/Decoder.v",
+    "sha256": "c9c602cddc0f8fb5142a7eb06c328fb849c9f7de855de98ec9830d68cdf412da",
+    "anchor": "Theorem captured_bytes",
+    "tasks": [
+      "G3.image-decode"
+    ],
+    "goals": [
+      "Buri.Wire.Wire.read_sound"
+    ],
+    "use": "Compare decoding invariants. Reconstruct the B\u00fari grammar separately."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "prooflab/catalogue/imports/algorithms.tsv",
+    "sha256": "5e9fd8eb4a55d3dbc1f1a15ee6759b6f8102084ed8346d556981e65a3e3ecc41",
+    "anchor": "Merge sort",
+    "tasks": [
+      "G2.planning"
+    ],
+    "goals": [],
+    "use": "Search obligations and alternatives. Catalogue entries are discovery hints."
+  },
+  {
+    "lane": "main",
+    "commit": "71724cb3cc16cae1cd94e2ec83e68e923c781050",
+    "path": "prooflab/catalogue/imports/workspace.jsonl",
+    "sha256": "921275db78ab42386534c73db51c5a9ce19bca86a00f8a3402cb16683cf3c89f",
+    "anchor": "\"kind\":\"proof\"",
+    "tasks": [
+      "G2.planning"
+    ],
+    "goals": [],
+    "use": "Locate original proof modules and verify their revisions before reuse."
+  },
+  {
+    "lane": "local",
+    "commit": "b8f99a1fe24d9bee33524d6dc04a04a354409f77",
+    "path": "shen-hol/DecoderComplete.v",
+    "sha256": "0bd6717ebe685181f6852edc73ce5259fcc9641a772f1facd41dc1e162218bf9",
+    "anchor": "Theorem captured_bytes_iff",
+    "tasks": [
+      "G3.image-decode",
+      "G2.reconstruction"
+    ],
+    "goals": [
+      "Buri.Wire.Wire.read_complete",
+      "Buri.Encoder.Encoder.encoder_decodes"
+    ],
+    "use": "Reuse the emitted-frame induction pattern. Retain the byte-range premise and existential fuel."
+  },
+  {
+    "lane": "local",
+    "commit": "b8f99a1fe24d9bee33524d6dc04a04a354409f77",
+    "path": "prooflab/composition/SegmentBind.v",
+    "sha256": "a4d6b821989c9894b743dbf357526a00f8df10d26822c0fcaa1246c3dfbaa89f",
+    "anchor": "Lemma segment_bind",
+    "tasks": [
+      "G6.function-contract",
+      "G8.progress"
+    ],
+    "goals": [],
+    "use": "Preserve progress from every intermediate state. See endpoints_are_insufficient."
+  },
+  {
+    "lane": "local",
+    "commit": "b8f99a1fe24d9bee33524d6dc04a04a354409f77",
+    "path": "prooflab/composition/Countdown.v",
+    "sha256": "b071490b605eb99a93342e4eba0cdac849d88b52f2021dcc1046809dbc8e0d72",
+    "anchor": "Theorem countdown_progress",
+    "tasks": [
+      "G8.progress"
+    ],
+    "goals": [],
+    "use": "Finite countdown and distinct final branch only. See countdown_rejects_stuck."
+  },
+  {
+    "lane": "local",
+    "commit": "b8f99a1fe24d9bee33524d6dc04a04a354409f77",
+    "path": "prooflab/incremental/replay_chain.py",
+    "sha256": "27b085c1c8b16a8b968155a773da053b0d429e12ab98ab8c29ddbd996f00f2a0",
+    "anchor": "def verify",
+    "tasks": [
+      "G8.fresh-replay"
+    ],
+    "goals": [],
+    "use": "Compare source and stage inventory checks. This is orchestration only."
+  }
+]

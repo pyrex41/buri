@@ -1,0 +1,14 @@
+{
+  "id": "Buri.Arithmetic.compiler_continuation",
+  "binding": "3ada205e125ce790e2f98f0dbe0a38d16021f2b5023f7c9daf494340b1aa4e93",
+  "state": "todo",
+  "needs": [],
+  "resources": [
+    {
+      "kind": "Shen induction certificate",
+      "locator": "repo:proofs/compiler.shen",
+      "sha256": "54ebe4cba634c8214e7f6e55d42bea72e0ec5ab641d62c79e256e0a8302e7f67"
+    }
+  ],
+  "attempts": []
+}

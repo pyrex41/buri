@@ -207,3 +207,5 @@ failed at line 894 without that prelude. The recovery object uses the
 prelude and unchanged historical source. The scratch copy with renamed
 lemmas is excluded. A compiled object alone does not establish that the
 whole proof suite or assumption audit passed.
+
+See [distributing work](WORK.md) for proof packets, deferred items and optional meta-spec resources.

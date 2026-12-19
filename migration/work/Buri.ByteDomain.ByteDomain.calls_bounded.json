@@ -1,0 +1,10 @@
+{
+  "id": "Buri.ByteDomain.ByteDomain.calls_bounded",
+  "binding": "08f7b8f01b09ed2cb9f2713726bf8565014d3730ac65d6d640647ade67fdb678",
+  "state": "deferred",
+  "needs": [],
+  "resources": [],
+  "attempts": [
+    "Leave the bounded call invariant for an independent proof run after G1. Preserve every quantifier."
+  ]
+}
