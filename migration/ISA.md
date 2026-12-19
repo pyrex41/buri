@@ -1,0 +1,161 @@
+# RV64GC model selection for Búri
+
+This is an evidence note for G4 in
+[`docs/SHEN-MACHINE-CODE.md`](../docs/SHEN-MACHINE-CODE.md). It records
+reusable material and its boundaries. It does not claim that Búri has a
+machine-code proof.
+
+## Target inventory
+
+Búri's current v0.21 build script pins Shen/JIT commit
+`264d552e81bbd81e7005620435379cd84c62cadd` and invokes Zig 0.13.0 with
+`-target riscv64-linux-musl -mcpu=baseline_rv64`. The executable is run with
+QEMU RV64 and RVV disabled. The fallback emitter stores its 16-byte Shen
+vectors in scalar frame slots, so the current code path does not require RVV
+instructions. It does require the exact scalar instruction inventory emitted
+by the compiler, floating-point instructions used by the runtime, byte and
+word loads and stores, branches, calls, atomics if the runtime uses them,
+instruction fetch after code publication, and the actual ABI and linker
+layout.
+
+[Static disassembly](rv64-static.txt) is bound to the locked ELF hash.
+Run `scripts/rv64-inventory PATH_TO_ELF` with Ubuntu binutils 2.42.
+The ELF declares RVC and a double-float ABI. The listing contains
+16-bit compressed instructions, atomic operations and double arithmetic.
+Each row counts an encoding width in bits and mnemonic. Disassembly alone
+does not establish reachability, decoding correctness, or the inventory of
+instructions dynamically generated after launch. Include all reachable
+runtime and generated instructions when deriving the required ISA.
+Record the extension, privilege, memory width and alignment for each.
+Reject any unmodeled instruction at validation.
+
+## Candidate A — CakeML's HOL4 RISC-V backend
+
+Evidence snapshot
+
+* CakeML repository: <https://github.com/CakeML/cakeml>
+* inspected commit `7babc3d091ea644e651f0b3835c7a2d336ac306c`
+* HOL4 RISC-V compiler files are under `compiler/backend/riscv` and
+  `compiler/encoders/riscv`
+* the target theory imports `riscv_step` and defines `riscv_state`,
+  `NextRISCV`, an encoder, and byte ordering
+* `riscv_targetProofScript.sml` proves the encoder's instruction-step
+  correspondence and has useful memory and alignment lemmas
+* `riscv_configProofScript.sml` instantiates CakeML's backend correctness
+  theorem for its RISC-V configuration
+
+This is the best immediate HOL4 starting point. It already has a native HOL4
+state and step relation, an encoder correctness proof and a compiler
+configuration proof. We should reuse definitions and lemmas through an
+explicit adapter, preserving their source commit and theorem dependencies.
+
+Boundaries
+
+* CakeML's target theory documents an RV64I configuration with virtual memory
+  disabled. Its encoder uses fixed four-byte instructions. This is not yet a
+  proof of RV64GC, compressed instructions, atomics, floating point, or any
+  Shen runtime operation.
+* The CakeML backend proves CakeML compiler output. It does not prove
+  Shen-JIT's C implementation, SLJIT lowering, dynamic code installation,
+  writable/executable arena discipline, garbage collector or Shen ABI.
+* The model's process and runtime assumptions are not automatically suitable
+  for Shen. We need a separate loader, memory map, runtime and code-publication
+  relation.
+
+Recommended use
+
+1. Import or vendor an auditable, namespaced copy of the required CakeML HOL4
+   theories with the exact commit recorded in the toolchain lock.
+2. Prove a Búri adapter from emitted ELF bytes to CakeML's instruction-memory
+   representation.
+3. Cover every possible emitted instruction as well as static code.
+4. Reuse encoder and step lemmas where their premises match. Do not treat
+   CakeML's compiler theorem as a Shen theorem.
+
+## Candidate B — official Sail RISC-V
+
+Evidence snapshot
+
+* repository: <https://github.com/riscv/sail-riscv>
+* inspected commit `63268e3e764eba0fb5b2ae508a1ef15f25d35b33`
+* the model is adopted by RISC-V International and specifies encodings,
+  decoders and instruction semantics
+* the current model lists RV32/RV64 I, M, A, F, D, C and V, among many
+  additional extensions
+* it has configurable RV64 state, memory maps, privilege settings and
+  extension enables
+* current documented proof extraction targets Isabelle, Rocq and Lean. This
+  checkout has no generated HOL4 theory
+
+Sail is the strongest source for ISA coverage and specification alignment.
+It can provide an independent executable oracle and a path to a formal model
+whose configuration matches the final ELF. The model's configuration must
+disable every extension outside the Búri target and state the memory and
+privilege assumptions explicitly.
+
+Boundaries
+
+* The official current Sail tree does not directly provide HOL4 terms. A
+  Sail-to-HOL4 bridge would itself require review and proof of translation,
+  or the Sail semantics would remain an external oracle.
+* Generated C or Lean execution is test evidence. It is not a HOL4 theorem.
+* Sail's configurable machine and operating-system model is much broader than
+  Búri's user-space process. It does not supply Shen heap, JIT, GC or ABI
+  refinement.
+
+An older Sail RISC-V fork documented generated HOL4 files, but it is not the
+current official model and its coverage is described as RV32/64 IMAC. It can
+serve as historical input for comparison. It must not be imported as current
+RV64GC evidence without a pinned commit, coverage report and independent
+comparison against the official model.
+
+## Selection
+
+Use CakeML's HOL4 model as the proof-kernel base for the first Búri machine
+fragment. Use official Sail at the same time as an independent decoder and
+execution oracle. Require compressed, floating-point and atomic semantics
+for the current target. If the required
+extensions exceed the CakeML model, generate a narrowly scoped adapter from
+Sail and prove each added instruction's decoder and step correspondence in
+HOL4. Keep the Sail executable outside the acceptance kernel.
+
+This gives the following trust boundary
+
+```text
+ELF bytes -> bounded decoder -> HOL4 RV state/step -> Búri simulation theorem
+                  ^                 ^
+             Sail cross-check   CakeML HOL4 lemmas
+```
+
+The cross-check must include positive instruction examples and negative
+decoding cases. A mismatch is a blocker, not an opportunity to adjust the
+Shen theorem.
+
+## G4 work queue
+
+1. Capture the final executable's opcode and ELF attribute inventory twice
+   from clean builds. Resolve the `RV64GC` versus scalar-only label.
+2. Build CakeML's RISC-V theories in the pinned HOL4 environment and record
+   exact imported theories and successful checks.
+3. Define a namespaced Búri machine state and byte-memory adapter. Prove
+   decode agreement for every captured instruction.
+4. Produce a Sail configuration with matching XLEN, extensions, memory map,
+   privilege and alignment assumptions. Run differential step tests.
+5. Extend the HOL4 model for missing required instructions and prove each
+   extension's step theorem. Keep unsupported encodings rejected.
+6. Connect entry state, stack, heap, loader and code arena to the Búri runtime
+   relation. This is where the RWX arena and instruction-cache protocol enter
+   the proof.
+7. Hand the resulting `RV64Step`, `Decode`, `LoaderRel` and `AbiRel`
+   signatures to the native-backend and runtime owners for independent review.
+
+Until these gates pass, QEMU and Sail runs remain empirical evidence and the
+machine-code correctness status remains `UNKNOWN`.
+
+## Reproducibility records
+
+The external snapshots used for this note are kept outside the Búri source
+tree during research. The eventual toolchain lock must record repository URL,
+commit, HOL4 version, Sail version, generated artifact hashes and the exact
+configuration file. No generated model or external binary should be accepted
+by path alone.

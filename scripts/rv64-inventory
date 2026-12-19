@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Static disassembly observations only. No claim of reachability or JIT coverage.
+set -euo pipefail
+export LC_ALL=C
+test "$#" -eq 1
+lock=$(dirname "$0")/../ports/shen-jit/v021.lock.json
+expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["binary_sha256"])' "$lock")
+test "$(sha256sum <"$1" | cut -d' ' -f1)" = "$expected"
+printf 'static_disassembly_only sha256=%s\n' "$expected"
+riscv64-linux-gnu-objdump --version | sed -n '1p'
+riscv64-linux-gnu-readelf -hA "$1" | grep -E 'Flags:|Machine:|Tag_RISCV'
+riscv64-linux-gnu-objdump -d -M no-aliases "$1" |
+  awk '/^[[:space:]]*[[:xdigit:]]+:/ && $2 ~ /^[[:xdigit:]]+$/ && NF >= 3 {
+    print length($2)*4, $3; n++
+  } END { if (!n) exit 1 }' | sort | uniq -c
