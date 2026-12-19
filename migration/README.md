@@ -13,11 +13,11 @@ It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
 manifest. These checks cannot decide whether a translation is faithful.
 
-The eight modules contain 68 universally quantified propositions and three
+The nine modules contain 71 universally quantified propositions and three
 ground examples. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
-compiler output. The Equality decision-bit correspondence is an additional
-open obligation. Rocq's section type is mapped to a HOL type parameter because
+compiler output. The Equality and Normalize decision-bit correspondences are additional
+open obligations. Rocq's section type is mapped to a HOL type parameter because
 the supplied constants function already witnesses inhabitation at zero.
 Arithmetic's stack alias is represented by a list of natural numbers.
 Lambda.Lexical keeps the source module path in the IDs. The three Examples

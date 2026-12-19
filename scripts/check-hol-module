@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
+  Normalize) name=Normalize; count=3; manifest=migration/normalize.sha256 ;;
   Wire) name=Wire; count=13; manifest=migration/wire.sha256 ;;
   Resolve) name=Resolve; count=6; manifest=migration/resolve.sha256 ;;
   NativeArithmetic) name=NativeArithmetic; count=1; manifest=migration/native-arithmetic.sha256 ;;
@@ -19,7 +20,8 @@ mkdir -p _build
 work=$(mktemp -d "$root/_build/$name.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cp "hol4/buri${name}Script.sml" "$work/"
-if [ "$name" = Resolve ]; then cp hol4/buriNativeArithmeticScript.sml "$work/"; fi
+if [ "$name" = Normalize ]; then cp hol4/buriNativeArithmeticScript.sml "$work/"; fi
+if [ "$name" = Resolve ]; then cp hol4/buriNativeArithmeticScript.sml hol4/buriWireScript.sml "$work/"; fi
 if [ "$name" = EquationBridge ]; then
   cp hol4/buriArithmeticScript.sml "$work/"
   scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-hol.shen \

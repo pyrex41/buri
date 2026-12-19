@@ -1,13 +1,13 @@
 open HolKernel Parse boolLib bossLib arithmeticTheory integerTheory listTheory
-     stringTheory optionTheory buriNativeArithmeticTheory;
+     buriWireTheory optionTheory buriNativeArithmeticTheory;
 val _ = new_theory "buriResolve";
 
 Datatype:
-  named = RNum int | Name string | Plus named named | Minus named named
-        | Times named named | RLet string named named
+  named = RNum int | Name wstr | Plus named named | Minus named named
+        | Times named named | RLet wstr named named
 End
 Definition update_def:
-  update (env:string -> int) x v y = if y = x then v else env y
+  update (env:wstr -> int) x v y = if y = x then v else env y
 End
 Definition meaning_def:
   (meaning env (RNum z) = z) /\
@@ -18,7 +18,7 @@ Definition meaning_def:
   (meaning env (RLet x a b) = meaning (update env x (meaning env a)) b)
 End
 Definition lookup_def:
-  (lookup (x:string) [] = NONE) /\
+  (lookup (x:wstr) [] = NONE) /\
   (lookup x (y::rest) = if x = y then SOME 0 else OPTION_MAP SUC (lookup x rest))
 End
 Definition lift_pair_def:
@@ -33,14 +33,14 @@ Definition resolve_def:
   (resolve scope (RLet x a b) = lift_pair KLet (resolve scope a) (resolve (x::scope) b))
 End
 Definition corresponds_def:
-  corresponds scope (env:string -> int) (rho:num -> int) <=>
+  corresponds scope (env:wstr -> int) (rho:num -> int) <=>
     !x i. lookup x scope = SOME i ==> rho i = env x
 End
 Definition nth_error_def:
   nth_error scope i = if i < LENGTH scope then SOME (EL i scope) else NONE
 End
 Definition valuation_def:
-  valuation scope (env:string -> int) i =
+  valuation scope (env:wstr -> int) i =
     case nth_error scope i of SOME x => env x | NONE => 0
 End
 val goals = [

@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire
+hol-pilot: hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -106,3 +106,7 @@ hol-resolve:
 .PHONY: hol-wire
 hol-wire:
 	./scripts/check-hol-module Wire
+
+.PHONY: hol-normalize
+hol-normalize:
+	./scripts/check-hol-module Normalize
