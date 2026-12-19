@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
+  Lambda) name=Lambda; count=8; manifest=migration/lambda.sha256 ;;
   Equality) name=Equality; count=2; manifest=migration/equality.sha256 ;;
   *) exit 2 ;;
 esac
@@ -20,8 +21,9 @@ from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
 commands = next(f['commands'] for f in sources if f['path'] == f'rocq/{name}.v')
-expected = [f'BURI_GOAL {name}.' + row[3] + ' UNKNOWN' for row in commands
-            if row[2] in ('Theorem', 'Corollary', 'Lemma')]
+prefix = 'Lambda.Lexical' if name == 'Lambda' else name
+expected = [f'BURI_GOAL {prefix}.' + row[3] + ' UNKNOWN' for row in commands
+            if row[2] in ('Theorem', 'Corollary', 'Lemma', 'Example')]
 actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
           if line.startswith('BURI_GOAL ')]
 if len(expected) != int(count) or actual != expected:

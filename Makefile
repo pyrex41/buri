@@ -79,3 +79,7 @@ hol-arithmetic:
 .PHONY: hol-equality
 hol-equality:
 	./scripts/check-hol-module Equality
+
+.PHONY: hol-lambda
+hol-lambda:
+	./scripts/check-hol-module Lambda
