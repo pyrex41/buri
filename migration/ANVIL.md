@@ -52,3 +52,40 @@ The banner is inert. Five mutations exercise result, premise, record count,
 syntax and size. This checks the transport and a single inference only.
 General proof graphs, induction, case reconstruction and Búri goals remain
 pending statement review. The fixture supplies the implication explicitly.
+
+## Shen proof assistant and CoST
+
+Use [Mark Tarver's CoST](https://shenlanguage.org/CoST.html) workflow.
+An agent proposes a plan or asks ANVIL to find one. Shen checks Tarver's
+plan datatype against the original premises and goal. THORN attempts
+each selected step. Retain the plan and the cumulative transcript for
+interactive proof development even when HOL4 lacks a corresponding rule.
+
+The tested integration uses the prover in a sibling pyrex41/ANVIL checkout
+at a17782c0d2dacae95c125210954a0fb2cc1e7915. Set ANVIL_PROVER to an
+absolute executable path for another build. Every run prints a fresh
+artifact directory under _build. The prover digest identifies the observed
+executable. It does not certify a build from the source commit.
+
+* `scripts/check-cost --shen-only` records plan.log, proof.txt and hashes.
+  The control has a well-typed plan but an insufficient premise. THORN must
+  fail it. A partial prf.txt is diagnostic only.
+* `scripts/check-cost` also emits supported slices as inert hints. HOL4
+  reconstructs the two steps by TRANS and MP and checks the exact closed
+  conclusion. The equality law supplied to THORN is justified in HOL4 by
+  TRANS. All task hypotheses are discharged and all variables generalized.
+* `scripts/check-cost --offline` needs only HOL4 and the saved hint file.
+  Eight mutations test the HOL4 boundary. This mode makes no fresh claim
+  about THORN or ANVIL.
+
+The synthetic theorem is universally quantified over natural numbers a, b,
+c and predicate p. From a = b, b = c and (a = c implies p c), derive p c.
+The intermediate equality is discovered by ANVIL. Only that task signature
+and these two inference forms are currently translated. The earlier
+single-step fixture tests raw planner output without THORN certification.
+
+After G1, use Shen plans on real obligations. Keep task-specific premises,
+substitutions, type instances, choices of induction principle and dependency
+IDs explicit. Record search failures separately from rejected replay.
+Unsupported translations remain open. Replay must check the original HOL4
+goal independently of the transcript or a search verdict.

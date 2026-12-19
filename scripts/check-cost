@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Preserve each attempt, including failed discovery and replay.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$root/_build"
+run=$(mktemp -d "$root/_build/cost.XXXXXXXX")
+echo "CoST artifacts in $run"
+cd "$run"
+case "${1:-}" in
+  --offline) cp "$root/hol4/cost/synthetic.plan" candidate ;;
+  ""|--shen-only)
+    planner=${ANVIL_PROVER:-$root/../ANVIL/build/prover}
+    [[ "$planner" == /* && -x "$planner" ]] || { echo 'Set ANVIL_PROVER to an absolute executable path' >&2; exit 2; }
+    shasum -a 256 "$planner" "$root"/shen/cost-*.shen "$root/tests/cost-negative.shen" >inputs.sha256
+    prove() {
+      (ulimit -f 16384
+       python3 -c 'import os,signal,sys; signal.alarm(60); os.execv(sys.argv[1],sys.argv[1:])' \
+         "$planner" eval -l "$root/shen/cost-replay.shen" -l "$1" "${@:2}")
+    }
+    mkdir negative
+    if (cd negative && prove "$root/tests/cost-negative.shen") >negative/log 2>&1; then
+      echo 'unexpected THORN success' >&2; exit 1
+    fi
+    grep -Fq 'Tarver (datatype plan) typecheck passed' negative/log
+    grep -Fq 'THORN failed on minimal-slice step (negative)' negative/log
+    test ! -e negative/proof.txt
+    if [[ "${1:-}" == --shen-only ]]; then
+      prove "$root/shen/cost-fixture.shen" >plan.log 2>&1
+      test -s proof.txt
+      grep -Fq 'Tarver (datatype plan) typecheck passed' plan.log
+      shasum -a 256 proof.txt plan.log >outputs.sha256
+      echo 'Shen plan and THORN transcript only. No HOL4 replay.'
+      exit 0
+    fi
+    prove "$root/shen/cost-fixture.shen" -e '(buri.cost.emit (value buri.*steps*))' >plan.log 2>&1
+    grep -Fq 'Tarver (datatype plan) typecheck passed' plan.log
+    test -s proof.txt
+    sed -n 's/^BURI_COST //p' plan.log >candidate
+    cmp candidate "$root/hol4/cost/synthetic.plan"
+    shasum -a 256 proof.txt candidate plan.log >outputs.sha256
+    echo 'Tarver plan checked, THORN completed both steps and rejected the invalid control'
+    ;;
+  *) exit 2 ;;
+esac
+check() {
+  mkdir "$1"
+  cp "$root/hol4/cost/buriCostScript.sml" "$1/"
+  cat >"$1/candidate.plan"
+  (cd "$1" && ulimit -f 16384 && python3 -c 'import os,signal,sys; signal.alarm(120); os.execv(sys.argv[1],sys.argv[1:])' "$root/scripts/hol4" -j1 buriCostTheory.uo) >"$1/log" 2>&1
+}
+reject() {
+  if check "$1"; then echo "accepted $1" >&2; exit 1; fi
+  grep -Fq "COST_$2" "$1/log" || { tail "$1/log"; exit 1; }
+}
+check valid <candidate
+tail -1 candidate | reject missing MISSING_PREMISE
+head -1 candidate | reject incomplete WRONG_TARGET
+sed 's/MP a c c/MP a c b/' candidate | reject target MISSING_PREMISE
+sed 's/TRANS a b c/TRANS a a c/' candidate | reject premise MISSING_PREMISE
+sed 's/MP/AXIOM/' candidate | reject rule BAD_RULE
+sed 's/MP a/MP z/' candidate | reject symbol BAD_SYMBOL
+printf 'use "attack.sml"\n' | reject syntax BAD_RECORD
+printf '%04100d\n' 0 | reject oversized TOO_LARGE
+echo 'HOL4 reconstructed the synthetic quantified theorem and rejected eight mutations'

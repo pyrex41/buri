@@ -146,3 +146,11 @@ hol-encoder-source:
 .PHONY: hol-observation
 hol-observation:
 	./scripts/check-hol-module Observation
+
+.PHONY: cost-shen cost-replay cost-offline
+cost-shen:
+	./scripts/check-cost --shen-only
+cost-replay:
+	./scripts/check-cost
+cost-offline:
+	./scripts/check-cost --offline

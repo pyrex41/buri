@@ -1,0 +1,39 @@
+\\ Translate the supported Tarver-plan slices to inert reconstruction hints.
+\\ HOL4 independently selects hypotheses by their formulas and checks the goal.
+(define buri.cost.transitivity
+ -> [all x [all y [all z [[[x = y] & [y = z]] => [x = z]]]]])
+
+(define buri.cost.translate
+  [Rule [Y = Z] [X = Y]] [X = Z] ->
+    (output "BURI_COST TRANS ~A ~A ~A~%" X Y Z)
+      where (= Rule (buri.cost.transitivity))
+  [[[X = Y] => [p Z]] [X = Y]] [p Z] ->
+    (output "BURI_COST MP ~A ~A ~A~%" X Y Z)
+  _ _ -> (simple-error "unsupported CoST slice"))
+
+(define buri.cost.emit
+  [] -> true
+  [[Banner Slice Formula] | Rest] ->
+    (do (output "BURI_SLICE ~S ~S ~S~%" Banner Slice Formula)
+        (buri.cost.translate Slice Formula)
+        (buri.cost.emit Rest)))
+
+(define buri.cost.certify
+  KB Goal Steps ->
+   (do (plan.begin "Buri synthetic equality and implication" false 12 KB)
+       (plan.execute-tarver-plan KB Goal Steps)
+       (plan.save-transcript "proof.txt")
+       Steps))
+
+(define buri.cost.discover
+  KB Goal Hyp ->
+    (let Ctx (anvil.make-kb-context KB Goal)
+         Res (anvil.plan-cases 0 Hyp Ctx (anvil.plan.empty))
+         Root (hd Res)
+         State (hd (tl Res))
+      (if (= Root -1)
+          (simple-error "no ANVIL plan")
+          (let Expls (reverse (nth 1 State))
+               Keep (anvil.reachable-ids [Root] Expls [])
+               Steps (anvil.build-minimal-steps Expls Keep Expls)
+            (buri.cost.certify KB Goal Steps)))))
