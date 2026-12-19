@@ -181,3 +181,21 @@ ALL_DISTINCT correspondence require review. Numeric division takes the
 integer quotient only when the divisor is nonzero and the remainder is
 zero. Review negative operands explicitly. The mutual positive predicates
 vok, vok_env and vok_args must be related to the source nested folds.
+
+## Encoder examples and byte domain
+
+The ten EncoderTests goals retain the fuel, branch order, atom tags and
+failure results from the ground examples. ByteDomain follows the recursive
+equations of Init.Nat.div2 in Rocq 8.18. Review of the two quantified goals
+identified the remaining need to relate nat_of_ascii to octet and the source
+string representation to wstr. Neither goal establishes host division
+correctness.
+
+## Supplemental captures
+
+Use `python3 scripts/recover-index.py CORE_ROOT JIT_ROOT > _build/fresh.jsonl`
+on the pinned 8.18 builds. Compare the result with recovery-818.jsonl before
+replacing it. The packager verifies query manifests, source and staged bytes.
+The merge retains existing records, adds missing objects or query captures
+and stops for conflicting declaration lists. Query hashes record capture
+only. Assumption review and semantic correspondence are separate tasks.

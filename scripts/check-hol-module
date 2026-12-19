@@ -6,6 +6,8 @@ case ${1:-Arithmetic} in
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
+  EncoderTests) name=EncoderTests; count=10; manifest=migration/encoder-tests.sha256 ;;
+  ByteDomain) name=ByteDomain; count=2; manifest=migration/byte-domain.sha256 ;;
   Encoder) name=Encoder; count=15; manifest=migration/encoder.sha256 ;;
   EncoderSource) name=EncoderSource; count=3; manifest=migration/encoder-source.sha256 ;;
   Observation) name=Observation; count=25; manifest=migration/observation.sha256 ;;

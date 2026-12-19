@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+hol-pilot: hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -136,6 +136,14 @@ hol-cl-port-capture:
 .PHONY: hol-layouts
 hol-layouts:
 	./scripts/check-hol-layouts
+
+.PHONY: hol-encoder-tests
+hol-encoder-tests:
+	./scripts/check-hol-module EncoderTests
+
+.PHONY: hol-byte-domain
+hol-byte-domain:
+	./scripts/check-hol-module ByteDomain
 
 .PHONY: hol-encoder hol-encoder-source
 hol-encoder:
