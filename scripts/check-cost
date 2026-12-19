@@ -6,17 +6,22 @@ mkdir -p "$root/_build"
 run=$(mktemp -d "$root/_build/cost.XXXXXXXX")
 echo "CoST artifacts in $run"
 cd "$run"
-for task in synthetic reverse; do
+for task in synthetic reverse induction; do
   mkdir "$run/$task"
   cd "$run/$task"
+  theory=buriCost
   fixture="$root/shen/cost-fixture.shen"
+  if [[ "$task" == induction ]]; then
+    theory=buriCostNat
+    fixture="$root/shen/cost-induction.shen"
+  fi
   if [[ "$task" == reverse ]]; then fixture="$root/shen/cost-reverse.shen"; fi
 case "${1:-}" in
   --offline) cp "$root/hol4/cost/$task.plan" candidate ;;
   ""|--shen-only)
     planner=${ANVIL_PROVER:-$root/../ANVIL/build/prover}
     [[ "$planner" == /* && -x "$planner" ]] || { echo 'Set ANVIL_PROVER to an absolute executable path' >&2; exit 2; }
-    shasum -a 256 "$planner" "$root"/shen/cost-*.shen "$root/tests/cost-negative.shen" >inputs.sha256
+    shasum -a 256 "$planner" "$root"/shen/cost-*.shen "$root"/tests/cost-*.shen >inputs.sha256
     prove() {
       (ulimit -f 16384
        python3 -c 'import os,signal,sys; signal.alarm(60); os.execv(sys.argv[1],sys.argv[1:])' \
@@ -29,6 +34,13 @@ case "${1:-}" in
     grep -Fq 'Tarver (datatype plan) typecheck passed' negative/log
     grep -Fq 'THORN failed on minimal-slice step (negative)' negative/log
     test ! -e negative/proof.txt
+    if [[ "$task" == induction && "${1:-}" != --shen-only ]]; then
+      if prove "$root/tests/cost-invalid-branch.shen" >negative/branch.log 2>&1; then
+        echo 'translated a changed successor premise' >&2; exit 1
+      fi
+      grep -Fq 'unsupported CoST slice' negative/branch.log
+      if grep -q '^BURI_COST ' negative/branch.log; then exit 1; fi
+    fi
     if [[ "${1:-}" == --shen-only ]]; then
       prove "$fixture" >plan.log 2>&1
       test -s proof.txt
@@ -49,16 +61,26 @@ case "${1:-}" in
 esac
 check() {
   mkdir "$1"
-  cp "$root/hol4/cost/buriCostScript.sml" "$1/"
+  cp "$root/hol4/cost/${theory}Script.sml" "$1/"
   if [[ "$task" == reverse ]]; then touch "$1/reverse.task"; fi
   cat >"$1/candidate.plan"
-  (cd "$1" && ulimit -f 16384 && python3 -c 'import os,signal,sys; signal.alarm(120); os.execv(sys.argv[1],sys.argv[1:])' "$root/scripts/hol4" -j1 buriCostTheory.uo) >"$1/log" 2>&1
+  (cd "$1" && ulimit -f 16384 && python3 -c 'import os,signal,sys; signal.alarm(120); os.execv(sys.argv[1],sys.argv[1:])' "$root/scripts/hol4" -j1 "${theory}Theory.uo") >"$1/log" 2>&1
 }
 reject() {
   if check "$1"; then echo "accepted $1" >&2; exit 1; fi
   grep -Fq "COST_$2" "$1/log" || { tail "$1/log"; exit 1; }
 }
 check valid <candidate
+if [[ "$task" == induction ]]; then
+  head -1 candidate | reject missing_step BAD_BRANCHES
+  tail -1 candidate | reject missing_base BAD_BRANCHES
+  sed 's/STEP seed p/STEP p seed/' candidate | reject swapped BAD_BRANCHES
+  sed 's/1 2 zero/1 3 zero/' candidate | reject wrong_dependency BAD_APPLICATION
+  sed 's/2 succ-n/2 n/' candidate | reject wrong_substitution BAD_APPLICATION
+  sed 's/3 n/4 n/' candidate | reject unknown_dependency BAD_DEPENDENCY
+  echo 'HOL4 applied natural induction and rejected six branch mutations'
+  continue
+fi
 if [[ "$task" == reverse ]]; then
   tail -2 candidate | reject missing_sym MISSING_PREMISE
   sed 's/SYM middle first/SYM first middle/' candidate | reject reversed MISSING_PREMISE

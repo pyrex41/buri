@@ -44,7 +44,7 @@ def snapshot():
         'scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
-    inputs.extend(['scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen'])
+    inputs.extend(['scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []

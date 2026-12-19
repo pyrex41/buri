@@ -1,0 +1,2 @@
+BASE seed p 1 2 zero
+STEP seed p 3 n 2 succ-n

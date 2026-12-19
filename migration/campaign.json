@@ -9,7 +9,7 @@
     "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
     "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
     "migration/harness-818.jsonl": "25447dfd40072f01297d5709f2eb0664b181fe688b2bb094b86d93c54b9f0676",
-    "migration/recovery-818.jsonl": "277de5e6911d7bdfddd728a6f68e440e3b8167c669e33a4091fd8fa906122516",
+    "migration/recovery-818.jsonl": "f8317f372d3c63063a8fe7ec563a98182ec9d4119805f982ef8af1b2ae0fbdf2",
     "docs/SHEN-MACHINE-CODE.md": "edbd40185e2ca1183ca255a19375109aceaa131afaaa70b831ff4bda43a12e06",
     "docs/HOL4-MIGRATION.md": "55a28ee2db89f95fcbe7c84d32ad3bdaedf82e3b3578451a969961febaad2520",
     "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
@@ -18,7 +18,7 @@
     "scripts/hol-queue.py": "7114c930f73a3c1c07a42ac0589eddb0ff37436f33fa23748195f3f334d8c070",
     "scripts/declaration-queue.py": "f66eed367597ee1d30fcdc3892d242cce23e323fb4378445901753d4d0d2930a",
     "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
-    "scripts/campaign.py": "c24efaa0da8656e3e364c5506c2c407d166a573a5a61e679e714529f68911f99",
+    "scripts/campaign.py": "998d7425e8ae9019f86318be91af557bdf33c39e6aeba96db62c89046acf6312",
     "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
     "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
     "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
@@ -50,13 +50,17 @@
     "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8",
     "scripts/recover-index.py": "190fac5e8715f7bae539aa7bd6266db77aa3f23b007920a33e779cb4f621815d",
     "scripts/package-rocq-index.py": "473756ae542a96bdfdab1205c0b7ceb62c9db120c8ae813451d22ef48697eadc",
-    "scripts/check-cost": "4c6860a0c841e1c000061d2816b601765fbb9bf1794ab0eee6a92d17b8b35524",
+    "scripts/check-cost": "60918e8e1bd72b75a78aed237734c6c7b83f8ede081bb0d180f83e8b4951986c",
     "tests/cost-negative.shen": "e88f8c22cb2fdbc1a6daf5999e59fdc8a20068732ba57c5ede459b381decf2de",
+    "tests/cost-invalid-branch.shen": "4c410441104d20ba0d1283c16146805e94870ff272c8f2cc91b69757662e7d43",
+    "hol4/cost/buriCostNatScript.sml": "a76dd3f5ea93fd3db19836b292d95e8bcca38106f5b59405f710d4accf216ee0",
     "hol4/cost/buriCostScript.sml": "d9a023f92f44b59855b77d099728078ee431e354e70d4c8b2fa87cdbef2ec229",
+    "hol4/cost/induction.plan": "1ec45987e66023376c5cc7533744ef1f63662e288ab0e501ed5bc54d48a03628",
     "hol4/cost/reverse.plan": "9bbdbeb7383013dae1eacc298f63f8c0a499ca886bca1ebaa29d2c428cf43e75",
     "hol4/cost/synthetic.plan": "72112aeec43926bebc354f5988fd6c1867cd2110bfc7ebb469b9df3dad939106",
     "shen/cost-fixture.shen": "4146dbe9a4a4ed6b006bcd585bc093f9fb7de0a2703526b007de12f7ff199114",
-    "shen/cost-replay.shen": "f135cf554eba5bff9d487720c0164ef231edd56eb2b5bb1d101553ed263e9719",
+    "shen/cost-induction.shen": "6d1dadc2be0c55d3db117f8617f3926709e8b657f87d82cba09dc0cf5a078621",
+    "shen/cost-replay.shen": "5ed7bd78e4b1ead7391bf777d07b7a69df98973f8bd35d39a53c9b841ccaad3c",
     "shen/cost-reverse.shen": "3911f815918d2cd1c015a34525db6bc873ac3c9cee640a063a3967daebedc46b"
   },
   "tasks": [
@@ -78,13 +82,18 @@
       "owner": "inventory",
       "reviewer": null,
       "after": [],
-      "state": "open",
-      "next_action": "objects",
+      "state": "active",
+      "next_action": "Capture outstanding modules and reconcile declarations",
       "evidence_kind": "UNKNOWN",
-      "replay": null,
+      "replay": "python3 scripts/hol-queue.py capture_object",
       "blocker": null,
       "assumptions": null,
-      "artifacts": []
+      "artifacts": [
+        {
+          "path": "migration/recovery-818.jsonl",
+          "sha256": "f8317f372d3c63063a8fe7ec563a98182ec9d4119805f982ef8af1b2ae0fbdf2"
+        }
+      ]
     },
     {
       "id": "G0.queries",
@@ -238,13 +247,18 @@
       "after": [
         "G0"
       ],
-      "state": "open",
-      "next_action": "goal-coverage",
+      "state": "active",
+      "next_action": "Translate remaining declarations and audit proof-valued definitions",
       "evidence_kind": "UNKNOWN",
-      "replay": null,
+      "replay": "make hol-pilot",
       "blocker": null,
       "assumptions": null,
-      "artifacts": []
+      "artifacts": [
+        {
+          "path": "migration/terms.json",
+          "sha256": "219c6d85aace83ca0f1dbc16df3072722f5bac2dea562ad08c8b68e05f39ce49"
+        }
+      ]
     },
     {
       "id": "G1.scope-correspondence",
@@ -328,13 +342,18 @@
       "after": [
         "G1"
       ],
-      "state": "open",
-      "next_action": "induction",
+      "state": "active",
+      "next_action": "Extend the synthetic branch template to typed substitutions after G1",
       "evidence_kind": "UNKNOWN",
-      "replay": null,
+      "replay": "make cost-replay",
       "blocker": null,
       "assumptions": null,
-      "artifacts": []
+      "artifacts": [
+        {
+          "path": "hol4/cost/buriCostNatScript.sml",
+          "sha256": "a76dd3f5ea93fd3db19836b292d95e8bcca38106f5b59405f710d4accf216ee0"
+        }
+      ]
     },
     {
       "id": "G2.case-splits",
@@ -403,13 +422,18 @@
       "after": [
         "G1"
       ],
-      "state": "open",
-      "next_action": "reconstruction",
+      "state": "active",
+      "next_action": "Generalize synthetic hints to typed task graphs after G1",
       "evidence_kind": "UNKNOWN",
-      "replay": null,
+      "replay": "make cost-offline",
       "blocker": null,
       "assumptions": null,
-      "artifacts": []
+      "artifacts": [
+        {
+          "path": "migration/ANVIL.md",
+          "sha256": "a51befc082be5c8506296901acf1f817dbda4181c1597271228e06fb52c08de7"
+        }
+      ]
     },
     {
       "id": "G2.historical-parity",
@@ -3228,11 +3252,14 @@
     {
       "source": "rocq/EqualityInductionRefinement.v",
       "sha256": "db005798064eb900733f3942bc560a67c58d090a54db543fa75fd65f2e7bdb20",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "core"
+        "core",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.EqualityInductionDrivers",
         "Buri.EqualityInductionHelpers",
@@ -4699,11 +4726,14 @@
     {
       "source": "rocq/JitKTermPrim.v",
       "sha256": "f37e9089900220c34c20df507438ee9059569aeac0c39ec5db3a88e743edfd54",
-      "next": "capture_queries",
+      "next": "waiting_for_definitions",
       "objects": [
-        "jit"
+        "jit",
+        "recovery"
       ],
-      "queries": [],
+      "queries": [
+        "recovery"
+      ],
       "remaining_references": [
         "Buri.JitEqBudget",
         "Buri.JitEqBudgetCore",
@@ -7526,6 +7556,68 @@
         "hol4/buriChezLayoutScript.sml": "ad7c84dfbf1c45ddded73a600220828f2a556f196de32580e2f08b57887d8af2",
         "hol4/buriEncoderScript.sml": "613299f0be8e249f58d71a9ef2aaeaf154dbe77baf341647eb47cdcb3d4a945a",
         "hol4/buriEncoderSourceScript.sml": "e7541d727736e79507f8ca16f80f1aa7e20c98faad830873f7eb88cda831eb12",
+        "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
+        "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
+        "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",
+        "hol4/buriKLSyntaxScript.sml": "2977033d9aef0c520928e6bdcca00ea3a53bab2ec5675ba2aef8e50cc9fe7c9e",
+        "hol4/buriKLValueScript.sml": "e75980d232ff6a6b0838ebc577977a2413e2f0b596dda6a3be2614a28112ecd6",
+        "hol4/buriLambdaScript.sml": "d3b49cef7e08dd71959247a7ab65b545fa8df0af4f07c84471363bd7bca56ccc",
+        "hol4/buriNativeArithmeticScript.sml": "300daca9b2263ae70961106d9873c44458fb8a7115df919f8716b690d7ae7be7",
+        "hol4/buriNativeOutputScript.sml": "bb1fbc54c6d29bb86aad6942d2992db9e2290f612424f02345cc9c883cf2e91c",
+        "hol4/buriNativeValidationScript.sml": "dcc04d5bb8887a0557a35444445d4dae2e5701768559bdf1378d0f51e65ebb04",
+        "hol4/buriNormalizeScript.sml": "610f9c19e6f6ee27939307de37ae6fdfbb487a07e3b0b012bdf8efa472a454fd",
+        "hol4/buriObservationScript.sml": "d7a17928c9af857ed76c1fcd3ff4f88b15bf6eb0e9e4f71b524ef6b39ea2bb0e",
+        "hol4/buriResolveScript.sml": "76c03bebcbb927ff255edce7c5802eeea0d3b1f2baeb646369d7f2935f900658",
+        "hol4/buriSbclLayoutScript.sml": "b24e87f5a42ca448392fe36ae21c4a553160cdffe14d3775c0ea9b100ba4ce49",
+        "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
+        "hol4/buriWireScript.sml": "d46b104522641c89b94f0b258faacafd80af887ee4086a8dd955763972f8cbf2",
+        "hol4/buriWireTestsScript.sml": "2377048df7e2a299c5331ded93315c4caad0e7faccbb9602bb84692680cfaea8",
+        "scripts/recover-index.py": "190fac5e8715f7bae539aa7bd6266db77aa3f23b007920a33e779cb4f621815d",
+        "scripts/package-rocq-index.py": "473756ae542a96bdfdab1205c0b7ceb62c9db120c8ae813451d22ef48697eadc",
+        "scripts/check-cost": "4c6860a0c841e1c000061d2816b601765fbb9bf1794ab0eee6a92d17b8b35524",
+        "tests/cost-negative.shen": "e88f8c22cb2fdbc1a6daf5999e59fdc8a20068732ba57c5ede459b381decf2de",
+        "hol4/cost/buriCostScript.sml": "d9a023f92f44b59855b77d099728078ee431e354e70d4c8b2fa87cdbef2ec229",
+        "hol4/cost/reverse.plan": "9bbdbeb7383013dae1eacc298f63f8c0a499ca886bca1ebaa29d2c428cf43e75",
+        "hol4/cost/synthetic.plan": "72112aeec43926bebc354f5988fd6c1867cd2110bfc7ebb469b9df3dad939106",
+        "shen/cost-fixture.shen": "4146dbe9a4a4ed6b006bcd585bc093f9fb7de0a2703526b007de12f7ff199114",
+        "shen/cost-replay.shen": "f135cf554eba5bff9d487720c0164ef231edd56eb2b5bb1d101553ed263e9719",
+        "shen/cost-reverse.shen": "3911f815918d2cd1c015a34525db6bc873ac3c9cee640a063a3967daebedc46b"
+      },
+      "tasks": []
+    },
+    {
+      "inputs": {
+        "migration/sources.json": "73a8c704935732d86a6a6fc4cd84f4f6ff23161f385b515b5cb3ae8e9f05ff27",
+        "migration/terms.json": "219c6d85aace83ca0f1dbc16df3072722f5bac2dea562ad08c8b68e05f39ce49",
+        "migration/proof-definitions.json": "ccc60c1bf9ee2d3a80f3bf6570fd2c1726bcf260e93d57850a14b93c53a0fbc9",
+        "migration/queue.json": "5b30923197e4acd73737705027debc9cac2fe3c124fd13bd4dcea2d1e09ffb0a",
+        "migration/core-818.jsonl": "b43961f2828e354e44c573fe8b5fc7992d33248e0abe8d23461fba58a9ad8326",
+        "migration/jit-818.jsonl": "b4c0f9f7e74fb9277a5f0aafdfe1e6987dfd4e4fe61f666b8a412b816442c1a4",
+        "migration/audits-818.jsonl": "bd182783d78c0662b99f91a4e06cf87e3391f232cc9dea513d1d6f455467856e",
+        "migration/harness-818.jsonl": "25447dfd40072f01297d5709f2eb0664b181fe688b2bb094b86d93c54b9f0676",
+        "migration/recovery-818.jsonl": "277de5e6911d7bdfddd728a6f68e440e3b8167c669e33a4091fd8fa906122516",
+        "docs/SHEN-MACHINE-CODE.md": "edbd40185e2ca1183ca255a19375109aceaa131afaaa70b831ff4bda43a12e06",
+        "docs/HOL4-MIGRATION.md": "55a28ee2db89f95fcbe7c84d32ad3bdaedf82e3b3578451a969961febaad2520",
+        "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
+        "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
+        "rocq-packages.lock": "aea2c03806eabb1576fe031dda189747ed632f831a430877f16173544b62b8d8",
+        "scripts/hol-queue.py": "7114c930f73a3c1c07a42ac0589eddb0ff37436f33fa23748195f3f334d8c070",
+        "scripts/declaration-queue.py": "f66eed367597ee1d30fcdc3892d242cce23e323fb4378445901753d4d0d2930a",
+        "scripts/hol-inventory.py": "2cbe69a413117ce8e7c00fd04f09277a7ba58bcaa4e135e14663abdf2a6fc832",
+        "scripts/campaign.py": "c24efaa0da8656e3e364c5506c2c407d166a573a5a61e679e714529f68911f99",
+        "scripts/source-declarations.py": "48afb2cd4d274e16a0ae46b98af4b51ee0bfa3ecd33cd38bfcfceb8a543901e8",
+        "migration/rv64-static.txt": "d6cddc3415cbedbdca18c259a0c4fb06f9b54aa146c55359f1ad968dec773611",
+        "scripts/rv64-inventory": "960b57e03db611a2d2108278e45d8e2ffd3879c7aa77e689ca0adee24192d259",
+        "migration/ISA.md": "91dc7867a45a22583acb5083cfa41195e90ea26a3502d0b61cb1e8c5b53d82a6",
+        "hol4/buriArithmeticScript.sml": "7fdc8c8128319a50962f529e25d28affbfb59e385c4271cd56670552987dbf88",
+        "hol4/buriBindingVersionsScript.sml": "a23cabab616573310b436bb3f6803a841a0113a661e067ef56de901cb59becf1",
+        "hol4/buriByteDomainScript.sml": "4d23d8b1b2038ae322b4edfabaaf43ac1e0c5e3b2f90823a2fc8973b3736fcb8",
+        "hol4/buriCLPortCaptureScript.sml": "84a8ef1663d96a1dde875a65f6205398ac17d49f372cd12ba02e2e2f8fd2d144",
+        "hol4/buriCLPortGuardScript.sml": "44b501900f5049a47fb72eed564419d9d17d1d32afb3b67856d3b4461787230f",
+        "hol4/buriChezLayoutScript.sml": "ad7c84dfbf1c45ddded73a600220828f2a556f196de32580e2f08b57887d8af2",
+        "hol4/buriEncoderScript.sml": "613299f0be8e249f58d71a9ef2aaeaf154dbe77baf341647eb47cdcb3d4a945a",
+        "hol4/buriEncoderSourceScript.sml": "e7541d727736e79507f8ca16f80f1aa7e20c98faad830873f7eb88cda831eb12",
+        "hol4/buriEncoderTestsScript.sml": "ef064ed90ed926e451f189c4b14be9008001567896c47d9da9d6713fa8b67689",
         "hol4/buriEqualityScript.sml": "93746b5d31c3d2a95aebcd1ab7a892e85d867de410664d94a5b27fe69187743d",
         "hol4/buriEquationBridgeScript.sml": "49cf01eb6458c551bb0fca87d6778ebcc6585f7f639e553f2c72ee6ddf13398b",
         "hol4/buriJitBytecodeScript.sml": "d59f738497686a61333fdaf1db91aeb396dd56905ee11143059d8c07e1e2cd9a",

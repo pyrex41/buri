@@ -74,7 +74,7 @@ executable. It does not certify a build from the source commit.
   reconstructs steps by SYM, TRANS and MP and checks the exact closed
   conclusion. HOL4 derives symmetry and transitivity directly. All task hypotheses are discharged and all variables generalized.
 * `scripts/check-cost --offline` needs only HOL4 and the saved hint file.
-  Eleven mutations test the HOL4 boundary. This mode makes no fresh claim
+  Seventeen mutations test the HOL4 boundary. This mode makes no fresh claim
   about THORN or ANVIL.
 
 The synthetic theorem is universally quantified over natural numbers a, b,
@@ -87,6 +87,25 @@ hypotheses from that formula and checks each named symbol against the task.
 Translation covers these three rule shapes over variables of type num and
 a unary predicate. The earlier
 single-step fixture tests raw planner output without THORN certification.
+
+### Synthetic induction
+
+The third task starts with seed 0, promotion from seed n to p n and
+advancement from p n to seed (SUC n). The expected HOL4 conclusion is
+p n for every natural n. Shen generates two branches. The CoST plan ends
+at the successor step, and THORN checks both branches. Its knowledge base
+includes equality reflexivity for the base slice. Omitting that premise
+triggered a nested THORN search error on the tested binary. This remains
+a search limitation. HOL4 needs only the three task premises.
+
+Each branch names its premise indices in the fixed task signature and
+its natural-number substitutions. The hint parser accepts only the declared
+predicates and three term forms. Each derived branch must match the
+corresponding premise of the specialized HOL4 induction theorem. HOL4 specializes
+the premises, builds the base and successor derivations, discharges the
+induction hypothesis, and applies numTheory.INDUCTION. It checks the
+generalized closed result. This exercises one induction pattern. Automatic
+induction selection and arbitrary typed predicates remain open.
 
 After G1, use Shen plans on real obligations. Keep task-specific premises,
 substitutions, type instances, choices of induction principle and dependency

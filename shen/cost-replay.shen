@@ -7,6 +7,11 @@
  -> [all x [all y [[x = y] => [y = x]]]])
 
 (define buri.cost.translate
+  [[all x [x = x]] [S zero] [all n [[S n] => [P n]]]] [P zero] ->
+    (output "BURI_COST BASE ~A ~A 1 2 zero~%" S P)
+  [[all n [[S n] => [P n]]] [all n [[P n] => [S [succ n]]]]]
+    [all n [[P n] => [P [succ n]]]] ->
+    (output "BURI_COST STEP ~A ~A 3 n 2 succ-n~%" S P)
   [Rule [X = Y]] [Y = X] ->
     (output "BURI_COST SYM ~A ~A~%" X Y)
       where (= Rule (buri.cost.symmetry))
@@ -26,7 +31,7 @@
 
 (define buri.cost.certify
   KB Goal Steps ->
-   (do (plan.begin "Buri synthetic equality and implication" false 12 KB)
+   (do (plan.begin "Buri synthetic plan" false 12 KB)
        (plan.execute-tarver-plan KB Goal Steps)
        (plan.save-transcript "proof.txt")
        Steps))
