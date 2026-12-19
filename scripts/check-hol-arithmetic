@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+root=$PWD
+python3 scripts/hol-inventory.py
+mkdir -p _build
+work=$(mktemp -d "$root/_build/arithmetic.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+cp hol4/buriArithmeticScript.sml "$work/"
+(cd "$work" && "$root/scripts/hol4")
+python3 - "$work/.hollogs/buriArithmeticTheory" <<'PY'
+import json, sys
+from pathlib import Path
+sources = json.loads(Path('migration/sources.json').read_text())['files']
+commands = next(f['commands'] for f in sources if f['path'] == 'rocq/Arithmetic.v')
+expected = ['BURI_GOAL Arithmetic.' + row[3] + ' UNKNOWN' for row in commands
+            if row[2] in ('Theorem', 'Corollary', 'Lemma')]
+actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
+          if line.startswith('BURI_GOAL ')]
+if len(expected) != 9 or actual != expected:
+    sys.exit('Arithmetic goal names or count changed')
+print('9 typed Arithmetic goals. Semantic parity and proofs UNKNOWN.')
+PY

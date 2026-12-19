@@ -71,3 +71,7 @@ check-arm:
 # Opt-in Shen/JIT lane (E2E-37); runs in the container from spikes/jit-in-model/setup.sh (docs/SHEN-JIT.md).
 check-shen-jit:
 	./scripts/check-shen-jit.sh
+
+.PHONY: hol-arithmetic
+hol-arithmetic:
+	./scripts/check-hol-arithmetic

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "baseline": "0a33959f158c27337798cd33c73da456d9c40b98",
+  "evidence": "planning only",
+  "proof_status": "UNKNOWN",
+  "tasks": [
+    {"id":"sources","state":"indexed","check":"python3 scripts/hol-inventory.py","artifact":"migration/sources.json"},
+    {"id":"elaboration","state":"pending","after":["sources"],"scope":"Extract qualified declarations, dependencies, assumptions, generated and local obligations from compiled environments. Reconcile spec/obligations.json and generated captures."},
+    {"id":"runtime","state":"pending","scope":"Rebuild v0.21 images and RV64 binary twice. Recapture witnesses and compare semantics."},
+    {"id":"arithmetic","state":"typed","source":"rocq/Arithmetic.v","artifact":"hol4/buriArithmeticScript.sml","goals":9,"check":"make hol-arithmetic"},
+    {"id":"statements","state":"pending","after":["elaboration","runtime","arithmetic"],"scope":"Map and typecheck all remaining statements including version deltas."},
+    {"id":"review","state":"pending","after":["statements"],"scope":"Independent semantic review and machine-checked total coverage."},
+    {"id":"anvil","state":"pending","after":["review"]},
+    {"id":"proofs","state":"pending","after":["anvil"]},
+    {"id":"independent-replay","state":"pending","after":["proofs"]},
+    {"id":"mutation-and-ci","state":"pending","after":["independent-replay"]},
+    {"id":"cutover","state":"pending","after":["mutation-and-ci","runtime"]}
+  ]
+}
