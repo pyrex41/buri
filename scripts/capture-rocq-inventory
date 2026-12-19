@@ -13,8 +13,8 @@ timeout 3600 make prove
 export LC_ALL=C
 cut -d ' ' -f1 _build/registered-modules |
   xargs -n1 -P2 bash -c '
-    ulimit -f 32768
-    if ! timeout 180 scripts/rocq-queries "$1" > "$work/$1.path" 2>"$work/$1.log"; then
+    ulimit -f 131072
+    if ! timeout 480 scripts/rocq-queries "$1" > "$work/$1.path" 2>"$work/$1.log"; then
       printf "%s\n" "$1" >"$work/$1.failed"
     fi' capture
 python3 scripts/package-rocq-index.py "$PWD" > "$work/index.jsonl"
