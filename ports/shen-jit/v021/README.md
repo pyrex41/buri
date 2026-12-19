@@ -35,3 +35,13 @@ Two captures observed 25 groups, 1,562 top-level definitions, 1,565 nested
 code objects and 87,219 bytecode instructions. These are empirical counts.
 The input is KLambda and the final image is still a runtime input. This
 does not check each internal lowering pass or future native code.
+
+Use `docker exec "$id" bash /ports/v021/trace-stage0.sh` to also record
+two intermediate traces. The driver instruments a private copy of the
+lowerer loaded as Shen source. Each share.trace row contains the function
+name, parameters, body after type erasure and shared body. Each norm.trace
+row contains the name, parameters and first normalized body. The script
+checks the 1,562 rows in each file against repeated captures and requires
+the final stage-zero files to match the uninstrumented run. It does not
+trace retry normalization or establish that the shipped in-image lowerer
+uses the same intermediate values.
