@@ -216,3 +216,9 @@ hol-sbcl-repr:
 .PHONY: check-audits
 check-audits:
 	python3 scripts/audit-inventory.py
+
+STAGE0_CAPTURE ?= $(wildcard _build/rv64-v021/trace.*)
+.PHONY: check-stage0-primitives
+check-stage0-primitives: hol-rv64-primitives
+	test "$(words $(STAGE0_CAPTURE))" = 1
+	python3 scripts/stage0-primitives.py "$(STAGE0_CAPTURE)" --check
