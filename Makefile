@@ -198,3 +198,9 @@ hol-encoder-names:
 .PHONY: hol-kl-bridge
 hol-kl-bridge:
 	./scripts/check-hol-module KLBridge
+
+RV64_ELF ?= _build/rv64-v021/shen-jit
+SHEN_JIT_REPO ?= ../shen-jit
+.PHONY: check-rv64-primitives
+check-rv64-primitives:
+	python3 scripts/rv64-primitives.py --check "$(SHEN_JIT_REPO)" "$(RV64_ELF)"

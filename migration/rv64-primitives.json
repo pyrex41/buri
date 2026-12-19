@@ -1,0 +1,1998 @@
+{
+  "kind": "static_ELF_observation",
+  "proof": "UNKNOWN",
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "executable": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "ops": "7e1ae10449b8ec9238f3679091630866cf0794411addde4bb96deea0bc4acd62",
+  "prims": "f2861bcf80c06374f4ddd333735c0c99cc4f02d6f17f12db413054e665a9aac5",
+  "historical_source": "0ebba6444da81ee10f78e16c83ee17ab0106fb36dccb4eb88cf9d9401cfb2b4e",
+  "layout": {
+    "address": 394632,
+    "offset": 329096,
+    "size": 2384,
+    "sha256": "0ffb5cd1b2a023ce09af4e7d63f88b4e0a28b4ea61cf9105886206676993c8c3"
+  },
+  "records": [
+    {
+      "slot": 0,
+      "id": "P_ADD",
+      "name": "+",
+      "arity": 2,
+      "offset": 329096,
+      "name_offset": 312850,
+      "historical": [
+        0,
+        "PAdd",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 1,
+      "id": "P_SUB",
+      "name": "-",
+      "arity": 2,
+      "offset": 329112,
+      "name_offset": 312818,
+      "historical": [
+        1,
+        "PSub",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 2,
+      "id": "P_MUL",
+      "name": "*",
+      "arity": 2,
+      "offset": 329128,
+      "name_offset": 313226,
+      "historical": [
+        2,
+        "PMul",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 3,
+      "id": "P_DIV",
+      "name": "/",
+      "arity": 2,
+      "offset": 329144,
+      "name_offset": 312806,
+      "historical": [
+        3,
+        "PDiv",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 4,
+      "id": "P_LT",
+      "name": "<",
+      "arity": 2,
+      "offset": 329160,
+      "name_offset": 312026,
+      "historical": [
+        4,
+        "PLt",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 5,
+      "id": "P_GT",
+      "name": ">",
+      "arity": 2,
+      "offset": 329176,
+      "name_offset": 311843,
+      "historical": [
+        5,
+        "PGt",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 6,
+      "id": "P_LE",
+      "name": "<=",
+      "arity": 2,
+      "offset": 329192,
+      "name_offset": 311928,
+      "historical": [
+        6,
+        "PLe",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 7,
+      "id": "P_GE",
+      "name": ">=",
+      "arity": 2,
+      "offset": 329208,
+      "name_offset": 311919,
+      "historical": [
+        7,
+        "PGe",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 8,
+      "id": "P_EQ",
+      "name": "=",
+      "arity": 2,
+      "offset": 329224,
+      "name_offset": 311929,
+      "historical": [
+        8,
+        "PEq",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 9,
+      "id": "P_NUMBERP",
+      "name": "number?",
+      "arity": 1,
+      "offset": 329240,
+      "name_offset": 311517,
+      "historical": [
+        9,
+        "PNumberp",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 10,
+      "id": "P_CONS",
+      "name": "cons",
+      "arity": 2,
+      "offset": 329256,
+      "name_offset": 302403,
+      "historical": [
+        10,
+        "PCons",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 11,
+      "id": "P_HD",
+      "name": "hd",
+      "arity": 1,
+      "offset": 329272,
+      "name_offset": 310336,
+      "historical": [
+        11,
+        "PHd",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 12,
+      "id": "P_TL",
+      "name": "tl",
+      "arity": 1,
+      "offset": 329288,
+      "name_offset": 306827,
+      "historical": [
+        12,
+        "PTl",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 13,
+      "id": "P_CONSP",
+      "name": "cons?",
+      "arity": 1,
+      "offset": 329304,
+      "name_offset": 311431,
+      "historical": [
+        13,
+        "PConsp",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 14,
+      "id": "P_CN",
+      "name": "cn",
+      "arity": 2,
+      "offset": 329320,
+      "name_offset": 306324,
+      "historical": [
+        14,
+        "PCn",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 15,
+      "id": "P_POS",
+      "name": "pos",
+      "arity": 2,
+      "offset": 329336,
+      "name_offset": 302265,
+      "historical": [
+        15,
+        "PPos",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 16,
+      "id": "P_TLSTR",
+      "name": "tlstr",
+      "arity": 1,
+      "offset": 329352,
+      "name_offset": 303167,
+      "historical": [
+        16,
+        "PTlstr",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 17,
+      "id": "P_STR",
+      "name": "str",
+      "arity": 1,
+      "offset": 329368,
+      "name_offset": 303169,
+      "historical": [
+        17,
+        "PStr",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 18,
+      "id": "P_STRINGP",
+      "name": "string?",
+      "arity": 1,
+      "offset": 329384,
+      "name_offset": 311587,
+      "historical": [
+        18,
+        "PStringp",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 19,
+      "id": "P_N_STRING",
+      "name": "n->string",
+      "arity": 1,
+      "offset": 329400,
+      "name_offset": 307768,
+      "historical": [
+        19,
+        "PNString",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 20,
+      "id": "P_STRING_N",
+      "name": "string->n",
+      "arity": 1,
+      "offset": 329416,
+      "name_offset": 306412,
+      "historical": [
+        20,
+        "PStringN",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 21,
+      "id": "P_INTERN",
+      "name": "intern",
+      "arity": 1,
+      "offset": 329432,
+      "name_offset": 305136,
+      "historical": [
+        21,
+        "PIntern",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 22,
+      "id": "P_ABSVECTOR",
+      "name": "absvector",
+      "arity": 1,
+      "offset": 329448,
+      "name_offset": 303290,
+      "historical": [
+        22,
+        "PAbsvector",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 23,
+      "id": "P_ABSVECTORP",
+      "name": "absvector?",
+      "arity": 1,
+      "offset": 329464,
+      "name_offset": 311453,
+      "historical": [
+        23,
+        "PAbsvectorp",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 24,
+      "id": "P_GET_ADDRESS",
+      "name": "<-address",
+      "arity": 2,
+      "offset": 329480,
+      "name_offset": 302108,
+      "historical": [
+        24,
+        "PGetAddress",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 25,
+      "id": "P_SET_ADDRESS",
+      "name": "address->",
+      "arity": 3,
+      "offset": 329496,
+      "name_offset": 311835,
+      "historical": [
+        25,
+        "PSetAddress",
+        3
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 26,
+      "id": "P_SET",
+      "name": "set",
+      "arity": 2,
+      "offset": 329512,
+      "name_offset": 301429,
+      "historical": [
+        26,
+        "PSet",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 27,
+      "id": "P_VALUE",
+      "name": "value",
+      "arity": 1,
+      "offset": 329528,
+      "name_offset": 308707,
+      "historical": [
+        27,
+        "PValue",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 28,
+      "id": "P_SIMPLE_ERROR",
+      "name": "simple-error",
+      "arity": 1,
+      "offset": 329544,
+      "name_offset": 303323,
+      "historical": [
+        28,
+        "PSimpleError",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 29,
+      "id": "P_ERROR_TO_STRING",
+      "name": "error-to-string",
+      "arity": 1,
+      "offset": 329560,
+      "name_offset": 307795,
+      "historical": [
+        29,
+        "PErrorToString",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 30,
+      "id": "P_EVAL_KL",
+      "name": "eval-kl",
+      "arity": 1,
+      "offset": 329576,
+      "name_offset": 307110,
+      "historical": [
+        30,
+        "PEvalKl",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 31,
+      "id": "P_GET_TIME",
+      "name": "get-time",
+      "arity": 1,
+      "offset": 329592,
+      "name_offset": 309425,
+      "historical": [
+        31,
+        "PGetTime",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 32,
+      "id": "P_OPEN",
+      "name": "open",
+      "arity": 2,
+      "offset": 329608,
+      "name_offset": 306319,
+      "historical": [
+        32,
+        "POpen",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 33,
+      "id": "P_CLOSE",
+      "name": "close",
+      "arity": 1,
+      "offset": 329624,
+      "name_offset": 309073,
+      "historical": [
+        33,
+        "PClose",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 34,
+      "id": "P_READ_BYTE",
+      "name": "read-byte",
+      "arity": 1,
+      "offset": 329640,
+      "name_offset": 308724,
+      "historical": [
+        34,
+        "PReadByte",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 35,
+      "id": "P_WRITE_BYTE",
+      "name": "write-byte",
+      "arity": 2,
+      "offset": 329656,
+      "name_offset": 308713,
+      "historical": [
+        35,
+        "PWriteByte",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 36,
+      "id": "P_CHAR_STREAMP",
+      "name": "char-stream?",
+      "arity": 1,
+      "offset": 329672,
+      "name_offset": 311557,
+      "historical": [
+        36,
+        "PCharStreamp",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 37,
+      "id": "P_READ_UNIT_STRING",
+      "name": "read-unit-string",
+      "arity": 1,
+      "offset": 329688,
+      "name_offset": 307778,
+      "historical": [
+        37,
+        "PReadUnitString",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 38,
+      "id": "P_WRITE_STRING",
+      "name": "write-string",
+      "arity": 2,
+      "offset": 329704,
+      "name_offset": 307811,
+      "historical": [
+        38,
+        "PWriteString",
+        2
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 39,
+      "id": "P_INSTALL",
+      "name": "shen-jit.install",
+      "arity": 1,
+      "offset": 329720,
+      "name_offset": 307042,
+      "historical": [
+        39,
+        "PInstall",
+        1
+      ],
+      "comparison": "same_slot"
+    },
+    {
+      "slot": 40,
+      "id": "P_FIXNUMP",
+      "name": "shen-jit.fixnum?",
+      "arity": 1,
+      "offset": 329736,
+      "name_offset": 311540,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 41,
+      "id": "P_SYMBOLP",
+      "name": "shen-jit.symbol?",
+      "arity": 1,
+      "offset": 329752,
+      "name_offset": 311570,
+      "historical": [
+        40,
+        "PSymbolp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 42,
+      "id": "P_HASH",
+      "name": "shen-jit.hash",
+      "arity": 2,
+      "offset": 329768,
+      "name_offset": 307610,
+      "historical": [
+        41,
+        "PHash",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 43,
+      "id": "P_EXIT",
+      "name": "shen-jit.exit",
+      "arity": 1,
+      "offset": 329784,
+      "name_offset": 301056,
+      "historical": [
+        42,
+        "PExit",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 44,
+      "id": "P_SYMBOL_KIND",
+      "name": "shen-jit.symbol-kind",
+      "arity": 1,
+      "offset": 329800,
+      "name_offset": 310167,
+      "historical": [
+        43,
+        "PSymbolKind",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 45,
+      "id": "P_FILLED_VECTOR",
+      "name": "shen-jit.filled-vector",
+      "arity": 2,
+      "offset": 329816,
+      "name_offset": 303300,
+      "historical": [
+        44,
+        "PFilledVector",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 46,
+      "id": "P_DICT_FIND",
+      "name": "shen-jit.dict-find",
+      "arity": 2,
+      "offset": 329832,
+      "name_offset": 310209,
+      "historical": [
+        45,
+        "PDictFind",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 47,
+      "id": "P_DICT_PUT",
+      "name": "shen-jit.dict-put",
+      "arity": 3,
+      "offset": 329848,
+      "name_offset": 300177,
+      "historical": [
+        46,
+        "PDictPut",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 48,
+      "id": "P_DICT_REMOVE",
+      "name": "shen-jit.dict-remove",
+      "arity": 2,
+      "offset": 329864,
+      "name_offset": 308306,
+      "historical": [
+        47,
+        "PDictRemove",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 49,
+      "id": "P_DICT_ENTRIES",
+      "name": "shen-jit.dict-entries",
+      "arity": 1,
+      "offset": 329880,
+      "name_offset": 302896,
+      "historical": [
+        48,
+        "PDictEntries",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 50,
+      "id": "P_TAGGEDP",
+      "name": "shen-jit.tagged?",
+      "arity": 2,
+      "offset": 329896,
+      "name_offset": 311675,
+      "historical": [
+        49,
+        "PTaggedp",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 51,
+      "id": "P_SEALEDP",
+      "name": "shen-jit.sealed?",
+      "arity": 1,
+      "offset": 329912,
+      "name_offset": 311658,
+      "historical": [
+        50,
+        "PSealedp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 52,
+      "id": "P_SEALING",
+      "name": "shen-jit.sealing",
+      "arity": 1,
+      "offset": 329928,
+      "name_offset": 308167,
+      "historical": [
+        51,
+        "PSealing",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 53,
+      "id": "P_INLINE_BODY",
+      "name": "shen-jit.inline-body",
+      "arity": 1,
+      "offset": 329944,
+      "name_offset": 299590,
+      "historical": [
+        52,
+        "PInlineBody",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 54,
+      "id": "P_VECTORP",
+      "name": "shen-jit.vector?",
+      "arity": 1,
+      "offset": 329960,
+      "name_offset": 311464,
+      "historical": [
+        53,
+        "PVectorp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 55,
+      "id": "P_ABSVECTOR3",
+      "name": "shen-jit.absvector3",
+      "arity": 3,
+      "offset": 329976,
+      "name_offset": 312505,
+      "historical": [
+        54,
+        "PAbsvector3",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 56,
+      "id": "P_QUIETP",
+      "name": "shen-jit.quiet?",
+      "arity": 0,
+      "offset": 329992,
+      "name_offset": 311415,
+      "historical": [
+        55,
+        "PQuietp",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 57,
+      "id": "P_MARK_TOPLEVEL",
+      "name": "shen-jit.mark-toplevel",
+      "arity": 0,
+      "offset": 330008,
+      "name_offset": 307140,
+      "historical": [
+        56,
+        "PMarkToplevel",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 58,
+      "id": "P_TRACE_TEXT",
+      "name": "shen-jit.trace-text",
+      "arity": 1,
+      "offset": 330024,
+      "name_offset": 300133,
+      "historical": [
+        57,
+        "PTraceText",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 59,
+      "id": "P_BACKTRACE",
+      "name": "shen-jit.backtrace",
+      "arity": 0,
+      "offset": 330040,
+      "name_offset": 310029,
+      "historical": [
+        58,
+        "PBacktrace",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 60,
+      "id": "P_READ_FILE",
+      "name": "shen-jit.read-file",
+      "arity": 2,
+      "offset": 330056,
+      "name_offset": 309532,
+      "historical": [
+        59,
+        "PReadFile",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 61,
+      "id": "P_INTEGERP",
+      "name": "shen-jit.integer?",
+      "arity": 1,
+      "offset": 330072,
+      "name_offset": 311499,
+      "historical": [
+        60,
+        "PIntegerp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 62,
+      "id": "P_APPEND",
+      "name": "shen-jit.append",
+      "arity": 2,
+      "offset": 330088,
+      "name_offset": 310228,
+      "historical": [
+        61,
+        "PAppend",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 63,
+      "id": "P_ARITYP",
+      "name": "shen-jit.arity?",
+      "arity": 2,
+      "offset": 330104,
+      "name_offset": 311399,
+      "historical": [
+        62,
+        "PArityp",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 64,
+      "id": "P_INLINEDP",
+      "name": "shen-jit.inlined?",
+      "arity": 2,
+      "offset": 330120,
+      "name_offset": 311640,
+      "historical": [
+        63,
+        "PInlinedp",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 65,
+      "id": "P_SAVE_EXECUTABLE",
+      "name": "shen-jit.save-executable",
+      "arity": 2,
+      "offset": 330136,
+      "name_offset": 309551,
+      "historical": [
+        64,
+        "PSaveExecutable",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 66,
+      "id": "P_BYTES",
+      "name": "shen-jit.bytes",
+      "arity": 1,
+      "offset": 330152,
+      "name_offset": 302619,
+      "historical": [
+        65,
+        "PBytesNew",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 67,
+      "id": "P_BYTESP",
+      "name": "shen-jit.bytes?",
+      "arity": 1,
+      "offset": 330168,
+      "name_offset": 311437,
+      "historical": [
+        66,
+        "PBytesp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 68,
+      "id": "P_BYTES_LENGTH",
+      "name": "shen-jit.bytes-length",
+      "arity": 1,
+      "offset": 330184,
+      "name_offset": 307310,
+      "historical": [
+        67,
+        "PBytesLength",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 69,
+      "id": "P_U8",
+      "name": "shen-jit.u8",
+      "arity": 2,
+      "offset": 330200,
+      "name_offset": 312221,
+      "historical": [
+        68,
+        "PU8",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 70,
+      "id": "P_U16",
+      "name": "shen-jit.u16",
+      "arity": 2,
+      "offset": 330216,
+      "name_offset": 312313,
+      "historical": [
+        69,
+        "PU16",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 71,
+      "id": "P_U32",
+      "name": "shen-jit.u32",
+      "arity": 2,
+      "offset": 330232,
+      "name_offset": 312549,
+      "historical": [
+        70,
+        "PU32",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 72,
+      "id": "P_SET_U8",
+      "name": "shen-jit.u8!",
+      "arity": 3,
+      "offset": 330248,
+      "name_offset": 313530,
+      "historical": [
+        71,
+        "PSetU8",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 73,
+      "id": "P_SET_U16",
+      "name": "shen-jit.u16!",
+      "arity": 3,
+      "offset": 330264,
+      "name_offset": 313543,
+      "historical": [
+        72,
+        "PSetU16",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 74,
+      "id": "P_SET_U32",
+      "name": "shen-jit.u32!",
+      "arity": 3,
+      "offset": 330280,
+      "name_offset": 313585,
+      "historical": [
+        73,
+        "PSetU32",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 75,
+      "id": "P_S32",
+      "name": "shen-jit.s32",
+      "arity": 2,
+      "offset": 330296,
+      "name_offset": 312618,
+      "historical": [
+        74,
+        "PS32",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 76,
+      "id": "P_S64",
+      "name": "shen-jit.s64",
+      "arity": 2,
+      "offset": 330312,
+      "name_offset": 312390,
+      "historical": [
+        75,
+        "PS64",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 77,
+      "id": "P_F32",
+      "name": "shen-jit.f32",
+      "arity": 2,
+      "offset": 330328,
+      "name_offset": 312688,
+      "historical": [
+        76,
+        "PF32",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 78,
+      "id": "P_F64",
+      "name": "shen-jit.f64",
+      "arity": 2,
+      "offset": 330344,
+      "name_offset": 312418,
+      "historical": [
+        77,
+        "PF64",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 79,
+      "id": "P_SET_S32",
+      "name": "shen-jit.s32!",
+      "arity": 3,
+      "offset": 330360,
+      "name_offset": 313599,
+      "historical": [
+        78,
+        "PSetS32",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 80,
+      "id": "P_SET_S64",
+      "name": "shen-jit.s64!",
+      "arity": 3,
+      "offset": 330376,
+      "name_offset": 313557,
+      "historical": [
+        79,
+        "PSetS64",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 81,
+      "id": "P_SET_F32",
+      "name": "shen-jit.f32!",
+      "arity": 3,
+      "offset": 330392,
+      "name_offset": 313613,
+      "historical": [
+        80,
+        "PSetF32",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 82,
+      "id": "P_SET_F64",
+      "name": "shen-jit.f64!",
+      "arity": 3,
+      "offset": 330408,
+      "name_offset": 313571,
+      "historical": [
+        81,
+        "PSetF64",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 83,
+      "id": "P_STRING_BYTES",
+      "name": "shen-jit.string->bytes",
+      "arity": 1,
+      "offset": 330424,
+      "name_offset": 302596,
+      "historical": [
+        82,
+        "PStringBytes",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 84,
+      "id": "P_BYTES_STRING",
+      "name": "shen-jit.bytes->string",
+      "arity": 3,
+      "offset": 330440,
+      "name_offset": 307720,
+      "historical": [
+        83,
+        "PBytesString",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 85,
+      "id": "P_COPY_BYTES",
+      "name": "shen-jit.copy-bytes",
+      "arity": 5,
+      "offset": 330456,
+      "name_offset": 302634,
+      "historical": [
+        84,
+        "PCopyBytes",
+        5
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 86,
+      "id": "P_BIT_AND",
+      "name": "shen-jit.bit-and",
+      "arity": 2,
+      "offset": 330472,
+      "name_offset": 310281,
+      "historical": [
+        85,
+        "PBitAnd",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 87,
+      "id": "P_BIT_OR",
+      "name": "shen-jit.bit-or",
+      "arity": 2,
+      "offset": 330488,
+      "name_offset": 303351,
+      "historical": [
+        86,
+        "PBitOr",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 88,
+      "id": "P_BIT_XOR",
+      "name": "shen-jit.bit-xor",
+      "arity": 2,
+      "offset": 330504,
+      "name_offset": 303194,
+      "historical": [
+        87,
+        "PBitXor",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 89,
+      "id": "P_BIT_NOT",
+      "name": "shen-jit.bit-not",
+      "arity": 1,
+      "offset": 330520,
+      "name_offset": 300357,
+      "historical": [
+        88,
+        "PBitNot",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 90,
+      "id": "P_SHIFT_LEFT",
+      "name": "shen-jit.shift-left",
+      "arity": 2,
+      "offset": 330536,
+      "name_offset": 301252,
+      "historical": [
+        89,
+        "PShiftLeft",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 91,
+      "id": "P_SHIFT_RIGHT",
+      "name": "shen-jit.shift-right",
+      "arity": 2,
+      "offset": 330552,
+      "name_offset": 301192,
+      "historical": [
+        90,
+        "PShiftRight",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 92,
+      "id": "P_ROTATE32",
+      "name": "shen-jit.rotate32",
+      "arity": 2,
+      "offset": 330568,
+      "name_offset": 312701,
+      "historical": [
+        91,
+        "PRotate32",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 93,
+      "id": "P_BSWAP32",
+      "name": "shen-jit.bswap32",
+      "arity": 1,
+      "offset": 330584,
+      "name_offset": 312659,
+      "historical": [
+        92,
+        "PBswap32",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 94,
+      "id": "P_POPCOUNT",
+      "name": "shen-jit.popcount",
+      "arity": 1,
+      "offset": 330600,
+      "name_offset": 300374,
+      "historical": [
+        93,
+        "PPopcount",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 95,
+      "id": "P_CLZ",
+      "name": "shen-jit.clz",
+      "arity": 1,
+      "offset": 330616,
+      "name_offset": 299186,
+      "historical": [
+        94,
+        "PClz",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 96,
+      "id": "P_CTZ",
+      "name": "shen-jit.ctz",
+      "arity": 1,
+      "offset": 330632,
+      "name_offset": 299156,
+      "historical": [
+        95,
+        "PCtz",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 97,
+      "id": "P_DECIMAL",
+      "name": "shen-jit.decimal",
+      "arity": 2,
+      "offset": 330648,
+      "name_offset": 307176,
+      "historical": [
+        96,
+        "PDecimal",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 98,
+      "id": "P_PVAR",
+      "name": "shen-jit.pvar",
+      "arity": 1,
+      "offset": 330664,
+      "name_offset": 304682,
+      "historical": [
+        97,
+        "PPvar",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 99,
+      "id": "P_PVARP",
+      "name": "shen-jit.pvar?",
+      "arity": 1,
+      "offset": 330680,
+      "name_offset": 311525,
+      "historical": [
+        98,
+        "PPvarp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 100,
+      "id": "P_PVAR_OFFSET",
+      "name": "shen-jit.pvar-offset",
+      "arity": 1,
+      "offset": 330696,
+      "name_offset": 301272,
+      "historical": [
+        99,
+        "PPvarOffset",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 101,
+      "id": "P_DEREF",
+      "name": "shen-jit.deref",
+      "arity": 3,
+      "offset": 330712,
+      "name_offset": 308271,
+      "historical": [
+        100,
+        "PDeref",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 102,
+      "id": "P_SAMEP",
+      "name": "shen-jit.same?",
+      "arity": 2,
+      "offset": 330728,
+      "name_offset": 311625,
+      "historical": [
+        101,
+        "PSamep",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 103,
+      "id": "P_NEWPV",
+      "name": "shen-jit.newpv",
+      "arity": 2,
+      "offset": 330744,
+      "name_offset": 300074,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 104,
+      "id": "P_GC",
+      "name": "shen-jit.gc",
+      "arity": 2,
+      "offset": 330760,
+      "name_offset": 310897,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 105,
+      "id": "P_FOREIGN",
+      "name": "shen-jit.foreign",
+      "arity": 2,
+      "offset": 330776,
+      "name_offset": 305562,
+      "historical": [
+        103,
+        "PForeign",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 106,
+      "id": "P_POINTERP",
+      "name": "shen-jit.pointer?",
+      "arity": 1,
+      "offset": 330792,
+      "name_offset": 311481,
+      "historical": [
+        104,
+        "PPointerp",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 107,
+      "id": "P_POINTER_KIND",
+      "name": "shen-jit.pointer-kind",
+      "arity": 1,
+      "offset": 330808,
+      "name_offset": 310145,
+      "historical": [
+        105,
+        "PPointerKind",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 108,
+      "id": "P_POINTER_ADDRESS",
+      "name": "shen-jit.pointer-address",
+      "arity": 1,
+      "offset": 330824,
+      "name_offset": 302083,
+      "historical": [
+        106,
+        "PPointerAddress",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 109,
+      "id": "P_BYTES_POINTER",
+      "name": "shen-jit.bytes->pointer",
+      "arity": 3,
+      "offset": 330840,
+      "name_offset": 303493,
+      "historical": [
+        107,
+        "PBytesPointer",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 110,
+      "id": "P_POINTER_STRING",
+      "name": "shen-jit.pointer->string",
+      "arity": 1,
+      "offset": 330856,
+      "name_offset": 307743,
+      "historical": [
+        108,
+        "PPointerString",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 111,
+      "id": "P_POINTER_BYTES",
+      "name": "shen-jit.pointer->bytes",
+      "arity": 3,
+      "offset": 330872,
+      "name_offset": 302572,
+      "historical": [
+        109,
+        "PPointerBytes",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 112,
+      "id": "P_ERRNO",
+      "name": "shen-jit.errno",
+      "arity": 0,
+      "offset": 330888,
+      "name_offset": 304956,
+      "historical": [
+        110,
+        "PErrno",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 113,
+      "id": "P_C_ERRNO",
+      "name": "shen-jit.c-errno",
+      "arity": 0,
+      "offset": 330904,
+      "name_offset": 304971,
+      "historical": [
+        111,
+        "PCErrno",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 114,
+      "id": "P_POINTER_KILL",
+      "name": "shen-jit.pointer-kill",
+      "arity": 1,
+      "offset": 330920,
+      "name_offset": 307020,
+      "historical": [
+        112,
+        "PPointerKill",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 115,
+      "id": "P_POINTER_SIZED",
+      "name": "shen-jit.pointer-sized",
+      "arity": 2,
+      "offset": 330936,
+      "name_offset": 310339,
+      "historical": [
+        113,
+        "PPointerSized",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 116,
+      "id": "P_SET_POINTER",
+      "name": "shen-jit.pointer!",
+      "arity": 3,
+      "offset": 330952,
+      "name_offset": 313501,
+      "historical": [
+        114,
+        "PSetPointer",
+        3
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 117,
+      "id": "P_POINTER_GUARD",
+      "name": "shen-jit.pointer-guard",
+      "arity": 2,
+      "offset": 330968,
+      "name_offset": 310081,
+      "historical": [
+        115,
+        "PPointerGuard",
+        2
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 118,
+      "id": "P_POINTER_OWNER",
+      "name": "shen-jit.pointer-owner",
+      "arity": 1,
+      "offset": 330984,
+      "name_offset": 304031,
+      "historical": [
+        116,
+        "PPointerOwner",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 119,
+      "id": "P_POINTERS_DEAD",
+      "name": "shen-jit.pointers-dead",
+      "arity": 0,
+      "offset": 331000,
+      "name_offset": 310849,
+      "historical": [
+        117,
+        "PPointersDead",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 120,
+      "id": "P_POINTER_READ_ONLY",
+      "name": "shen-jit.pointer-read-only",
+      "arity": 1,
+      "offset": 331016,
+      "name_offset": 299485,
+      "historical": [
+        118,
+        "PPointerReadOnly",
+        1
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 121,
+      "id": "P_COLLECT",
+      "name": "shen-jit.collect",
+      "arity": 0,
+      "offset": 331032,
+      "name_offset": 301611,
+      "historical": [
+        119,
+        "PCollect",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 122,
+      "id": "P_WRITE_BYTES",
+      "name": "shen-jit.write-bytes",
+      "arity": 4,
+      "offset": 331048,
+      "name_offset": 302654,
+      "historical": [
+        120,
+        "PWriteBytes",
+        4
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 123,
+      "id": "P_ARITY",
+      "name": "shen-jit.arity",
+      "arity": 1,
+      "offset": 331064,
+      "name_offset": 299225,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 124,
+      "id": "P_SET_ARITY",
+      "name": "shen-jit.set-arity",
+      "arity": 2,
+      "offset": 331080,
+      "name_offset": 299240,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 125,
+      "id": "P_FUNCTION",
+      "name": "shen-jit.function",
+      "arity": 1,
+      "offset": 331096,
+      "name_offset": 305356,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 126,
+      "id": "P_APPLY",
+      "name": "shen-jit.apply",
+      "arity": 2,
+      "offset": 331112,
+      "name_offset": 299470,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 127,
+      "id": "P_ISOLATE",
+      "name": "shen-jit.isolate",
+      "arity": 3,
+      "offset": 331128,
+      "name_offset": 308763,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 128,
+      "id": "P_FLOAT",
+      "name": "shen-jit.float",
+      "arity": 1,
+      "offset": 331144,
+      "name_offset": 301735,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 129,
+      "id": "P_SQRT",
+      "name": "shen-jit.sqrt",
+      "arity": 1,
+      "offset": 331160,
+      "name_offset": 300321,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 130,
+      "id": "P_QUOTIENT",
+      "name": "shen-jit.quotient",
+      "arity": 2,
+      "offset": 331176,
+      "name_offset": 301029,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 131,
+      "id": "P_REMAINDER",
+      "name": "shen-jit.remainder",
+      "arity": 2,
+      "offset": 331192,
+      "name_offset": 304476,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 132,
+      "id": "P_WORD_OP",
+      "name": "shen-jit.word-op",
+      "arity": 3,
+      "offset": 331208,
+      "name_offset": 304741,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 133,
+      "id": "P_TRUNCATE",
+      "name": "shen-jit.truncate",
+      "arity": 1,
+      "offset": 331224,
+      "name_offset": 309055,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 134,
+      "id": "P_STRUCT_REF",
+      "name": "shen-jit.struct-ref",
+      "arity": 3,
+      "offset": 331240,
+      "name_offset": 308286,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 135,
+      "id": "P_XXH64",
+      "name": "shen-jit.xxh64",
+      "arity": 5,
+      "offset": 331256,
+      "name_offset": 312403,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 136,
+      "id": "P_SAVE_CLOSED",
+      "name": "shen-jit.save-closed",
+      "arity": 3,
+      "offset": 331272,
+      "name_offset": 310473,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 137,
+      "id": "P_PRINTER",
+      "name": "shen-jit.printer",
+      "arity": 1,
+      "offset": 331288,
+      "name_offset": 303476,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 138,
+      "id": "P_RESERVE_PVARS",
+      "name": "shen-jit.reserve-pvars",
+      "arity": 3,
+      "offset": 331304,
+      "name_offset": 302217,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 139,
+      "id": "P_GC_PVARS",
+      "name": "shen-jit.gc-pvars",
+      "arity": 3,
+      "offset": 331320,
+      "name_offset": 302240,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 140,
+      "id": "P_TRIM_HEAP",
+      "name": "shen-jit.trim-heap",
+      "arity": 0,
+      "offset": 331336,
+      "name_offset": 304794,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 141,
+      "id": "P_TRACK",
+      "name": "shen-jit.track",
+      "arity": 2,
+      "offset": 331352,
+      "name_offset": 307245,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 142,
+      "id": "P_TRACK_BODY",
+      "name": "shen-jit.track-body",
+      "arity": 1,
+      "offset": 331368,
+      "name_offset": 299570,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 143,
+      "id": "P_TRACK_DEPTH",
+      "name": "shen-jit.track-depth",
+      "arity": 0,
+      "offset": 331384,
+      "name_offset": 307289,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 144,
+      "id": "P_TRACK_EXIT",
+      "name": "shen-jit.track-exit",
+      "arity": 3,
+      "offset": 331400,
+      "name_offset": 301070,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 145,
+      "id": "P_TRACE_THROUGH",
+      "name": "shen-jit.trace-through",
+      "arity": 0,
+      "offset": 331416,
+      "name_offset": 307624,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 146,
+      "id": "P_TRACE_RESTORE",
+      "name": "shen-jit.trace-restore",
+      "arity": 1,
+      "offset": 331432,
+      "name_offset": 309249,
+      "historical": null,
+      "comparison": "added"
+    },
+    {
+      "slot": 147,
+      "id": "PRIM_RAISE_COND",
+      "name": "raise-cond",
+      "arity": 0,
+      "offset": 331448,
+      "name_offset": 310134,
+      "historical": [
+        121,
+        "PRaiseCond",
+        0
+      ],
+      "comparison": "moved"
+    },
+    {
+      "slot": 148,
+      "id": "PRIM_FIELD",
+      "name": "shen-jit.field",
+      "arity": 2,
+      "offset": 331464,
+      "name_offset": 310321,
+      "historical": null,
+      "comparison": "added"
+    }
+  ],
+  "removed": {
+    "shen-jit.thread": [
+      102,
+      "PThread",
+      1
+    ]
+  }
+}

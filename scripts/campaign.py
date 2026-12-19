@@ -45,6 +45,7 @@ def snapshot():
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
     inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module','migration/kl-semantics.sha256','migration/kl-bridge.sha256',
+                   'migration/rv64-primitives.json','scripts/rv64-primitives.py',
                    'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
