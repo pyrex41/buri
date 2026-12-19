@@ -75,4 +75,5 @@ val _ = List.app (fn (id,tm) =>
      length (type_vars_in_term tm) = 1
   then print ("BURI_GOAL Equality." ^ id ^ " UNKNOWN\n")
   else raise Fail id) goals
+val _ = buriTerm.emit "Equality." goals;
 val _ = export_theory();

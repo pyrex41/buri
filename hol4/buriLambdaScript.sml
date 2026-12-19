@@ -68,4 +68,5 @@ val _ = List.app (fn (id,tm) =>
   if type_of tm = bool andalso null (free_vars tm) andalso null (type_vars_in_term tm)
   then print ("BURI_GOAL Lambda.Lexical." ^ id ^ " UNKNOWN\n")
   else raise Fail id) (goals @ examples)
+val _ = buriTerm.emit "Lambda.Lexical." (goals @ examples);
 val _ = export_theory();

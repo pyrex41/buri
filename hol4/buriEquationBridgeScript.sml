@@ -19,4 +19,5 @@ val goals = readGoals [];
 val _ = TextIO.closeIn stream;
 val _ = List.app (fn (id,_) =>
     print ("BURI_GOAL EquationBridge." ^ id ^ " UNKNOWN\n")) goals;
+val _ = buriTerm.emit "EquationBridge." goals;
 val _ = export_theory();

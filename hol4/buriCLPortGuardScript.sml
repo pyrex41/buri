@@ -124,4 +124,5 @@ val goals = [
 val _ = List.app (fn (id,tm) =>
   if type_of tm = bool andalso null (free_vars tm)
   then print ("BURI_GOAL " ^ id ^ " UNKNOWN\n") else raise Fail id) goals;
+val _ = buriTerm.emit "" goals;
 val _ = export_theory();

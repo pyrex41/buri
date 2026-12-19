@@ -118,4 +118,5 @@ val _ = List.app (fn (id,tm) =>
      null (type_vars_in_term tm)
   then print ("BURI_GOAL Wire.Wire." ^ id ^ " UNKNOWN\n")
   else raise Fail id) goals
+val _ = buriTerm.emit "Wire.Wire." goals;
 val _ = export_theory();

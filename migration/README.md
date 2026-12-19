@@ -11,7 +11,11 @@ Apple silicon. The second command restores HOL4 K.14 via the repository's
 locked Nix input. The Make target builds the theories in fresh directories.
 It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
-manifest. These checks cannot decide whether a translation is faithful.
+manifest. terms.json fingerprints HOL's parsed terms with theory-qualified
+constants and type operators. Bound variables are indexed by position.
+A second check rebuilds an edited theory and verifies that a changed
+continuation affects the digest while alpha-renaming a binder does not.
+These checks cannot decide whether a translation is faithful.
 
 The current fourteen module slices contain 94 universally quantified propositions and 28
 ground examples. Twelve universal propositions range over environments for

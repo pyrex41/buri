@@ -50,4 +50,5 @@ val _ = List.app (fn (id,tm) =>
      null (type_vars_in_term tm)
   then print ("BURI_GOAL NativeArithmetic." ^ id ^ " UNKNOWN\n")
   else raise Fail id) goals
+val _ = buriTerm.emit "NativeArithmetic." goals;
 val _ = export_theory();

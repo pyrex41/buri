@@ -45,4 +45,5 @@ val _ = List.app (fn (id,tm) =>
   if type_of tm = bool andalso null (free_vars tm) andalso null (type_vars_in_term tm)
   then print ("BURI_GOAL WireTests." ^ id ^ " UNKNOWN\n")
   else raise Fail id) examples
+val _ = buriTerm.emit "WireTests." examples;
 val _ = export_theory();

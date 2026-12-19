@@ -195,4 +195,5 @@ val _ = List.app (fn (id,tm) =>
   if type_of tm = bool andalso null (free_vars tm) andalso null (type_vars_in_term tm)
   then print ("BURI_GOAL NativeValidation.NativeValidation." ^ id ^ " UNKNOWN\n")
   else raise Fail id) goals
+val _ = buriTerm.emit "NativeValidation.NativeValidation." goals;
 val _ = export_theory();

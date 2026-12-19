@@ -25,6 +25,7 @@ mkdir -p _build
 work=$(mktemp -d "$root/_build/$name.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 # Only hand-written, fingerprinted theory scripts are loaded.
+cp hol4/buriTerm.sml "$work/"
 awk '$2 ~ /^hol4\/buri[A-Za-z0-9]+Script[.]sml$/ { print $2 }' "$manifest" |
   while IFS= read -r theory; do cp "$theory" "$work/"; done
 if [ "$name" = EquationBridge ]; then
@@ -44,7 +45,7 @@ if [ "$name" = NativeOutput ]; then
 fi
 (cd "$work" && "$root/scripts/hol4")
 python3 - "$work/.hollogs/buri${name}Theory" "$name" "$count" <<'PY'
-import json, sys
+import json, sys, hashlib
 from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
@@ -66,5 +67,16 @@ actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
           if line.startswith('BURI_GOAL ')]
 if len(expected) != int(count) or actual != expected:
     sys.exit(f'{name} goal names or count changed')
+pinned = json.loads(Path('migration/terms.json').read_text())
+path = Path(sys.argv[1]).parents[1] / f'buri{name}.terms'
+seen = []
+for line in path.read_bytes().splitlines():
+    key, tree = line.split(b'\t', 1)
+    label = key.decode()
+    if pinned.get(label) != hashlib.sha256(tree).hexdigest():
+        sys.exit('HOL term drift: ' + label)
+    seen.append(f'BURI_GOAL {label} UNKNOWN')
+if seen != expected:
+    sys.exit('HOL term IDs differ from source IDs')
 print(f'{count} typed {name} goals. Semantic parity and proofs UNKNOWN.')
 PY
