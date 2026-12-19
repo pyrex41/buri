@@ -4,7 +4,11 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   SbclRepr) name=SbclRepr; count=2; manifest=migration/sbcl-repr.sha256 ;;
+  EncoderKLambda) name=EncoderKLambda; count=3; manifest=migration/encoder-klambda.sha256 ;;
   NativeCapture) name=NativeCapture; count=3; manifest=migration/native-capture.sha256 ;;
+  EncoderFrontend) name=EncoderFrontend; count=12; manifest=migration/encoder-frontend.sha256 ;;
+  EncoderFrontendTests) name=EncoderFrontendTests; count=16; manifest=migration/encoder-frontend-tests.sha256 ;;
+  CaptureTag) name=CaptureTag; count=6; manifest=migration/capture-tag.sha256 ;;
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
@@ -41,19 +45,21 @@ trap 'rm -rf "$work"' EXIT
 cp hol4/buriTerm.sml "$work/"
 awk '$2 ~ /^hol4\/buri[A-Za-z0-9]+Script[.]sml$/ { print $2 }' "$manifest" |
   while IFS= read -r theory; do cp "$theory" "$work/"; done
-if [ "$name" = NativeCapture ]; then
-  python3 - <<'CHECK_BITS'
-import re
+if [ "$name" = NativeCapture ] || [ "$name" = EncoderKLambda ]; then
+  python3 - "$name" <<'CHECK_BITS'
+import re,sys
 from pathlib import Path
-source = Path('rocq/NativeCapture.v').read_text()
-theory = Path('hol4/buriNativeCaptureScript.sml').read_text()
-literal = re.search(r'native_capture_text : string := "([01]+)"', source)[1]
-chunks = re.search(r'native_capture_text = ws \(FLAT \[(.*?)\]\)', theory, re.S)[1]
+name = sys.argv[1]
+constant = {'NativeCapture':'native_capture_text','EncoderKLambda':'encoder_kl_text'}[name]
+source = Path(f'rocq/{name}.v').read_text()
+theory = Path(f'hol4/buri{name}Script.sml').read_text()
+literal = re.search(constant+r' : string := "([01]+)"', source)[1]
+chunks = re.search(constant+r' = (?:buriEncoder\$)?ws \(FLAT \[(.*?)\]\)', theory, re.S)[1].strip()
 if not re.fullmatch(r'"[01]+"(?:;\s*"[01]+")*', chunks) or ''.join(re.findall('[01]+', chunks)) != literal:
-    raise SystemExit('NativeCapture literal mismatch')
+    raise SystemExit(name+' literal mismatch')
 CHECK_BITS
 fi
-if [ "$name" = EncoderSource ]; then
+if [ "$name" = EncoderSource ] || [ "$name" = EncoderKLambda ]; then
   cp shen/wire.shen "$work/"
   python3 scripts/package-encoder.py "$work/wire.shen" "$work/EncoderSource.v"
   cmp rocq/EncoderSource.v "$work/EncoderSource.v"

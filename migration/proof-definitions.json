@@ -4,5 +4,23 @@
     "kind": "proof-valued Fixpoint",
     "correspondence": "Nested value induction over values, arguments and captured environments",
     "status": "UNKNOWN"
+  },
+  "EncoderFrontend.EncoderFrontend.datum_eq_dec": {
+    "source": "rocq/EncoderFrontend.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "EncoderFrontend.EncoderFrontend.value_eq_dec": {
+    "source": "rocq/EncoderFrontend.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "EncoderFrontend.EncoderFrontend.expr_eq_dec": {
+    "source": "rocq/EncoderFrontend.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
   }
 }
