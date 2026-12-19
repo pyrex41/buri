@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+root=$PWD
+manifest=migration/kl-semantics.sha256
+shasum -a 256 -c "$manifest"
+mkdir -p _build
+work=$(mktemp -d "$root/_build/KLSemantics.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+awk '$2 ~ /^hol4\/buri[A-Za-z]+[.]sml$/ {print $2}' "$manifest" |
+  while IFS= read -r file; do cp "$file" "$work/"; done
+(cd "$work" && "$root/scripts/hol4" -j1 buriKLChecksTheory.uo) >"$work/log" 2>&1 || {
+  tail -30 "$work/log"; exit 1;
+}
+grep '^KL_CHECK ' "$work/log"
+test "$(grep -c '^KL_CHECK ' "$work/log")" = 18
+echo '18 KLambda regression probes. Semantic correspondence UNKNOWN.'

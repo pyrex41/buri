@@ -8,6 +8,8 @@ case ${1:-Arithmetic} in
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
   EncoderTests) name=EncoderTests; count=10; manifest=migration/encoder-tests.sha256 ;;
   ByteDomain) name=ByteDomain; count=2; manifest=migration/byte-domain.sha256 ;;
+  KLWellFormed) name=KLWellFormed; count=25; manifest=migration/kl-well-formed.sha256 ;;
+  EncoderNames) name=EncoderNames; count=6; manifest=migration/encoder-names.sha256 ;;
   Encoder) name=Encoder; count=15; manifest=migration/encoder.sha256 ;;
   EncoderSource) name=EncoderSource; count=3; manifest=migration/encoder-source.sha256 ;;
   Observation) name=Observation; count=25; manifest=migration/observation.sha256 ;;

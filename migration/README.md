@@ -209,3 +209,25 @@ lemmas is excluded. A compiled object alone does not establish that the
 whole proof suite or assumption audit passed.
 
 See [distributing work](WORK.md) for proof packets, deferred items and optional meta-spec resources.
+
+## KLambda execution and preservation
+
+`make hol-kl-semantics` builds the parser, primitive rules and control
+machine together. This source module defines the transition relation and
+has no historical theorem declarations. The 18 evaluation probes exercise
+specific branches only. The parser computes a bound from the input tree.
+A general correspondence argument must show that the bound suffices for
+every recursive argument and clause, including malformed data.
+
+`make hol-kl-well-formed` checks 25 preservation statements against the
+captured Rocq declaration list. Check the section hypothesis profile_ok
+only where the elaborated constant actually takes it. The IO branches
+quantify over every response. The combine helper truncates to the shorter
+list. The call transition uses ZIP only after checking the available
+argument count. Review these list correspondences and the nested value
+invariant before sign-off.
+
+`make hol-encoder-names` checks six statements about name resolution and
+evaluation. The port shares the wire string type and existing Resolve and
+Encoder lookups. At zero fuel even a literal yields Exhausted. The type
+checks do not establish these semantic correspondences.

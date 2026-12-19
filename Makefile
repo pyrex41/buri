@@ -96,7 +96,7 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+hol-pilot: hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
@@ -182,3 +182,15 @@ check-work:
 check-packages:
 	HOL4_ROOT="$${HOL4_ROOT:-$$PWD/.tools/hol4-k14}" python3 tests/proof_packages.py
 	HOL4_ROOT="$${HOL4_ROOT:-$$PWD/.tools/hol4-k14}" python3 scripts/proof-package.py replay demo
+
+.PHONY: hol-kl-semantics
+hol-kl-semantics:
+	./scripts/check-kl-semantics
+
+.PHONY: hol-kl-well-formed
+hol-kl-well-formed:
+	./scripts/check-hol-module KLWellFormed
+
+.PHONY: hol-encoder-names
+hol-encoder-names:
+	./scripts/check-hol-module EncoderNames

@@ -44,6 +44,8 @@ def snapshot():
         'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
+    inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module','migration/kl-semantics.sha256',
+                   'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
     inputs.extend(['scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
