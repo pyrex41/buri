@@ -6,8 +6,13 @@ mkdir -p "$root/_build"
 run=$(mktemp -d "$root/_build/cost.XXXXXXXX")
 echo "CoST artifacts in $run"
 cd "$run"
+for task in synthetic reverse; do
+  mkdir "$run/$task"
+  cd "$run/$task"
+  fixture="$root/shen/cost-fixture.shen"
+  if [[ "$task" == reverse ]]; then fixture="$root/shen/cost-reverse.shen"; fi
 case "${1:-}" in
-  --offline) cp "$root/hol4/cost/synthetic.plan" candidate ;;
+  --offline) cp "$root/hol4/cost/$task.plan" candidate ;;
   ""|--shen-only)
     planner=${ANVIL_PROVER:-$root/../ANVIL/build/prover}
     [[ "$planner" == /* && -x "$planner" ]] || { echo 'Set ANVIL_PROVER to an absolute executable path' >&2; exit 2; }
@@ -25,26 +30,27 @@ case "${1:-}" in
     grep -Fq 'THORN failed on minimal-slice step (negative)' negative/log
     test ! -e negative/proof.txt
     if [[ "${1:-}" == --shen-only ]]; then
-      prove "$root/shen/cost-fixture.shen" >plan.log 2>&1
+      prove "$fixture" >plan.log 2>&1
       test -s proof.txt
       grep -Fq 'Tarver (datatype plan) typecheck passed' plan.log
       shasum -a 256 proof.txt plan.log >outputs.sha256
       echo 'Shen plan and THORN transcript only. No HOL4 replay.'
-      exit 0
+      continue
     fi
-    prove "$root/shen/cost-fixture.shen" -e '(buri.cost.emit (value buri.*steps*))' >plan.log 2>&1
+    prove "$fixture" -e '(buri.cost.emit (value buri.*steps*))' >plan.log 2>&1
     grep -Fq 'Tarver (datatype plan) typecheck passed' plan.log
     test -s proof.txt
     sed -n 's/^BURI_COST //p' plan.log >candidate
-    cmp candidate "$root/hol4/cost/synthetic.plan"
+    cmp candidate "$root/hol4/cost/$task.plan"
     shasum -a 256 proof.txt candidate plan.log >outputs.sha256
-    echo 'Tarver plan checked, THORN completed both steps and rejected the invalid control'
+    echo "Tarver plan checked, THORN completed $task steps and rejected the invalid control"
     ;;
   *) exit 2 ;;
 esac
 check() {
   mkdir "$1"
   cp "$root/hol4/cost/buriCostScript.sml" "$1/"
+  if [[ "$task" == reverse ]]; then touch "$1/reverse.task"; fi
   cat >"$1/candidate.plan"
   (cd "$1" && ulimit -f 16384 && python3 -c 'import os,signal,sys; signal.alarm(120); os.execv(sys.argv[1],sys.argv[1:])' "$root/scripts/hol4" -j1 buriCostTheory.uo) >"$1/log" 2>&1
 }
@@ -53,12 +59,20 @@ reject() {
   grep -Fq "COST_$2" "$1/log" || { tail "$1/log"; exit 1; }
 }
 check valid <candidate
+if [[ "$task" == reverse ]]; then
+  tail -2 candidate | reject missing_sym MISSING_PREMISE
+  sed 's/SYM middle first/SYM first middle/' candidate | reject reversed MISSING_PREMISE
+  sed 's/holds/p/' candidate | reject predicate BAD_PREDICATE
+  echo 'HOL4 reconstructed the renamed task and rejected three mutations'
+  continue
+fi
 tail -1 candidate | reject missing MISSING_PREMISE
 head -1 candidate | reject incomplete WRONG_TARGET
-sed 's/MP a c c/MP a c b/' candidate | reject target MISSING_PREMISE
+sed 's/MP a c p c/MP a c p b/' candidate | reject target MISSING_PREMISE
 sed 's/TRANS a b c/TRANS a a c/' candidate | reject premise MISSING_PREMISE
 sed 's/MP/AXIOM/' candidate | reject rule BAD_RULE
 sed 's/MP a/MP z/' candidate | reject symbol BAD_SYMBOL
 printf 'use "attack.sml"\n' | reject syntax BAD_RECORD
 printf '%04100d\n' 0 | reject oversized TOO_LARGE
 echo 'HOL4 reconstructed the synthetic quantified theorem and rejected eight mutations'
+done

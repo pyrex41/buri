@@ -10,7 +10,7 @@ own completion criteria. Finishing it leaves the native proof work open.
 At Búri `88caba9`, [the queue](../migration/queue.json) records partial
 elaboration and unknown runtime qualification. Two identical builds and
 QEMU checks are empirical evidence. The [ANVIL fixture](../migration/ANVIL.md)
-reconstructs one synthetic inference. Neither result proves a Shen program.
+now includes synthetic Shen plans replayed in HOL4. Neither result proves a Shen program.
 Keep historical v0.6 claims separate from the [v0.21 target](../ports/shen-jit/v021.lock.json).
 Recheck this baseline at the start of each campaign.
 
@@ -131,6 +131,9 @@ write discipline or change the runtime and requalify the new artifact.
 ## Automation, evidence and resumption
 
 - Keep executable semantics, certificate generation and adapters in Shen.
+  Use Tarver’s [CoST](https://shenlanguage.org/CoST.html) approach to
+  typecheck proof plans in Shen. Have THORN try each minimal set of premises.
+  Preserve its transcript separately from HOL4 reconstruction results.
   Extend pyrex41/ANVIL in its own repository. Start with typed terms and
   dependency graphs, then conditional rewriting, equality chains, induction,
   case splits and proof planning. Compare against native HOL4 tactics under

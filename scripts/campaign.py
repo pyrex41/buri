@@ -44,6 +44,9 @@ def snapshot():
         'scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
+    inputs.extend(['scripts/check-cost','tests/cost-negative.shen'])
+    for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
+        inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []
     for gate,(owner,names) in zip(edges,tracks,strict=True):
         for name in names.split():

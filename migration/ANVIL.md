@@ -71,17 +71,21 @@ executable. It does not certify a build from the source commit.
   The control has a well-typed plan but an insufficient premise. THORN must
   fail it. A partial prf.txt is diagnostic only.
 * `scripts/check-cost` also emits supported slices as inert hints. HOL4
-  reconstructs the two steps by TRANS and MP and checks the exact closed
-  conclusion. The equality law supplied to THORN is justified in HOL4 by
-  TRANS. All task hypotheses are discharged and all variables generalized.
+  reconstructs steps by SYM, TRANS and MP and checks the exact closed
+  conclusion. HOL4 derives symmetry and transitivity directly. All task hypotheses are discharged and all variables generalized.
 * `scripts/check-cost --offline` needs only HOL4 and the saved hint file.
-  Eight mutations test the HOL4 boundary. This mode makes no fresh claim
+  Eleven mutations test the HOL4 boundary. This mode makes no fresh claim
   about THORN or ANVIL.
 
 The synthetic theorem is universally quantified over natural numbers a, b,
 c and predicate p. From a = b, b = c and (a = c implies p c), derive p c.
-The intermediate equality is discovered by ANVIL. Only that task signature
-and these two inference forms are currently translated. The earlier
+ANVIL discovers the intermediate equality. A second task renames the
+variables and predicate, reorders premises and reverses the first equality.
+ANVIL supplies an extra symmetry step. The test harness selects the expected
+closed formula independently of the hint stream. HOL4 extracts the typed
+hypotheses from that formula and checks each named symbol against the task.
+Translation covers these three rule shapes over variables of type num and
+a unary predicate. The earlier
 single-step fixture tests raw planner output without THORN certification.
 
 After G1, use Shen plans on real obligations. Keep task-specific premises,

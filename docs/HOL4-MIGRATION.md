@@ -91,7 +91,11 @@ All unproved goals remain UNKNOWN. The statements job cannot satisfy make prove.
 
 At pyrex41/ANVIL `a17782c`, flake.nix pins JIT 0.21 and kernel 43.9.
 Its planner, equational search, induction, case splitting and THORN transcripts
-are candidates for proof discovery. A HOL4 replay bridge remains to be built.
+are candidates for proof discovery. The [synthetic bridge](../migration/ANVIL.md)
+checks CoST plans in Shen and runs THORN on their steps. Use `make cost-shen`
+for interactive development and `make cost-replay` for independent HOL4
+reconstruction. Extend the supported rules only with explicit kernel replay.
+A transcript alone cannot close a Búri obligation.
 
 1. Start with bytecode symbol round trips, a list or environment induction and
    a branching lowering rule. Compare HOL4 alone with HOL4 plus ANVIL under

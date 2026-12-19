@@ -3,12 +3,18 @@
 (define buri.cost.transitivity
  -> [all x [all y [all z [[[x = y] & [y = z]] => [x = z]]]]])
 
+(define buri.cost.symmetry
+ -> [all x [all y [[x = y] => [y = x]]]])
+
 (define buri.cost.translate
+  [Rule [X = Y]] [Y = X] ->
+    (output "BURI_COST SYM ~A ~A~%" X Y)
+      where (= Rule (buri.cost.symmetry))
   [Rule [Y = Z] [X = Y]] [X = Z] ->
     (output "BURI_COST TRANS ~A ~A ~A~%" X Y Z)
       where (= Rule (buri.cost.transitivity))
-  [[[X = Y] => [p Z]] [X = Y]] [p Z] ->
-    (output "BURI_COST MP ~A ~A ~A~%" X Y Z)
+  [[[X = Y] => [P Z]] [X = Y]] [P Z] ->
+    (output "BURI_COST MP ~A ~A ~A ~A~%" X Y P Z)
   _ _ -> (simple-error "unsupported CoST slice"))
 
 (define buri.cost.emit
