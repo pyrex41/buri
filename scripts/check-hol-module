@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 case ${1:-Arithmetic} in
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
+  Wire) name=Wire; count=13; manifest=migration/wire.sha256 ;;
   Resolve) name=Resolve; count=6; manifest=migration/resolve.sha256 ;;
   NativeArithmetic) name=NativeArithmetic; count=1; manifest=migration/native-arithmetic.sha256 ;;
   Lambda) name=Lambda; count=8; manifest=migration/lambda.sha256 ;;

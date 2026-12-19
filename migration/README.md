@@ -13,7 +13,7 @@ It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
 manifest. These checks cannot decide whether a translation is faithful.
 
-The seven modules contain 55 universally quantified propositions and three
+The eight modules contain 68 universally quantified propositions and three
 ground examples. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality decision-bit correspondence is an additional
