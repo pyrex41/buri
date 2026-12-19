@@ -13,7 +13,7 @@ It checks closed Boolean terms and compares labels to source-bound Rocq
 declarations. It also tests a continuation edit against the fingerprint
 manifest. These checks cannot decide whether a translation is faithful.
 
-The thirteen modules contain 89 universally quantified propositions and 28
+The current fourteen module slices contain 94 universally quantified propositions and 28
 ground examples. Twelve universal propositions range over environments for
 specific Shen-Scheme outputs. No claim ranges over arbitrary Shen-Scheme
 compiler output. The Equality and Normalize decision-bit correspondences are additional
@@ -29,6 +29,11 @@ spending one unit. Binding lists always recurse under Scheme. NoDup maps
 to ALL_DISTINCT and Forall2 maps to LIST_REL. Byte order, injectivity and
 decision procedures have additional open obligations. The 25 WireTests goals
 are ground statements. They have not been executed as conformance tests.
+
+The JitBytecode slice covers all five explicitly named symbol goals from
+the historical model. It includes trie operations and models N with zero
+and a binary positive datatype. The rest of the 1,440-line module is
+untranslated. No downstream execution model may assume that slice is complete.
 
 The Shen bridge exports inert HOL terms. The native capture runs before
 loading the extra exporter so the compiler's fresh-name sequence is preserved.

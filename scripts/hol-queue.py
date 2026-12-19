@@ -38,6 +38,8 @@ def rows():
             step = 'reconcile'
         elif not queries:
             step = 'capture_queries'
+        elif task.get('state') == 'partial':
+            step = 'complete_translation'
         elif task.get('state') == 'typed':
             step = 'semantic_review'
         elif source['path'].startswith('rocq/Audit'):

@@ -5,6 +5,7 @@ root=$PWD
 case ${1:-Arithmetic} in
   NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
+  JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
   BindingVersions) name=BindingVersions; count=3; manifest=migration/binding-versions.sha256 ;;
@@ -48,7 +49,8 @@ from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
 source = next(f for f in sources if f['path'] == f'rocq/{name}.v')
-with Path('migration/core-818.jsonl').open() as records:
+lane = 'jit' if name == 'JitBytecode' else 'core'
+with Path(f'migration/{lane}-818.jsonl').open() as records:
     module = next(f for f in map(json.loads, records) if f['path'] == source['path'])
 if module['source'] != source['sha256'] or not module.get('queries'):
     sys.exit('missing source-bound Rocq query record')
