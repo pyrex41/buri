@@ -1,0 +1,9 @@
+{
+  "release": "v0.21",
+  "commit": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "kernel": "43.9",
+  "source": "https://github.com/tizoc/shen-jit.git",
+  "format8_float_encoding_changed": true,
+  "symbolic_instruction_set_changed": false,
+  "binary_sha256": null
+}
