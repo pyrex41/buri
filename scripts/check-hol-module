@@ -5,6 +5,7 @@ root=$PWD
 case ${1:-Arithmetic} in
   Arithmetic) name=Arithmetic; count=9; manifest=migration/arithmetic.sha256 ;;
   Lambda) name=Lambda; count=8; manifest=migration/lambda.sha256 ;;
+  EquationBridge) name=EquationBridge; count=20; manifest=migration/bridge.sha256 ;;
   Equality) name=Equality; count=2; manifest=migration/equality.sha256 ;;
   *) exit 2 ;;
 esac
@@ -14,6 +15,12 @@ mkdir -p _build
 work=$(mktemp -d "$root/_build/$name.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 cp "hol4/buri${name}Script.sml" "$work/"
+if [ "$name" = EquationBridge ]; then
+  cp hol4/buriArithmeticScript.sml "$work/"
+  scripts/shen -l buri.shen -l proofs/compiler.shen -l shen/export-hol.shen \
+    -e "(buri.export-hol \"_build/${work##*/}/EquationBridge.goals\")" > "$work/export.log"
+  cmp hol4/EquationBridge.goals "$work/EquationBridge.goals"
+fi
 (cd "$work" && "$root/scripts/hol4")
 python3 - "$work/.hollogs/buri${name}Theory" "$name" "$count" <<'PY'
 import json, sys

@@ -83,3 +83,7 @@ hol-equality:
 .PHONY: hol-lambda
 hol-lambda:
 	./scripts/check-hol-module Lambda
+
+.PHONY: hol-bridge
+hol-bridge:
+	./scripts/check-hol-module EquationBridge
