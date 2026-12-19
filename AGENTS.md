@@ -3,7 +3,10 @@
 Build language implementation correctness, not a relabelled test suite.
 
 - Executable semantics, certificate construction, and port adapters live in
-  Shen. Rocq independently checks foundational theorems. Shell/Python may
+  Shen. HOL4 is the proof authority for the migration and production Shen-JIT.
+  Keep Rocq for historical replay and assumption audits until independently
+  verified migration parity. Require G1 statement coverage and independent
+  semantic review before substantive proof discharge. Shell/Python may
   orchestrate processes and package bytes; they must not decide theorem validity.
 - Keep proof search outside the acceptance kernel. Evidence is inert data.
 - Bind every claim to its exact theory, source, dependencies, and assumptions.
