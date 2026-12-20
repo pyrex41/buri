@@ -202,6 +202,7 @@ case ${1:-Arithmetic} in
   PortReader) name=PortReader; count=0; manifest=migration/port-reader.sha256 ;;
   StageTests) name=StageTests; count=18; manifest=migration/stage-tests.sha256 ;;
   OrderCallPreserve) name=OrderCallPreserve; count=27; manifest=migration/order-call-preserve.sha256 ;;
+  CLLoweringSamples) name=CLLoweringSamples; count=34; manifest=migration/cl-lowering-samples.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
