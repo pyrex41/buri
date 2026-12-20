@@ -53,10 +53,10 @@ The five registered statements concern the symbol codec. Their proofs and
 the correspondence of the imported definitions remain UNKNOWN.
 
 `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` checks the pinned release
-blobs and checks 42 open model statements. Five supplemental
+blobs and checks 42 registered model statements. Five supplemental
 [allocation failure controls](../hol4/buriJitSweep021Script.sml) check
 which sites survive a supplied retirement list. Real GC reachability
-and all 42 universal proofs remain UNKNOWN. The original guard checks
+and implementation correctness remain UNKNOWN. The [production wave](shen-jit/scoped-proofs.md) tracks local model proofs. See the [source-bound replay snapshot](../migration/production-replay.json) for individual conclusions and pending goals. The original guard checks
 include seven ground HOL4 comparisons. At slot 2, a closure
 with arity 2 and no alternate entry jumps to label 7 in the constructed
 historical state. The v0.21 guard model falls through for count 2.

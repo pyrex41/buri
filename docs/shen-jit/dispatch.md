@@ -2,7 +2,7 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact 42 open model terms, and replays the captured data.
+checks the exact 42 registered model terms, and replays the captured data.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.
@@ -218,7 +218,7 @@ stack-map and restart argument. These are source observations.
 The [per-goal review ledger](../../migration/entry-v021-reviews.json)
 records the source locations, scope and remaining gaps for each packet.
 The 41 model-consistent assessments and one flagged issue are agent
-observations. All 42 proof statuses remain UNKNOWN.
+observations. Use the [scoped replay](scoped-proofs.md) for local proof results.
 
 The issue concerns `inline_alloc_failure`. The local model omits allocator
 effects. On failure, `stop_tracking` returns before publishing a replacement

@@ -1,0 +1,42 @@
+# Production proof waves
+
+Apply G1 to the exact v0.21 model statement and its dependency closure
+for local HOL4 proof work. Retain the repository-wide G1 requirement for
+historical discharge, migration parity and final qualification.
+
+1. Check all release pins and exact closed terms against the independently
+   reviewed manifest. Require model consistency and inspect the imported
+   definitions and premises before attempting each local proof. Hold issues.
+2. Develop isolated proof scripts. Replay from source against the original
+   goals. Reject added assumptions, oracles and changed conclusions.
+3. Record kernel results separately from review, reachability, implementation
+   correspondence, RV64 refinement and independent replay. Continue all open
+   historical capture and translation tasks separately.
+
+## Replay and resume
+
+Run `python3 scripts/production-wave.py` for per-goal assignments.
+`eligible` means a reviewed local claim is ready for development,
+`replay` identifies a checked-in proof candidate and `hold` blocks work.
+The historical `proof_work` field controls historical jobs only.
+The existing review archives accept inert data only.
+
+Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the pinned
+commit available. The checker reads the original Git blobs, starts with
+an empty build directory and compiles the pinned HOL4 sources. It inserts
+the reviewed local proofs immediately before theory export, after the
+original terms have been serialized. The HOL4 driver checks the exact
+conclusion, hypothesis list and theorem tag. Its serialized conclusions
+must match the original term fingerprints. The final JSON gives the
+checked and pending sets for this run. Require success of the entire
+command. Neither the scheduling file nor the review notes certify proofs.
+
+To add work, put a reviewed SML source under `hol4/production`, name
+its exact labels in `migration/production-wave.json` and call
+`solve "label" tactic` for each. Shared lemmas inside one file are
+local to that file. Refresh the campaign and run the full replay.
+Never load a returned proof script directly from a packet.
+
+The [separate inline review](../../migration/inline-model-review.json)
+permits only the projected allocation-failure statement. Retirement of
+native owners during collection remains an implementation gap.

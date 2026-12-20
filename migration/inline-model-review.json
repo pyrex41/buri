@@ -1,0 +1,26 @@
+{
+  "id": "Entry021.inline_alloc_failure",
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "manifest_sha256": "1686825c6d2d3a1648faf1da8ed4475b47065d742034e2a9048004a1c42c9375",
+  "term_sha256": "f2b7e2146fe0de955ed3540022827400b12d8339523a1862333922b1ef76a4a3",
+  "models": {
+    "buriJitEntryObligations": "377e6215ad37da206b21b3d2f55c8c6793c97bde44e96206604f4fe396f67878",
+    "buriJitInline021": "e133026db75d37ce1b9fe8dff2e62e97b1319b120a147b960fc27bb138a9d749"
+  },
+  "source": "src/runtime/track.h:63-84, src/runtime/jit.c:354-360,4782-4816, src/runtime/program.c:416-421 and src/runtime/heap.c:983-984,1009,1074-1076,1207-1212",
+  "scope": "The projected redefinition transition returns (F,old,tracks,sites) for every cell, old and fresh binding, track list and site list satisfying the stated failure branch.",
+  "assumptions": [
+    "MEM cell tracks",
+    "FILTER (λk. k <> cell) tracks <> []",
+    "The allocOK argument is fixed to F. Allocator effects are absent from the transition."
+  ],
+  "model_verdict": "model_consistent",
+  "model_reason": "The premises and fixed flag select the first branch of defineInline021 before any restoration or update. Neither uniqueness of tracks nor well-formedness of sites is needed for the model equality.",
+  "model_gate": "eligible_for_scoped_model_discharge",
+  "implementation_verdict": "issue",
+  "implementation_gate": "blocked",
+  "gap": "Failure precedes explicit untracking and reassignment. However, collection during vm_alloc can retire a weak native owner and unlink its patch in this bucket before insufficient space causes NULL. The original whole-list projection then need not survive. Correspondence requires excluding such changes or a separately reviewed projection onto surviving sites. Reachability of this concrete execution is unverified.",
+  "prior_review_verdict": "issue",
+  "proof": "UNKNOWN",
+  "production_correctness": "UNKNOWN"
+}

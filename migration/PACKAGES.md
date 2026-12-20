@@ -147,9 +147,9 @@ The [image and probe observations](IMAGE-PROBE.md) include an aborted
 decoder claim. Only the exported definition enters the probe inventory.
 The 21 specialized lifting definitions in JitEmitCheck are proof jobs.
 
-The recovery lane binds JitEmitCheck and JitFrontCopyFold to the actual
-8.18 objects queried. Both differ from their earlier object hashes in
-commit 814d4aa9. Source, glob and declaration lists matched. Neither
+The recovery lane binds JitEmitCheck, JitEmitInv, JitEmitSim and JitFrontCopyFold to the actual
+8.18 objects queried. All four differ from their earlier object hashes in
+commit 814d4aa9. Source, glob and declaration lists matched. No replacement
 query transcript is evidence about the earlier object bytes.
 
 For the 31 outstanding process-model sources use the

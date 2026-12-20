@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -53,21 +54,37 @@ with tempfile.TemporaryDirectory(prefix='buri-entry-') as temp:
         targets.append(model+'Theory.uo')
     # Supplemental ground controls stay separate from the 42 release goals.
     sweep = root/'hol4/buriJitSweep021Script.sml'
+    if hashlib.sha256(sweep.read_bytes()).hexdigest() != '280af1d5cc7acf57b16978c02cb0341d6a42e12559af9340f17c271ba08315e5':
+        sys.exit('sweep model drift')
     shutil.copyfile(sweep, work/sweep.name)
     targets.append('buriJitSweep021Theory.uo')
+    expected = runpy.run_path(str(root/'scripts/production-wave.py'))['prepare'](work)
     subprocess.run([root/'scripts/hol4', '-j2', *targets], cwd=work,
-                   check=True, timeout=300)
-    goals = {}
-    for line in (work/'buriJitEntryObligations.terms').read_bytes().splitlines():
-        name, term = line.split(b'\t', 1)
-        key = name.decode()
-        if key in goals:
-            sys.exit('duplicate entry goal ' + key)
-        goals[key] = hashlib.sha256(term).hexdigest()
+                   check=True, timeout=600)
+    def emitted(name):
+        goals = {}
+        for line in (work/name).read_bytes().splitlines():
+            key, term = line.split(b'\t', 1)
+            key = key.decode()
+            if key in goals:
+                sys.exit('duplicate entry goal ' + key)
+            goals[key] = hashlib.sha256(term).hexdigest()
+        return goals
+    goals = emitted('registered.terms')
     if not goals or goals != record['release_goals'] or record['release_goal_status'] != 'UNKNOWN':
         sys.exit('release obligation mismatch')
-    print(len(goals), 'typed release goals, proofs UNKNOWN')
+    checked = emitted('buriJitEntryObligations.terms')
+    if checked != {key: goals[key] for key in expected}:
+        sys.exit('checked conclusion mismatch')
     log = (work/'.hollogs'/(target+'Theory')).read_text()
     if [line.split()[1] for line in log.splitlines() if line.startswith('BURI_ENTRY_GROUND ')] != record['cases']:
         sys.exit('entry comparisons changed')
+    sweep_log = (work/'.hollogs/buriJitSweep021Theory').read_text()
+    cases = [line.split()[1] for line in sweep_log.splitlines() if line.startswith('BURI_SWEEP_GROUND ')]
+    if cases != ['no_other_cell', 'not_tracked', 'no_retirement', 'shared_owner', 'projection_differs']:
+        sys.exit('sweep comparisons changed')
+    print(len(goals), 'typed release goals,', len(checked), 'local model proofs replayed')
+    print(json.dumps(dict(revision=record['revision'], checked=checked,
+                          pending=sorted(goals.keys()-checked.keys()),
+                          implementation='UNKNOWN'), sort_keys=True))
 print('HOL4 ground comparisons passed. Reachability, C correspondence and RV64 execution UNKNOWN.')

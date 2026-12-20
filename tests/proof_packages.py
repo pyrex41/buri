@@ -61,7 +61,9 @@ class Packages(unittest.TestCase):
             self.assertEqual(set(notes['reviews']), {item['id'] for item in items})
             for item in items:
                 self.assertEqual(item['proof'], 'UNKNOWN')
-                self.assertEqual(item['proof_gate'], 'blocked_pending_G1')
+                if item['id'] == 'Entry021.inline_alloc_failure':
+                    self.assertEqual(notes['reviews'][item['id']]['verdict'], 'issue')
+                self.assertIn(item['proof_gate'], ('eligible','replay'))
                 note = notes['reviews'][item['id']]
                 self.assertIn(note['verdict'], ('issue', 'unknown', 'model_consistent'))
                 for key in ('source', 'scope', 'gap'):

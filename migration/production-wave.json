@@ -1,0 +1,62 @@
+{
+  "dispatch.sml": [
+    "sealed_stable",
+    "sealed_late_bind",
+    "sealed_missing",
+    "mutable_current",
+    "inline_other_cell",
+    "inline_restore_twice",
+    "inline_alloc_failure"
+  ],
+  "headers.sml": [
+    "other_tag",
+    "other_header",
+    "foreign"
+  ],
+  "roots.sml": [
+    "roots_growth_boundary",
+    "roots_push_growth_or_fatal",
+    "roots_pop_preserves_prefix"
+  ],
+  "objectheaders.sml": [
+    "headers_extract",
+    "headers_unique_encoding"
+  ],
+  "allocation.sml": [
+    "allocation_fast_interval",
+    "allocation_slow_outcome"
+  ],
+  "arity.sml": [
+    "ordinary",
+    "alternate",
+    "zero_count",
+    "ordinary_witness"
+  ],
+  "tags.sml": [
+    "tags_classification_and_decomposition",
+    "tags_aligned_roundtrip"
+  ],
+  "exceptions.sml": [
+    "exception_success",
+    "exception_null"
+  ],
+  "copy.sml": [
+    "copy_stationary_routes",
+    "copy_forwarding_routes"
+  ],
+  "paths.sml": [
+    "path_witness"
+  ],
+  "sizes.sml": [
+    "sizes_payload_minimal",
+    "sizes_extent_supported"
+  ],
+  "format8.sml": [
+    "format8_injective",
+    "format8_bytes"
+  ],
+  "closures.sml": [
+    "closure_failure_and_frame",
+    "closure_layout_and_captures"
+  ]
+}

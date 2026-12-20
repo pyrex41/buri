@@ -41,8 +41,10 @@ premises and scope. Register additional production obligations separately.
 Independently review coverage and semantic correspondence, including dynamic
 application, thaw, tail-call-value and incompatible invariant premises.
 Require machine-checked total statement coverage and independent approval
-before substantive Búri proofs. Keep solve dispatch closed until that decision
-and a reviewed scheduler change. Never bypass a gate by editing its status.
+before historical proof discharge and final qualification. For local production
+model proofs apply docs/shen-jit/scoped-proofs.md to the exact dependencies
+of each reviewed goal. Keep untrusted packet returns inert. Never bypass
+a gate by editing its status.
 
 G2. Make the Shen proof assistant a first-class deliverable. Develop typed
 CoST proof plans in Shen, ANVIL discovery and THORN subgoal search. Support

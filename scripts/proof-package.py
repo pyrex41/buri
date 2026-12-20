@@ -74,6 +74,7 @@ def packages():
 
 
 def release_packages():
+    jobs, _ = runpy.run_path(str(ROOT/'scripts/production-wave.py'))['wave']()
     record = json.loads((ROOT/'migration/entry-v021.json').read_bytes())
     lock = json.loads((ROOT/'ports/shen-jit/v021.lock.json').read_bytes())
     if (record['revision'] != lock['commit'] or lock['release'] != 'v0.21'
@@ -108,7 +109,7 @@ def release_packages():
             key = 'Entry021.' + label
             items.append(dict(id=key, term_sha256=terms[key], state='todo',
                               revision=record['revision'], proof='UNKNOWN',
-                              proof_gate='blocked_pending_G1'))
+                              proof_gate=jobs[key]))
         yield 'Entry021-review-'+family, 'review', items
 
 

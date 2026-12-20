@@ -73,8 +73,9 @@ until the whole-repository G1 gate permits proof work.
    targets, loads and fetch addresses and check rejection.
 4. The tenth owner maintains repository-wide statement coverage, including
    four dependent ContractLogic signatures outside the JIT graph. Refresh the
-   queue before starting any proof wave. G1 requires independent semantic
-   approval across the whole inventory.
+   queue before historical discharge. G1 requires independent semantic
+   approval across the whole inventory for historical and final qualification.
+   Apply [scoped G1](scoped-proofs.md) to local production model proofs.
 
 Use up to ten concurrent assignments in isolated jj workspaces. Give each
 worker one ZIP of one to four goals or one shared definition task, exclusive
