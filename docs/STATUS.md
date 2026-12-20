@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 36 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 41 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -42,7 +42,11 @@ The [composed reload theorem](../migration/ISA.md#slow-operand-reloads)
 requires the original x18 at x8 + 16 and the next six installed bytes.
 Under those additional premises, the tag miss and overflow paths reach
 offset 68 in 9 and 16 steps respectively, with the original operands in
-x10 and x6. The [next proof packets](../migration/l3-queue.json) track the required calling
+x10 and x6. With the following twelve bytes installed, the
+[retagging theorem](../migration/ISA.md#slow-dispatch) reaches offset 80
+on a tag miss after 12 total steps or offset 216 on tagged overflow
+after 19. Execution at either destination remains open.
+The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions

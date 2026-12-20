@@ -21,7 +21,8 @@
       "goal": "Given matching slot 2 and installed continuation bytes, prove both L3 loads at offsets 62 and 64 recover the operands."
     },
     {
-      "id": "retag", "after": ["reload"], "state": "UNKNOWN",
+      "id": "retag", "after": ["reload"], "state": "local_conditional",
+      "theorem": "L3Retag021.retag_path", "replay": "make hol-l3-021",
       "goal": "Prove offsets 68, 72 and 76 select offset 216 for two fixnums and offset 80 otherwise. Compose with the path theorem under the explicit slot relation."
     },
     {

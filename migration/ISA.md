@@ -404,6 +404,25 @@ trace does not traverse the slow path.
 continuation bytes to the original entry premises. The continuation uses
 `reloadSlots021` instead of assuming the entry argument count again. At
 offset 14 the OR instruction overwrites x12. The proof uses preservation
-of x8 and x18 across the slow exits. No theorem here derives cache
-coherence from the production caller, executes the next tag test or
-verifies the primitive handler.
+of x8 and x18 across the slow exits. Cache coherence from the production caller
+and execution of the primitive handler remain open.
+
+## Slow dispatch
+
+The five L3Retag021 results use the same masked bare-mode L3 model.
+The capture check projects the first 18 continuation bytes from all
+38 observations. Neither sampled run took this path. The theorem assumes
+the bytes are present and executable in the same memory as the frame.
+
+| Result | Scope |
+| --- | --- |
+| retag_or | At +68, x10 becomes the bitwise OR of x10 and x6. |
+| retag_mask | At +72, x5 receives the two low bits of x10. |
+| retag_branch | At +76, zero x5 selects +216, otherwise +80. |
+| retag_path | From entry with the reload premises and the next twelve installed bytes, a tag miss reaches +80 in 12 steps. Two tagged integers with an out-of-range result reach +216 in 19. The path preserves the host frame and gives x10, x5 and x6 explicitly. |
+| retag_witness | Both blocks admit non-halted initial states for arbitrary operand and return words under these premises. |
+
+The branch tests only tags. The earlier arithmetic path supplies the
+overflow condition. Neither destination is fetched. Compose further
+steps using the per-instruction bare-state conclusions, since the
+direct path theorem exports only register, PC and host observations.

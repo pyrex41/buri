@@ -36,9 +36,15 @@
     "L3Reload021.reload_path": "0167252f9cddad97a21973bb88d065d117c70e6800ca94a64833f901378976ae",
     "L3Reload021.reload_witness": "56ee7dca1577ea756db25ec0c219e5961a70e98d16d55bbd9ce7b33a42aede85",
     "L3Reload021.reload_x": "fe3a598d750f2753eb6817f6608db28b188c0c191e64d0bc4be7e7713379d33a",
-    "L3Reload021.reload_y": "aed8b77630b55cb933cabe031ec33f4d056a5e81f06e0cd1c3223b25e40786da"
+    "L3Reload021.reload_y": "aed8b77630b55cb933cabe031ec33f4d056a5e81f06e0cd1c3223b25e40786da",
+    "L3Retag021.retag_branch": "967bdb75bd6e444fca181ed081449e79fd5b5c98d7456ce2900903b9a13d3a23",
+    "L3Retag021.retag_mask": "06b24844991ef7a201a2c9256e77b96a4afc231a7d89acdb16974afa6c25fc43",
+    "L3Retag021.retag_or": "93ff2882a1ff41165684429fb4107a5f0118d86e924fefec27c554d43265957d",
+    "L3Retag021.retag_path": "3c84cc37e80a4cf6d8884f51c9ed5aaec8e52012ebe561d77f462a038d2799d1",
+    "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0"
   },
   "inputs": {
+    "hol4/l3/Continuation.sml": "8a478e0b4703d54aec086cae40ebd86f72dc177a3ee35f95400369725bf7370b",
     "hol4/l3/Contracts.sml": "3fc8e6ce82c5fa55e2339fed91aa7e0afd27b591191219158b681e64536480bd",
     "hol4/l3/Header.sml": "fb0534e4b7b92bd7f7bb455d2d1d752ce261561d9d08b52ae44d9ff639764f0b",
     "hol4/l3/Project.sml": "4efabdd1789517805e3ca62e47d8dcdd4931832d25ca3a7e31e346eb747d95df",
@@ -74,10 +80,16 @@
     "hol4/l3/reload/Contracts.sml": "753679841fcb000553071a412960b20a74f688a00e0b3e71195869626d71d2a7",
     "hol4/l3/reload/Header.sml": "0ddd6c0575ee8b56e009c035549dab74c0013e7d20e186f916d1672e63c35284",
     "hol4/l3/reload/Path.sml": "6becadd2c8ad2ec14eeb0b4facc8912e00ef681d52b6fd8e72335f4fbc66c43b",
-    "hol4/l3/reload/Samples.sml": "e2dccc5cf9a88a978d79a989687739caf60b9092934046e6c6a73489f45f3dba",
+    "hol4/l3/reload/Samples.sml": "30380433e943416be771eed636bfaf461e1a65d5f8d5e4d54c768a19bba2f00e",
     "hol4/l3/reload/Steps.sml": "3ff3436158581e166c9845157ad32f91f546e64620801deeb8999fabeb623959",
     "hol4/l3/reload/Witness.sml": "7894b8c6ac135f5050dae77d04aec6359dd8e4c887f7cf0708c8b866ef601d21",
-    "migration/installed-021.json": "e43087019b8f51334818c85b9536971d8b8fdc302d98f329f7a81364c194f039",
+    "hol4/l3/retag/Contracts.sml": "04153b27d3962b3f41b4a06e330f80ab6561ff0f0de8b82e29273b5983eb1d31",
+    "hol4/l3/retag/Header.sml": "544c5ddede7a5c3daa6b7e80dea1267dcdcac419539ac3f8fbc4608585b33dda",
+    "hol4/l3/retag/Path.sml": "8d032c34e27174c78d1cbf5c108c986f125475f5c5d87cc5669c97455309224d",
+    "hol4/l3/retag/Samples.sml": "3522cf9431b3294ac24239632b0c1c8ee26765e32a33c4d657b94862a846f708",
+    "hol4/l3/retag/Steps.sml": "a170b246ef3e1468c93e4860f67b7b60c8de29557f47e7b4a5e1ca88bfd6e42d",
+    "hol4/l3/retag/Witness.sml": "11b5784e4fd2af64981ef0d2d4ce493f8981274a5b0dd55f42d3edbc94c1c57b",
+    "migration/installed-021.json": "286bc9042be1ff035a442e4ea33c0795eabb8684dc252348464d5f15b665f909",
     "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3"
   },
   "review": {
@@ -117,7 +129,12 @@
       "L3Reload021.reload_path": "0167252f9cddad97a21973bb88d065d117c70e6800ca94a64833f901378976ae",
       "L3Reload021.reload_witness": "56ee7dca1577ea756db25ec0c219e5961a70e98d16d55bbd9ce7b33a42aede85",
       "L3Reload021.reload_x": "fe3a598d750f2753eb6817f6608db28b188c0c191e64d0bc4be7e7713379d33a",
-      "L3Reload021.reload_y": "aed8b77630b55cb933cabe031ec33f4d056a5e81f06e0cd1c3223b25e40786da"
+      "L3Reload021.reload_y": "aed8b77630b55cb933cabe031ec33f4d056a5e81f06e0cd1c3223b25e40786da",
+      "L3Retag021.retag_branch": "967bdb75bd6e444fca181ed081449e79fd5b5c98d7456ce2900903b9a13d3a23",
+      "L3Retag021.retag_mask": "06b24844991ef7a201a2c9256e77b96a4afc231a7d89acdb16974afa6c25fc43",
+      "L3Retag021.retag_or": "93ff2882a1ff41165684429fb4107a5f0118d86e924fefec27c554d43265957d",
+      "L3Retag021.retag_path": "3c84cc37e80a4cf6d8884f51c9ed5aaec8e52012ebe561d77f462a038d2799d1",
+      "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0"
     },
     "models": {
       "hol4/installed/Bytes.sml": "e14fdaacef384723b94aa116c1b0ac67f4a54c6a78ab9bc07b6caccccff692bf",
@@ -139,6 +156,8 @@
       "hol4/l3/path/Header.sml": "b30e2bf04cf7e10bd6a7486fcc2f52fb114627994d9aaad88e4187be6e4cc397",
       "hol4/l3/reload/Contracts.sml": "753679841fcb000553071a412960b20a74f688a00e0b3e71195869626d71d2a7",
       "hol4/l3/reload/Header.sml": "0ddd6c0575ee8b56e009c035549dab74c0013e7d20e186f916d1672e63c35284",
+      "hol4/l3/retag/Contracts.sml": "04153b27d3962b3f41b4a06e330f80ab6561ff0f0de8b82e29273b5983eb1d31",
+      "hol4/l3/retag/Header.sml": "544c5ddede7a5c3daa6b7e80dea1267dcdcac419539ac3f8fbc4608585b33dda",
       "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3"
     },
     "reviewers": [
@@ -147,5 +166,5 @@
     ],
     "verdict": "approved_local_model"
   },
-  "scope": "Installed arithmetic paths and conditional slow reloads under masked bare RV64"
+  "scope": "Installed arithmetic paths and conditional slow dispatch under masked bare RV64"
 }
