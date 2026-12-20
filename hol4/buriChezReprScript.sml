@@ -278,4 +278,3 @@ val _ = List.app (fn (id,tm) =>
  else raise Fail id) goals;
 val _ = buriTerm.emit "ChezRepr.ChezRepr." goals;
 val _ = export_theory();
-

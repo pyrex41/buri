@@ -71,6 +71,19 @@ case ${1:-Arithmetic} in
   ChezRepr) name=ChezRepr; count=27; manifest=migration/chez-repr.sha256 ;;
   EqualityInductionModel) name=EqualityInductionModel; count=51; manifest=migration/equality-induction-model.sha256 ;;
   ContractCert) name=ContractCert; count=16; manifest=migration/contract-cert.sha256 ;;
+  ChezNpCaptureInput) name=ChezNpCaptureInput; count=0; manifest=migration/chez-np-capture-input.sha256 ;;
+  ChezNpLanguagesInput) name=ChezNpLanguagesInput; count=0; manifest=migration/chez-np-languages-input.sha256 ;;
+  ChezPrimRawInput) name=ChezPrimRawInput; count=0; manifest=migration/chez-prim-raw-input.sha256 ;;
+  NativeTests) name=NativeTests; count=15; manifest=migration/native-tests.sha256 ;;
+  NativeSimulation) name=NativeSimulation; count=18; manifest=migration/native-simulation.sha256 ;;
+  ObserverEffects) name=ObserverEffects; count=5; manifest=migration/observer-effects.sha256 ;;
+  ObserverIO) name=ObserverIO; count=6; manifest=migration/observer-io.sha256 ;;
+  ObservedTests) name=ObservedTests; count=8; manifest=migration/observed-tests.sha256 ;;
+  KLExamples) name=KLExamples; count=20; manifest=migration/kl-examples.sha256 ;;
+  KLTail) name=KLTail; count=16; manifest=migration/kl-tail.sha256 ;;
+  Sealed) name=Sealed; count=8; manifest=migration/sealed.sha256 ;;
+  ChezNpGrammar) name=ChezNpGrammar; count=0; manifest=migration/chez-np-grammar.sha256 ;;
+  ChezNpCore) name=ChezNpCore; count=3; manifest=migration/chez-np-core.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

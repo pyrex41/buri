@@ -4,7 +4,7 @@ val _ = new_theory "buriContractCert";
 Datatype:
  rname = RVal | RUnbound | RLet | RIf | RType | RDefun | RDefunBad | RTrap | RApp | RApp0 | RCall | RCall0
  | RConseq | RExists | RFrame
- | AjSem | AjCtx | AjPartial | AjLam | AjFrozen 
+ | AjSem | AjCtx | AjPartial | AjLam | AjFrozen
 End
 Definition all_rnames_def:
  all_rnames = [RVal; RUnbound; RLet; RIf; RType; RDefun; RDefunBad; RTrap; RApp; RApp0; RCall; RCall0;
@@ -301,4 +301,3 @@ val _ = List.app (fn (id,tm) =>
  else raise Fail id) goals;
 val _ = buriTerm.emit "ContractCert.ContractCert." goals;
 val _ = export_theory();
-

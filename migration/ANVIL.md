@@ -190,3 +190,12 @@ to HOL4. Recheck the product associations in KLMetatheory and ObservedEncoder,
 the computational equality decision in ChezNpReader, and the prefix parser
 in JitFloat during semantic parity review. There is no FPU equivalence claim.
 The 525 typed statements at this point all remain UNKNOWN.
+
+### Wave 22 handoff
+
+Ten further isolated assignments and three captured Chez inputs produced
+99 additional typed statements. Independent source reviewers checked the
+local statements and definitions. The byte review compared 32 definitions
+across all seven literal packages. Keep the equality deciders, polymorphic
+codomains and nested option results visible during semantic review.
+At 624 typed statements, the proof gate remains closed.
