@@ -170,6 +170,8 @@ case ${1:-Arithmetic} in
   KLambdaEvaluatorPrimitives) name=KLambdaEvaluatorPrimitives; count=9; manifest=migration/k-lambda-evaluator-primitives.sha256 ;;
   EqualityInductionHelpers) name=EqualityInductionHelpers; count=26; manifest=migration/equality-induction-helpers.sha256 ;;
   EqualityInductionSamples) name=EqualityInductionSamples; count=8; manifest=migration/equality-induction-samples.sha256 ;;
+  CallRefinement) name=CallRefinement; count=8; manifest=migration/call-refinement.sha256 ;;
+  EqualityAdmission) name=EqualityAdmission; count=14; manifest=migration/equality-admission.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
