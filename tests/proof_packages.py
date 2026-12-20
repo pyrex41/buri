@@ -59,6 +59,28 @@ class Packages(unittest.TestCase):
         self.assertTrue(any(s[0].startswith('JitBytecode-') for s in selected))
         self.assertFalse(any(s[0].startswith('Chez') or s[1]=='solve' for s in selected))
 
+    def test_dependent_signatures(self):
+        definitions = json.loads((ROOT/'migration/proof-definitions.json').read_text())
+        pending = {key for key, meta in definitions.items() if meta.get('pending_translation')}
+        covered = []
+        for spec in self.specs:
+            ids = {job['id'].removeprefix('Buri.') for job in spec[2]} & pending
+            if not ids:
+                continue
+            self.assertEqual(spec[1], 'translate')
+            data = api['files'](spec)
+            index = json.loads(data['source/migration/scheme-types/index.json'])
+            for key in ids:
+                module, label = key.split('.', 1)
+                record = index[module]
+                raw = data['source/migration/scheme-types/'+module+'.txt']
+                self.assertIn(label.encode(), raw.splitlines())
+                self.assertEqual(api['sha'](raw), record['output'])
+                self.assertEqual(api['sha'](data['source/rocq/'+module+'.v']), record['source'])
+                self.assertIn(key, record['goals'])
+                covered.append(key)
+        self.assertCountEqual(covered, pending)
+
     def test_review_dependencies(self):
         for module, dependencies in {
             'EquationBridge': ['Arithmetic'],

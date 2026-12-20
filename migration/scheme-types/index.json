@@ -1,0 +1,55 @@
+{
+  "ContractLogic": {
+    "goals": [
+      "ContractLogic.ContractLogic.deriv_mut",
+      "ContractLogic.ContractLogic.dargs_mut",
+      "ContractLogic.ContractLogic.appj_mut",
+      "ContractLogic.ContractLogic.deriv_combined"
+    ],
+    "object": "9e50e2dc39cc485d1e05e9251574e54d7f7fed86c82aee5bc0b31fe06ef835ed",
+    "output": "3ac01b562bfc7c35ec6bcd0de025d6982c5adde78dbed5a5e8141fb03d1d3881",
+    "query": "2fd78d06cbd703975848fdf0ba79e974f15fb01aae3f2ffc26986d0c70a9f13a",
+    "source": "c8f93d3bce42fdcb6f17bf2ab8ea1d787c7258b30debad51f89d0947113f3b7d"
+  },
+  "JitEmitKont": {
+    "goals": [
+      "JitEmitKont.JitEmitKont.KD'_m",
+      "JitEmitKont.JitEmitKont.TK'_m",
+      "JitEmitKont.JitEmitKont.KC'_m",
+      "JitEmitKont.JitEmitKont.RK'_m",
+      "JitEmitKont.JitEmitKont.K'_mut"
+    ],
+    "object": "72fa9a7bcd536f52e5d5e8603bd53efd07ffdc0a011f45dd273423325fdf4e1c",
+    "output": "a814eaa8111c7268b2d808d860df659d9d11610cd8d394b5e8abda6abf638741",
+    "query": "934fb8c40a04e9e422a2a205df90752391613aae88d3f4ec089e718e867da8a9",
+    "source": "661557bd718345ef34d21b9afd868bfb43e4c6582975d8f2d3ba53463b299e01"
+  },
+  "JitFrontD": {
+    "goals": [
+      "JitFrontD.JitFrontD.Comp_m",
+      "JitFrontD.JitFrontD.CompT_m",
+      "JitFrontD.JitFrontD.CompOp_m",
+      "JitFrontD.JitFrontD.CompOps_m",
+      "JitFrontD.JitFrontD.CompW_m",
+      "JitFrontD.JitFrontD.CompTA_m",
+      "JitFrontD.JitFrontD.Comp_mut"
+    ],
+    "object": "ec8fd9a57b6cceae3af519b795c6de510e2d426aa85c61bef411d15ee98fa829",
+    "output": "0d8fc9d8a2d7b177687e79cf0fe36f0a530b4b879570a35e2934eaf7785e05b4",
+    "query": "e19e57d0d4683c0048bb653dd62357f1b623be16d3a207f7e175e0fe84c2c26f",
+    "source": "26fbcc3c266a5e54e39f0de20d2d49eea1f052cb8d0854e55410f552bd842c50"
+  },
+  "JitLowerKont": {
+    "goals": [
+      "JitLowerKont.JitLowerKont.KD_m",
+      "JitLowerKont.JitLowerKont.TK_m",
+      "JitLowerKont.JitLowerKont.KC_m",
+      "JitLowerKont.JitLowerKont.RK_m",
+      "JitLowerKont.JitLowerKont.K_mut"
+    ],
+    "object": "86790c6457d9e311e0b5db57d100096e9047f6604fa9f0a9165ee28c2671ac71",
+    "output": "bbac60c0019ab14a8d1e10d6216203d091c8b7c5b9e620c008e7922b8c80e02e",
+    "query": "971d37ab8373cb93c2e0c9aa7e9114b76017dafc77e4de9d98f4ccdaebdc5f1b",
+    "source": "4be6c6b043581e99c87c6491a4bb6f5652f01e3459b1e768a55568e325de41ab"
+  }
+}

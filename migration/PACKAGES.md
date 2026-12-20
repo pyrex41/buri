@@ -108,3 +108,17 @@ share an immutable theory and own only their assigned IDs. Review against
 the pinned upstream Git blobs and [dispatch observations](../docs/shen-jit/dispatch.md).
 Use the normal partial return flow for findings. The G1 gate remains closed.
 Release packages are separate from historical migration totals and the demo.
+
+## Derivation-dependent induction
+
+The JitLowerKont, JitEmitKont, JitFrontD and ContractLogic translation
+packets include elaborated Rocq types under `source/migration/scheme-types/`
+and the transitive historical sources. Match every motive, proof argument,
+branch and recursive hypothesis against the fully printed type. Record any
+unmatched argument in the handoff. A closed historical signature leaves
+HOL4 correspondence and proof status open.
+
+Run `python3 scripts/scheme-types.py` to check the stored inventory. With
+the pinned Linux Rocq 8.18 build objects in `_build/rocq`, add `--replay`
+to compare fresh output byte for byte. Reserve `--write` for explicit
+recapture and review all changes to the index and raw types together.

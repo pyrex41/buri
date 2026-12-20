@@ -157,10 +157,26 @@ def files(spec):
                 if ref['locator'].startswith('repo:'):
                     path=ref['locator'][5:]
                     add('source/'+path,path)
+        module = Path(items[0]['source']['path']).stem
+        if stage == 'translate':
+            definitions = json.loads((ROOT/'migration/proof-definitions.json').read_text())
+            pending = {key for key in terms if definitions.get(key, {}).get('pending_translation')}
+            if pending:
+                signatures = runpy.run_path(str(ROOT/'scripts/scheme-types.py'))['check']()
+                if not pending.issubset(signatures[module]['goals']):
+                    raise ValueError('missing dependent scheme '+module)
+                for path in review_sources(module):
+                    add('source/'+path, path)
+                for path in ('index.json', module+'.txt'):
+                    add('source/migration/scheme-types/'+path, 'migration/scheme-types/'+path)
+                data['TASK.md'] += (
+                    '\nRead source/migration/scheme-types/'+module+'.txt for elaborated Rocq '
+                    'types and assumptions. Preserve derivation arguments in motives and '
+                    'recursive hypotheses. An induction principle over indices alone '
+                    'does not cover these goals. Record gaps in notes.txt.\n').encode()
         if stage in ('review','solve'):
             script=items[0]['theory']['path']
             theory=Path(script).name.removesuffix('Script.sml')
-            module=Path(items[0]['source']['path']).stem
             for path in review_sources(module):
                 add('source/'+path,path)
             checker=(ROOT/'scripts/check-hol-module').read_text()

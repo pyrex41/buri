@@ -1,9 +1,8 @@
 # From the current HOL4 model to executing Shen-JIT v0.21 on RV64GC
 
-**Start with JitLowerRel.** It is the only ready translation in the historical
-JIT graph at `6537bcf9`. Eleven modules list it as their only missing dependency.
-In parallel, build a separate v0.21 specification for dynamic dispatch and
-collect the exact RV64 bytes that implement it.
+**Preserve derivation arguments in the last six historical JIT translation
+packets.** In parallel, connect the observed v0.21 dispatch paths to the loaded
+executable and runtime memory. Both tracks still need semantic review.
 
 The finish line is a set of independently replayable HOL4 theorems covering
 every permitted execution of the production compiler, executable, runtime,
@@ -14,17 +13,17 @@ define the scope of G0–G8.
 
 ## Baseline and evidence limits
 
-The starting revision is [6537bcf9](https://github.com/pyrex41/buri/commit/6537bcf9c1d9c2ed2191c9c6fbb9ea1d3d835cce).
+Inventory snapshot at `544d67ad`.
 Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 `264d552e81bbd81e7005620435379cd84c62cadd`, Shen kernel 43.9 and the
 `riscv64-linux-musl-static-arena` artifacts.
 
 | Scope | Starting evidence | Still open |
 |---|---|---|
-| Historical JIT graph | 64 compiled modules, 1,664 obligations, 118 typed statements in 33 review packets | 1,546 statements in 402 translation packets, semantic approval and proofs |
-| Full historical migration, including the JIT graph | 1,020 of 4,327 statements typed | 3,307 translations and independent parity review before proof dispatch |
+| Historical JIT graph | 1,757 of 1,774 statements typed in 462 review packets across 64 modules | 17 translations in three partial modules, independent approval and proofs |
+| Full historical migration, including the JIT graph | 2,659 of 4,443 queued statements typed | 1,784 translations and independent parity review before proof dispatch |
 | Production artifacts | 149 RV64 primitive records, 16,435 image slot units and a trace with 41,518 symbolic primitive calls checked | Relocation, execution and semantic correctness |
-| Dynamic dispatch | Seven HOL4 ground comparisons and matching host and QEMU probe results | Reachable machine states, executed byte identity and universal simulation |
+| Dynamic dispatch | [81 observed adjacent transitions and five predicted exits](dispatch.md) checked in HOL4 on fixed tables | Memory provenance, executed destinations, reachable states and universal simulation |
 
 The counts overlap. Never add the two inventories. The historical register
 machine follows Shen-JIT 0.6 at `934cfa5`. Keep its claims versioned. Every
@@ -50,27 +49,23 @@ The bundle includes waiting work. Inspect the module queue before assigning
 anything. A definitions-only dependency can have no theorem ZIP. Give that
 module an explicit owner and a build check in the ledger.
 
-### First wave
-
-| Owner | Write set and deliverable | Acceptance test |
-|---|---|---|
-| Historical semantics | New `hol4/buriJitLowerRelScript.sml` from [JitLowerRel.v](../../rocq/JitLowerRel.v) | Clean HOL4 elaboration of the value relation, primitive guards, slots, destinations, calls and mutually recursive compilation rules through `CompFn` |
-| Independent reader | Source-to-HOL correspondence notes for each constructor and premise | Check register and label bounds, environment shadowing, equality safety, tail position, constant indices and unsupported forms. Report any missing case by name |
-| Production dispatch | Separate v0.21 entry, mutable cell, sealed slot and invalidation obligations | Preserve the historical counterexample and reproduce both branch outcomes on the locked ELF |
-| Artifact capture | Reproducible build and capture manifest | Two clean builds, hashes of source, ELF, image, stage-0 output and installed code, with every difference explained |
-| ISA and runtime | Inventory actual emitted opcodes, ABI boundaries and runtime helper calls | Map captured bytes to code addresses, relocations, register roles and publication events. Mark unsupported instructions explicitly |
-| Integrator | Module manifest, queue, term fingerprints, Make target and campaign snapshot | Fresh rebuild and separate review before unblocking dependents. Record zero historical goals for a definitions-only port |
-
-Keep G1 closed during this work. Do not invent a theorem for a module to
-make it schedulable. Independent production work can proceed on statements,
-captures and counterexample tests while historical translation continues.
-
 ### Next wave of ten
 
-Once the integrated graph confirms eligibility, start with `JitLowerCheck`,
-`JitLowerKont`, `JitLowerPrim` and the seven `JitEmitRule` modules for
-App, Clo, DoFold, Eq, Prim, Store and Trap. Queue `JitEmitNestTest` for
-the next free slot. Recompute the graph if any prerequisites change.
+1. Assign three theory owners to JitLowerKont, JitEmitKont and JitFrontD.
+   Start with the individual induction principles (4, 4 and 6). Each combined
+   principle depends on its family. Keep the six packet boundaries for handoff.
+2. Assign three independent readers to check motives applied to concrete
+   derivations, recursive evidence, side conditions and combined conclusions.
+   Require a correspondence argument for any encoded proof objects. Index-only
+   induction loses information here. Leave unmatched goals UNKNOWN.
+3. Assign two production owners to record executed destinations and establish
+   where instruction and load bytes came from. Bind each capture to the locked
+   ELF, image, command, input and tool versions. Have a separate reader mutate
+   targets, loads and fetch addresses and check rejection.
+4. The tenth owner maintains repository-wide statement coverage, including
+   four dependent ContractLogic signatures outside the JIT graph. Refresh the
+   queue before starting any proof wave. G1 requires independent semantic
+   approval across the whole inventory.
 
 Use up to ten concurrent assignments in isolated jj workspaces. Give each
 worker one ZIP of one to four goals or one shared definition task, exclusive

@@ -1,0 +1,1222 @@
+ContractLogic.deriv_mut
+     : forall (P : KLValue.KLValue.profile) (RP : forall _ : Observation.Observation.resource, Prop) (m : ContractLogic.mode)
+         (Gamma : list ContractLogic.cspec)
+         (P0 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post)
+                 (e0 : ContractLogic.epost) (_ : ContractLogic.deriv P RP m Gamma p l e p0 e0), Prop)
+         (P1 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (l0 : list KLSyntax.KLSyntax.expr)
+                 (t : ContractLogic.target)
+                 (P1 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace),
+                       Prop) (e : ContractLogic.epost) (_ : ContractLogic.dargs P RP m Gamma p l l0 t P1 e), Prop)
+         (P2 : forall (v : KLValue.KLValue.value) (l : list KLValue.KLValue.value) (p : ContractLogic.pre)
+                 (p0 : ContractLogic.post) (e : ContractLogic.epost) (_ : ContractLogic.appj P RP m Gamma v l p p0 e), Prop)
+         (_ : forall (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (v : KLValue.KLValue.value)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e0 : @eq (option KLValue.KLValue.value) (ContractLogic.atom rho e) (@Some KLValue.KLValue.value v)),
+              P0 (fun s : KLValue.KLValue.store => Q v s (@nil Observation.Observation.event)) rho e Q E
+                (ContractLogic.r_val P RP m Gamma rho e v Q E e0))
+         (_ : forall (rho : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (x : KLSyntax.KLSyntax.name)
+                (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq (option KLValue.KLValue.value) (@KLValue.KLValue.lookup KLValue.KLValue.value x rho)
+                       (@None KLValue.KLValue.value)),
+              P0 (fun s : KLValue.KLValue.store => E (KLValue.KLValue.XUnboundVar x) s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EVar x) Q E (ContractLogic.r_unbound P RP m Gamma rho x Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (x : KLSyntax.KLSyntax.name)
+                (a b : KLSyntax.KLSyntax.expr) (R Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                        (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                           (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.ELet x a b) Q E (ContractLogic.r_let P RP m Gamma Pre rho x a b R Q E d d0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (c a b : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho c R E)
+                (_ : P0 Pre rho c R E d)
+                (d0 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool true) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool true) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 s1 t1 r))
+                (d1 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool false) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool false) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d1 s1 t1 r))
+                (e : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R v s1 t1) (_ : forall bb : bool, not (@eq KLValue.KLValue.value v (KLValue.KLValue.VBool bb))),
+                     E KLValue.KLValue.XNotBoolean s1 t1),
+              P0 Pre rho (KLSyntax.KLSyntax.EIf c a b) Q E (ContractLogic.r_if P RP m Gamma Pre rho c a b R Q E d d0 d1 e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q E)
+                (_ : P0 Pre rho a Q E d),
+              P0 Pre rho (KLSyntax.KLSyntax.EType a) Q E (ContractLogic.r_type P RP m Gamma Pre rho a Q E d))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost) (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) true),
+              P0
+                (fun s : KLValue.KLValue.store =>
+                 Q (KLValue.KLValue.VSym f)
+                   (KLValue.KLValue.Store (KLValue.KLValue.heap s) (KLValue.KLValue.gvals s)
+                      (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.fundef)
+                         (@pair KLSyntax.KLSyntax.name KLValue.KLValue.fundef f (KLValue.KLValue.FUser ps b))
+                         (KLValue.KLValue.gfuns s))) (@nil Observation.Observation.event)) rho (KLSyntax.KLSyntax.EDefun f ps b) Q
+                E (ContractLogic.r_defun P RP m Gamma rho f ps b Q E e))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr) (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) false),
+              P0 (fun s : KLValue.KLValue.store => E KLValue.KLValue.XBadDefinition s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EDefun f ps b) Q E (ContractLogic.r_defun_bad P RP m Gamma rho f ps b Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a hd : KLSyntax.KLSyntax.expr)
+                (R : ContractLogic.epost)
+                (Rh : forall (_ : KLValue.KLValue.exn) (_ : Observation.Observation.trace), ContractLogic.post)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q R)
+                (_ : P0 Pre rho a Q R d)
+                (d0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R x s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd
+                        (Rh x t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R x s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd (Rh x t1)
+                       (ContractLogic.shiftE t1 E) (d0 x s1 t1 r))
+                (a0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                        (_ : R x s1 t1) (_ : Rh x t1 hv s2 t2),
+                      ContractLogic.appj P RP m Gamma hv
+                        (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                        (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                        (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                        (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R x s1 t1) (r0 : Rh x t1 hv s2 t2),
+                     P2 hv (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a0 x s1 t1 hv s2 t2 r r0)),
+              P0 Pre rho (KLSyntax.KLSyntax.ETrap a hd) Q E (ContractLogic.r_trap P RP m Gamma Pre rho a hd R Rh Q E d d0 a0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (args : list KLSyntax.KLSyntax.expr) (R : ContractLogic.post)
+                (Qs : forall (_ : KLValue.KLValue.value) (_ : Observation.Observation.trace) (_ : list KLValue.KLValue.value)
+                        (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop) (Q : ContractLogic.post)
+                (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E) (_ : P0 Pre rho hd R E d)
+                (d0 : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R fv s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args
+                        (ContractLogic.TApp fv) (Qs fv t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args (ContractLogic.TApp fv)
+                       (Qs fv t1) (ContractLogic.shiftE t1 E) (d0 fv s1 t1 r))
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (_ : R fv s1 t1) (_ : Qs fv t1 vs s2 t2),
+                     ContractLogic.appj P RP m Gamma fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R fv s1 t1) (q : Qs fv t1 vs s2 t2),
+                     P2 fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a fv s1 t1 vs s2 t2 r q)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd args) Q E (ContractLogic.r_app P RP m Gamma Pre rho hd args R Qs Q E d d0 a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E)
+                (_ : P0 Pre rho hd R E d)
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R fv s1 t1),
+                     ContractLogic.appj P RP m Gamma fv (@nil KLValue.KLValue.value)
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P2 fv (@nil KLValue.KLValue.value) (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E) (a fv s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_app0 P RP m Gamma Pre rho hd R Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name)
+                (args : list KLSyntax.KLSyntax.expr)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.dargs P RP m Gamma Pre rho args (ContractLogic.TCall f) Qs E)
+                (_ : P1 Pre rho args (ContractLogic.TCall f) Qs E d)
+                (a : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : Qs vs s1 t1),
+                     ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (q : Qs vs s1 t1),
+                     P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (a vs s1 t1 q)),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f args) Q E (ContractLogic.r_call P RP m Gamma Pre rho f args Qs Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (a : ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value))
+                       (@nil KLValue.KLValue.value) Pre Q E)
+                (_ : P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) (@nil KLValue.KLValue.value) Pre Q E a),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_call0 P RP m Gamma Pre rho f Q E a))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (Pre' : ContractLogic.pre) (rho : KLValue.KLValue.lenv)
+                (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q' : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E' : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre' rho e Q' E') (_ : P0 Pre' rho e Q' E' d)
+                (p : forall (s : KLValue.KLValue.store) (_ : Pre s), Pre' s)
+                (q : forall (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                       (_ : Q' v s t), Q v s t)
+                (e0 : forall (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                        (_ : E' x s t), E x s t),
+              P0 Pre rho e Q E (ContractLogic.r_conseq P RP m Gamma Pre Pre' rho e Q Q' E E' d p q e0))
+         (_ : forall (A : Type) (Pre : forall _ : A, ContractLogic.pre) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : forall a : A, ContractLogic.deriv P RP m Gamma (Pre a) rho e Q E)
+                (_ : forall a : A, P0 (Pre a) rho e Q E (d a)),
+              P0 (fun s : KLValue.KLValue.store => @ex A (fun a : A => Pre a s)) rho e Q E
+                (ContractLogic.r_exists P RP m Gamma A Pre rho e Q E d))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (fp : ContractLogic.footprint) (R : ContractLogic.pre)
+                (d : forall s0 : KLValue.KLValue.store,
+                     ContractLogic.deriv P RP m Gamma
+                       (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)))
+                (_ : forall s0 : KLValue.KLValue.store,
+                     P0 (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)) (d s0)) (s : ContractLogic.stable fp R),
+              P0 (fun s0 : KLValue.KLValue.store => and (Pre s0) (R s0)) rho e
+                (fun (v : KLValue.KLValue.value) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (Q v s0 t) (R s0))
+                (fun (x : KLValue.KLValue.exn) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (E x s0 t) (R s0)) (ContractLogic.r_frame P RP m Gamma Pre rho e Q E fp R d s))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr)
+                (tg : ContractLogic.target)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E)
+                (_ : P0 Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E d),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@nil KLSyntax.KLSyntax.expr)) tg Qs E
+                (ContractLogic.da_one P RP m Gamma Pre rho a tg Qs E d))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a a' : KLSyntax.KLSyntax.expr)
+                (rest : list KLSyntax.KLSyntax.expr) (tg : ContractLogic.target) (R : ContractLogic.post)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event),
+                      Prop) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) 
+                (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                        (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                        (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                         Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                       (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                       (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                        Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@cons KLSyntax.KLSyntax.expr a' rest)) tg Qs E
+                (ContractLogic.da_cons P RP m Gamma Pre rho a a' rest tg R Qs E d d0))
+         (_ : forall (fv : KLValue.KLValue.value) (vs : list KLValue.KLValue.value) (Pre : ContractLogic.pre)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (a : ContractLogic.app_sem P RP m fv vs Pre Q E),
+              P2 fv vs Pre Q E (ContractLogic.aj_sem P RP m Gamma fv vs Pre Q E a))
+         (_ : forall (c : ContractLogic.cspec) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (i : @List.In ContractLogic.cspec c Gamma)
+                (a : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     and (ContractLogic.c_pre c (@app KLValue.KLValue.value prev vs) s)
+                       (and
+                          (forall (v : KLValue.KLValue.value) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_post c (@app KLValue.KLValue.value prev vs) s v s' t), 
+                           Q v s' t)
+                          (forall (x : KLValue.KLValue.exn) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_exn c (@app KLValue.KLValue.value prev vs) s x s' t), 
+                           E x s' t))),
+              P2 (KLValue.KLValue.VPartial (ContractLogic.c_name c) prev) vs Pre Q E
+                (ContractLogic.aj_ctx P RP m Gamma c prev vs Pre Q E i a))
+         (_ : forall (f : KLSyntax.KLSyntax.name) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     @ex KLValue.KLValue.fundef
+                       (fun d : KLValue.KLValue.fundef =>
+                        and
+                          (@eq (option KLValue.KLValue.fundef)
+                             (@KLValue.KLValue.lookup KLValue.KLValue.fundef f (KLValue.KLValue.gfuns s))
+                             (@Some KLValue.KLValue.fundef d))
+                          (and
+                             (lt (@length KLValue.KLValue.value (@app KLValue.KLValue.value prev vs)) (KLValue.KLValue.fun_arity d))
+                             (Q (KLValue.KLValue.VPartial f (@app KLValue.KLValue.value prev vs)) s
+                                (@nil Observation.Observation.event))))),
+              P2 (KLValue.KLValue.VPartial f prev) vs Pre Q E (ContractLogic.aj_partial P RP m Gamma f prev vs Pre Q E e))
+         (_ : forall (x : KLSyntax.KLSyntax.name) (b : KLSyntax.KLSyntax.expr)
+                (rho' : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (a : KLValue.KLValue.value)
+                (Pre : ContractLogic.pre) (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E)
+                (_ : P0 Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E d),
+              P2 (KLValue.KLValue.VLam x b rho') (@cons KLValue.KLValue.value a (@nil KLValue.KLValue.value)) Pre Q E
+                (ContractLogic.aj_lam P RP m Gamma x b rho' a Pre Q E d))
+         (_ : forall (b : KLSyntax.KLSyntax.expr) (rho' : KLValue.KLValue.lenv) (Pre : ContractLogic.pre) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho' b Q E)
+                (_ : P0 Pre rho' b Q E d),
+              P2 (KLValue.KLValue.VFrozen b rho') (@nil KLValue.KLValue.value) Pre Q E
+                (ContractLogic.aj_frozen P RP m Gamma b rho' Pre Q E d)) (p : ContractLogic.pre) (l : KLValue.KLValue.lenv)
+         (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post) (e0 : ContractLogic.epost)
+         (d : ContractLogic.deriv P RP m Gamma p l e p0 e0), P0 p l e p0 e0 d
+Closed under the global context
+ContractLogic.dargs_mut
+     : forall (P : KLValue.KLValue.profile) (RP : forall _ : Observation.Observation.resource, Prop) (m : ContractLogic.mode)
+         (Gamma : list ContractLogic.cspec)
+         (P0 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post)
+                 (e0 : ContractLogic.epost) (_ : ContractLogic.deriv P RP m Gamma p l e p0 e0), Prop)
+         (P1 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (l0 : list KLSyntax.KLSyntax.expr)
+                 (t : ContractLogic.target)
+                 (P1 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace),
+                       Prop) (e : ContractLogic.epost) (_ : ContractLogic.dargs P RP m Gamma p l l0 t P1 e), Prop)
+         (P2 : forall (v : KLValue.KLValue.value) (l : list KLValue.KLValue.value) (p : ContractLogic.pre)
+                 (p0 : ContractLogic.post) (e : ContractLogic.epost) (_ : ContractLogic.appj P RP m Gamma v l p p0 e), Prop)
+         (_ : forall (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (v : KLValue.KLValue.value)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e0 : @eq (option KLValue.KLValue.value) (ContractLogic.atom rho e) (@Some KLValue.KLValue.value v)),
+              P0 (fun s : KLValue.KLValue.store => Q v s (@nil Observation.Observation.event)) rho e Q E
+                (ContractLogic.r_val P RP m Gamma rho e v Q E e0))
+         (_ : forall (rho : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (x : KLSyntax.KLSyntax.name)
+                (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq (option KLValue.KLValue.value) (@KLValue.KLValue.lookup KLValue.KLValue.value x rho)
+                       (@None KLValue.KLValue.value)),
+              P0 (fun s : KLValue.KLValue.store => E (KLValue.KLValue.XUnboundVar x) s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EVar x) Q E (ContractLogic.r_unbound P RP m Gamma rho x Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (x : KLSyntax.KLSyntax.name)
+                (a b : KLSyntax.KLSyntax.expr) (R Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                        (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                           (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.ELet x a b) Q E (ContractLogic.r_let P RP m Gamma Pre rho x a b R Q E d d0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (c a b : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho c R E)
+                (_ : P0 Pre rho c R E d)
+                (d0 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool true) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool true) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 s1 t1 r))
+                (d1 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool false) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool false) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d1 s1 t1 r))
+                (e : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R v s1 t1) (_ : forall bb : bool, not (@eq KLValue.KLValue.value v (KLValue.KLValue.VBool bb))),
+                     E KLValue.KLValue.XNotBoolean s1 t1),
+              P0 Pre rho (KLSyntax.KLSyntax.EIf c a b) Q E (ContractLogic.r_if P RP m Gamma Pre rho c a b R Q E d d0 d1 e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q E)
+                (_ : P0 Pre rho a Q E d),
+              P0 Pre rho (KLSyntax.KLSyntax.EType a) Q E (ContractLogic.r_type P RP m Gamma Pre rho a Q E d))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost) (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) true),
+              P0
+                (fun s : KLValue.KLValue.store =>
+                 Q (KLValue.KLValue.VSym f)
+                   (KLValue.KLValue.Store (KLValue.KLValue.heap s) (KLValue.KLValue.gvals s)
+                      (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.fundef)
+                         (@pair KLSyntax.KLSyntax.name KLValue.KLValue.fundef f (KLValue.KLValue.FUser ps b))
+                         (KLValue.KLValue.gfuns s))) (@nil Observation.Observation.event)) rho (KLSyntax.KLSyntax.EDefun f ps b) Q
+                E (ContractLogic.r_defun P RP m Gamma rho f ps b Q E e))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr) (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) false),
+              P0 (fun s : KLValue.KLValue.store => E KLValue.KLValue.XBadDefinition s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EDefun f ps b) Q E (ContractLogic.r_defun_bad P RP m Gamma rho f ps b Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a hd : KLSyntax.KLSyntax.expr)
+                (R : ContractLogic.epost)
+                (Rh : forall (_ : KLValue.KLValue.exn) (_ : Observation.Observation.trace), ContractLogic.post)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q R)
+                (_ : P0 Pre rho a Q R d)
+                (d0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R x s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd
+                        (Rh x t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R x s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd (Rh x t1)
+                       (ContractLogic.shiftE t1 E) (d0 x s1 t1 r))
+                (a0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                        (_ : R x s1 t1) (_ : Rh x t1 hv s2 t2),
+                      ContractLogic.appj P RP m Gamma hv
+                        (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                        (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                        (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                        (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R x s1 t1) (r0 : Rh x t1 hv s2 t2),
+                     P2 hv (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a0 x s1 t1 hv s2 t2 r r0)),
+              P0 Pre rho (KLSyntax.KLSyntax.ETrap a hd) Q E (ContractLogic.r_trap P RP m Gamma Pre rho a hd R Rh Q E d d0 a0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (args : list KLSyntax.KLSyntax.expr) (R : ContractLogic.post)
+                (Qs : forall (_ : KLValue.KLValue.value) (_ : Observation.Observation.trace) (_ : list KLValue.KLValue.value)
+                        (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop) (Q : ContractLogic.post)
+                (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E) (_ : P0 Pre rho hd R E d)
+                (d0 : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R fv s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args
+                        (ContractLogic.TApp fv) (Qs fv t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args (ContractLogic.TApp fv)
+                       (Qs fv t1) (ContractLogic.shiftE t1 E) (d0 fv s1 t1 r))
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (_ : R fv s1 t1) (_ : Qs fv t1 vs s2 t2),
+                     ContractLogic.appj P RP m Gamma fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R fv s1 t1) (q : Qs fv t1 vs s2 t2),
+                     P2 fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a fv s1 t1 vs s2 t2 r q)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd args) Q E (ContractLogic.r_app P RP m Gamma Pre rho hd args R Qs Q E d d0 a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E)
+                (_ : P0 Pre rho hd R E d)
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R fv s1 t1),
+                     ContractLogic.appj P RP m Gamma fv (@nil KLValue.KLValue.value)
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P2 fv (@nil KLValue.KLValue.value) (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E) (a fv s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_app0 P RP m Gamma Pre rho hd R Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name)
+                (args : list KLSyntax.KLSyntax.expr)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.dargs P RP m Gamma Pre rho args (ContractLogic.TCall f) Qs E)
+                (_ : P1 Pre rho args (ContractLogic.TCall f) Qs E d)
+                (a : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : Qs vs s1 t1),
+                     ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (q : Qs vs s1 t1),
+                     P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (a vs s1 t1 q)),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f args) Q E (ContractLogic.r_call P RP m Gamma Pre rho f args Qs Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (a : ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value))
+                       (@nil KLValue.KLValue.value) Pre Q E)
+                (_ : P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) (@nil KLValue.KLValue.value) Pre Q E a),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_call0 P RP m Gamma Pre rho f Q E a))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (Pre' : ContractLogic.pre) (rho : KLValue.KLValue.lenv)
+                (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q' : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E' : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre' rho e Q' E') (_ : P0 Pre' rho e Q' E' d)
+                (p : forall (s : KLValue.KLValue.store) (_ : Pre s), Pre' s)
+                (q : forall (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                       (_ : Q' v s t), Q v s t)
+                (e0 : forall (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                        (_ : E' x s t), E x s t),
+              P0 Pre rho e Q E (ContractLogic.r_conseq P RP m Gamma Pre Pre' rho e Q Q' E E' d p q e0))
+         (_ : forall (A : Type) (Pre : forall _ : A, ContractLogic.pre) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : forall a : A, ContractLogic.deriv P RP m Gamma (Pre a) rho e Q E)
+                (_ : forall a : A, P0 (Pre a) rho e Q E (d a)),
+              P0 (fun s : KLValue.KLValue.store => @ex A (fun a : A => Pre a s)) rho e Q E
+                (ContractLogic.r_exists P RP m Gamma A Pre rho e Q E d))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (fp : ContractLogic.footprint) (R : ContractLogic.pre)
+                (d : forall s0 : KLValue.KLValue.store,
+                     ContractLogic.deriv P RP m Gamma
+                       (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)))
+                (_ : forall s0 : KLValue.KLValue.store,
+                     P0 (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)) (d s0)) (s : ContractLogic.stable fp R),
+              P0 (fun s0 : KLValue.KLValue.store => and (Pre s0) (R s0)) rho e
+                (fun (v : KLValue.KLValue.value) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (Q v s0 t) (R s0))
+                (fun (x : KLValue.KLValue.exn) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (E x s0 t) (R s0)) (ContractLogic.r_frame P RP m Gamma Pre rho e Q E fp R d s))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr)
+                (tg : ContractLogic.target)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E)
+                (_ : P0 Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E d),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@nil KLSyntax.KLSyntax.expr)) tg Qs E
+                (ContractLogic.da_one P RP m Gamma Pre rho a tg Qs E d))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a a' : KLSyntax.KLSyntax.expr)
+                (rest : list KLSyntax.KLSyntax.expr) (tg : ContractLogic.target) (R : ContractLogic.post)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event),
+                      Prop) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) 
+                (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                        (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                        (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                         Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                       (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                       (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                        Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@cons KLSyntax.KLSyntax.expr a' rest)) tg Qs E
+                (ContractLogic.da_cons P RP m Gamma Pre rho a a' rest tg R Qs E d d0))
+         (_ : forall (fv : KLValue.KLValue.value) (vs : list KLValue.KLValue.value) (Pre : ContractLogic.pre)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (a : ContractLogic.app_sem P RP m fv vs Pre Q E),
+              P2 fv vs Pre Q E (ContractLogic.aj_sem P RP m Gamma fv vs Pre Q E a))
+         (_ : forall (c : ContractLogic.cspec) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (i : @List.In ContractLogic.cspec c Gamma)
+                (a : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     and (ContractLogic.c_pre c (@app KLValue.KLValue.value prev vs) s)
+                       (and
+                          (forall (v : KLValue.KLValue.value) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_post c (@app KLValue.KLValue.value prev vs) s v s' t), 
+                           Q v s' t)
+                          (forall (x : KLValue.KLValue.exn) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_exn c (@app KLValue.KLValue.value prev vs) s x s' t), 
+                           E x s' t))),
+              P2 (KLValue.KLValue.VPartial (ContractLogic.c_name c) prev) vs Pre Q E
+                (ContractLogic.aj_ctx P RP m Gamma c prev vs Pre Q E i a))
+         (_ : forall (f : KLSyntax.KLSyntax.name) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     @ex KLValue.KLValue.fundef
+                       (fun d : KLValue.KLValue.fundef =>
+                        and
+                          (@eq (option KLValue.KLValue.fundef)
+                             (@KLValue.KLValue.lookup KLValue.KLValue.fundef f (KLValue.KLValue.gfuns s))
+                             (@Some KLValue.KLValue.fundef d))
+                          (and
+                             (lt (@length KLValue.KLValue.value (@app KLValue.KLValue.value prev vs)) (KLValue.KLValue.fun_arity d))
+                             (Q (KLValue.KLValue.VPartial f (@app KLValue.KLValue.value prev vs)) s
+                                (@nil Observation.Observation.event))))),
+              P2 (KLValue.KLValue.VPartial f prev) vs Pre Q E (ContractLogic.aj_partial P RP m Gamma f prev vs Pre Q E e))
+         (_ : forall (x : KLSyntax.KLSyntax.name) (b : KLSyntax.KLSyntax.expr)
+                (rho' : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (a : KLValue.KLValue.value)
+                (Pre : ContractLogic.pre) (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E)
+                (_ : P0 Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E d),
+              P2 (KLValue.KLValue.VLam x b rho') (@cons KLValue.KLValue.value a (@nil KLValue.KLValue.value)) Pre Q E
+                (ContractLogic.aj_lam P RP m Gamma x b rho' a Pre Q E d))
+         (_ : forall (b : KLSyntax.KLSyntax.expr) (rho' : KLValue.KLValue.lenv) (Pre : ContractLogic.pre) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho' b Q E)
+                (_ : P0 Pre rho' b Q E d),
+              P2 (KLValue.KLValue.VFrozen b rho') (@nil KLValue.KLValue.value) Pre Q E
+                (ContractLogic.aj_frozen P RP m Gamma b rho' Pre Q E d)) (p : ContractLogic.pre) (l : KLValue.KLValue.lenv)
+         (l0 : list KLSyntax.KLSyntax.expr) (t : ContractLogic.target)
+         (P3 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+         (e : ContractLogic.epost) (d : ContractLogic.dargs P RP m Gamma p l l0 t P3 e), P1 p l l0 t P3 e d
+Closed under the global context
+ContractLogic.appj_mut
+     : forall (P : KLValue.KLValue.profile) (RP : forall _ : Observation.Observation.resource, Prop) (m : ContractLogic.mode)
+         (Gamma : list ContractLogic.cspec)
+         (P0 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post)
+                 (e0 : ContractLogic.epost) (_ : ContractLogic.deriv P RP m Gamma p l e p0 e0), Prop)
+         (P1 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (l0 : list KLSyntax.KLSyntax.expr)
+                 (t : ContractLogic.target)
+                 (P1 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace),
+                       Prop) (e : ContractLogic.epost) (_ : ContractLogic.dargs P RP m Gamma p l l0 t P1 e), Prop)
+         (P2 : forall (v : KLValue.KLValue.value) (l : list KLValue.KLValue.value) (p : ContractLogic.pre)
+                 (p0 : ContractLogic.post) (e : ContractLogic.epost) (_ : ContractLogic.appj P RP m Gamma v l p p0 e), Prop)
+         (_ : forall (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (v : KLValue.KLValue.value)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e0 : @eq (option KLValue.KLValue.value) (ContractLogic.atom rho e) (@Some KLValue.KLValue.value v)),
+              P0 (fun s : KLValue.KLValue.store => Q v s (@nil Observation.Observation.event)) rho e Q E
+                (ContractLogic.r_val P RP m Gamma rho e v Q E e0))
+         (_ : forall (rho : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (x : KLSyntax.KLSyntax.name)
+                (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq (option KLValue.KLValue.value) (@KLValue.KLValue.lookup KLValue.KLValue.value x rho)
+                       (@None KLValue.KLValue.value)),
+              P0 (fun s : KLValue.KLValue.store => E (KLValue.KLValue.XUnboundVar x) s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EVar x) Q E (ContractLogic.r_unbound P RP m Gamma rho x Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (x : KLSyntax.KLSyntax.name)
+                (a b : KLSyntax.KLSyntax.expr) (R Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                        (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                           (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.ELet x a b) Q E (ContractLogic.r_let P RP m Gamma Pre rho x a b R Q E d d0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (c a b : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho c R E)
+                (_ : P0 Pre rho c R E d)
+                (d0 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool true) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool true) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 s1 t1 r))
+                (d1 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool false) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool false) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d1 s1 t1 r))
+                (e : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R v s1 t1) (_ : forall bb : bool, not (@eq KLValue.KLValue.value v (KLValue.KLValue.VBool bb))),
+                     E KLValue.KLValue.XNotBoolean s1 t1),
+              P0 Pre rho (KLSyntax.KLSyntax.EIf c a b) Q E (ContractLogic.r_if P RP m Gamma Pre rho c a b R Q E d d0 d1 e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q E)
+                (_ : P0 Pre rho a Q E d),
+              P0 Pre rho (KLSyntax.KLSyntax.EType a) Q E (ContractLogic.r_type P RP m Gamma Pre rho a Q E d))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost) (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) true),
+              P0
+                (fun s : KLValue.KLValue.store =>
+                 Q (KLValue.KLValue.VSym f)
+                   (KLValue.KLValue.Store (KLValue.KLValue.heap s) (KLValue.KLValue.gvals s)
+                      (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.fundef)
+                         (@pair KLSyntax.KLSyntax.name KLValue.KLValue.fundef f (KLValue.KLValue.FUser ps b))
+                         (KLValue.KLValue.gfuns s))) (@nil Observation.Observation.event)) rho (KLSyntax.KLSyntax.EDefun f ps b) Q
+                E (ContractLogic.r_defun P RP m Gamma rho f ps b Q E e))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr) (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) false),
+              P0 (fun s : KLValue.KLValue.store => E KLValue.KLValue.XBadDefinition s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EDefun f ps b) Q E (ContractLogic.r_defun_bad P RP m Gamma rho f ps b Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a hd : KLSyntax.KLSyntax.expr)
+                (R : ContractLogic.epost)
+                (Rh : forall (_ : KLValue.KLValue.exn) (_ : Observation.Observation.trace), ContractLogic.post)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q R)
+                (_ : P0 Pre rho a Q R d)
+                (d0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R x s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd
+                        (Rh x t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R x s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd (Rh x t1)
+                       (ContractLogic.shiftE t1 E) (d0 x s1 t1 r))
+                (a0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                        (_ : R x s1 t1) (_ : Rh x t1 hv s2 t2),
+                      ContractLogic.appj P RP m Gamma hv
+                        (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                        (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                        (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                        (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R x s1 t1) (r0 : Rh x t1 hv s2 t2),
+                     P2 hv (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a0 x s1 t1 hv s2 t2 r r0)),
+              P0 Pre rho (KLSyntax.KLSyntax.ETrap a hd) Q E (ContractLogic.r_trap P RP m Gamma Pre rho a hd R Rh Q E d d0 a0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (args : list KLSyntax.KLSyntax.expr) (R : ContractLogic.post)
+                (Qs : forall (_ : KLValue.KLValue.value) (_ : Observation.Observation.trace) (_ : list KLValue.KLValue.value)
+                        (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop) (Q : ContractLogic.post)
+                (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E) (_ : P0 Pre rho hd R E d)
+                (d0 : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R fv s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args
+                        (ContractLogic.TApp fv) (Qs fv t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args (ContractLogic.TApp fv)
+                       (Qs fv t1) (ContractLogic.shiftE t1 E) (d0 fv s1 t1 r))
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (_ : R fv s1 t1) (_ : Qs fv t1 vs s2 t2),
+                     ContractLogic.appj P RP m Gamma fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R fv s1 t1) (q : Qs fv t1 vs s2 t2),
+                     P2 fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a fv s1 t1 vs s2 t2 r q)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd args) Q E (ContractLogic.r_app P RP m Gamma Pre rho hd args R Qs Q E d d0 a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E)
+                (_ : P0 Pre rho hd R E d)
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R fv s1 t1),
+                     ContractLogic.appj P RP m Gamma fv (@nil KLValue.KLValue.value)
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P2 fv (@nil KLValue.KLValue.value) (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E) (a fv s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_app0 P RP m Gamma Pre rho hd R Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name)
+                (args : list KLSyntax.KLSyntax.expr)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.dargs P RP m Gamma Pre rho args (ContractLogic.TCall f) Qs E)
+                (_ : P1 Pre rho args (ContractLogic.TCall f) Qs E d)
+                (a : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : Qs vs s1 t1),
+                     ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (q : Qs vs s1 t1),
+                     P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (a vs s1 t1 q)),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f args) Q E (ContractLogic.r_call P RP m Gamma Pre rho f args Qs Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (a : ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value))
+                       (@nil KLValue.KLValue.value) Pre Q E)
+                (_ : P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) (@nil KLValue.KLValue.value) Pre Q E a),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_call0 P RP m Gamma Pre rho f Q E a))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (Pre' : ContractLogic.pre) (rho : KLValue.KLValue.lenv)
+                (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q' : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E' : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre' rho e Q' E') (_ : P0 Pre' rho e Q' E' d)
+                (p : forall (s : KLValue.KLValue.store) (_ : Pre s), Pre' s)
+                (q : forall (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                       (_ : Q' v s t), Q v s t)
+                (e0 : forall (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                        (_ : E' x s t), E x s t),
+              P0 Pre rho e Q E (ContractLogic.r_conseq P RP m Gamma Pre Pre' rho e Q Q' E E' d p q e0))
+         (_ : forall (A : Type) (Pre : forall _ : A, ContractLogic.pre) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : forall a : A, ContractLogic.deriv P RP m Gamma (Pre a) rho e Q E)
+                (_ : forall a : A, P0 (Pre a) rho e Q E (d a)),
+              P0 (fun s : KLValue.KLValue.store => @ex A (fun a : A => Pre a s)) rho e Q E
+                (ContractLogic.r_exists P RP m Gamma A Pre rho e Q E d))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (fp : ContractLogic.footprint) (R : ContractLogic.pre)
+                (d : forall s0 : KLValue.KLValue.store,
+                     ContractLogic.deriv P RP m Gamma
+                       (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)))
+                (_ : forall s0 : KLValue.KLValue.store,
+                     P0 (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)) (d s0)) (s : ContractLogic.stable fp R),
+              P0 (fun s0 : KLValue.KLValue.store => and (Pre s0) (R s0)) rho e
+                (fun (v : KLValue.KLValue.value) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (Q v s0 t) (R s0))
+                (fun (x : KLValue.KLValue.exn) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (E x s0 t) (R s0)) (ContractLogic.r_frame P RP m Gamma Pre rho e Q E fp R d s))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr)
+                (tg : ContractLogic.target)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E)
+                (_ : P0 Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E d),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@nil KLSyntax.KLSyntax.expr)) tg Qs E
+                (ContractLogic.da_one P RP m Gamma Pre rho a tg Qs E d))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a a' : KLSyntax.KLSyntax.expr)
+                (rest : list KLSyntax.KLSyntax.expr) (tg : ContractLogic.target) (R : ContractLogic.post)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event),
+                      Prop) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) 
+                (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                        (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                        (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                         Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                       (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                       (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                        Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@cons KLSyntax.KLSyntax.expr a' rest)) tg Qs E
+                (ContractLogic.da_cons P RP m Gamma Pre rho a a' rest tg R Qs E d d0))
+         (_ : forall (fv : KLValue.KLValue.value) (vs : list KLValue.KLValue.value) (Pre : ContractLogic.pre)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (a : ContractLogic.app_sem P RP m fv vs Pre Q E),
+              P2 fv vs Pre Q E (ContractLogic.aj_sem P RP m Gamma fv vs Pre Q E a))
+         (_ : forall (c : ContractLogic.cspec) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (i : @List.In ContractLogic.cspec c Gamma)
+                (a : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     and (ContractLogic.c_pre c (@app KLValue.KLValue.value prev vs) s)
+                       (and
+                          (forall (v : KLValue.KLValue.value) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_post c (@app KLValue.KLValue.value prev vs) s v s' t), 
+                           Q v s' t)
+                          (forall (x : KLValue.KLValue.exn) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_exn c (@app KLValue.KLValue.value prev vs) s x s' t), 
+                           E x s' t))),
+              P2 (KLValue.KLValue.VPartial (ContractLogic.c_name c) prev) vs Pre Q E
+                (ContractLogic.aj_ctx P RP m Gamma c prev vs Pre Q E i a))
+         (_ : forall (f : KLSyntax.KLSyntax.name) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     @ex KLValue.KLValue.fundef
+                       (fun d : KLValue.KLValue.fundef =>
+                        and
+                          (@eq (option KLValue.KLValue.fundef)
+                             (@KLValue.KLValue.lookup KLValue.KLValue.fundef f (KLValue.KLValue.gfuns s))
+                             (@Some KLValue.KLValue.fundef d))
+                          (and
+                             (lt (@length KLValue.KLValue.value (@app KLValue.KLValue.value prev vs)) (KLValue.KLValue.fun_arity d))
+                             (Q (KLValue.KLValue.VPartial f (@app KLValue.KLValue.value prev vs)) s
+                                (@nil Observation.Observation.event))))),
+              P2 (KLValue.KLValue.VPartial f prev) vs Pre Q E (ContractLogic.aj_partial P RP m Gamma f prev vs Pre Q E e))
+         (_ : forall (x : KLSyntax.KLSyntax.name) (b : KLSyntax.KLSyntax.expr)
+                (rho' : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (a : KLValue.KLValue.value)
+                (Pre : ContractLogic.pre) (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E)
+                (_ : P0 Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E d),
+              P2 (KLValue.KLValue.VLam x b rho') (@cons KLValue.KLValue.value a (@nil KLValue.KLValue.value)) Pre Q E
+                (ContractLogic.aj_lam P RP m Gamma x b rho' a Pre Q E d))
+         (_ : forall (b : KLSyntax.KLSyntax.expr) (rho' : KLValue.KLValue.lenv) (Pre : ContractLogic.pre) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho' b Q E)
+                (_ : P0 Pre rho' b Q E d),
+              P2 (KLValue.KLValue.VFrozen b rho') (@nil KLValue.KLValue.value) Pre Q E
+                (ContractLogic.aj_frozen P RP m Gamma b rho' Pre Q E d)) (v : KLValue.KLValue.value)
+         (l : list KLValue.KLValue.value) (p : ContractLogic.pre) (p0 : ContractLogic.post) (e : ContractLogic.epost)
+         (a : ContractLogic.appj P RP m Gamma v l p p0 e), P2 v l p p0 e a
+Closed under the global context
+ContractLogic.deriv_combined
+     : forall (P : KLValue.KLValue.profile) (RP : forall _ : Observation.Observation.resource, Prop) (m : ContractLogic.mode)
+         (Gamma : list ContractLogic.cspec)
+         (P0 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post)
+                 (e0 : ContractLogic.epost) (_ : ContractLogic.deriv P RP m Gamma p l e p0 e0), Prop)
+         (P1 : forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (l0 : list KLSyntax.KLSyntax.expr)
+                 (t : ContractLogic.target)
+                 (P1 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace),
+                       Prop) (e : ContractLogic.epost) (_ : ContractLogic.dargs P RP m Gamma p l l0 t P1 e), Prop)
+         (P2 : forall (v : KLValue.KLValue.value) (l : list KLValue.KLValue.value) (p : ContractLogic.pre)
+                 (p0 : ContractLogic.post) (e : ContractLogic.epost) (_ : ContractLogic.appj P RP m Gamma v l p p0 e), Prop)
+         (_ : forall (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (v : KLValue.KLValue.value)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e0 : @eq (option KLValue.KLValue.value) (ContractLogic.atom rho e) (@Some KLValue.KLValue.value v)),
+              P0 (fun s : KLValue.KLValue.store => Q v s (@nil Observation.Observation.event)) rho e Q E
+                (ContractLogic.r_val P RP m Gamma rho e v Q E e0))
+         (_ : forall (rho : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (x : KLSyntax.KLSyntax.name)
+                (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq (option KLValue.KLValue.value) (@KLValue.KLValue.lookup KLValue.KLValue.value x rho)
+                       (@None KLValue.KLValue.value)),
+              P0 (fun s : KLValue.KLValue.store => E (KLValue.KLValue.XUnboundVar x) s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EVar x) Q E (ContractLogic.r_unbound P RP m Gamma rho x Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (x : KLSyntax.KLSyntax.name)
+                (a b : KLSyntax.KLSyntax.expr) (R Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                        (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                           (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x v) rho) b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.ELet x a b) Q E (ContractLogic.r_let P RP m Gamma Pre rho x a b R Q E d d0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (c a b : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho c R E)
+                (_ : P0 Pre rho c R E d)
+                (d0 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool true) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool true) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho a (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d0 s1 t1 r))
+                (d1 : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R (KLValue.KLValue.VBool false) s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b
+                        (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E))
+                (_ : forall (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R (KLValue.KLValue.VBool false) s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho b (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (d1 s1 t1 r))
+                (e : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R v s1 t1) (_ : forall bb : bool, not (@eq KLValue.KLValue.value v (KLValue.KLValue.VBool bb))),
+                     E KLValue.KLValue.XNotBoolean s1 t1),
+              P0 Pre rho (KLSyntax.KLSyntax.EIf c a b) Q E (ContractLogic.r_if P RP m Gamma Pre rho c a b R Q E d d0 d1 e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q E)
+                (_ : P0 Pre rho a Q E d),
+              P0 Pre rho (KLSyntax.KLSyntax.EType a) Q E (ContractLogic.r_type P RP m Gamma Pre rho a Q E d))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost) (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) true),
+              P0
+                (fun s : KLValue.KLValue.store =>
+                 Q (KLValue.KLValue.VSym f)
+                   (KLValue.KLValue.Store (KLValue.KLValue.heap s) (KLValue.KLValue.gvals s)
+                      (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.fundef)
+                         (@pair KLSyntax.KLSyntax.name KLValue.KLValue.fundef f (KLValue.KLValue.FUser ps b))
+                         (KLValue.KLValue.gfuns s))) (@nil Observation.Observation.event)) rho (KLSyntax.KLSyntax.EDefun f ps b) Q
+                E (ContractLogic.r_defun P RP m Gamma rho f ps b Q E e))
+         (_ : forall (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) (ps : list KLSyntax.KLSyntax.name)
+                (b : KLSyntax.KLSyntax.expr) (Q : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (e : @eq bool (KLSemantics.KLSemantics.nodupb ps) false),
+              P0 (fun s : KLValue.KLValue.store => E KLValue.KLValue.XBadDefinition s (@nil Observation.Observation.event)) rho
+                (KLSyntax.KLSyntax.EDefun f ps b) Q E (ContractLogic.r_defun_bad P RP m Gamma rho f ps b Q E e))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a hd : KLSyntax.KLSyntax.expr)
+                (R : ContractLogic.epost)
+                (Rh : forall (_ : KLValue.KLValue.exn) (_ : Observation.Observation.trace), ContractLogic.post)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a Q R)
+                (_ : P0 Pre rho a Q R d)
+                (d0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R x s1 t1),
+                      ContractLogic.deriv P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd
+                        (Rh x t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R x s1 t1),
+                     P0 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho hd (Rh x t1)
+                       (ContractLogic.shiftE t1 E) (d0 x s1 t1 r))
+                (a0 : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                        (_ : R x s1 t1) (_ : Rh x t1 hv s2 t2),
+                      ContractLogic.appj P RP m Gamma hv
+                        (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                        (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                        (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                        (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (x : KLValue.KLValue.exn) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (hv : KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R x s1 t1) (r0 : Rh x t1 hv s2 t2),
+                     P2 hv (@cons KLValue.KLValue.value (KLValue.KLValue.VExn x) (@nil KLValue.KLValue.value))
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a0 x s1 t1 hv s2 t2 r r0)),
+              P0 Pre rho (KLSyntax.KLSyntax.ETrap a hd) Q E (ContractLogic.r_trap P RP m Gamma Pre rho a hd R Rh Q E d d0 a0))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (args : list KLSyntax.KLSyntax.expr) (R : ContractLogic.post)
+                (Qs : forall (_ : KLValue.KLValue.value) (_ : Observation.Observation.trace) (_ : list KLValue.KLValue.value)
+                        (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop) (Q : ContractLogic.post)
+                (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E) (_ : P0 Pre rho hd R E d)
+                (d0 : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R fv s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args
+                        (ContractLogic.TApp fv) (Qs fv t1) (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho args (ContractLogic.TApp fv)
+                       (Qs fv t1) (ContractLogic.shiftE t1 E) (d0 fv s1 t1 r))
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (_ : R fv s1 t1) (_ : Qs fv t1 vs s2 t2),
+                     ContractLogic.appj P RP m Gamma fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace)
+                       (r : R fv s1 t1) (q : Qs fv t1 vs s2 t2),
+                     P2 fv vs (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s2)
+                       (ContractLogic.shift (@app Observation.Observation.event t1 t2) Q)
+                       (ContractLogic.shiftE (@app Observation.Observation.event t1 t2) E) (a fv s1 t1 vs s2 t2 r q)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd args) Q E (ContractLogic.r_app P RP m Gamma Pre rho hd args R Qs Q E d d0 a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (hd : KLSyntax.KLSyntax.expr)
+                (R Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho hd R E)
+                (_ : P0 Pre rho hd R E d)
+                (a : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : R fv s1 t1),
+                     ContractLogic.appj P RP m Gamma fv (@nil KLValue.KLValue.value)
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (fv : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R fv s1 t1),
+                     P2 fv (@nil KLValue.KLValue.value) (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1)
+                       (ContractLogic.shift t1 Q) (ContractLogic.shiftE t1 E) (a fv s1 t1 r)),
+              P0 Pre rho (KLSyntax.KLSyntax.EApp hd (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_app0 P RP m Gamma Pre rho hd R Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name)
+                (args : list KLSyntax.KLSyntax.expr)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.dargs P RP m Gamma Pre rho args (ContractLogic.TCall f) Qs E)
+                (_ : P1 Pre rho args (ContractLogic.TCall f) Qs E d)
+                (a : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (_ : Qs vs s1 t1),
+                     ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E))
+                (_ : forall (vs : list KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (q : Qs vs s1 t1),
+                     P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) vs
+                       (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) (ContractLogic.shift t1 Q)
+                       (ContractLogic.shiftE t1 E) (a vs s1 t1 q)),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f args) Q E (ContractLogic.r_call P RP m Gamma Pre rho f args Qs Q E d a))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (f : KLSyntax.KLSyntax.name) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (a : ContractLogic.appj P RP m Gamma (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value))
+                       (@nil KLValue.KLValue.value) Pre Q E)
+                (_ : P2 (KLValue.KLValue.VPartial f (@nil KLValue.KLValue.value)) (@nil KLValue.KLValue.value) Pre Q E a),
+              P0 Pre rho (KLSyntax.KLSyntax.ECall f (@nil KLSyntax.KLSyntax.expr)) Q E
+                (ContractLogic.r_call0 P RP m Gamma Pre rho f Q E a))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (Pre' : ContractLogic.pre) (rho : KLValue.KLValue.lenv)
+                (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (Q' : ContractLogic.post)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E' : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre' rho e Q' E') (_ : P0 Pre' rho e Q' E' d)
+                (p : forall (s : KLValue.KLValue.store) (_ : Pre s), Pre' s)
+                (q : forall (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                       (_ : Q' v s t), Q v s t)
+                (e0 : forall (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                        (_ : E' x s t), E x s t),
+              P0 Pre rho e Q E (ContractLogic.r_conseq P RP m Gamma Pre Pre' rho e Q Q' E E' d p q e0))
+         (_ : forall (A : Type) (Pre : forall _ : A, ContractLogic.pre) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : forall a : A, ContractLogic.deriv P RP m Gamma (Pre a) rho e Q E)
+                (_ : forall a : A, P0 (Pre a) rho e Q E (d a)),
+              P0 (fun s : KLValue.KLValue.store => @ex A (fun a : A => Pre a s)) rho e Q E
+                (ContractLogic.r_exists P RP m Gamma A Pre rho e Q E d))
+         (_ : forall (Pre : forall _ : KLValue.KLValue.store, Prop) (rho : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (fp : ContractLogic.footprint) (R : ContractLogic.pre)
+                (d : forall s0 : KLValue.KLValue.store,
+                     ContractLogic.deriv P RP m Gamma
+                       (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)))
+                (_ : forall s0 : KLValue.KLValue.store,
+                     P0 (fun s : KLValue.KLValue.store => and (@eq KLValue.KLValue.store s s0) (Pre s)) rho e
+                       (fun (v : KLValue.KLValue.value) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (Q v s t) (ContractLogic.agree fp s0 s))
+                       (fun (x : KLValue.KLValue.exn) (s : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                        and (E x s t) (ContractLogic.agree fp s0 s)) (d s0)) (s : ContractLogic.stable fp R),
+              P0 (fun s0 : KLValue.KLValue.store => and (Pre s0) (R s0)) rho e
+                (fun (v : KLValue.KLValue.value) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (Q v s0 t) (R s0))
+                (fun (x : KLValue.KLValue.exn) (s0 : KLValue.KLValue.store) (t : Observation.Observation.trace) =>
+                 and (E x s0 t) (R s0)) (ContractLogic.r_frame P RP m Gamma Pre rho e Q E fp R d s))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a : KLSyntax.KLSyntax.expr)
+                (tg : ContractLogic.target)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E)
+                (_ : P0 Pre rho a
+                       (fun v : KLValue.KLValue.value => Qs (@cons KLValue.KLValue.value v (@nil KLValue.KLValue.value))) E d),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@nil KLSyntax.KLSyntax.expr)) tg Qs E
+                (ContractLogic.da_one P RP m Gamma Pre rho a tg Qs E d))
+         (_ : forall (Pre : ContractLogic.pre) (rho : KLValue.KLValue.lenv) (a a' : KLSyntax.KLSyntax.expr)
+                (rest : list KLSyntax.KLSyntax.expr) (tg : ContractLogic.target) (R : ContractLogic.post)
+                (Qs : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event),
+                      Prop) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho a R E) 
+                (_ : P0 Pre rho a R E d)
+                (d0 : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                        (_ : R v s1 t1),
+                      ContractLogic.dargs P RP m Gamma (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                        (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                        (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                         Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                        (ContractLogic.shiftE t1 E))
+                (_ : forall (v : KLValue.KLValue.value) (s1 : KLValue.KLValue.store) (t1 : Observation.Observation.trace)
+                       (r : R v s1 t1),
+                     P1 (fun s : KLValue.KLValue.store => @eq KLValue.KLValue.store s s1) rho
+                       (@cons KLSyntax.KLSyntax.expr a' rest) tg
+                       (fun (vs : list KLValue.KLValue.value) (s2 : KLValue.KLValue.store) (t2 : Observation.Observation.trace) =>
+                        Qs (@cons KLValue.KLValue.value v vs) s2 (@app Observation.Observation.event t1 t2))
+                       (ContractLogic.shiftE t1 E) (d0 v s1 t1 r)),
+              P1 Pre rho (@cons KLSyntax.KLSyntax.expr a (@cons KLSyntax.KLSyntax.expr a' rest)) tg Qs E
+                (ContractLogic.da_cons P RP m Gamma Pre rho a a' rest tg R Qs E d d0))
+         (_ : forall (fv : KLValue.KLValue.value) (vs : list KLValue.KLValue.value) (Pre : ContractLogic.pre)
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (a : ContractLogic.app_sem P RP m fv vs Pre Q E),
+              P2 fv vs Pre Q E (ContractLogic.aj_sem P RP m Gamma fv vs Pre Q E a))
+         (_ : forall (c : ContractLogic.cspec) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (E : forall (_ : KLValue.KLValue.exn) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+                (i : @List.In ContractLogic.cspec c Gamma)
+                (a : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     and (ContractLogic.c_pre c (@app KLValue.KLValue.value prev vs) s)
+                       (and
+                          (forall (v : KLValue.KLValue.value) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_post c (@app KLValue.KLValue.value prev vs) s v s' t), 
+                           Q v s' t)
+                          (forall (x : KLValue.KLValue.exn) (s' : KLValue.KLValue.store) (t : Observation.Observation.trace)
+                             (_ : ContractLogic.c_exn c (@app KLValue.KLValue.value prev vs) s x s' t), 
+                           E x s' t))),
+              P2 (KLValue.KLValue.VPartial (ContractLogic.c_name c) prev) vs Pre Q E
+                (ContractLogic.aj_ctx P RP m Gamma c prev vs Pre Q E i a))
+         (_ : forall (f : KLSyntax.KLSyntax.name) (prev vs : list KLValue.KLValue.value)
+                (Pre : forall _ : KLValue.KLValue.store, Prop)
+                (Q : forall (_ : KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : list Observation.Observation.event), Prop)
+                (E : ContractLogic.epost)
+                (e : forall (s : KLValue.KLValue.store) (_ : Pre s),
+                     @ex KLValue.KLValue.fundef
+                       (fun d : KLValue.KLValue.fundef =>
+                        and
+                          (@eq (option KLValue.KLValue.fundef)
+                             (@KLValue.KLValue.lookup KLValue.KLValue.fundef f (KLValue.KLValue.gfuns s))
+                             (@Some KLValue.KLValue.fundef d))
+                          (and
+                             (lt (@length KLValue.KLValue.value (@app KLValue.KLValue.value prev vs)) (KLValue.KLValue.fun_arity d))
+                             (Q (KLValue.KLValue.VPartial f (@app KLValue.KLValue.value prev vs)) s
+                                (@nil Observation.Observation.event))))),
+              P2 (KLValue.KLValue.VPartial f prev) vs Pre Q E (ContractLogic.aj_partial P RP m Gamma f prev vs Pre Q E e))
+         (_ : forall (x : KLSyntax.KLSyntax.name) (b : KLSyntax.KLSyntax.expr)
+                (rho' : list (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)) (a : KLValue.KLValue.value)
+                (Pre : ContractLogic.pre) (Q : ContractLogic.post) (E : ContractLogic.epost)
+                (d : ContractLogic.deriv P RP m Gamma Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E)
+                (_ : P0 Pre
+                       (@cons (prod KLSyntax.KLSyntax.name KLValue.KLValue.value)
+                          (@pair KLSyntax.KLSyntax.name KLValue.KLValue.value x a) rho') b Q E d),
+              P2 (KLValue.KLValue.VLam x b rho') (@cons KLValue.KLValue.value a (@nil KLValue.KLValue.value)) Pre Q E
+                (ContractLogic.aj_lam P RP m Gamma x b rho' a Pre Q E d))
+         (_ : forall (b : KLSyntax.KLSyntax.expr) (rho' : KLValue.KLValue.lenv) (Pre : ContractLogic.pre) 
+                (Q : ContractLogic.post) (E : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma Pre rho' b Q E)
+                (_ : P0 Pre rho' b Q E d),
+              P2 (KLValue.KLValue.VFrozen b rho') (@nil KLValue.KLValue.value) Pre Q E
+                (ContractLogic.aj_frozen P RP m Gamma b rho' Pre Q E d)),
+       and
+         (forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (e : KLSyntax.KLSyntax.expr) (p0 : ContractLogic.post)
+            (e0 : ContractLogic.epost) (d : ContractLogic.deriv P RP m Gamma p l e p0 e0), P0 p l e p0 e0 d)
+         (and
+            (forall (p : ContractLogic.pre) (l : KLValue.KLValue.lenv) (l0 : list KLSyntax.KLSyntax.expr)
+               (t : ContractLogic.target)
+               (P3 : forall (_ : list KLValue.KLValue.value) (_ : KLValue.KLValue.store) (_ : Observation.Observation.trace), Prop)
+               (e : ContractLogic.epost) (d : ContractLogic.dargs P RP m Gamma p l l0 t P3 e), P1 p l l0 t P3 e d)
+            (forall (v : KLValue.KLValue.value) (l : list KLValue.KLValue.value) (p : ContractLogic.pre) 
+               (p0 : ContractLogic.post) (e : ContractLogic.epost) (a : ContractLogic.appj P RP m Gamma v l p p0 e),
+             P2 v l p p0 e a))
+Closed under the global context
