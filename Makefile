@@ -931,6 +931,7 @@ hol-kl-value:
 
 .PHONY: check-work
 check-work: check-audits
+	python3 scripts/model-coverage.py
 	python3 scripts/scheme-types.py
 	python3 scripts/campaign.py
 	python3 tests/source_declarations.py

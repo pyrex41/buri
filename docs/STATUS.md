@@ -124,6 +124,11 @@ The five registered statements concern the symbol codec. Their proofs and
 the correspondence of the imported definitions remain UNKNOWN.
 
 HOL4 replayed **42 of 42** registered v0.21 model obligations.
+These include **all 23** from Búri commit `13ea332` with unchanged statement
+hashes. Run `python3 scripts/model-coverage.py` to compare the recorded
+conclusions with the original set and check replay input hashes.
+Both counts describe the local model. Production implementation correctness
+remains UNKNOWN.
 The [replay manifest](../migration/production-replay.json) records the
 original term hashes, proof inputs and empty pending set. The count
 includes the existential ordinary-call witness and a universally quantified
