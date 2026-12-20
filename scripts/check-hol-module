@@ -160,6 +160,8 @@ case ${1:-Arithmetic} in
   JitKTermFund) name=JitKTermFund; count=16; manifest=migration/jit-k-term-fund.sha256 ;;
   JitKRefTermThm) name=JitKRefTermThm; count=36; manifest=migration/jit-k-ref-term-thm.sha256 ;;
   JitFrontShare) name=JitFrontShare; count=103; manifest=migration/jit-front-share.sha256 ;;
+  JitFrontInline) name=JitFrontInline; count=57; manifest=migration/jit-front-inline.sha256 ;;
+  JitFrontSugar) name=JitFrontSugar; count=54; manifest=migration/jit-front-sugar.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
