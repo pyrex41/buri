@@ -1,0 +1,233 @@
+{
+  "source_revision": "c4be616f7ce6a237724037ebb19cb302cb6a1739",
+  "batch_size": 10,
+  "independent_audit": "gpt-6.3-astra-low",
+  "historical_discharge": false,
+  "packets": [
+    {
+      "packet": 1,
+      "review": "Arithmetic-review-001",
+      "ids": [
+        "Arithmetic.nadd_standard",
+        "Arithmetic.nmul_standard",
+        "Arithmetic.compiler_continuation",
+        "Arithmetic.compiler_result"
+      ],
+      "notes_sha256": "9181712529483f3f9df779a65d57421b0ec07f429e5ee0fee766f0731e871601",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "No structural discrepancy reported.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Statement review (per assigned ID):\n- Arithmetic.nadd_standard: Rocq line 41 states forall x y:nat, nadd x y = x + y. HOL term is !x y. nadd x y = x + y. Recursive equations correspond; no representation discrepancy apparent (both use Peano natural numbers). Check fingerprint passed; proof remains UNKNOWN.\n- Arithmetic.nmul_standard: Rocq line 43 states forall x y:nat, nmul x y = x * y. HOL term matches. Recursive multiplier uses nadd and recurses on first argument in both. Check fingerprint passed; proof remains UNKNOWN.\n- Arithmetic.compiler_continuation: Rocq line 50 states forall e k s, run (compile e k) s = run k (eval e :: s). HOL term matches. Both definitions compile left expression then right expression into continuation, and stack order gives left operand below right. Induction requires generalized continuation and initial stack as in Rocq source. Check fingerprint passed; proof remains UNKNOWN.\n- Arithmetic.compiler_result: Rocq line 58 states forall e s, run (compile e Halt) s = Ok (eval e :: s). HOL term matches exactly; it depends on continuation theorem in Rocq. Check fingerprint passed; proof remains UNKNOWN.\nThe Rocq source explicitly documents compiler_no_stack_fault and related results, but they are outside this packet's four assigned IDs. Shen compiler certificate is a linked resource, not an additional hypothesis in these four propositions. No counterexample or type/representation mismatch found. HOL check generated the theory, reported all goals UNKNOWN, and confirmed statement fingerprints; no proof discharge attempted.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal1\tMETIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 2,
+      "review": "BindingVersions-review-001",
+      "ids": [
+        "BindingVersions.BindingVersions.current_exact",
+        "BindingVersions.BindingVersions.current_covers",
+        "BindingVersions.BindingVersions.changed_rejected"
+      ],
+      "notes_sha256": "54472412d25f66d91cc845f690958fce41e2acdbc3ea985174050a6e61c2ae08",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Version lists are abstract. Native identity remains open.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "G1 statement review only; HOL4 check succeeded and emitted all three terms as UNKNOWN (proofs deferred). Rocq source BindingVersions.v matches HOL definitions proposition by proposition: current_exact defines current as decidable list equality; HOL current is direct equality, equivalent for num lists. current_covers follows equality substitution and nth_error correspondence (HOL nth_error uses LENGTH/EL). changed_rejected uses both successful nth_error observations and a <> b to force sealed <> live, hence current=false. Boundaries: abstract list-of-nat version vectors only; no native procedure identity/refinement claim. No counterexample found; no proofs discharged.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal2\tMETIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 3,
+      "review": "ByteDomain-review-001",
+      "ids": [
+        "ByteDomain.ByteDomain.calls_bounded",
+        "ByteDomain.ByteDomain.string_byte_domain"
+      ],
+      "notes_sha256": "66e0a9f8e91e01e562ae220477315acae12f56fb8cc4d8de6207c33155f04593",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Corrected worker scope. calls_bounded ranges over every pair in calls n count under n < bound. string_byte_domain concerns one ASCII character via octet, with first component below 256 and second at most 8.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Buri.ByteDomain.ByteDomain.calls_bounded: Rocq source rocq/ByteDomain.v theorem at line 9; HOL4 checked the bound statement fingerprint and dependencies typecheck. Reported UNKNOWN, so no proof approval. Source-to-HOL semantic correspondence requires inspecting the complete quantified call-count definition and bound; keep deferred pending G1.\n\nBuri.ByteDomain.ByteDomain.string_byte_domain: Rocq theorem at line 20 concerns strings in the byte domain; HOL4 proposition fingerprint checks and dependencies typecheck, status UNKNOWN. HOL uses wstr/char8 and string_bits representation. Confirm the precise source quantifier/domain correspondence before approval. No substantive proof attempted; both remain UNKNOWN, pending G1.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal3\tMETIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 4,
+      "review": "EncoderKLambda-review-001",
+      "ids": [
+        "EncoderKLambda.encoder_kl_checked",
+        "EncoderKLambda.encoder_kl_sound",
+        "EncoderKLambda.encoder_kl_execution"
+      ],
+      "notes_sha256": "afed21f6c35be94fea61e805cf349788177af980063a74141a308960b5fcd888",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Astra Low supplied the missing capture review. All 18573 bits match. Execution provenance remains open.",
+      "reviewer": "gpt-6.3-astra-low",
+      "worker_notes_unverified": "EncoderKLambda-review-001 independent statement review\nCompared source/rocq/EncoderKLambda.v with theory/buriEncoderKLambdaScript.sml and the linked frontend, encoder and names definitions. Existing check.log records matching fingerprints for the package. All three proofs remain UNKNOWN. No statement discrepancy or counterexample found.\n\nEncoderKLambda.encoder_kl_checked\nThe single Rocq literal matches all 233 HOL chunks concatenated in order, exactly 18,573 ASCII digits. FLAT followed by buriEncoder$ws preserves the digit characters via low-bit-first ascii8, including leading zeroes within chunks. Both define encoder_kl_ok by accepted at fuel 150 on that fixed text. IS_SOME implements the original boolean match. Decode failure and capture_program failure both give false. Equality to T corresponds to equality to true without assumptions.\n\nEncoderKLambda.encoder_kl_sound\nBoth existentially bind one raw datum and one program. frontend_check_capture at 150 uses OPTION_MAP to pair the same decoded raw with a successful program, propagating either failure as NONE. The conjunction retains exact capture equality to the registered text and resolution of every function against its own parameters and expression to encbody f. No acceptance premise added.\n\nEncoderKLambda.encoder_kl_execution\nThe source equality to buriEncoder$source remains outside the existential. The same successful pair at 150 satisfies capture_coverage with the false-tagged buri-encoder-kl-1 wrapper, singleton payload, untag and complete_program at 150. For every f,x,y,n the named environment uses parameter lookup into [x;y] in order. Equality compares the entire evaluation result at identical n with evaluation of encbody f, including unsuccessful outcomes. For each d some fuel returns EText (capture d) from EDatum with EData d and ENumber 0. Independently, every d,n,v returning successfully on that call must yield that text. This implication allows other fuel levels to fail. The frontend bound does not restrict evaluation fuel.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal4\tGEN THEN GEN THEN GEN THEN STRIP THEN METIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 5,
+      "review": "Equality-review-001",
+      "ids": [
+        "Equality.substitution_correct",
+        "Equality.check_sound_under_rules"
+      ],
+      "notes_sha256": "c016b8207efc95602573eeedb038e7228170ccb89d9a7540519db00dfb7e11eb",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "The carrier in HOL is nonempty. The Rocq constants function from nat already supplies an inhabitant. Equality.term_eq_dec remains a separate obligation.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Equality.substitution_correct: HOL statement corresponds to Rocq lemma under interpretation renaming: term, sigma, rho quantify universally; lookup/nth_error and substitute semantics align. HOL's polymorphic constants/application and rho correspond to D, constants, application, rho. Rocq uses explicit dependent equality decision procedure; HOL uses equality, with a separately emitted UNKNOWN decision_spec obligation. No substantive mismatch identified from source. Checker reports the two goals UNKNOWN; typechecking is not proof approval.\n\nEquality.check_sound_under_rules: HOL statement corresponds to Rocq theorem: rule-validity premise, all certificates p and returned endpoints a,b, and validity under every environment are preserved. Constructors and transition behavior align (including transitivity's endpoint decision and Instance rule lookup/substitution). HOL polymorphic interpretation matches Rocq Section Soundness. HOL checker reports UNKNOWN, substantive proof deferred pending G1. No proof attempted.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal5\tMETIS",
+          "replay": true
+        },
+        {
+          "model": "astra",
+          "plan": "Trial.goal5\tGEN THEN GEN THEN GEN THEN STRIP THEN METIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 6,
+      "review": "Lambda-review-001",
+      "ids": [
+        "Lambda.Lexical.fuel_step",
+        "Lambda.Lexical.fuel_monotone",
+        "Lambda.Lexical.evaluation_deterministic",
+        "Lambda.Lexical.let_lowering_fuel"
+      ],
+      "notes_sha256": "dba982e679314e67e297c3177b62841b75b1e4434786466542bc98cd6614017c",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Astra Low took over after Luna returned no artifacts.",
+      "reviewer": "gpt-6.3-astra-low",
+      "worker_notes_unverified": "Compared source/rocq/Lambda.v with theory/buriLambdaScript.sml. Statement fingerprints checked. Proof UNKNOWN for all four, discharge deferred until G1. No counterexamples found.\nShared evaluator matches natural fuel, exact integers, zero-based nth_error via bounds-guarded EL, lexical closure capture and left-to-right error propagation. Application and addition check types after evaluating both operands when the first returns. Branch selection and recursive depth budgets match.\nLambda.Lexical.fuel_step (65) matches forall n env e r, preserving the same Some outcome at successor fuel including Raised. Exhaustion is excluded by the premise.\nLambda.Lexical.fuel_monotone (85) matches n,m then inclusive n <= m before env,e,r. Same Some premise at n and conclusion at m.\nLambda.Lexical.evaluation_deterministic (92) matches both evaluates hypotheses with independent existential fuel witnesses for the same env and term, concluding equality of outcomes.\nLambda.Lexical.let_lowering_fuel (102) matches forall n env a b with two successors on both sides. Whole option equality includes exhaustion and errors. App (Lam b) a retains the argument and body order and captured environment.\n",
+      "tactic_trial": [
+        {
+          "model": "astra",
+          "plan": "Trial.goal6\tMETIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 7,
+      "review": "NativeArithmetic-review-001",
+      "ids": [
+        "NativeArithmetic.lower_preserves"
+      ],
+      "notes_sha256": "ce9a83cde75f45d586b65f54c13975816c512b063f6d50e5b65ab9aa36198166",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "No structural discrepancy reported.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Buri.NativeArithmetic.lower_preserves statement correspondence: Rocq line 42 states forall e rho, seval rho (lower e) = keval rho e. HOL4 statement is !e rho. seval rho (lower e) = keval rho e. Datatypes preserve constructors and nat indexing; Rocq Z maps to HOL int, and extend handles index 0/S i identically. Definitions for keval, seval, lower are structurally aligned; KLet/SLet evaluate body in extended environment in both. Rocq proof uses induction and rewrites hypotheses for binary constructors; KLet requires careful rewriting of induction hypotheses under the extended environments, which are universally quantified over rho in the stated induction. No statement mismatch or counterexample observed. Run check typechecked theory/fingerprints and reports proof UNKNOWN; substantive proof remains blocked pending G1, so this is statement review only.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal7\tSTRIP THEN METIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 8,
+      "review": "Normalize-review-001",
+      "ids": [
+        "Normalize.Normalize.symbolic_preserves",
+        "Normalize.Normalize.normalize_preserves",
+        "Normalize.Normalize.normal_equal_sound"
+      ],
+      "notes_sha256": "4eaae4b292495e31068e99e8ada3357f4dd8e34695cb8ef0bbef8d9aeec3b66b",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "The full normalize_preserves conclusion is denote rho (normalize e) = keval rho e for every e and rho.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Review check: HOL4 statement fingerprints passed. All three IDs remain UNKNOWN; no proof attempted (G1 gate blocks proof work).\n\nBuri.Normalize.Normalize.symbolic_preserves: Rocq line 27 quantifies e, valuation, symbolic_env, concrete_env; assumes pointwise denote valuation (symbolic_env i)=concrete_env i; concludes denote valuation (symbolic symbolic_env e)=keval concrete_env e. HOL uses matching aexpr/kexpr semantics and pointwise condition. Structural induction should cover literals, variables, arithmetic constructors and KLet; let case requires the bind/environment agreement lemma, not just simplification.\n\nBuri.Normalize.Normalize.normalize_preserves: Rocq line 39 is the corollary for normalize e = symbolic Var e. HOL statement matches. It depends on symbolic_preserves with symbolic_env=Var and agreement by reflexivity.\n\nBuri.Normalize.Normalize.normal_equal_sound: Rocq line 43 assumes normalized expressions equal and concludes keval equality for every rho. HOL statement matches; requires normalize_preserves on both sides, rewriting equality, then reflexivity. Statement correspondence is supported; substantive proof remains deferred pending G1.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal8\tMETIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 9,
+      "review": "Resolve-review-001",
+      "ids": [
+        "Resolve.Resolve.extend_corresponds",
+        "Resolve.Resolve.resolve_preserves",
+        "Resolve.Resolve.lookup_nth",
+        "Resolve.Resolve.valuation_corresponds"
+      ],
+      "notes_sha256": "cd456ebdaf01930fd0892f81857169f5e10eafe4566c6f0ce528a84cbe6dcc71",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Review remains preliminary. wstr is a sequence of eight-bit characters.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Ran pinned HOL4 check. It passed statement fingerprints and built theories; every assigned proof remains UNKNOWN, proof gate blocked_pending_G1. No proof discharge attempted.\n\nPer-ID source/theory correspondence (source Resolve.v lines 36, 45, 67, 77; matching HOL declarations in buriResolveScript.sml):\n- Resolve.Resolve.extend_corresponds: HOL `!scope env rho x v. corresponds scope env rho ==> corresponds (x::scope) (update env x v) (extend rho v)`. Rocq statement states extension preserves correspondence under head shadowing. HOL encoding uses binary word strings and integer values; structurally aligned. Substantive proof deferred pending G1.\n- Resolve.Resolve.resolve_preserves: HOL resolve success implies keval equals meaning under corresponding environments. Rocq theorem has same success/evaluation shape; HOL uses corresponding named/De Bruijn-like syntax and `lift_pair`. No counterexample identified by statement comparison; proof deferred.\n- Resolve.Resolve.lookup_nth: HOL lookup success implies nth_error returns same name. Corresponds to Rocq lookup index fact; both head-first and increment index for tail. Proof deferred.\n- Resolve.Resolve.valuation_corresponds: HOL valuation derived from nth_error scope and env satisfies corresponds. Rocq valuation correspondence same intended mapping; HOL returns 0 when out of range, but correspondence only constrains successful lookups. Proof deferred.\nCheck is type/fingerprint validation, not semantic approval. No counterexamples found by inspection; all remain UNKNOWN pending G1 and substantive review.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal9\tGEN THEN GEN THEN GEN THEN STRIP THEN METIS",
+          "replay": true
+        }
+      ]
+    },
+    {
+      "packet": 10,
+      "review": "Wire-review-001",
+      "ids": [
+        "Wire.Wire.string_bits_length",
+        "Wire.Wire.read_string_complete",
+        "Wire.Wire.read_string_sound",
+        "Wire.Wire.read_complete"
+      ],
+      "notes_sha256": "5cb665fc1087764ff5be8d5a95e23e1092dc309537c916fba3d730a92275cb42",
+      "historical_proof": "UNKNOWN",
+      "state": "preliminary_review",
+      "audit": "Malformed decoder inputs still require independent semantic review.",
+      "reviewer": "gpt-6-luna",
+      "worker_notes_unverified": "Review packet: run.py check passed statement fingerprints; it explicitly reports Proof UNKNOWN. Per-ID source comparison (Rocq Wire.v):\n- string_bits_length: statement matches list length = 1 + 9 * String.length s. Source induction accounts for one terminator bit plus nine bits per Ascii; HOL wlength structurally counts WCons. Correspondence appears exact.\n- read_string_complete: bounded decoder reconstruction for encoded string concatenated with tail, given String.length s < n. HOL uses wlength s < n; intended correspondence is exact under wlength/String.length representation. Source induction handles empty string and character cases.\n- read_string_sound: successful bounded read returning s,tail implies input = string_bits s ++ tail. HOL proposition and source agree structurally; inspect malformed/pattern-completion clauses in full G1 review.\n- read_complete: same completeness proposition for height d <= n and input encode d ++ tail. Source proof uses fuel induction and append associativity; HOL uses structural height and encode. Retain proof UNKNOWN pending G1; no substantive proof was attempted.\n",
+      "tactic_trial": [
+        {
+          "model": "luna",
+          "plan": "Trial.goal10\tSTRIP THEN METIS",
+          "replay": true
+        }
+      ]
+    }
+  ]
+}

@@ -130,3 +130,34 @@ and types on constants have no independent signature check at this stage.
 HOL4 reconstruction must retrieve the exact theorem, recheck the
 instantiations, discharge every premise and compare the final conclusion
 and assumptions. The planner cannot authorize proof acceptance.
+
+## Ten-way discovery trial
+
+Run `make cost-wave` for ten parallel ANVIL/THORN jobs. Each has a separate
+directory, transcript and 60-second subprocess timeout. The checker replays
+the resulting inert steps in a fresh HOL4 theory. Run `make cost-wave-offline`
+to replay the checked-in plans with no prover. Each command prints the
+directory containing the log, input fingerprints and results.
+
+The targets are synthetic universally quantified propositions about equality,
+function congruence and transport of predicates. The Shen planner works on
+instances with symbolic names and supplied equality rules. Cases 5 and 6
+supply a specialized congruence conditional because the general rule stalled.
+HOL4 derives congruence with AP_TERM. Predicate transport uses AP_TERM and
+EQ_MP. The checker starts with the exact implication premises, derives the
+target, discharges those premises and generalizes the variables. It rejects
+unrecognized instructions, open assumptions, nonempty tags and changed
+conclusions. It never uses METIS or treats search rules as axioms.
+
+In the first agent run, Luna produced nine independently replayable tactic
+plans and Astra Low supplied the tenth. One Luna run reported a failed
+replay despite leaving a valid plan. Several searches addressed a different
+proposition. The uniform Shen search above is a separate coordinator run.
+It measures what a prepared worker can do on this family. It does not
+measure autonomous success on arbitrary Búri obligations.
+
+For future batches assign at most ten isolated packets to Luna, then route
+stalls and independent audits to Astra Low. Compare the search input to the
+packet before crediting discovery. Keep failed attempts and separate tactic
+fallbacks from direct reconstruction. Before G1 use only translation and
+review for historical packets. Never infer a G1 decision from a batch.

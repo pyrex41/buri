@@ -246,3 +246,9 @@ hol-encoder-klambda:
 .PHONY: hol-rv64-slots
 hol-rv64-slots: hol-rv64-primitives
 	python3 scripts/check-rv64-slots.py "$(RV64_ELF)"
+
+.PHONY: cost-wave cost-wave-offline
+cost-wave:
+	python3 scripts/check-cost-wave.py
+cost-wave-offline:
+	python3 scripts/check-cost-wave.py --offline

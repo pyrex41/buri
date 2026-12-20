@@ -1,0 +1,3 @@
+SYM a b
+SYM b c
+TRANS c b a
