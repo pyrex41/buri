@@ -950,3 +950,36 @@ The queue separates these local results from the remaining runtime obligations:
 - `root-slot-lifetime` is UNKNOWN and must establish the actual aligned saved value pointer, preservation through growth and relocation, collector visibility, and unregistering before unwind.
 
 `raise-effects` depends on the shared handoff, slot lifetime and reachable resource gates. These obligations are not discharged by the local installation implication or resource-loop arithmetic.
+
+### From a full root array to the allocator
+
+Two independently reviewed packets cover different obligations. The growth
+call is open. The discipline results are conditional arithmetic theorems. The reference is Shen-JIT `264d552e81bbd81e7005620435379cd84c62cadd`,
+`src/runtime/heap.c` lines 619–625 and `src/runtime/vm.h` lines 19–35.
+
+| Packet | HOL4 term set SHA-256 | Scope |
+| --- | --- | --- |
+| `vm-root-growth-args` | `eaf95144d6ae5d8030c7262fdd5a15756751c0bdadff27e420009740729a8ca8` | Five goals including entry witnesses and execution from 0x110e2 to 0x4e1ee |
+| `vm-root-resource-discipline` | `3e8f7bafd59e2c0606c2a02dcc55b0f862e53e571007634adc5a0ae554510bab` | Eight arithmetic obligations for pushes, pops, callback restoration and boundary cases |
+
+The execution goals require both code regions installed. For a positive full
+capacity c below 2^60, the ten-step path should pass 16c bytes in x11.
+The selected capacity is 2c in x9. The loop has already doubled x14 again
+to 4c. Starting from zero instead takes eight steps with x9 = 64, x14 = 128
+and x11 = 512. Each path ends at allocator entry.
+
+To preserve capacity below 2^60 after a successful doubling, one sufficient
+condition is that successful requests are smaller than 2^63 bytes. The source
+does not check this bound. At full capacity 2^59 the request is exactly 2^63
+bytes. If successful, the new capacity would be 2^60. If that array were
+later filled, the following growth request would wrap to zero in 64 bits.
+This arithmetic example makes no claim that the state is reachable.
+
+Closing `vm-root-reachable-resource` still requires evidence for initialization,
+the actual allocator and exhaustion path, valid backing storage, and each
+caller's count and floor discipline. In particular, `vm.h` line 399 subtracts
+an arbitrary count. In `ffi.c` lines 1108–1117, argument pushes precede a
+foreign callback and the VM then restores the saved floor and count. The
+arithmetic restoration goal assumes the current capacity has not decreased.
+The foreign call contract must justify that assumption and preservation of
+the live slots.

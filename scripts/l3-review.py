@@ -36,6 +36,16 @@ EXPECTED = {
         'L3VmRootResources021.vm_root_resource_safe_loop_witness',
         'L3VmRootResources021.vm_root_resource_fallback_safe_execution',
         'L3VmRootResources021.vm_root_resource_final_double_wrap_execution'}),
+    'L3VmRootResourceDiscipline021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                                      'hol4/l3/vmrootresourcediscipline', {
+        'L3VmRootResourceDiscipline021.vm_root_resource_fast_push_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_zero_fallback_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_doubling_push_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_allocator_limit_rejects_2_to_59',
+        'L3VmRootResourceDiscipline021.vm_root_resource_bounded_pop_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_bounded_multi_pop_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_callback_restore_preserves_bounds',
+        'L3VmRootResourceDiscipline021.vm_root_resource_doubling_boundary_and_next_request_wrap'}),
     'L3VmRootImageAll021': ('qe61b', 'theory-review', 'l3-021-inventory',
                              'hol4/l3/vmrootimageall', {
         'L3VmRootImageAll021.vm_root_image_shape_all',
@@ -140,6 +150,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
         errors.append('review record omission, duplication, or addition')
     all_recorded = set()
     inventory_reviewed = 0
+    record_pre_proof_reviewed = 0
     draft_reviewed = 0
     for theory, (reviewer, stage, binding, model_dir, expected_goals) in EXPECTED.items():
         r = by_theory.get(theory)
@@ -151,8 +162,10 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
         if len(goals) != len(r.get('goals', [])) or set(goals) != expected_goals:
             errors.append(theory + ': goal omission, duplication, or addition')
         model_path = ROOT / model_dir
-        expected_models = {str(p.relative_to(ROOT)): sha(p)
-                           for p in sorted(model_path.glob('*.sml'))}
+        model_files = sorted(model_path.glob('*.sml'))
+        if theory == 'L3VmRootResourceDiscipline021':
+            model_files = [p for p in model_files if p.name in ('Header.sml', 'Contracts.sml')]
+        expected_models = {str(p.relative_to(ROOT)): sha(p) for p in model_files}
         if not expected_models or r.get('model_sha256') != expected_models:
             errors.append(theory + ': model closure omission or drift')
         for goal, g in goals.items():
@@ -170,6 +183,9 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
                     inventory_reviewed += 1
             elif current is not None:
                 errors.append(goal + ': draft goal unexpectedly entered inventory')
+            if (stage == 'pre-proof-review' and binding == 'l3-021-inventory'
+                    and current == conclusion):
+                record_pre_proof_reviewed += 1
             if binding == 'draft-pending-inventory':
                 draft_reviewed += 1
             all_recorded.add(goal)
@@ -179,7 +195,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
     if len(batch_by_id) != len(batches) or set(batch_by_id) != set(BATCHES):
         errors.append('batch omission, duplication, or addition')
     post_proof_reviewed = 0
-    pre_proof_reviewed = 0
+    pre_proof_reviewed = record_pre_proof_reviewed
     closure_cache = {}
     for batch_id, expected in BATCHES.items():
         batch = batch_by_id.get(batch_id)
@@ -206,17 +222,18 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(batch_id + ': duplicate goal attribution')
         all_recorded.update(selected)
         closure = batch.get('model_closure', {})
-        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds module'
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules'
                  if expected['exclude_caller_bounds'] else
-                 'all SML entries in current l3-021 input closure including caller-bounds')
+                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline module')
         if closure.get('scope') != scope or closure.get('closure') != {
                 'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
             errors.append(batch_id + ': model closure binding drift')
         closure_key = expected['exclude_caller_bounds']
         if closure_key not in closure_cache:
             model_inputs = {path: digest for path, digest in inventory.get('inputs', {}).items()
-                            if path.endswith('.sml') and (not closure_key
-                            or 'hol4/l3/vmrootcallerbounds/' not in path)}
+                            if path.endswith('.sml')
+                            and 'hol4/l3/vmrootresourcediscipline/' not in path
+                            and (not closure_key or 'hol4/l3/vmrootcallerbounds/' not in path)}
             model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
             closure_ok = (len(model_inputs) == expected['model_file_count']
                           and model_digest == expected['model_closure_sha256'])
@@ -240,8 +257,11 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
         errors.append(goal + ': duplicate legacy and current attribution')
     if errors:
         raise ValueError('; '.join(errors))
+    batch_inventory_reviewed = post_proof_reviewed + (pre_proof_reviewed - record_pre_proof_reviewed)
     return {'records': len(records), 'batches': len(batches),
-            'inventory_reviewed': inventory_reviewed + post_proof_reviewed + pre_proof_reviewed,
+            'explicit_record_inventory_reviewed': inventory_reviewed,
+            'batch_inventory_reviewed': batch_inventory_reviewed,
+            'inventory_reviewed': inventory_reviewed + batch_inventory_reviewed,
             'post_proof_semantic_reviewed': post_proof_reviewed,
             'pre_proof_reviewed': pre_proof_reviewed,
             'draft_reviewed': draft_reviewed,

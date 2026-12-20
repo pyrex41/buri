@@ -13,10 +13,12 @@ python3 scripts/l3-review.py
 python3 tests/l3_review.py
 ```
 
-The original four packet records remain unchanged: three draft goals for
-`L3VMRootFast021` and the 19 inventory goals in the Resources, ImageAll, and
-OverflowRoot theories. The fast draft record stays separate from inventory
-attribution.
+The five explicit packet records cover three draft goals for
+`L3VMRootFast021` and 27 inventory goals: the 19 Resources, ImageAll, and
+OverflowRoot goals plus eight ResourceDiscipline goals. Astra's
+`image_advice63` record binds the ResourceDiscipline Header and Contracts
+models and all eight exact conclusions at the pre-proof review stage. The
+fast draft record stays separate from inventory attribution.
 
 Three independent post-proof semantic review batches by strategy63 are bound
 to the complete `migration/l3-021.json` at baseline `661a5e82` with SHA-256
@@ -34,8 +36,10 @@ full SML input closure.
 The 398-file post-proof model closure is the full SML input set recorded by
 the pinned inventory, including imported dependencies. The caller-bounds
 record binds the current 401-file SML input closure, which adds its three
-source files. The checker verifies each local input hash and each closure
-count and digest, so omitted dependencies or source drift fail validation.
+source files. Later ResourceDiscipline sources are excluded from both
+baseline closure claims. The checker verifies each local input hash and each
+closure count and digest, so omitted dependencies or source drift fail
+validation.
 
 The historical review attribution from `aab92be` remains limited to its two
 original goals and ten model hashes. The checker pins the canonical hash of
@@ -43,6 +47,7 @@ the complete historical review object and counts a historical goal as
 unchanged only when the current inventory digest still matches. Mismatches
 remain unattributed. Other unspecified attribution is `UNKNOWN`.
 
-The artifact records attribution and byte bindings. It does not validate
-proofs or make a theorem-validity judgment. The checker reports
+The checker reports explicit-record and batch coverage separately, then
+provides their non-overlapping sum as `inventory_reviewed`. It does not
+validate proofs or make a theorem-validity judgment;
 `proof_validity=NOT_EVALUATED`.

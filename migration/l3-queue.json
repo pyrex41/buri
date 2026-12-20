@@ -442,7 +442,18 @@
       "goal": "From the explicit arithmetic premises count <= cap, target = count + 1, target < 2^64 and cap < target, derive count = cap and target = cap + 1. Caller reachability and allocation byte-size bounds remain separate obligations."
     },
     {
-      "id": "vm-root-reachable-resource", "after": ["vm-root-resources", "vm-root-caller-bounds", "vm-root-image-all", "vm-root-fast"], "state": "UNKNOWN",
+      "id": "vm-root-growth-args", "after": ["vm-root-resources", "vm-root-realloc", "vm-root-caller-bounds"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "862bfb5d6bdb015f424e80ad7c6ca16f11474d6639ddf65a4ff47415bbd6d89c", "Header.sml": "42f14e90e6ac59d06791d4c79d6f0af486b0185beb1cc8b984eb2a7d4ba7ec93"},
+      "goal": "For full capacity below 2^60, compose the installed growth loop and call through entry to realloc. Establish both branch lengths, argument bytes, registers, memory, host frame and joint entry witnesses. Allocator behavior remains open."
+    },
+    {
+      "id": "vm-root-resource-discipline", "after": ["vm-root-caller-bounds"], "state": "local_conditional",
+      "theorem": "L3VmRootResourceDiscipline021.vm_root_resource_doubling_push_preserves_bounds", "replay": "make hol-l3-021",
+      "draft": {"Contracts.sml": "ab4887b4db611176be225172f21d46a05a11a9e3339e033ee0a354797df64cfa", "Header.sml": "d5f346f002b054b1b3b2e3ad3126c0a8d26ef8a904a27c1c197c9fa29232426d"},
+      "goal": "Prove arithmetic preservation of floor <= count <= capacity < 2^60 across push, bounded pop and callback restoration. Make any allocator size premise explicit and check the full 2^59 boundary. Caller discipline and allocator guarantees require separate evidence."
+    },
+    {
+      "id": "vm-root-reachable-resource", "after": ["vm-root-growth-args", "vm-root-resource-discipline", "vm-root-resources", "vm-root-caller-bounds", "vm-root-image-all", "vm-root-fast"], "state": "UNKNOWN",
       "goal": "Prove reachable VM count and capacity satisfy the safe growth-loop premise, and establish allocation byte-size bounds and explicit exhaustion behavior from the actual caller and allocator invariants."
     },
     {

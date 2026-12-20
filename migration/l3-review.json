@@ -9,7 +9,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds module"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -49,7 +49,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds module"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -82,7 +82,7 @@
           "file_count": 401,
           "sha256": "33ebc2f96ef1b7e5560b5591586af41065bb6999ea1ba42185f45f6d0c37f548"
         },
-        "scope": "all SML entries in current l3-021 input closure including caller-bounds"
+        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline module"
       },
       "review_reference": "46090680",
       "review_stage": "pre-proof-review",
@@ -100,7 +100,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds module"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -165,6 +165,34 @@
   "meaning": "review attribution and byte bindings only; not proof validity",
   "records": [
     {
+      "binding_scope": "l3-021-inventory",
+      "goals": [
+        {
+          "conclusion_sha256": "5ba18b9e9386a180371d593ff4511c1364dbbc62e34f4d2ca7e7d5df78a5f472",
+          "id": "L3OverflowRoot021.overflow_root_entry",
+          "typed_term_sha256": "5ba18b9e9386a180371d593ff4511c1364dbbc62e34f4d2ca7e7d5df78a5f472"
+        },
+        {
+          "conclusion_sha256": "9634d85017e3df37512934ac9244861188be2f49efafa7b8cc8db48c38fdc699",
+          "id": "L3OverflowRoot021.overflow_root_entry_witness",
+          "typed_term_sha256": "9634d85017e3df37512934ac9244861188be2f49efafa7b8cc8db48c38fdc699"
+        }
+      ],
+      "model_sha256": {
+        "hol4/l3/overflowroot/Compose.sml": "36e0512ced693f4b1e618094c89fd7b3ceed9a8dc389a5069929b0d0f344cb21",
+        "hol4/l3/overflowroot/Contracts.sml": "2561b81ae99d634aac7a883c43d45d55370a92b8ee695ca83b6d2e93f8df3448",
+        "hol4/l3/overflowroot/Finish.sml": "23e83e2d609a303f199d3aee5576d94b333ba6f1b01fe2c663be1a711f33abae",
+        "hol4/l3/overflowroot/Header.sml": "7106fd17ff833c7625806c48821f981f580643eacc8200cfc2322ca725d42d6e",
+        "hol4/l3/overflowroot/Layout.sml": "8e2b2bb6594426828c8d500185a5422512a451188b9cb2b14c127ba33b9e6306",
+        "hol4/l3/overflowroot/Model.sml": "bd66554e4747a1949a6929abe32ffaa6ef4d13355683d4ff33d23771296ece23",
+        "hol4/l3/overflowroot/Open.sml": "51988fa4075c7972b3052621450199ba871ef0cad59c6986a4d7ce899e982117",
+        "hol4/l3/overflowroot/Witness.sml": "9d4cef18db27d4608d49d5aace2978f5ebfe2321eacdaf9450d4b0bbf286386f"
+      },
+      "review_stage": "post-proof-audit",
+      "reviewer": "kt1",
+      "theory": "L3OverflowRoot021"
+    },
+    {
       "binding_scope": "draft-pending-inventory",
       "goals": [
         {
@@ -190,6 +218,91 @@
       "review_stage": "pre-replay-review",
       "reviewer": "kt1",
       "theory": "L3VMRootFast021"
+    },
+    {
+      "binding_scope": "l3-021-inventory",
+      "goals": [
+        {
+          "conclusion_sha256": "96f4f604658d84a0ff771c2daaeffd81802c19afc489ca6290cbbce8c9320169",
+          "id": "L3VmRootImageAll021.vm_root_image_shape_all",
+          "typed_term_sha256": "96f4f604658d84a0ff771c2daaeffd81802c19afc489ca6290cbbce8c9320169"
+        },
+        {
+          "conclusion_sha256": "a7d07467bd930ea3b1359ee3287213a76912d0695f4c0c07d217a371a9f52e29",
+          "id": "L3VmRootImageAll021.vm_root_image_witness_all",
+          "typed_term_sha256": "a7d07467bd930ea3b1359ee3287213a76912d0695f4c0c07d217a371a9f52e29"
+        },
+        {
+          "conclusion_sha256": "32c4ebcbbe758e40d02df6c84be7f8ec484c3828891d17fdcbb9949b06b4495c",
+          "id": "L3VmRootImageAll021.vm_root_install_implies_all",
+          "typed_term_sha256": "32c4ebcbbe758e40d02df6c84be7f8ec484c3828891d17fdcbb9949b06b4495c"
+        },
+        {
+          "conclusion_sha256": "b3316eebe49b4343dced0900d232330d036fd99dd033abb68be43f88579654ae",
+          "id": "L3VmRootImageAll021.vm_root_joint_satisfiability",
+          "typed_term_sha256": "b3316eebe49b4343dced0900d232330d036fd99dd033abb68be43f88579654ae"
+        }
+      ],
+      "model_sha256": {
+        "hol4/l3/vmrootimageall/Contracts.sml": "746e10f6181c3277a85f37276754f915e7c57f62fd582c8f982fea421e684ad2",
+        "hol4/l3/vmrootimageall/Header.sml": "da4b5c30a1aa603a2ef32b05ba811d4ff92c7aa65494087504a43bb4ef7e4e06",
+        "hol4/l3/vmrootimageall/Proof.sml": "49c6a4bb5c356961d2dd3c6698855846d2a994b4c9de9fa00ffd47d61959a953"
+      },
+      "review_stage": "theory-review",
+      "reviewer": "qe61b",
+      "theory": "L3VmRootImageAll021"
+    },
+    {
+      "binding_scope": "l3-021-inventory",
+      "goals": [
+        {
+          "conclusion_sha256": "99cb9789d05ee0d0e9bcc22a1e7858cc7a855088067f44192c67553d6505264d",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_allocator_limit_rejects_2_to_59",
+          "typed_term_sha256": "99cb9789d05ee0d0e9bcc22a1e7858cc7a855088067f44192c67553d6505264d"
+        },
+        {
+          "conclusion_sha256": "d28c57f5ea7f9890ffa752e2c19e1d80d2f8269af87142c93576a2270730a4ca",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_bounded_multi_pop_preserves_bounds",
+          "typed_term_sha256": "d28c57f5ea7f9890ffa752e2c19e1d80d2f8269af87142c93576a2270730a4ca"
+        },
+        {
+          "conclusion_sha256": "311d84650f4a05efeca09276e17676cf4058ef9730bb8521ee884b98f9a958d0",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_bounded_pop_preserves_bounds",
+          "typed_term_sha256": "311d84650f4a05efeca09276e17676cf4058ef9730bb8521ee884b98f9a958d0"
+        },
+        {
+          "conclusion_sha256": "a85a59c5e6760070bd1d51fe0f456fe0726567c7b2ac93c572931f1fe5e8071c",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_callback_restore_preserves_bounds",
+          "typed_term_sha256": "a85a59c5e6760070bd1d51fe0f456fe0726567c7b2ac93c572931f1fe5e8071c"
+        },
+        {
+          "conclusion_sha256": "8fe4aad0d52f4370a3fb9ad4181e2d639a2a0edf81e28a0ffd1dd4812e7f7630",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_doubling_boundary_and_next_request_wrap",
+          "typed_term_sha256": "8fe4aad0d52f4370a3fb9ad4181e2d639a2a0edf81e28a0ffd1dd4812e7f7630"
+        },
+        {
+          "conclusion_sha256": "e2e13cb33a9542796f79e906ea83492596e8558cf644e5f7790a04969e1fb207",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_doubling_push_preserves_bounds",
+          "typed_term_sha256": "e2e13cb33a9542796f79e906ea83492596e8558cf644e5f7790a04969e1fb207"
+        },
+        {
+          "conclusion_sha256": "dad1cd073312dc6ea2287b60a1fc6984b3d966741964aa51c662a1665912d784",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_fast_push_preserves_bounds",
+          "typed_term_sha256": "dad1cd073312dc6ea2287b60a1fc6984b3d966741964aa51c662a1665912d784"
+        },
+        {
+          "conclusion_sha256": "ea96b58dcd5a6b70847ab3b8cc7f7cbe42b9d2f79bd97a94629604047db0d82d",
+          "id": "L3VmRootResourceDiscipline021.vm_root_resource_zero_fallback_preserves_bounds",
+          "typed_term_sha256": "ea96b58dcd5a6b70847ab3b8cc7f7cbe42b9d2f79bd97a94629604047db0d82d"
+        }
+      ],
+      "model_sha256": {
+        "hol4/l3/vmrootresourcediscipline/Contracts.sml": "ab4887b4db611176be225172f21d46a05a11a9e3339e033ee0a354797df64cfa",
+        "hol4/l3/vmrootresourcediscipline/Header.sml": "d5f346f002b054b1b3b2e3ad3126c0a8d26ef8a904a27c1c197c9fa29232426d"
+      },
+      "review_stage": "pre-proof-review",
+      "reviewer": "image_advice63",
+      "theory": "L3VmRootResourceDiscipline021"
     },
     {
       "binding_scope": "l3-021-inventory",
@@ -270,67 +383,6 @@
       "review_stage": "theory-review",
       "reviewer": "qe61d",
       "theory": "L3VmRootResources021"
-    },
-    {
-      "binding_scope": "l3-021-inventory",
-      "goals": [
-        {
-          "conclusion_sha256": "96f4f604658d84a0ff771c2daaeffd81802c19afc489ca6290cbbce8c9320169",
-          "id": "L3VmRootImageAll021.vm_root_image_shape_all",
-          "typed_term_sha256": "96f4f604658d84a0ff771c2daaeffd81802c19afc489ca6290cbbce8c9320169"
-        },
-        {
-          "conclusion_sha256": "a7d07467bd930ea3b1359ee3287213a76912d0695f4c0c07d217a371a9f52e29",
-          "id": "L3VmRootImageAll021.vm_root_image_witness_all",
-          "typed_term_sha256": "a7d07467bd930ea3b1359ee3287213a76912d0695f4c0c07d217a371a9f52e29"
-        },
-        {
-          "conclusion_sha256": "32c4ebcbbe758e40d02df6c84be7f8ec484c3828891d17fdcbb9949b06b4495c",
-          "id": "L3VmRootImageAll021.vm_root_install_implies_all",
-          "typed_term_sha256": "32c4ebcbbe758e40d02df6c84be7f8ec484c3828891d17fdcbb9949b06b4495c"
-        },
-        {
-          "conclusion_sha256": "b3316eebe49b4343dced0900d232330d036fd99dd033abb68be43f88579654ae",
-          "id": "L3VmRootImageAll021.vm_root_joint_satisfiability",
-          "typed_term_sha256": "b3316eebe49b4343dced0900d232330d036fd99dd033abb68be43f88579654ae"
-        }
-      ],
-      "model_sha256": {
-        "hol4/l3/vmrootimageall/Contracts.sml": "746e10f6181c3277a85f37276754f915e7c57f62fd582c8f982fea421e684ad2",
-        "hol4/l3/vmrootimageall/Header.sml": "da4b5c30a1aa603a2ef32b05ba811d4ff92c7aa65494087504a43bb4ef7e4e06",
-        "hol4/l3/vmrootimageall/Proof.sml": "49c6a4bb5c356961d2dd3c6698855846d2a994b4c9de9fa00ffd47d61959a953"
-      },
-      "review_stage": "theory-review",
-      "reviewer": "qe61b",
-      "theory": "L3VmRootImageAll021"
-    },
-    {
-      "binding_scope": "l3-021-inventory",
-      "goals": [
-        {
-          "conclusion_sha256": "5ba18b9e9386a180371d593ff4511c1364dbbc62e34f4d2ca7e7d5df78a5f472",
-          "id": "L3OverflowRoot021.overflow_root_entry",
-          "typed_term_sha256": "5ba18b9e9386a180371d593ff4511c1364dbbc62e34f4d2ca7e7d5df78a5f472"
-        },
-        {
-          "conclusion_sha256": "9634d85017e3df37512934ac9244861188be2f49efafa7b8cc8db48c38fdc699",
-          "id": "L3OverflowRoot021.overflow_root_entry_witness",
-          "typed_term_sha256": "9634d85017e3df37512934ac9244861188be2f49efafa7b8cc8db48c38fdc699"
-        }
-      ],
-      "model_sha256": {
-        "hol4/l3/overflowroot/Compose.sml": "36e0512ced693f4b1e618094c89fd7b3ceed9a8dc389a5069929b0d0f344cb21",
-        "hol4/l3/overflowroot/Contracts.sml": "2561b81ae99d634aac7a883c43d45d55370a92b8ee695ca83b6d2e93f8df3448",
-        "hol4/l3/overflowroot/Finish.sml": "23e83e2d609a303f199d3aee5576d94b333ba6f1b01fe2c663be1a711f33abae",
-        "hol4/l3/overflowroot/Header.sml": "7106fd17ff833c7625806c48821f981f580643eacc8200cfc2322ca725d42d6e",
-        "hol4/l3/overflowroot/Layout.sml": "8e2b2bb6594426828c8d500185a5422512a451188b9cb2b14c127ba33b9e6306",
-        "hol4/l3/overflowroot/Model.sml": "bd66554e4747a1949a6929abe32ffaa6ef4d13355683d4ff33d23771296ece23",
-        "hol4/l3/overflowroot/Open.sml": "51988fa4075c7972b3052621450199ba871ef0cad59c6986a4d7ce899e982117",
-        "hol4/l3/overflowroot/Witness.sml": "9d4cef18db27d4608d49d5aace2978f5ebfe2321eacdaf9450d4b0bbf286386f"
-      },
-      "review_stage": "post-proof-audit",
-      "reviewer": "kt1",
-      "theory": "L3OverflowRoot021"
     }
   ],
   "schema": "buri-l3-review-provenance-v1",

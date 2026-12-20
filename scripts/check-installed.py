@@ -281,6 +281,12 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                      ['overflow_root_entry', 'overflow_root_entry_witness']),
                     ('L3VmRootResources021', 'vmrootresources/', ['Header', 'Contracts'],
                      ['vm_root_resource_iterations', 'vm_root_resource_finite_safe', 'vm_root_resource_iteration_bound', 'vm_root_resource_equal_capacity', 'vm_root_resource_zero_target', 'vm_root_resource_zero_capacity_positive_target', 'vm_root_resource_overflow_boundary', 'vm_root_resource_final_double_wrap_boundary', 'vm_root_resource_init', 'vm_root_resource_init_zero_witness', 'vm_root_resource_safe_loop_witness', 'vm_root_resource_fallback_safe_execution', 'vm_root_resource_final_double_wrap_execution']),
+                    ('L3VmRootResourceDiscipline021', 'vmrootresourcediscipline/', ['Header', 'Contracts'],
+                     ['vm_root_resource_fast_push_preserves_bounds', 'vm_root_resource_zero_fallback_preserves_bounds',
+                      'vm_root_resource_doubling_push_preserves_bounds', 'vm_root_resource_allocator_limit_rejects_2_to_59',
+                      'vm_root_resource_bounded_pop_preserves_bounds', 'vm_root_resource_bounded_multi_pop_preserves_bounds',
+                      'vm_root_resource_callback_restore_preserves_bounds',
+                      'vm_root_resource_doubling_boundary_and_next_request_wrap']),
                     ('L3VmRootImageAll021', 'vmrootimageall/', ['Header', 'Contracts'],
                      ['vm_root_image_shape_all', 'vm_root_install_implies_all', 'vm_root_image_witness_all', 'vm_root_joint_satisfiability']),
                     ('L3VmRootCallerBounds021', 'vmrootcallerbounds/', ['Header','Contracts'],
@@ -449,6 +455,8 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Compose','Open','Witness','Layout','Model','Finish']
             elif folder == 'vmrootresources/':
                 proofs = ['Operations','Witness','Arithmetic']
+            elif folder == 'vmrootresourcediscipline/':
+                proofs = ['Proof']
             elif folder == 'vmrootimageall/':
                 proofs = ['Proof']
             elif folder == 'vmrootcallerbounds/':

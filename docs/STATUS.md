@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 254 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 262 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -90,6 +90,12 @@ safe-input and transition premises. Caller full-capacity arithmetic is local
 conditional under explicit natural-number premises; caller reachability,
 allocation bounds, shared overflow-path handoff, saved-root slot lifetime and
 whole-call composition remain open as separate gates.
+Eight [root-stack arithmetic results](../migration/ISA.md#from-a-full-root-array-to-the-allocator)
+cover pushes, bounded pops, callback restoration and the size boundary.
+The doubling proof assumes a request below 2^63 bytes. The restoration
+proof assumes capacity has not decreased. Neither condition has been
+established for every production execution.
+
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 
