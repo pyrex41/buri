@@ -94,6 +94,18 @@ case ${1:-Arithmetic} in
   EqualityInductionOracle) name=EqualityInductionOracle; count=17; manifest=migration/equality-induction-oracle.sha256 ;;
   EqualityInductionKernel) name=EqualityInductionKernel; count=17; manifest=migration/equality-induction-kernel.sha256 ;;
   SbclTests) name=SbclTests; count=28; manifest=migration/sbcl-tests.sha256 ;;
+  AdapterInput) name=AdapterInput; count=2; manifest=migration/adapter-input.sha256 ;;
+  CheckedFileIO) name=CheckedFileIO; count=9; manifest=migration/checked-file-io.sha256 ;;
+  ChezNpValidate) name=ChezNpValidate; count=11; manifest=migration/chez-np-validate.sha256 ;;
+  CompilerPassCorrect) name=CompilerPassCorrect; count=8; manifest=migration/compiler-pass-correct.sha256 ;;
+  ConstructorInput) name=ConstructorInput; count=12; manifest=migration/constructor-input.sha256 ;;
+  EqualityCoreCorrect) name=EqualityCoreCorrect; count=12; manifest=migration/equality-core-correct.sha256 ;;
+  SealedInput) name=SealedInput; count=11; manifest=migration/sealed-input.sha256 ;;
+  EqualityInductionSpecs) name=EqualityInductionSpecs; count=27; manifest=migration/equality-induction-specs.sha256 ;;
+  ChezNpSyntax) name=ChezNpSyntax; count=0; manifest=migration/chez-np-syntax.sha256 ;;
+  ContractLogic) name=ContractLogic; count=51; manifest=migration/contract-logic.sha256 ;;
+  KLambdaEvaluatorCapture) name=KLambdaEvaluatorCapture; count=41; manifest=migration/k-lambda-evaluator-capture.sha256 ;;
+  ChezNpGrammarCheck) name=ChezNpGrammarCheck; count=4; manifest=migration/chez-np-grammar-check.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

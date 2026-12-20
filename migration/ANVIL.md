@@ -213,3 +213,20 @@ requires a proof for every predicate, including its nested argument premise.
 These additions bring the historical work inventory to 4,327, with 758
 typed statements. Earlier review notes remain bound to their original IDs
 and source revisions. Regenerate packets before assigning current work.
+
+### Wave 24 handoff
+
+The 188 additional typed statements include contract logic, KLambda
+evaluation, admission and capture checks. Independent source review found
+a possible mismatch between ZIP and Rocq combine on unequal lists. The
+integrated ContractLogic uses KLWellFormed.combine throughout. Its joint
+induction rules are HOL4 generated. The four named historical schemes need
+separate correspondence review. The constructor program keeps the original
+decode expression. Its defining equality alone cannot establish successful
+decoding. Check the length and execution goals independently.
+
+The 28 Chez grammars and 815 constructor signatures are historical scope.
+No module in the 64-object JIT snapshot references Chez. Schedule KLPort
+query recovery and the remaining JitBytecode semantics ahead of additional
+historical port work. These modules are excluded by a filter that selects
+only inspect_translation.
