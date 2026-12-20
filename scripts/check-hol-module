@@ -140,6 +140,10 @@ case ${1:-Arithmetic} in
   JitKRefTerm) name=JitKRefTerm; count=15; manifest=migration/jit-k-ref-term.sha256 ;;
   JitKRefBase) name=JitKRefBase; count=125; manifest=migration/jit-k-ref-base.sha256 ;;
   JitKTermBase) name=JitKTermBase; count=125; manifest=migration/jit-k-term-base.sha256 ;;
+  JitLowerEquiv) name=JitLowerEquiv; count=0; manifest=migration/jit-lower-equiv.sha256 ;;
+  JitFrontCheck) name=JitFrontCheck; count=10; manifest=migration/jit-front-check.sha256 ;;
+  JitKRefCompatClo) name=JitKRefCompatClo; count=47; manifest=migration/jit-k-ref-compat-clo.sha256 ;;
+  JitKTermCompatClo) name=JitKTermCompatClo; count=47; manifest=migration/jit-k-term-compat-clo.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
