@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 52 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 57 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -47,8 +47,10 @@ x10 and x6. With the following twelve bytes installed, the
 on a tag miss after 12 total steps or offset 216 on tagged overflow
 after 19. The [four publication stores](../migration/ISA.md#publication-stores)
 and [seven other instructions](../migration/ISA.md#publication-registers-and-transfer)
-from offset 216 through 250 have individual step proofs. Composition through
-the primitive transfer and execution of the numeric path remain open.
+from offset 216 through 250 have individual step proofs. The [30-step overflow theorem](../migration/ISA.md#composed-overflow-transfer)
+reaches 0x66196 from either arithmetic entry under the additional alignment,
+slot, installation and separation premises. Execution of the handler and
+the numeric path remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

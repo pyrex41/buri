@@ -165,7 +165,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                      ['store_frame','store_top','store_first','store_second']),
                     ('L3Publish021', 'publish/', ['Header','Contracts'],
                      ['compute_top','read_first','read_second','selector',
-                      'link_pc','link_add','primitive_jump'])]
+                      'link_pc','link_add','primitive_jump']),
+                    ('L3Transfer021', 'transfer/', ['Header','Contracts'],
+                     ['preserve_inputs','primitive_transfer','transfer_witness']),
+                    ('L3Overflow021', 'overflow/', ['Header','Contracts'],
+                     ['overflow_transfer','overflow_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -173,7 +177,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Installed arithmetic paths, conditional slow dispatch and individual publication instructions under masked bare RV64'
+                or isa['scope'] != 'Installed arithmetic paths through conditional overflow publication under masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -204,6 +208,12 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Fetch','Samples','Load','Steps']
                 else:
                     proofs = ['Samples','Steps','Path','Witness']
+            elif folder == 'transfer/':
+                (work/'rv64-slow.tsv').write_bytes(source('migration/rv64-slow.tsv'))
+                pieces.append(l3('Continuation'))
+                proofs = ['Samples','Preserve','Compose','Witness']
+            elif folder == 'overflow/':
+                proofs = ['Compose','Witness']
             elif folder == 'path/':
                 pieces += ['open buriRVArithmetic021Theory;',
                            source('hol4/production/Arithmetic.sml').decode(),

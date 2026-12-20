@@ -454,7 +454,7 @@ stores. Protect both input slots at x8 + 16 and x8 + 24 from the frame
 and top writes, then protect the second input from the first argument
 write. Derive x13 from the intervening ADDI and x1 from each intervening
 load. Establish the primitive selector, return address and transfer
-separately. The queue keeps primitive-publish open for this work.
+separately. The composition below supplies these steps under explicit layout premises.
 
 ## Publication registers and transfer
 
@@ -477,3 +477,32 @@ The two link steps would produce entry + 254 in sequence. The captured
 continuation ends at +253. The proof of the jump stops before fetching
 the target. The eleven individual steps leave reachability, alias
 protection, composition, handler execution and return open.
+
+## Composed overflow transfer
+
+The five results below use the same pinned bare-mode K14 L3 model. The
+layout requires aligned x8 and x9. Each eight-byte VM write must be
+disjoint from **all** bytes at entry offsets 216 through 253 and both
+operand slots at x8 + 16 through x8 + 31. The separation predicate uses
+64-bit modular subtraction, including for writes crossing address zero.
+
+| Result | Scope |
+| --- | --- |
+| L3Transfer021.preserve_inputs | An isolated eight-byte write preserves the publication code and both operand reads. |
+| L3Transfer021.primitive_transfer | From +216, 11 steps reach 0x66196. The two maps reflect exactly the four stores in order. The final bare-state relation fixes the entire architectural register file. |
+| L3Transfer021.transfer_witness | For both operations and arbitrary operand words there is a non-halted state satisfying the local premises at +216. |
+| L3Overflow021.overflow_transfer | From arithmetic entry with two tagged operands and a signed result outside the representable range, 30 steps reach 0x66196. |
+| L3Overflow021.overflow_witness | For each operation and every return word, some operands and a non-halted initial state satisfy the overflow premises. |
+
+The entry proof composes 14 arithmetic steps, two reloads, three tag
+instructions and 11 publication steps. It assumes the full block,
+frame, reload, retag and publication bytes, slot 2 equal to the cached
+first argument and the layout above. The VM receives x8 at +16, x8 + 40
+at +24 and both original operands at +56 and +64. The post-state has
+x1 equal to the second operand, unchanged x8 and x9, x11 selecting the
+operation, x13 equal to the new top and x18 equal to entry + 254.
+
+These premises do not protect the return slot, other code or unrelated
+VM fields from overlap. They do not imply production reachability,
+write permission, valid heap state or execution of the target or
+return continuation. The 30-step result stops before fetching 0x66196.

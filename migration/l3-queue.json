@@ -85,15 +85,25 @@
       "goal": "At +250 transfer to 0x66196 without writing a link register given the required instruction and data bytes."
     },
     {
-      "id": "primitive-publish", "after": ["retag", "store-frame", "store-top", "store-first", "store-second", "compute-top", "read-first", "read-second", "selector", "link-pc", "link-add", "primitive-jump"], "state": "UNKNOWN",
+      "id": "primitive-publish", "after": ["retag", "store-frame", "store-top", "store-first", "store-second", "compute-top", "read-first", "read-second", "selector", "link-pc", "link-add", "primitive-jump"], "state": "local_conditional",
+      "theorem": "L3Transfer021.primitive_transfer", "replay": "make hol-l3-021",
       "goal": "Compose the four store steps with the intervening arithmetic and loads. Protect all subsequent fetches and unread slots from aliasing. Prove the published frame and operands, return link and primitive selection through the transfer at offset 250 for both blocks."
+    },
+    {
+      "id": "overflow-transfer", "after": ["primitive-publish"], "state": "local_conditional",
+      "theorem": "L3Overflow021.overflow_transfer", "replay": "make hol-l3-021",
+      "goal": "Prove 30 steps from tagged overflow at entry to 0x66196 under explicit installation, alignment, slot and separation requirements."
+    },
+    {
+      "id": "primitive-handler", "after": ["overflow-transfer"], "state": "UNKNOWN",
+      "goal": "Bind the primitive stub at 0x66196 to captured bytes. Prove the call to the locked sj_primitive entry, including heap pointer publication, argument registers, return address and memory separation. Retain the obligations to execute the helper, handle exceptions and resume."
     },
     {
       "id": "numeric-dispatch", "after": ["retag"], "state": "UNKNOWN",
       "goal": "Cover object tests, numeric conversions, floating operations, allocation and rejection paths starting at offset 80. Bind further captures as required."
     },
     {
-      "id": "runtime-exits", "after": ["arity-publish", "primitive-publish", "numeric-dispatch"], "state": "UNKNOWN",
+      "id": "runtime-exits", "after": ["arity-publish", "primitive-handler", "numeric-dispatch"], "state": "UNKNOWN",
       "goal": "Prove helper execution, exceptions, collection, unwinding and resumption from actual runtime bytes. Include the caller fetch and ABI contract."
     },
     {
