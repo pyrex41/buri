@@ -455,3 +455,25 @@ and top writes, then protect the second input from the first argument
 write. Derive x13 from the intervening ADDI and x1 from each intervening
 load. Establish the primitive selector, return address and transfer
 separately. The queue keeps primitive-publish open for this work.
+
+## Publication registers and transfer
+
+L3Publish021 covers the seven non-store steps. Each theorem assumes
+its instruction bytes remain present and executable at the current PC.
+The two loads require aligned x8 and an eight-byte read in the current
+map. All seven preserve the host frame, including total memory.
+
+| Result | Offset | Effect | Next offset or address |
+| --- | ---: | --- | --- |
+| compute_top | 218 | x13 receives x8 + 40 | +222 |
+| read_first | 224 | x1 receives the word at x8 + 16 | +228 |
+| read_second | 232 | x1 receives the word at x8 + 24 | +236 |
+| selector | 240 | x11 receives 0 for addition or 1 for subtraction | +242 |
+| link_pc | 242 | x18 receives the current PC | +246 |
+| link_add | 246 | x18 increases by 12 | +250 |
+| primitive_jump | 250 | JAL to the common target with destination register x0 | 0x66196 |
+
+The two link steps would produce entry + 254 in sequence. The captured
+continuation ends at +253. The proof of the jump stops before fetching
+the target. The eleven individual steps leave reachability, alias
+protection, composition, handler execution and return open.

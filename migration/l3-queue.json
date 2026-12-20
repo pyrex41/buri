@@ -50,7 +50,42 @@
       "goal": "At +236 store x1 at x9 + 64 with exact memory updates under aligned x9 and installed instruction bytes."
     },
     {
-      "id": "primitive-publish", "after": ["retag", "store-frame", "store-top", "store-first", "store-second"], "state": "UNKNOWN",
+      "id": "compute-top", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.compute_top", "replay": "make hol-l3-021",
+      "goal": "At +218 compute x13 = x8 + 40 given the required instruction and data bytes."
+    },
+    {
+      "id": "read-first", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.read_first", "replay": "make hol-l3-021",
+      "goal": "At +224 load x1 from the current aligned frame at x8 + 16 given the required instruction and data bytes."
+    },
+    {
+      "id": "read-second", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.read_second", "replay": "make hol-l3-021",
+      "goal": "At +232 load x1 from the current aligned frame at x8 + 24 given the required instruction and data bytes."
+    },
+    {
+      "id": "selector", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.selector", "replay": "make hol-l3-021",
+      "goal": "At +240 set x11 to 0 for addition or 1 for subtraction given the required instruction and data bytes."
+    },
+    {
+      "id": "link-pc", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.link_pc", "replay": "make hol-l3-021",
+      "goal": "At +242 set x18 to the current PC given the required instruction and data bytes."
+    },
+    {
+      "id": "link-add", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.link_add", "replay": "make hol-l3-021",
+      "goal": "At +246 add 12 to x18 given the required instruction and data bytes."
+    },
+    {
+      "id": "primitive-jump", "after": [], "state": "local_conditional",
+      "theorem": "L3Publish021.primitive_jump", "replay": "make hol-l3-021",
+      "goal": "At +250 transfer to 0x66196 without writing a link register given the required instruction and data bytes."
+    },
+    {
+      "id": "primitive-publish", "after": ["retag", "store-frame", "store-top", "store-first", "store-second", "compute-top", "read-first", "read-second", "selector", "link-pc", "link-add", "primitive-jump"], "state": "UNKNOWN",
       "goal": "Compose the four store steps with the intervening arithmetic and loads. Protect all subsequent fetches and unread slots from aliasing. Prove the published frame and operands, return link and primitive selection through the transfer at offset 250 for both blocks."
     },
     {

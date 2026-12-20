@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 45 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 52 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -46,7 +46,8 @@ x10 and x6. With the following twelve bytes installed, the
 [retagging theorem](../migration/ISA.md#slow-dispatch) reaches offset 80
 on a tag miss after 12 total steps or offset 216 on tagged overflow
 after 19. The [four publication stores](../migration/ISA.md#publication-stores)
-starting at offset 216 have individual step proofs. Composition through
+and [seven other instructions](../migration/ISA.md#publication-registers-and-transfer)
+from offset 216 through 250 have individual step proofs. Composition through
 the primitive transfer and execution of the numeric path remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
