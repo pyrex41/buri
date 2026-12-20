@@ -898,12 +898,20 @@ The 33 further results include witnesses. They have different starting
 states and cannot be counted as one execution.
 
 * The protected-memory lemmas carry selected known bytes to the overflow
-  callee. A compatible initial state for the complete call still needs a
-  joint witness.
-* The installed 148-byte vm_root image implies the six region predicates
-  above. The prefix takes twelve steps to the capacity decision, with
-  witnesses for spare capacity and equality. Further regions still require
-  their own code predicates until the full image lemma is available.
+  callee. The joint witness supplies a compatible initial state for each
+  operation and return word given an image and jump table satisfying the
+  prefix, length and call-site conditions. Its memory predicate includes
+  addresses from 65536 upward and the eight count bytes at 360–367. This
+  predicate records model agreement and says nothing about OS permissions.
+  After 97 subtraction steps or 98 addition steps, the empty-handler path
+  takes another 15 to vm_root. At entry, x11 is the original stack pointer
+  minus 232 and an eight-byte read from actual model memory there yields
+  26. The witness does not supply vm_root installation or execute its body.
+* The installed 148-byte vm_root image implies all local region predicates,
+  including the previously remaining regions (`L3VmRootImageAll021`). The
+  prefix takes twelve steps to the capacity decision, with witnesses for spare
+  capacity and equality. This is conditional on the image-installation
+  predicate and does not establish whole-system reachability or qualification.
 * Starting at 0x110e8, the growth theorem reaches 0x110f0 after 3n steps.
   The caller must supply a positive n such that the first sufficient
   capacity is cap × 2^(n−1) and all doublings through n fit in a word.
@@ -918,3 +926,21 @@ states and cannot be counted as one execution.
 
 The queue tracks full image coverage and resource bounds separately.
 Both are prerequisites for the complete vm_root theorem.
+
+### VM root resource loop evidence boundary
+
+The local conditional packet `L3VmRootResources021` contains 13 checked HOL4 goals about the resource loop, including finite safe iteration, the `1 <= n <= 64` bound under its explicit non-wrap premises, initialization, and zero-capacity/overflow boundary cases. Its three proof fragments build over `L3VmRootGrowth021`; conclusion bodies are pinned to the approved `buriL3VmRootResources021.terms` artifact (SHA-256 `ceb8e2349b0e08856cf6ed833ef36233badc634a747f4f538aeea3480ff01ca5`). These results do not establish that reachable callers satisfy the safe-input premise or that allocation byte sizes remain in range. Caller bounds and full VM root qualification remain UNKNOWN.
+
+
+### VM root full-image local implication
+
+`L3VmRootImageAll021.vm_root_install_implies_all` establishes the local implication from the explicit installed-image premise to all vm_root region code predicates for the exact 148-byte image. Its conclusion body is pinned against the approved artifact at SHA-256 `8b3823f6bf7710495c5674adf08621d2605708d8260898dd25f9a61d9822d798`. The sibling shape, witness, and joint-satisfiability goals are recorded as checked model goals; the queue boundary is specifically the install-implies-all theorem. This does not prove caller reachability, full-system execution, or whole-system qualification.
+
+The queue separates these local results from the remaining runtime obligations:
+
+- `vm-root-caller-bounds` is UNKNOWN and covers arithmetic implications from explicit caller premises.
+- `vm-root-reachable-resource` is UNKNOWN and must derive those premises from reachable VM state, including allocation byte-size bounds and exhaustion behavior.
+- `overflow-root-handoff` is UNKNOWN and must join both overflow paths to one compatible state and witness carrying the actual memory map, registers, stack layout, installed image and value argument 26.
+- `root-slot-lifetime` is UNKNOWN and must establish the actual aligned saved value pointer, preservation through growth and relocation, collector visibility, and unregistering before unwind.
+
+`raise-effects` depends on the shared handoff, slot lifetime and reachable resource gates. These obligations are not discharged by the local installation implication or resource-loop arithmetic.

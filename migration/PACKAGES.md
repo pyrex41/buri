@@ -23,9 +23,10 @@ includes waiting tasks for inventory completeness and does not establish
 release correspondence.
 
 Use the workers field of each index.json entry to schedule up to ten
-independent packets. Assign first passes to Luna high and independent
-review and escalations to Astra low. A repairer cannot approve their own
-changes. Scheduling information stays outside the historical archive
+independent packets. Use Luna (gpt-6-luna high) for code generation, proof
+authoring and repairs. Use Astra (gpt-6.3-astra low) only for independent
+review, advice and strategy. A repairer cannot approve their own changes.
+Scheduling information stays outside the historical archive
 and its return binding.
 
 Use index.json to assign distinct archives. The digest identifies the ZIP

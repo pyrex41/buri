@@ -424,21 +424,28 @@
       "goal": "Compose the no-growth C root push under a satisfiable capacity and storage invariant, preserving prior slots and caller frame."
     },
     {
-      "id": "vm-root-resources", "after": ["vm-root-growth", "vm-root-prefix"], "state": "UNKNOWN",
+      "id": "vm-root-resources", "after": ["vm-root-growth", "vm-root-prefix"], "state": "local_conditional",
       "draft": {"Contracts.sml": "43aca6372e8b6efe1396779e79ed6056d097be180932cf981ea98083f463a39e", "Header.sml": "ee70036e11146ee230ceebbb9d1786849451f443984934e3280adc101fca205d"},
-      "goal": "Derive a finite growth iteration count and non-wrap bounds from reachable VM invariants. Account for increment, doubling and allocation byte size overflow, including execution outside those bounds."
+      "goal": "Derive a finite growth iteration count and non-wrap bounds from reachable VM invariants. Account for increment, doubling and allocation byte size overflow, including execution outside those bounds.",
+      "theorem": "L3VmRootResources021.vm_root_resource_iterations", "replay": "make hol-l3-021"
     },
     {
-      "id": "vm-root-image-all", "after": ["vm-root-image", "vm-root-growth", "vm-root-publish", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
+      "id": "vm-root-image-all", "after": ["vm-root-image", "vm-root-growth", "vm-root-publish", "vm-root-resume", "vm-root-fatal"], "state": "local_conditional",
       "draft": {"Contracts.sml": "746e10f6181c3277a85f37276754f915e7c57f62fd582c8f982fea421e684ad2", "Header.sml": "da4b5c30a1aa603a2ef32b05ba811d4ff92c7aa65494087504a43bb4ef7e4e06"},
-      "goal": "Extend the six-region installation result to every remaining vm_root code predicate and establish a joint witness for the exact 148 bytes."
+      "goal": "Extend the six-region installation result to every remaining vm_root code predicate and establish a joint witness for the exact 148 bytes.",
+      "theorem": "L3VmRootImageAll021.vm_root_install_implies_all", "replay": "make hol-l3-021"
     },
     {
       "id": "vm-root-caller-bounds", "after": ["vm-root-resources", "vm-root-realloc"], "state": "UNKNOWN",
-      "goal": "Prove that reachable VM count and capacity imply the safe loop input predicate, including the final shift. Establish byte-size bounds separately and specify exhaustion and out-of-domain behavior."
+      "draft": {"Contracts.sml": "b5350ded1b8829f36ac11d26dad98dfa5dccaab02ab2f088239e9b3fd61def7e", "Header.sml": "19cbb7b723e92176d7e2a57d99d71d9704d34e21eef0f90a737ac0b7883ecdae"},
+      "goal": "Prove the arithmetic implication from explicit count and capacity bounds to the safe loop input predicate, including the final shift and non-wrap conditions. Runtime reachability and allocation byte-size bounds are separate obligations."
     },
     {
-      "id": "vm-root-all", "after": ["vm-root-caller-bounds", "vm-root-resources", "vm-root-image-all", "vm-root-fast", "vm-root-growth", "vm-root-realloc", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
+      "id": "vm-root-reachable-resource", "after": ["vm-root-resources", "vm-root-caller-bounds", "vm-root-image-all", "vm-root-fast"], "state": "UNKNOWN",
+      "goal": "Prove reachable VM count and capacity satisfy the safe growth-loop premise, and establish allocation byte-size bounds and explicit exhaustion behavior from the actual caller and allocator invariants."
+    },
+    {
+      "id": "vm-root-all", "after": ["vm-root-caller-bounds", "vm-root-reachable-resource", "vm-root-resources", "vm-root-image-all", "vm-root-fast", "vm-root-growth", "vm-root-realloc", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
       "goal": "Prove all vm_root executions including realloc preservation, allocation failure and fatal effects under explicit resource and foreign-call assumptions. Connect to collector roots."
     },
     {
@@ -448,12 +455,22 @@
       "goal": "Prove that arbitrary protected known bytes and a corresponding partial memory map survive to the actual overflow callee. Cover the handler image and the handler count field."
     },
     {
-      "id": "overflow-root-entry", "after": ["raise-protected", "raise-install", "raise-empty-call"], "state": "UNKNOWN",
+      "id": "overflow-root-entry", "after": ["raise-protected", "raise-install", "raise-empty-call"], "state": "local_conditional",
+      "theorem": "L3OverflowRoot021.overflow_root_entry", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "2561b81ae99d634aac7a883c43d45d55370a92b8ee695ca83b6d2e93f8df3448", "Header.sml": "7106fd17ff833c7625806c48821f981f580643eacc8200cfc2322ca725d42d6e"},
       "goal": "Join both overflow paths to vm_root with compatible memory and stack layouts. Require a joint initial witness and the real value argument 26."
     },
     {
-      "id": "raise-effects", "after": ["overflow-root-entry", "vm-root-all"], "state": "UNKNOWN",
+      "id": "overflow-root-handoff", "after": ["overflow-root-entry", "vm-root-prefix", "vm-root-image-all"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "e281c80f25a661e27dfea7a3e4010423b28772d8c8e1787b4e47184dbec687a6", "Header.sml": "68ec26c52a7fd4473c91f4950a64cf530732f2c4a3f3814981b3866c886d9875"},
+      "goal": "Join both overflow paths to vm_root with one compatible state and witness, preserving the actual memory map, registers, stack layout, installed image and real value argument 26 across the handoff."
+    },
+    {
+      "id": "root-slot-lifetime", "after": ["overflow-root-handoff", "vm-root-fast"], "state": "UNKNOWN",
+      "goal": "Prove the actual aligned saved value pointer is published, preserved through growth and relocation, remains a live collector root, and is unregistered before unwind."
+    },
+    {
+      "id": "raise-effects", "after": ["overflow-root-entry", "overflow-root-handoff", "root-slot-lifetime", "vm-root-reachable-resource", "vm-root-all"], "state": "UNKNOWN",
       "goal": "Prove quiet clearing and ordinary exception construction, roots, trace capture, message lifetime, allocation failure, VM exception publication and return for raise_with."
     },
     {

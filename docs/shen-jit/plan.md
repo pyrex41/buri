@@ -80,8 +80,9 @@ until the whole-repository G1 gate permits proof work.
 Use up to ten concurrent assignments in isolated jj workspaces. Give each
 worker one ZIP of one to four goals or one shared definition task, exclusive
 paths, a time and token limit, and a named independent reviewer. When a
-module spans multiple packets, one owner integrates the theory. Start bounded
-tasks on Luna high and use Astra low for repairs and independent review. Skip Sol.
+module spans multiple packets, one owner integrates the theory. Use Luna
+(gpt-6-luna high) for code generation, proof authoring and repairs. Use Astra
+(gpt-6.3-astra low) only for independent review, advice and strategy. Skip Sol.
 At budget exhaustion, save the exact residual goal, attempted tactics,
 dependencies and reproducer, then release the slot. Never accept a placeholder.
 

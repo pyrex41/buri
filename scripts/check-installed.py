@@ -276,7 +276,13 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('LunaVMRootResume021', 'vmrootresume/', ['Header', 'Projection', 'Contracts'],
                      ['vm_root_resume_projection_slice', 'vm_root_resume_count_reload', 'vm_root_resume_capacity_store', 'vm_root_resume_modulo_increment', 'vm_root_resume_jump', 'vm_root_resume_composed', 'vm_root_resume_general_witness']),
                     ('L3VmRootFatalDraft', 'vmrootfatal/', ['Header', 'Contracts'],
-                     ['vm_root_fprintf_segment', 'vm_root_abort_segment', 'vm_root_fprintf_witness', 'vm_root_abort_witness'])]
+                     ['vm_root_fprintf_segment', 'vm_root_abort_segment', 'vm_root_fprintf_witness', 'vm_root_abort_witness']),
+                    ('L3OverflowRoot021', 'overflowroot/', ['Header', 'Contracts'],
+                     ['overflow_root_entry', 'overflow_root_entry_witness']),
+                    ('L3VmRootResources021', 'vmrootresources/', ['Header', 'Contracts'],
+                     ['vm_root_resource_iterations', 'vm_root_resource_finite_safe', 'vm_root_resource_iteration_bound', 'vm_root_resource_equal_capacity', 'vm_root_resource_zero_target', 'vm_root_resource_zero_capacity_positive_target', 'vm_root_resource_overflow_boundary', 'vm_root_resource_final_double_wrap_boundary', 'vm_root_resource_init', 'vm_root_resource_init_zero_witness', 'vm_root_resource_safe_loop_witness', 'vm_root_resource_fallback_safe_execution', 'vm_root_resource_final_double_wrap_execution']),
+                    ('L3VmRootImageAll021', 'vmrootimageall/', ['Header', 'Contracts'],
+                     ['vm_root_image_shape_all', 'vm_root_install_implies_all', 'vm_root_image_witness_all', 'vm_root_joint_satisfiability'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -433,6 +439,12 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Proof']
                 else:
                     proofs = ['Abort','Read','Print','Replay']
+            elif folder == 'overflowroot/':
+                proofs = ['Compose','Open','Witness','Layout','Model','Finish']
+            elif folder == 'vmrootresources/':
+                proofs = ['Operations','Witness','Arithmetic']
+            elif folder == 'vmrootimageall/':
+                proofs = ['Proof']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
                 proofs = ['Replay']

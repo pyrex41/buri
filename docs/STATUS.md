@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 225 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 244 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -76,15 +76,19 @@ cover the ten-step prologue, one-step empty and eight-step nonempty handler
 branches, and four-step call to vm_root. For an empty handler stack the
 15-step composition reaches vm_root entry under explicit layout assumptions.
 The [installation theorem](../migration/ISA.md#handler-installation) connects
-the three local code predicates to the 278 locked bytes. Composition with
-the incoming overflow call, root registration, loading and unwinding remain open.
+the three local code predicates to the 278 locked bytes. Under the joint image,
+table and memory premises, subtraction overflow reaches vm_root after 112
+steps and addition overflow after 113. The machine memory at the address
+in x11 holds 26. Root registration, loading and unwinding remain open.
 The [local vm_root proofs](../migration/ISA.md#local-root-instructions)
-cover six separate instruction regions including the frame, VM reads,
-capacity decision, null checks, realloc call and register restoration.
-HOL4 also checks a twelve-step prefix and a separate five-step publication
-sequence that preserves other slots under explicit layout assumptions.
-The growth loop requires a supplied iteration count and no wraparound.
-Caller reachability, allocator effects and whole-call composition remain open.
+cover the local code predicates for the installed 148-byte image, including
+the frame, VM reads, capacity decision, null checks, realloc call and register
+restoration. HOL4 also checks a twelve-step prefix and a separate five-step
+publication sequence under explicit layout assumptions. The resource-loop
+packet proves finite iteration and arithmetic non-wrap results only under its
+safe-input and transition premises. Caller reachability, allocation bounds,
+shared overflow-path handoff, saved-root slot lifetime and whole-call
+composition remain open; the queue keeps each as a separate UNKNOWN gate.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

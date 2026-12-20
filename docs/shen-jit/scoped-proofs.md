@@ -83,10 +83,10 @@ directory name. The resulting index.json records each assignment ZIP
 and its SHA-256. The command packages ready work only. It neither
 launches workers nor marks a packet complete.
 
-Use Luna high for the first pass on each ready packet. Assign up to
-ten independent packets per wave as slots permit. Use Astra low for
-independent semantic review and for escalations. Keep the author and
-reviewer separate. A first pass may return a blocker or a statement
+Use Luna (gpt-6-luna high) for code generation, proof authoring and repairs.
+Assign up to ten independent packets per wave as slots permit. Use Astra
+(gpt-6.3-astra low) only for independent review, advice and strategy. Keep the
+author and reviewer separate. A first pass may return a blocker or a statement
 draft. Run the statement-only harness before proof development. Record
 the emitted term digest with the review and repeat review after any
 change to a proposition. A worker report never grants theorem credit.

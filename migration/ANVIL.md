@@ -156,11 +156,13 @@ proposition. The uniform Shen search above is a separate coordinator run.
 It measures what a prepared worker can do on this family. It does not
 measure autonomous success on arbitrary Búri obligations.
 
-For future batches assign at most ten isolated packets to Luna, then route
-stalls and independent audits to Astra Low. Compare the search input to the
-packet before crediting discovery. Keep failed attempts and separate tactic
-fallbacks from direct reconstruction. Before G1 use only translation and
-review for historical packets. Never infer a G1 decision from a batch.
+For future batches assign at most ten isolated packets to Luna
+(gpt-6-luna high) for code generation, proof authoring and repairs. Use Astra
+(gpt-6.3-astra low) only for independent review, advice and strategy. Compare
+the search input to the packet before crediting discovery. Keep failed
+attempts and separate tactic fallbacks from direct reconstruction. Before G1
+use only translation and review for historical packets. Never infer a G1
+decision from a batch.
 
 ### Wave 20 handoff
 
