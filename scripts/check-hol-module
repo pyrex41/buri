@@ -109,6 +109,7 @@ case ${1:-Arithmetic} in
   KLPort) name=KLPort; count=26; manifest=migration/kl-port.sha256 ;;
   JitMeta) name=JitMeta; count=21; manifest=migration/jit-meta.sha256 ;;
   JitProfile) name=JitProfile; count=27; manifest=migration/jit-profile.sha256 ;;
+  JitLowerRel) name=JitLowerRel; count=0; manifest=migration/jit-lower-rel.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

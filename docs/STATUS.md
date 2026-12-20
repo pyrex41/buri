@@ -5,6 +5,11 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
+[Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
+in five captured paths under explicit read witnesses. Six v0.21 guard
+statements elaborate in HOL4 and remain UNKNOWN. No universal production
+execution theorem has been established.
+
 Run `make jit-queue` for the historical JIT dependencies. Keep other port
 packages in the repository-wide inventory for migration parity. Chez is
 absent from the 64-object JIT snapshot. Use `python3 scripts/proof-package.py list --jit`

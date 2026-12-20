@@ -1,0 +1,37 @@
+{
+  "kind": "empirical",
+  "production_correctness": "UNKNOWN",
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "fixture_sha256": "9162673600be2b768c2f3218ac30f11c25d7996e284ce7bfa53e9d481b31525e",
+  "builds": [
+    {
+      "log_sha256": "83820d633bb19e670208a46e8cea39c1e2c075925a1fe2ff19ab68a36653a6d3",
+      "runtime_sha256": "a6ff96b4a9012f0d484192adb6917e651b3f6cbbd05809e44cabfde496c89066"
+    },
+    {
+      "log_sha256": "83820d633bb19e670208a46e8cea39c1e2c075925a1fe2ff19ab68a36653a6d3",
+      "runtime_sha256": "a6ff96b4a9012f0d484192adb6917e651b3f6cbbd05809e44cabfde496c89066"
+    }
+  ],
+  "runs": [
+    {
+      "events_sha256": "98481010d7a0c55970df4b068503ba5bef3c0746688ae7b64a5f220f8f55395c",
+      "map_sha256": "1f08b688f73efcd3f445ddcadb557ffaed4781da63c04aa9b00e37c68a49c989"
+    },
+    {
+      "events_sha256": "38ba99b4d79d1918113fa0579a523068f96ddb3e090a1d7cc287350183c39d52",
+      "map_sha256": "1f08b688f73efcd3f445ddcadb557ffaed4781da63c04aa9b00e37c68a49c989"
+    }
+  ],
+  "trace_sha256": "99ae733e7f114e986eca918ffa3127506789099ed08ece67a2f6edcc0db54770",
+  "binary_sha256": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "segments": [
+    19,
+    22,
+    9,
+    18,
+    18
+  ],
+  "qemu": "8.2.2",
+  "environment": "linux/arm64 Docker, inherited Ubuntu packages, fresh Zig caches"
+}

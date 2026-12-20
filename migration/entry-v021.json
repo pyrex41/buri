@@ -5,7 +5,11 @@
     "src/runtime/jit.c": "b46fb0234a4783631ccda420bc9e4ba77c6d25203c3b4f216cc92856fe74cb8e",
     "src/runtime/loader.c": "ac411dd49ca70f0c522e616a7ed039ae7390f0884533fbf12a24889bc6e77c6a",
     "src/runtime/objects.c": "ac499a52f2e5d42aa842f5de18ad571613dd88e80ecd1aa193d275c9e6c566e1",
-    "docs/bytecode.md": "c3181482fa943e7823be1c6e734a6e31977de37ea3b43b56d222d3590723443b"
+    "docs/bytecode.md": "c3181482fa943e7823be1c6e734a6e31977de37ea3b43b56d222d3590723443b",
+    "src/runtime/ops.h": "7e1ae10449b8ec9238f3679091630866cf0794411addde4bb96deea0bc4acd62",
+    "src/runtime/image.c": "c85ceebb4072930b7b277a58b4d411bfd9f591050f1d3c6cb3972dd5b95c3b49",
+    "src/runtime/track.h": "553b138e239a81cfd561b2d383b38ec135c10b348c30096b9ca9578c6f22f884",
+    "src/runtime/program.c": "ee858c561efdb402f9032cd7a6ad9c3718490d6cc4a6eeeff4b4f7a471433f6f"
   },
   "model_sha256": "9e085ced0fe090abdddefecad3e6d6265e803562801d499f97d609162803b06b",
   "cases": [
@@ -24,5 +28,22 @@
     "tag and heap relation",
     "emitter correspondence",
     "RV64 execution"
-  ]
+  ],
+  "models": {
+    "buriJitFormat8": "bbcedec823c6e8eb12428ddd632ebda812252e1952a5132641ff92c647b41744",
+    "buriJitSealed021": "b529b9f8bf2cf49a1b90eef6b984ec67bb2d5b205d466653efda46cbafe05ab0",
+    "buriJitInline021": "e133026db75d37ce1b9fe8dff2e62e97b1319b120a147b960fc27bb138a9d749",
+    "buriRVEntryStep": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
+    "buriRVDispatch": "28c64a0a046e336c349d2a3ec771b1c57a5c844eff8d716f30800500e85924b3",
+    "buriJitEntryObligations": "5754bd2f6d32e478828c3d7922d32ebf09a72377702e6b30ce650c72cb203a7c"
+  },
+  "release_goals": {
+    "Entry021.ordinary": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
+    "Entry021.alternate": "1bf1b1e37a83e6ac2a707032c78dc05b31664ce96213a7cc9d5103b1de87a90d",
+    "Entry021.zero_count": "6175d283b958b0183d0aa44ec47dc01dde950656365126eeada576e688463204",
+    "Entry021.foreign": "3546521252d1dc5f65225f84f3435a74a2910ccb5f68311fffa113b2b6ad6c5e",
+    "Entry021.other_tag": "689a7258169cb7f70d58b9392b73a2530428f29d1c854df61382834353b208a3",
+    "Entry021.ordinary_witness": "ef02fdb1f2e2bb12b9d371503da283d0972d89e0efd1ff66c9962fe524e1655f"
+  },
+  "release_goal_status": "UNKNOWN"
 }

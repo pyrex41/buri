@@ -1,0 +1,53 @@
+# RV64 dispatch evidence for Shen-JIT v0.21
+
+Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
+Git object available. This checks source blobs, rebuilds local HOL4 models,
+checks the exact six open entry terms, and replays the captured data.
+The historical model supplies types and comparison cases. The production
+guard, format 8 float vectors, sealed lookup and inline invalidation
+controls describe local operations. None establishes refinement of C.
+The sealed lookup groups non-procedures together. The inline model assumes
+valid installed sites and distinct records and omits track_compiled.
+
+## Reproduction
+
+Two linux/arm64 Docker builds with fresh Zig caches and shared Ubuntu
+package provenance matched the four hashes in ports/shen-jit/v021.lock.json.
+Both reported the musl prototype warning. Build log digests are provenance
+only. A separate stage-0 capture reproduced the forms and bytecode files.
+The generated driver and run log differ. The primitive inventory counts
+41,518 symbolic calls. Execution coverage remains unknown.
+
+For the dispatch probe, run the locked ELF in the build environment with
+its lib directory alongside bin, the fixture tests/shen-jit/entry-v021.shen
+as entry.shen, and an empty writable /tmp. Use QEMU user mode 8.2.2.
+
+```sh
+SHEN_JIT_PERF_MAP=1 qemu-riscv64 -R 0x100000000 -one-insn-per-tb \
+  -d in_asm,exec,nochain,cpu \
+  -dfilter 0x13b110..0x13b169,0x13d830..0x13d86d,0x13df60..0x13df9d \
+  -D events bin/shen-jit eval -m native -l entry.shen
+```
+
+Check same-run /tmp/perf-*.map starts before comparing traces. Sizes
+overlap. Addresses can move with launch configuration. For each Trace
+record use the CPU dump's matching guest PC and pre-dispatch registers.
+Reverse the corresponding in_asm instruction hex into memory byte order.
+Two runs agreed on all columns of migration/rv64-entry.tsv. The metadata
+records log hashes. The raw logs are local and unnecessary for HOL replay.
+
+| First PC | Dispatch rows (one-based) | Final x10 | Observed path |
+| --- | --- | --- | --- |
+| 13b110 | 1–19 | 164 | select, tagged 41 |
+| 13b110 | 20–41 | 292 | select, tagged 73 |
+| 13b110 | 42–50 | 292 | select, tagged 73 |
+| 13d830 | 51–68 | 36 | dyn-bin, add |
+| 13df60 | 69–86 | 20 | dyn-bin, subtract |
+
+HOL4 checks 81 adjacent PC and projected register transitions within
+those five segments and checks the final JR encoding in each. It assumes
+the supplied instruction word and uses each load's observed destination
+as a separate read witness. Unlisted registers default to zero. There is
+no shared memory proof, independent fetch or retirement evidence, return
+target check, or connection across filtered gaps. The instruction subset
+still requires independent ISA refinement. Production correctness is UNKNOWN.
