@@ -113,4 +113,56 @@ val _ = List.app (fn tm => if aconv (rhs (concl (EVAL tm))) boolSyntax.T
  “~function021 F (λ_. NONE) (fixture_regs021 28w 2w) 8w 0x8b658w”,
  “~function021 T read_trace (fixture_regs021 28w 2w) 8w 0x8b65aw”
  ];
+(* Separate both tag failures, both overflow directions and the normal
+   return. The arity branch executes before the operand frame is read. *)
+Datatype:
+ path021 = WrongCount | LeftTag | RightTag | BothTags | AboveMax | BelowMin | Normal
+End
+
+Definition exercises021_def:
+ exercises021 path sub mem regs y ret <=>
+   let x = regs 18; z = value021 sub x y in
+   regs 0 = 0w /\
+   (if path = WrongCount then regs 12 <> 2w /\ arity_exit021 sub mem regs
+    else frame021 mem regs y ret /\ function021 sub mem regs y ret /\
+      (case path of
+         LeftTag => x && 3w <> 0w /\ y && 3w = 0w
+       | RightTag => x && 3w = 0w /\ y && 3w <> 0w
+       | BothTags => x && 3w <> 0w /\ y && 3w <> 0w
+       | _ => x && 3w = 0w /\ y && 3w = 0w /\
+         (case path of AboveMax => 9223372036854775808 <= z
+                     | BelowMin => z < -9223372036854775808
+                     | _ => fit021 z)))
+End
+
+(* Synthetic frames at the sampled addresses. The normal rows use the
+   original operand words. *)
+Definition example021_def:
+ example021 path sub x y count <=>
+   exercises021 path sub
+     (λaddr. if addr = 0x5dd711a0w then SOME y else read_trace addr)
+     (fixture_regs021 x count) y 0x8b658w
+End
+
+val _ = List.app (fn tm => if aconv (rhs (concl (EVAL tm))) boolSyntax.T
+  then () else raise Fail (term_to_string tm)) [
+ “example021 WrongCount F 28w 8w 0w”,
+ “example021 WrongCount T 28w 8w 1w”,
+ “example021 LeftTag F 29w 8w 2w”,
+ “example021 LeftTag T 29w 8w 2w”,
+ “example021 RightTag F 28w 9w 2w”,
+ “example021 RightTag T 28w 9w 2w”,
+ “example021 BothTags F 29w 9w 2w”,
+ “example021 BothTags T 29w 9w 2w”,
+ “example021 AboveMax F 0x7ffffffffffffffcw 8w 2w”,
+ “example021 AboveMax T 0x7ffffffffffffffcw 0xfffffffffffffff8w 2w”,
+ “example021 BelowMin F 0x8000000000000000w 0xfffffffffffffff8w 2w”,
+ “example021 BelowMin T 0x8000000000000000w 8w 2w”,
+ “example021 Normal F 28w 8w 2w”,
+ “example021 Normal T 28w 8w 2w”,
+ “~example021 WrongCount F 28w 8w 2w”,
+ “~example021 RightTag T 29w 8w 2w”,
+ “~example021 AboveMax F 0x7ffffffffffffff4w 8w 2w”,
+ “~example021 BelowMin T 0x8000000000000008w 8w 2w”
+ ];
 val _ = export_theory();

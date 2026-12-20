@@ -2,7 +2,7 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact 22 open model terms, and replays the captured data.
+checks the exact 23 open model terms, and replays the captured data.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.
@@ -146,3 +146,18 @@ Ground controls exercise each exit, missing memory and an incorrect return
 target. Only the two successful arithmetic paths have direct guest samples.
 The universal statements remain open, as do correspondence with the full
 ISA, production emission, frame construction and reachable memory.
+
+### Path witnesses
+
+`Entry021-review-paths` asks whether each operation admits a model state
+for each of seven cases. An arity mismatch bypasses the frame reads.
+For a valid frame, the left tag, right tag or both tags can fail. With
+two tagged operands, the signed result can exceed the upper limit, fall
+below the lower limit or fit. Each witness must satisfy the corresponding
+execution contract and have x0 set to zero.
+
+HOL4 evaluates fourteen concrete positive controls and four negative
+controls. These use synthetic register files and a memory overlay on the
+sampled argument slot. They establish ground examples only. The quantified
+obligation remains open. A separate runtime argument must explain which
+of these inputs can occur in production.

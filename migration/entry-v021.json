@@ -36,8 +36,8 @@
     "buriRVEntryStep": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
     "buriRVDispatch": "90302e394a1b46c5eb28f5af88d88a219e4748ff33cc182ced3b2103b04cfa75",
     "buriRVArithmetic021": "f558b4891fb779fe811da8abf2c1e113244f101fd4b6440224a85bf405a4dd05",
-    "buriJitEntryObligations": "c3a30ea912715737b2754f1142d77f92531b432683d3db91f2a3d58440944b60",
-    "buriRVFunction021": "ff9cb31d6c449ffe83e4c5202751a5a4d47d8830f3ba8e256ed57f60b898a4a0"
+    "buriJitEntryObligations": "9ae5f3ca62ed9dd4efa23d81e284bf34117f227d9c0f6b85a3566c61b2153479",
+    "buriRVFunction021": "53c912a556717de51348ed9e4223e646f3cbc002c60a6d3e01e177a6ed0f55a5"
   },
   "release_goals": {
     "Entry021.ordinary": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
@@ -61,7 +61,8 @@
     "Entry021.register_materialization": "2294e17ca8fc09765dd437e23ee1c802ba307e4245bac55d22d8e017ef7e61b4",
     "Entry021.arity_exit": "69c1b1c22727876fe0ca602b9d7bce39f8b88ea26283f55d89fb16f2330a4f80",
     "Entry021.function_add": "6b2cfd341fa4476c7a3bab6731b564702ca53bc27061c25061ac48a591e53c41",
-    "Entry021.function_sub": "b6b0c4f3c52b576791b9a18a9fbfaae01cda849cdfbfc5d0cd4ae028048a7f91"
+    "Entry021.function_sub": "b6b0c4f3c52b576791b9a18a9fbfaae01cda849cdfbfc5d0cd4ae028048a7f91",
+    "Entry021.path_witness": "7c5d83858ad689f080963c29073e512be08a689e0cd1c5ae36c14d735db845c2"
   },
   "release_goal_status": "UNKNOWN"
 }

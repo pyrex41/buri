@@ -14,6 +14,7 @@ End
 (* These are local word-level claims. Successful memory reads, well-tagged
    objects and reachability require separate refinement obligations. *)
 val goals = [
+ ("path_witness", “!path sub. ?mem regs y ret. exercises021 path sub mem regs y ret”),
  ("register_materialization", “!n mem pc regs.
      agrees021 (follow021 n mem pc regs) (direct021 n mem pc regs)”),
  ("arity_exit", “!sub mem regs. regs 12 <> 2w ==> arity_exit021 sub mem regs”),

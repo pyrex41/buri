@@ -81,6 +81,7 @@ def release_packages():
         'headers': 'foreign other_tag other_header',
         'arithmetic': 'arith_add arith_sub',
         'function': 'register_materialization arity_exit function_add function_sub',
+        'paths': 'path_witness',
         'format8': 'format8_injective format8_bytes',
         'sealed': 'sealed_stable sealed_late_bind sealed_missing mutable_current',
         'inline': 'inline_other_cell inline_restore_twice inline_alloc_failure',
