@@ -202,7 +202,15 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Operands021', 'operands/', ['Header','Contracts'],
                      ['bridge_operands','operands_stable','run_operands','operands_witness']),
                     ('L3RunSelector021', 'runselector/', ['Header','Contracts'],
-                     ['run_reject','run_lookup','run_selector_witness'])]
+                     ['run_reject','run_lookup','run_selector_witness']),
+                    ('L3RunLive021', 'runlive/', ['Header','Contracts'],
+                     ['table_live','run_frame','run_live_witness']),
+                    ('L3RunTable021', 'runtable/', ['Header','Contracts'],
+                     ['table_lookup','arithmetic_slots']),
+                    ('L3RunTransfer021', 'runtransfer/', ['Header','Contracts'],
+                     ['run_transfer','run_transfer_witness']),
+                    ('L3RunDispatch021', 'rundispatch/', ['Header','Contracts'],
+                     ['dispatch_slot','dispatch_table','overflow_dispatch','dispatch_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -267,7 +275,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Samples','Steps','Load','Compose','Arithmetic','Witness']
                 else:
                     pieces.append(l3('store/Mem'))
-                    proofs = ['Samples','Steps','SW','Publish','Compose','Witness']
+                    proofs = ['Samples','Steps','SW','Outside','Publish','Compose','Witness']
             elif folder == 'prologue/':
                 proofs = ['Keep','Prefix','Compose','Witness']
             elif folder == 'bridge/':
@@ -278,7 +286,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                         or digest(code) != '2b541325ed188a08310e8c02aae072fe121636abb8c71a97b1f5694b57004c41'):
                     raise SystemExit('unexpected run_primitive projection')
                 (work/'run_primitive.bin').write_bytes(code)
-                proofs = ['Image','Install','Compose','Layout','Witness','Literal']
+                proofs = ['Image','Outside','Install','Compose','Layout','Witness','Literal']
             elif folder == 'operands/':
                 pieces.extend(l3('stack/'+n) for n in ('Preserve','Keep'))
                 proofs = ['Stable','Read','Compose']
@@ -291,6 +299,28 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Samples','Preserve','Read','Steps','Compose','Witness']
                 else:
                     proofs = ['Samples','Load','Steps','LW','Compose','Witness']
+            elif folder == 'runlive/':
+                jt = json.loads(source('migration/rv64-run-table.json'))
+                data = bytes.fromhex(jt['data'])
+                if (jt['execution'] != 'UNKNOWN' or jt['kind'] != 'elf_jump_table_bytes'
+                        or jt['binary_sha256'] != lock['binary_sha256'] or jt['revision'] != lock['commit']
+                        or jt['address'] != '0x5d5a0' or jt['file_offset'] != 0x4d5a0
+                        or jt['size'] != 596 or len(data) != 596
+                        or digest(data) != '41634f87b11d2ef0d5649b5618b6bf2932d82d3aeb0adc5fa6c7d2778cb996b0'):
+                    raise SystemExit('changed run_primitive dispatch table')
+                (work/'run-table.bin').write_bytes(data)
+                pieces.extend(l3(n) for n in ('stack/Preserve','bridge/Image','RuntimePrefix',
+                                               'bridge/Outside','enter/Outside','bridge/Layout','RuntimeInstances'))
+                proofs = ['Prefix','Table','Compose','Layout','Witness','Literal']
+            elif folder == 'runtable/':
+                proofs = ['Lookup','Arithmetic']
+            elif folder == 'runtransfer/':
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers','body/Read','body/LD'))
+                proofs = ['Samples','Steps','Compose','Witness']
+            elif folder == 'rundispatch/':
+                pieces.extend(l3(n) for n in ('RuntimePrefix','RuntimeInstances'))
+                proofs = ['Prefix','Dispatch','Compose','Witness','Literal']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))

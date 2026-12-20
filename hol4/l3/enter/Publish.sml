@@ -1,7 +1,3 @@
-val publish_outside = prove(
- “!a p put m v. 4 <= w2n (p - a) ==> publish32_021 put m a v p = m p”,
- rw [publish32_021_def,combinTheory.UPDATE_def] >> gvs []);
-
 val publish_code = prove(
  “!m ex sp a v. enterCode021 m ex /\ enterLayout021 sp a ==>
     enterCode021 (publish32_021 SOME m a v) ex”,

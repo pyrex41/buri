@@ -686,3 +686,31 @@ word from 0x5d5a0 + 4 × x11 in x14. It works for both positions in an
 aligned doubleword and requires only the selected field. These statements
 do not supply the field value, prove the argument loads or execute a
 handler. Each of the three local models has a witness.
+
+## Arithmetic handler entry
+
+The following local HOL4 results share the masked bare RV64 model.
+Run `make hol-l3-021` to reconstruct them.
+
+* L3RunLive021.table_live and run_frame require the installed runtime
+  prefix, a 596-byte table at 0x5d5a0 and separation from the writes.
+  The table survives the first 49 steps and the seven additional saves.
+  At step 58 the PC is 0x1da94 and the stack pointer is down 192 bytes.
+* L3RunTable021.table_lookup derives each valid field from the table.
+  L3RunTransfer021.run_transfer executes five steps from 0x1daac.
+  It reads the VM operands in order, keeps the unmasked target in x13
+  and clears bit zero for the jump. L3RunDispatch021.dispatch_table
+  includes the preceding six steps for any unsigned selector below 149.
+  Larger selectors are covered separately by run_reject.
+* For selectors 0 and 1, arithmetic_slots gives the signed displacement
+  0xfffc0694 from the first eight table bytes. overflow_dispatch composes
+  the arithmetic overflow path through step 69. The original words are
+  in x12 and x21, the saved outer frame and VM fields survive, and the
+  PC is 0x1dc34. No instruction at that address has executed yet.
+
+The checker specializes run_frame and overflow_dispatch and their
+witnesses to all 8190 function bytes and all 596 table bytes. HOL4
+evaluates the witness premises on those literals, establishing existence
+for each operation and return word. This does not establish that the
+production loader creates such a state or that every operand pair
+overflows. The binary extraction remains a separate evidence boundary.

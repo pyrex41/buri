@@ -143,7 +143,8 @@
       "goal": "At step 49 read all five published fields in the partial and total maps, in particular the two original tagged operands in source order."
     },
     {
-      "id": "run-operands", "after": ["run-readback", "run-stack"], "state": "UNKNOWN",
+      "id": "run-operands", "after": ["run-readback", "run-stack", "run-frame"], "state": "local_conditional",
+      "theorem": "L3RunDispatch021.overflow_dispatch", "replay": "make hol-l3-021",
       "goal": "Derive the exact arithmetic operands in VM + 56 and + 64 from bridgeEntry021 and modular bounds. Preserve both through the inner frame stores and demonstrate the premises jointly."
     },
     {
@@ -157,20 +158,28 @@
       "goal": "For unsigned selectors at least 149 reach 0x1eb1a without a table read."
     },
     {
-      "id": "run-transfer", "after": ["run-lookup"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "5ef7a5648ec41816c233cec9aa73ea44164fc4c8bfd66e34f039f8368269806b", "Contracts.sml": "0d878272dd62cadf0ea4e784f1e12f9e794f05ab872d4a924ed36e50c68bbd1f"},
+      "id": "run-field", "after": ["run-table-live"], "state": "local_conditional",
+      "theorem": "L3RunTable021.table_lookup", "replay": "make hol-l3-021",
+      "goal": "Recover the selected four-byte slot from a 596-byte table in partial memory for all 149 valid indices."
+    },
+    {
+      "id": "run-transfer", "after": ["run-lookup"], "state": "local_conditional",
+      "theorem": "L3RunTransfer021.run_transfer", "replay": "make hol-l3-021",
       "goal": "Load both VM operands and jump via the signed table offset, covering arbitrary inputs and clearing bit zero. End before the destination fetch."
     },
     {
-      "id": "run-selector", "after": ["run-lookup", "run-reject"], "state": "UNKNOWN",
+      "id": "run-selector", "after": ["run-lookup", "run-reject", "run-field"], "state": "local_conditional",
+      "theorem": "L3RunSelector021.run_lookup", "replay": "make hol-l3-021",
       "goal": "From 0x1da94 prove the unsigned selector branch, invalid-selector transfer, table address calculation and signed word read from the 596-byte projection. Stop before the argument loads."
     },
     {
-      "id": "run-dispatch", "after": ["run-frame", "run-operands", "run-selector", "run-transfer", "run-table-live", "run-stack"], "state": "UNKNOWN",
+      "id": "run-dispatch", "after": ["run-frame", "run-operands", "run-selector", "run-transfer", "run-table-live", "run-stack"], "state": "local_conditional",
+      "theorem": "L3RunDispatch021.dispatch_table", "replay": "make hol-l3-021",
       "goal": "Capture and bind the signed dispatch offsets to the actual ELF. From 0x1da94 derive the selector range check, out-of-range path and all in-range jump destinations. Preserve the distinction between destination and execution."
     },
     {
-      "id": "run-table-live", "after": ["overflow-run"], "state": "UNKNOWN",
+      "id": "run-table-live", "after": ["overflow-run"], "state": "local_conditional",
+      "theorem": "L3RunLive021.table_live", "replay": "make hol-l3-021",
       "goal": "Prove jump table preservation through the five VM stores, two stack saves and arity store from explicit disjointness. Include the stronger callee stack separation and a common witness."
     },
     {
@@ -184,7 +193,8 @@
       "goal": "Set x12 to 148 in one instruction at 0x1da90."
     },
     {
-      "id": "run-frame", "after": ["run-limit", "run-table-live"], "state": "UNKNOWN",
+      "id": "run-frame", "after": ["run-limit", "run-table-live"], "state": "local_conditional",
+      "theorem": "L3RunLive021.run_frame", "replay": "make hol-l3-021",
       "goal": "From run_primitive at 0x1da80 prove the stack adjustment and all callee saves up to the selector bounds check. State the actual register-to-slot map, exact writes, stack alignment and separation including the outer saved pair. Include an entry witness."
     },
     {
@@ -226,7 +236,39 @@
       "goal": "Capture the unwind destination at 0x66182 and prove the cleared-result path through actual exception handling, including frame and stack restoration."
     },
     {
-      "id": "primitive-handler", "after": ["run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
+      "id": "overflow-dispatch", "after": ["run-dispatch", "run-arithmetic-slots"], "state": "local_conditional",
+      "theorem": "L3RunDispatch021.overflow_dispatch", "replay": "make hol-l3-021",
+      "goal": "Compose tagged overflow through step 69 to 0x1dc34 with both operands, table, image and outer frame intact."
+    },
+    {
+      "id": "run-arithmetic-slots", "after": ["run-field"], "state": "local_conditional",
+      "theorem": "L3RunTable021.arithmetic_slots", "replay": "make hol-l3-021",
+      "goal": "Derive the signed offsets and destinations of slots zero and one from the arithmetic table prefix."
+    },
+    {
+      "id": "run-tags", "after": ["overflow-dispatch"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "6d0b20fb073012599670c22480a3c80fa177a6951a2536c89225542473e15ef2", "Header.sml": "d5262211ecd35afffe17c806f2fbab489004e2b3c99c8c5358fb401389761c3c"},
+      "goal": "Execute the low two bit checks starting at 0x1dc34 for arbitrary operands through each tag branch. Show both tagged operands lead to 0x1eb56."
+    },
+    {
+      "id": "run-op-class", "after": ["overflow-dispatch"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "bf18d73e21d538b5d9ecec9ad21e5f0e5fa7f2dff3590c75cecb2277335a39e1", "Header.sml": "7c7b99b958a391bd20e81aa72c791f414092a37db28cbe2559c2c064260ffa40"},
+      "goal": "From 0x1eb56 model sext.w and comparison with 3 for all selectors. Derive the add and subtract branch to 0x1edd2."
+    },
+    {
+      "id": "run-integer-branch", "after": ["overflow-dispatch"], "state": "UNKNOWN",
+      "goal": "Prove both outcomes of the branch on x13 at 0x1edd2, including transfer to 0x1f146 for zero. Bind to installed bytes and give witnesses."
+    },
+    {
+      "id": "run-arity-connection", "after": ["run-selector"], "state": "UNKNOWN",
+      "goal": "Relate the captured 149 arities to the actual selector indices and arithmetic argument counts with a HOL4 correspondence statement and explicit historical exceptions."
+    },
+    {
+      "id": "run-integer-entry", "after": ["run-tags", "run-op-class", "run-integer-branch"], "state": "UNKNOWN",
+      "goal": "Compose from tagged overflow entry through the handler to 0x1f146 with original operand words and selector, deriving each branch premise and installation from the same witness."
+    },
+    {
+      "id": "primitive-handler", "after": ["run-integer-entry", "run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

@@ -465,3 +465,8 @@ carries installation from the initial arithmetic entry through the eight
 stores on tagged overflow. Separate [frame and selector results](../../migration/ISA.md#runtime-frame-and-selector)
 cover the start of `run_primitive`. The actual arithmetic handler, unwinding
 and caller fetch remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
+
+The [handler entry proof](../../migration/ISA.md#arithmetic-handler-entry)
+now composes the conditional overflow path to step 69. It binds both
+arithmetic slots to 0x1dc34. The count of distinct destinations remains
+a static observation. The proof stops before fetching the handler.
