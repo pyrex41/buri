@@ -46,6 +46,7 @@
   "implementation": "UNKNOWN",
   "inputs": {
     "hol4/buriJitSweep021Script.sml": "280af1d5cc7acf57b16978c02cb0341d6a42e12559af9340f17c271ba08315e5",
+    "hol4/production/Arithmetic.sml": "34822270dc983813f3feb45833ef9a41fdb4dd803cfc05017e3ceb75508a8c0a",
     "hol4/production/Replay.sml": "28d901e8dcbcb5df10e5bb8f158861b560cf46cbda59e8f4f9eb68c64f1f0001",
     "hol4/production/allocation.sml": "bd83e3a44b774485800f8f2d47edf044a46cff58f9371a8b6bab02d04f222a17",
     "hol4/production/arity.sml": "a85b07e3ecd86d5edb1d5278e735ddc7924efc189008360338deefdb5fb005b9",
@@ -54,7 +55,7 @@
     "hol4/production/dispatch.sml": "9c4256534845df9a489dd94c9fa21df202805ca986ae386ea7e370acaf20452b",
     "hol4/production/exceptions.sml": "6fb07c0c30c4d33ec161b49b98d4474e5be241522a66619be244c936fcc44ed7",
     "hol4/production/format8.sml": "2649023f742d32129eb501525e26ea3512478918d00848a02bcfaa3291b88f41",
-    "hol4/production/functions.sml": "fe33ce0dab7650c6d82043903d80dba5f4cef9f4b5ee423105f96abfbc748281",
+    "hol4/production/functions.sml": "8ae81284837067d2c610fa91e2b721c8c85e2f3744caa4e1de7e638829172daa",
     "hol4/production/headers.sml": "0acbd0b280307f8bf126772d79ecc92e36a7b9ed8b3391e8b283a1962bd1c633",
     "hol4/production/layout.sml": "a9a2ed926801d97f66abdf1789e433e10efceb55a6a7cf6b3a9f5bc7fd80ab0f",
     "hol4/production/objectheaders.sml": "026d7da714e9fd8cfcbe84d4a4fbd9bc24fa801dc7e95c18f8567d223de7a69a",
@@ -73,7 +74,7 @@
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
     "scripts/check-jit-entry.py": "19b38a6654e85968e8e22d5aa00ba756d919dfa0d5cedd0c9316198a528fcd06",
     "scripts/hol4": "ade0d0262e4c98b723f538a7552efa877d3ba99dde047a6619d50c7cb58a5a29",
-    "scripts/production-wave.py": "acbd06e63e137d17536f3edc167fa2b06dc57dbf2fffae2081c00280907b6cc8"
+    "scripts/production-wave.py": "289704e2c83248325590544a5720572827c1df42a7fa97c82f7d23d7b64a24ab"
   },
   "pending": [],
   "revision": "264d552e81bbd81e7005620435379cd84c62cadd",

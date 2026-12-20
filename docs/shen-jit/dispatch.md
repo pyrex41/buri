@@ -81,7 +81,7 @@ to RV64GC remain open. Production correctness is UNKNOWN.
 ## Arithmetic obligations
 
 HOL4 checks the two ten-instruction segments against the captured PCs
-and instruction words, starting at 13d83e and 13df6e. The two open
+and instruction words, starting at 13d83e and 13df6e. The two proved
 contracts quantify over all incoming registers in this local model.
 They require exit at offset 48 for non-fixnums or signed overflow, and
 offset 38 with the exact signed tagged result otherwise. The interpreter
@@ -136,7 +136,7 @@ The second operand is at x8 + 24 and the return slot is at x8.
 | 14 | Signed tagged result overflows | Branch to offset 62 |
 | 18 | Both tags valid and signed result fits | Result in x10 and x18, return PC with bit zero cleared |
 
-The four open statements in `Entry021-review-function` cover the two
+The four proved statements in `Entry021-review-function` cover the two
 operations, the count mismatch, and agreement between a 32-register list
 and direct register functions at every finite step bound. Successful
 frame reads are explicit premises of the arithmetic claims. The argument
@@ -147,8 +147,55 @@ write transitions and supplies no permission or lifetime guarantees.
 
 Ground controls exercise each exit, missing memory and an incorrect return
 target. Only the two successful arithmetic paths have direct guest samples.
-The universal statements remain open, as do correspondence with the full
-ISA, production emission, frame construction and reachable memory.
+Correspondence with the full ISA, production emission, frame construction
+and reachable memory remains open.
+
+### Conditional execution from installed bytes
+
+Run `make hol-installed021` to reconstruct three further
+[HOL4 contracts](../../hol4/installed/Contracts.sml). The
+[manifest](../../migration/installed-021.json) pins the exact theory fragments,
+upstream models and observations. The arithmetic input consists of the
+addressed instruction bytes from lines 55–72 and 74–91 of
+`migration/rv64-memory.tsv`, counting the header. Each sparse image covers
+58 bytes at offsets [0,6) and [10,62). The gap is unconstrained.
+
+* `installed_function` quantifies over both operations, arbitrary stable
+  memory, execute permissions and registers meeting the frame premises.
+  It establishes the 7/14/18-step outcomes above and the named preserved
+  registers. Instruction and data reads use one little-endian byte memory.
+  A fetch checks each consumed byte. The next PC comes from execution.
+* `installed_wrong_count` needs only the image and wrong argument count.
+  It stops before fetching offset 6. It needs no readable frame.
+* `installed_witness` constructs a model for every second operand and
+  return word with x18 set to 28. Synthetic data slots at 0 and 24
+  witness satisfiability. This says nothing about OS page mappings.
+
+The [independent review](../../migration/installed-021.json) covers the
+local predicate and its dependencies. The proof uses 36 fetch rewrites
+derived from the installation premise. It does not take the trace's
+instruction values or successor PCs as additional hypotheses. Address
+arithmetic is modular. Memory, execute permissions and the instruction
+view stay coherent and stable throughout. No interference or additional
+traps are modeled. The instruction subset still needs architectural
+validation. Neither slow handlers nor the return destination are fetched.
+
+The [complete block capture](../../migration/rv64-blocks.tsv) separately
+records the 62 bytes from entry through the return instruction. Run the
+same capture command with `--blocks` before the ELF argument to reproduce
+it. Both runs agreed byte for byte. The probe reads each whole block
+before each of 18 instructions and at the return site. Each block was
+identical at all 19 stops in its run. The [two block controls](../../hol4/installed/Blocks.sml)
+check the projection from each observed block to the sparse installation
+premise under a supplied executable mapping. The extra four bytes at
+offset 6 are observed data only. No step at offset 6 has been verified.
+Equal samples do not exclude writes between stops.
+
+Eight other ground checks include missing bytes, denied execution, odd PC,
+unsupported length, byte order and changed code. In a separate mutation
+run, changing the first add instruction from bytes 09 43 to 0d 43
+after input staging left the wrong-count proof with a false subgoal.
+No altered sample enters the evidence inventory.
 
 ### Path witnesses
 
@@ -161,17 +208,17 @@ execution contract and have x0 set to zero.
 
 HOL4 evaluates fourteen concrete positive controls and four negative
 controls. These use synthetic register files and a memory overlay on the
-sampled argument slot. They establish ground examples only. The quantified
-obligation remains open. A separate runtime argument must explain which
+sampled argument slot. They establish ground examples only. The separate quantified
+path witness now has a HOL4 proof. A separate runtime argument must explain which
 of these inputs can occur in production.
 
 ## Runtime models
 
-The [runtime theory](../../hol4/buriRuntime021Script.sml) supplies 19 open
+The [runtime theory](../../hol4/buriRuntime021Script.sml) supplies 19 proved
 statements in nine review packets. Each row gives the suffix of an
 `Entry021-review-` package. The [manifest](../../migration/entry-v021.json)
 pins source blobs under `src/runtime` at the locked release. HOL4 checks
-the typed propositions and concrete controls. Correspondence to the C
+the proofs and concrete controls. Correspondence to the C
 implementation and its compiled bytes remains open.
 
 | Packet | Source | What to check |

@@ -66,6 +66,14 @@ premises. The five [allocation failure controls](../hol4/buriJitSweep021Script.s
 use a supplied retirement list. Actual GC reachability, compiler coverage,
 C correspondence and whole-system execution remain UNKNOWN.
 
+Three further [conditional execution theorems](shen-jit/dispatch.md#conditional-execution-from-installed-bytes)
+use the captured add and subtract bytes in a unified byte memory. Run
+`make hol-installed021` to replay them. The installation premise fixes
+58 bytes per operation and requires permission to execute them.
+Two matching QEMU runs supplied complete 62-byte blocks for ground
+checks, including four bytes outside the execution theorems. Emission,
+actual installation and architectural refinement remain open.
+
 The original guard checks
 include seven ground HOL4 comparisons. At slot 2, a closure
 with arity 2 and no alternate entry jumps to label 7 in the constructed

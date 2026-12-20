@@ -40,7 +40,7 @@ def request(proc, command):
     return data.decode('ascii')
 
 
-def sample(proc):
+def sample(proc, emit_blocks):
     def ask(command):
         return request(proc, command)
 
@@ -62,8 +62,11 @@ def sample(proc):
     for pc in ('13b110', '13d830', '13df60'):
         require(ask('Z0,' + pc + ',2') == 'OK', 'breakpoint failed')
     result = ['pc\tbytes\taddress\tdata']
+    blocks = ['entry\tstep\tpc\tbytes']
     for count in (19, 22, 9, 18, 18):
         stopped('c')
+        start = steps[0]['pc']
+        first = None
         for i, row in enumerate(steps[:count] + [exits.pop(0)]):
             regs = bytes.fromhex(ask('g'))
             require(len(regs) >= 264, 'short register file')
@@ -78,6 +81,16 @@ def sample(proc):
                     require(reg(int(key[1:])) == int(row[key], 16), 'different ' + key)
             ins = read(pc, len(row['bytes']) // 2)
             require(ins == row['bytes'], 'different code at ' + pc)
+            if emit_blocks and count == 18:
+                block = read(start, 62)
+                if first is None:
+                    first = block
+                require(first == block, 'arithmetic block changed at ' + pc)
+                if i < count:
+                    offset = 2 * (reg(32) - int(start, 16))
+                    require(offset >= 0 and block[offset:offset+len(ins)] == ins,
+                            'instruction differs from block at ' + pc)
+                blocks.append('\t'.join((start, str(i), pc, block)))
             address = data = '-'
             if pc in LOADS:
                 base, offset = LOADS[pc]
@@ -88,7 +101,7 @@ def sample(proc):
                 stopped('s')
         steps = steps[count:]
     require(not steps and not exits and ask('c') == 'W00', 'incomplete guest execution')
-    return ('\n'.join(result) + '\n').encode()
+    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks)]
 
 
 def directory_digest(directory):
@@ -101,7 +114,7 @@ def directory_digest(directory):
     return digest.hexdigest()
 
 
-def main(binary, lib, qemu):
+def main(binary, lib, qemu, emit_blocks=False):
     lock = json.loads((ROOT/'ports/shen-jit/v021.lock.json').read_text())
     trace = json.loads((ROOT/'migration/rv64-entry.json').read_text())
     fixture = ROOT/'tests/shen-jit/entry-v021.shen'
@@ -125,7 +138,7 @@ def main(binary, lib, qemu):
             with subprocess.Popen(['docker', 'exec', '-i', name, 'bash', '-ec', relay],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
                 try:
-                    data = sample(proc)
+                    data, blocks = sample(proc, emit_blocks)
                 finally:
                     proc.stdin.close()
             require(guest.wait(timeout=10) == 0, 'guest failed')
@@ -134,10 +147,12 @@ def main(binary, lib, qemu):
                 subprocess.run(['docker', 'stop', '-t', '1', name], timeout=10,
                                stdout=subprocess.DEVNULL)
     require(hashlib.sha256(data).hexdigest() == trace['memory_sha256'], 'memory drift')
-    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.write(blocks if emit_blocks else data)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4:
-        sys.exit('usage: capture-rv64-memory.py ELF LIB_DIRECTORY QEMU_DIRECTORY')
-    main(*(Path(arg).resolve(strict=True) for arg in sys.argv[1:]))
+    emit_blocks = sys.argv[1:2] == ['--blocks']
+    args = sys.argv[2:] if emit_blocks else sys.argv[1:]
+    if len(args) != 3:
+        sys.exit('usage: capture-rv64-memory.py [--blocks] ELF LIB_DIRECTORY QEMU_DIRECTORY')
+    main(*(Path(arg).resolve(strict=True) for arg in args), emit_blocks=emit_blocks)

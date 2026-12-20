@@ -96,6 +96,28 @@ class Packages(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(error, result.stdout)
 
+    def test_installed_review_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for path in ('scripts/check-installed.py', 'migration/rv64-entry.json',
+                         'ports/shen-jit/v021.lock.json', 'migration/entry-v021.json'):
+                (base/path).parent.mkdir(parents=True, exist_ok=True)
+                (base/path).write_bytes((ROOT/path).read_bytes())
+            name = 'migration/installed-021.json'
+            for mutation in ('drop', 'hold', 'alter'):
+                record = json.loads((ROOT/name).read_bytes())
+                goals = record['review']['goals']
+                key = 'Installed021.installed_function'
+                if mutation == 'drop':
+                    del goals[key]
+                elif mutation == 'hold':
+                    goals[key]['verdict'] = 'hold'
+                else:
+                    goals[key]['term_sha256'] = '0' * 64
+                (base/name).write_text(json.dumps(record))
+                with self.assertRaisesRegex(SystemExit, 'review coverage|model approval'):
+                    runpy.run_path(str(base/'scripts/check-installed.py'))
+
     def test_release_reviews(self):
         terms = json.loads((ROOT/'migration/entry-v021.json').read_text())['release_goals']
         ids = []

@@ -877,6 +877,10 @@ jit-queue:
 check-jit-entry-rv64:
 	python3 scripts/check-jit-entry-rv64.py "$(SHEN_JIT_REPO)" "$(RV64_ELF)"
 
+.PHONY: hol-installed021
+hol-installed021:
+	python3 scripts/check-installed.py
+
 hol-jit-entry021:
 	python3 scripts/check-jit-entry.py "$(SHEN_JIT_REPO)"
 

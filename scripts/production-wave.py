@@ -40,7 +40,7 @@ def wave():
     scripts = json.loads((DATA/'production-wave.json').read_text())
     seen = set()
     for file, names in scripts.items():
-        if file not in {p.name for p in PROOFS.glob('*.sml')} or file == 'Replay.sml':
+        if file not in {p.name for p in PROOFS.glob('*.sml')} or file in ('Replay.sml','Arithmetic.sml'):
             raise ValueError('unknown proof file '+file)
         for name in names:
             key = 'Entry021.' + name
@@ -63,7 +63,10 @@ def prepare(work):
     parts = ['val _ = OS.FileSys.rename {old="buriJitEntryObligations.terms",new="registered.terms"};',
              (PROOFS/'Replay.sml').read_text()]
     for file in scripts:
-        parts.extend(['local', (PROOFS/file).read_text(), 'in val _ = () end;'])
+        parts.append('local')
+        if file == 'functions.sml':
+            parts.append((PROOFS/'Arithmetic.sml').read_text())
+        parts.extend([(PROOFS/file).read_text(), 'in val _ = () end;'])
     parts.extend(['val _ = writeChecked ();', end])
     original.write_text(text.replace(end, '\n'.join(parts)))
     return {k for k,v in jobs.items() if v == 'replay'}
