@@ -112,3 +112,21 @@ substitutions, type instances, choices of induction principle and dependency
 IDs explicit. Record search failures separately from rejected replay.
 Unsupported translations remain open. Replay must check the original HOL4
 goal independently of the transcript or a search verdict.
+
+### Conditional rewrite planning in Shen
+
+Load `shen/typed-proof.shen` and call
+`(buri.tp-plan-root-rewrite Id Rule Args Target Env)`.
+The planner specializes leading quantifiers in order and matches the
+left side of a forward equality against the entire target up to binder
+renaming. A result of the form
+`[candidate Id Args Target Right Conditions]` keeps every implication
+premise, even duplicates. The source rule and its environment must be
+retained by the caller. The planner refuses capture and ill-typed
+specializations. Rename conflicting binders before retrying.
+
+The candidate is untrusted. The identifier does not authenticate a rule,
+and types on constants have no independent signature check at this stage.
+HOL4 reconstruction must retrieve the exact theorem, recheck the
+instantiations, discharge every premise and compare the final conclusion
+and assumptions. The planner cannot authorize proof acceptance.

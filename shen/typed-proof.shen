@@ -65,7 +65,8 @@
   X R [tp-implies A B] -> (buri.tp-form "tp-implies" [(buri.tp-subst X R A) (buri.tp-subst X R B)])
   X _ [tp-forall X T Body] -> (buri.tp-form "tp-forall" [X T Body])
   X R [tp-forall Y T Body] ->
-    (if (buri.tp-member? Y (buri.tp-free-vars R []))
+    (if (and (buri.tp-member? X (buri.tp-free-vars Body []))
+             (buri.tp-member? Y (buri.tp-free-vars R [])))
         (buri.tp-form "tp-error" [capture-risk])
         (buri.tp-form "tp-forall" [Y T (buri.tp-subst X R Body)]))
   _ _ T -> T)
@@ -130,3 +131,40 @@
 (define buri.tp-free-list [] _ -> []
   [A | R] Bound -> (buri.tp-append (buri.tp-free-vars-h A Bound) (buri.tp-free-list R Bound)))
 (define buri.tp-append [] Y -> Y X Y -> [ (hd X) | (buri.tp-append (tl X) Y)])
+
+\\ Instantiate a typed universal rule in order. The result is a candidate
+\\ proposition only. A caller can supply an alpha-renamed rule to avoid capture.
+(define buri.tp-instantiate
+  Rule Args Env ->
+    (if (= (buri.tp-type Rule Env) [ok prop])
+        (buri.tp-inst-args Rule Args Env)
+        [err ill-typed-rule]))
+
+(define buri.tp-inst-args
+  Rule [] _ -> [ok Rule]
+  [tp-forall X T Body] [Arg | Rest] Env ->
+    (if (= (buri.tp-type Arg Env) [ok T])
+        (let Next (buri.tp-subst X Arg Body)
+          (if (= (buri.tp-type Next Env) [ok prop])
+              (buri.tp-inst-args Next Rest Env)
+              [err unsafe-substitution]))
+        [err wrong-instantiation-type])
+  _ _ _ -> [err expected-universal])
+
+\\ Preserve every side condition in source order, including duplicates.
+\\ No condition or rule is assumed true by the planner.
+(define buri.tp-plan-root-rewrite
+  Id Rule Args Target Env ->
+   (if (and (buri.tp-id? Id) (buri.tp-ok-type? (buri.tp-type Target Env)))
+       (buri.tp-plan-instance (buri.tp-instantiate Rule Args Env) Id Args Target [])
+       [err invalid-rewrite-input]))
+
+(define buri.tp-plan-instance
+  [err E] _ _ _ _ -> [err E]
+  [ok [tp-implies P Rest]] Id Args Target Conditions ->
+    (buri.tp-plan-instance [ok Rest] Id Args Target [P | Conditions])
+  [ok [tp-eq Left Right]] Id Args Target Conditions ->
+    (if (buri.tp-alpha? Left Target [] [])
+        [candidate Id Args Target Right (reverse Conditions)]
+        [err left-side-mismatch])
+  _ _ _ _ _ -> [err expected-equation])

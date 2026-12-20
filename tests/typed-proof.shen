@@ -52,4 +52,33 @@
 (buri.test typed-equal-errors
   (buri.tp-type [tp-eq [tp-var x num] [tp-var y num]] []) [err terms-must-share-type])
 (buri.test typed-short-step (buri.tp-validate-plan [[a r]] []) [err bad-plan-dependency])
+(set buri.tp-rule
+  [tp-forall x num
+    [tp-implies [tp-eq [tp-var x num] [tp-const zero num]]
+     [tp-implies [tp-const enabled prop]
+      [tp-eq [tp-app [tp-const double [fun num num]] [[tp-var x num]]] [tp-var x num]]]]])
+(set buri.tp-target [tp-app [tp-const double [fun num num]] [[tp-const three num]]])
+(buri.test typed-root-conditions
+ (buri.tp-plan-root-rewrite twice (value buri.tp-rule) [[tp-const three num]] (value buri.tp-target) [])
+ [candidate twice [[tp-const three num]] (value buri.tp-target) [tp-const three num]
+  [[tp-eq [tp-const three num] [tp-const zero num]] [tp-const enabled prop]]])
+(buri.test typed-root-mismatch
+ (buri.tp-plan-root-rewrite twice (value buri.tp-rule) [[tp-const zero num]] (value buri.tp-target) [])
+ [err left-side-mismatch])
+(buri.test typed-bad-specialization
+ (buri.tp-instantiate (value buri.tp-rule) [[tp-const zero bool]] [])
+ [err wrong-instantiation-type])
+(buri.test typed-extra-arguments
+ (buri.tp-instantiate (value buri.tp-rule) [[tp-const zero num] [tp-const zero num]] [])
+ [err expected-universal])
+(buri.test typed-binder-capture
+ (buri.tp-instantiate [tp-forall x num [tp-forall y num [tp-eq [tp-var x num] [tp-var y num]]]]
+  [[tp-var y num]] [[y num]])
+ [err unsafe-substitution])
+(buri.test typed-unused-binder
+ (buri.tp-instantiate [tp-forall x num [tp-forall y num [tp-eq [tp-var y num] [tp-var y num]]]]
+  [[tp-var y num]] [[y num]])
+ [ok [tp-forall y num [tp-eq [tp-var y num] [tp-var y num]]]])
+(buri.test typed-ill-formed-rule
+ (buri.tp-instantiate [tp-eq [tp-var q num] [tp-var q num]] [] []) [err ill-typed-rule])
 (buri.done)
