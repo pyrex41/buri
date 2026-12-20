@@ -222,7 +222,7 @@ Run `make hol-l3-021` to rebuild the installed model and K14's generated
 RISC-V theory from the three source files pinned in `l3-sources.json`.
 The build trusts the selected HOL4 distribution and standard theories.
 It does not regenerate the 2020 model from L3 or resolve its unspecified
-values. Sail comparison and instruction-step refinement remain open.
+values. Sail comparison and full ISA refinement remain open.
 
 For either fixed entry address and every memory and execute mask satisfying
 `fullBlock021`, the HOL4 theorem `checked_decode_blocks` walks exactly
@@ -321,7 +321,7 @@ only covered sites for the required number of steps. The checker retains UNKNOWN
 ## Arithmetic paths
 
 `make hol-l3-021` rebuilds the installed model, K14 L3 theory and all
-five Búri L3 theories. The [manifest](l3-021.json) binds statements,
+seven Búri L3 theories. The [manifest](l3-021.json) binds statements,
 reviewed definitions and proof sources. It records a local review decision,
 without external signatures. The replay checks each serialized conclusion
 and rejects open assumptions and unexpected theorem tags.
@@ -384,3 +384,26 @@ The CI job `hol4-arithmetic` restores the locked Nix input on Ubuntu
 and runs `make hol-l3-021` without proof search. Its log and manifests
 identify the platform and proof inputs. The workflow definition alone
 does not establish a passing hosted run.
+
+## Slow operand reloads
+
+`L3Reload021` adds five conditional results. Replaying the theory checks
+that the two prefixes in the continuation samples satisfy the six-byte
+instruction predicates when execute permissions are supplied. The sampled
+trace does not traverse the slow path.
+
+| Theorem | Property |
+|---|---|
+| reload_x | Offset 62 loads slot 2 into x10. |
+| reload_y | Offset 64 loads slot 3 into x6. |
+| reload_pair | The two instructions preserve the other registers, host frame and bare-state relation. |
+| reload_path | From entry, a tag miss takes 9 steps or a tagged overflow takes 16 steps to offset 68. Both leave x10 equal to the original x18 and x6 equal to the second operand. |
+| reload_witness | Both blocks admit non-halted starting states satisfying the stronger premises for arbitrary operand and return words. |
+
+`reload_path` explicitly adds the slot-2 equality and installation of six
+continuation bytes to the original entry premises. The continuation uses
+`reloadSlots021` instead of assuming the entry argument count again. At
+offset 14 the OR instruction overwrites x12. The proof uses preservation
+of x8 and x18 across the slow exits. No theorem here derives cache
+coherence from the production caller, executes the next tag test or
+verifies the primitive handler.

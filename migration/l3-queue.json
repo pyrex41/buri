@@ -16,7 +16,8 @@
       "goal": "Prove the first-argument cache agrees with slot 2 on each relevant production entry edge. Include compiled calls, re-entry after collection and tail calls."
     },
     {
-      "id": "reload", "after": ["frame-gap"], "state": "UNKNOWN",
+      "id": "reload", "after": ["frame-gap"], "state": "local_conditional",
+      "theorem": "L3Reload021.reload_path", "replay": "make hol-l3-021",
       "goal": "Given matching slot 2 and installed continuation bytes, prove both L3 loads at offsets 62 and 64 recover the operands."
     },
     {

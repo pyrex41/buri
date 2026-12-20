@@ -59,3 +59,15 @@ domain is empty. Keep counterexamples scoped to their model. Record the
 reviewed statements and replayed conclusions separately. The integrator
 updates the queue and runs `python3 scripts/campaign.py --refresh` followed
 by `make check-work check-packages`.
+
+### Sending one assignment to a worker
+
+For example, `python3 scripts/l3-work.py --packet retag retag.zip`
+writes a new source archive. Extract it in an empty directory and read
+`assignment.json` for the bounded goal, release and input hashes. Use
+`scripts/bootstrap-hol4` with Nix or supply the pinned `HOL4_ROOT`.
+Run `make hol-l3-021` to replay the prerequisite arithmetic proofs.
+The packet contains the local models and samples. For implementation
+correspondence also obtain the pinned Shen-JIT checkout and executable.
+The worker should return a statement draft and explicit dependencies
+for review. The archive grants no proof credit.

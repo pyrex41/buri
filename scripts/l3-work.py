@@ -4,6 +4,7 @@ import hashlib
 import json
 from graphlib import TopologicalSorter
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,10 +15,16 @@ def inventory():
     manifest = json.loads((data / 'l3-021.json').read_bytes())
     installed = json.loads((data / 'installed-021.json').read_bytes())
     if (queue['release'] != installed['revision'] or queue['source_kind'] != 'empirical'
-            or queue['proof_authority'] != 'HOL4' or not (ROOT / queue['review_gate']).is_file()):
+            or queue["proof_authority"] != "HOL4"
+            or queue["review_gate"] != "docs/shen-jit/scoped-proofs.md" or not (ROOT / queue['review_gate']).is_file()):
         raise ValueError('release, review or evidence boundary drift')
     for group in (manifest, installed):
         for name, expected in group['inputs'].items():
+            path = Path(name)
+            if (path.is_absolute() or '..' in path.parts or '\\' in name
+                    or path.parts[0] not in ('scripts', 'migration', 'hol4', 'ports')
+                    or (ROOT/path).resolve() != ROOT/path):
+                raise ValueError('invalid source path '+name)
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
                 raise ValueError('changed replay input '+name)
     if queue['source'] not in installed['inputs']:
@@ -40,7 +47,7 @@ def assignments(queue, manifest):
     for name in graph.static_order():
         task = tasks[name]
         waiting = sorted(set(task['after']) - available)
-        if task['state'] == 'local_counterexample':
+        if task['state'] in ('local_counterexample', 'local_conditional'):
             if (waiting or task['theorem'] not in manifest['goals']
                     or task['replay'] != 'make hol-l3-021'):
                 raise ValueError('unbound local result '+name)
@@ -51,12 +58,50 @@ def assignments(queue, manifest):
                'ready_for_statement': not waiting and name not in available}
 
 
+
+def packet(name, rows, queue, manifest, output):
+    """Export a deterministic source packet. No agent response is loaded here."""
+    task = next((r for r in rows if r['id'] == name), None)
+    if not task or not task['ready_for_statement']:
+        raise ValueError('not ready for statement drafting: '+name)
+    installed = json.loads((ROOT/'migration/installed-021.json').read_bytes())
+    paths = set(manifest['inputs']) | set(installed['inputs']) | {
+        'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
+        'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
+        'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
+        'docs/shen-jit/dispatch.md', queue['review_gate'], 'AGENTS.md',
+    }
+    files = {path: (ROOT/path).read_bytes() for path in sorted(paths)}
+    if sum(map(len, files.values())) > 16 * 1024 * 1024:
+        raise ValueError('oversized packet')
+    hashes = {path: hashlib.sha256(data).hexdigest() for path, data in files.items()}
+    for group in (manifest, installed):
+        if any(hashes[k] != v for k, v in group['inputs'].items()):
+            raise ValueError('changed input while packaging')
+    assignment = dict(task=task, release=queue['release'], evidence='statement_draft_only',
+                      gate=queue['review_gate'], replay='make hol-l3-021',
+                      prerequisites=queue['prerequisites'], inputs=hashes)
+    files['assignment.json'] = (json.dumps(assignment, sort_keys=True, indent=2)+'\n').encode()
+    with ZipFile(output, 'x', compression=ZIP_DEFLATED) as archive:
+        for path, data in files.items():
+            info = ZipInfo(path)
+            info.create_system = 3
+            executable = path != 'assignment.json' and (ROOT/path).stat().st_mode & 0o111
+            info.external_attr = (0o100755 if executable else 0o100644) << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ready', action='store_true', help='limit to unblocked statement drafts')
+    parser.add_argument('--packet', nargs=2, metavar=('ID', 'NEW_ZIP'))
     args = parser.parse_args()
     queue, manifest = inventory()
     rows = list(assignments(queue, manifest))
+    if args.packet:
+        name, output = args.packet
+        packet(name, rows, queue, manifest, output)
+        return
     print(json.dumps({**queue, 'tasks': [r for r in rows if not args.ready or r['ready_for_statement']]},
                      indent=2))
 

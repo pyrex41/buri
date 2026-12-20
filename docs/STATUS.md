@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 31 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 36 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -36,8 +36,13 @@ A rejected Búri read does not imply a fault in L3.
 
 The [frame counterexample](../migration/ISA.md#frame-counterexample) proves
 that the current entry contract does not guarantee a readable first-argument
-slot for the continuation. This leaves the prefix proofs intact. The
-[next proof packets](../migration/l3-queue.json) track the required calling
+slot for the continuation. This leaves the prefix proofs intact.
+
+The [composed reload theorem](../migration/ISA.md#slow-operand-reloads)
+requires the original x18 at x8 + 16 and the next six installed bytes.
+Under those additional premises, the tag miss and overflow paths reach
+offset 68 in 9 and 16 steps respectively, with the original operands in
+x10 and x6. The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions

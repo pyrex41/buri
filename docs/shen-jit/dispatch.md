@@ -371,8 +371,9 @@ Execution at the destination and reachability from startup remain open.
 The [composed L3 proof](../../migration/ISA.md#arithmetic-paths) covers
 both installed functions from entry to the slow boundary or the return
 transfer. The two-argument frame supplies an aligned x8, an operand and
-a return word. This adds three results covering path membership, complete
-execution within the block, and witnesses for all input and return words.
+a return word. Five results cover path membership, execution within the
+block, direct register outcomes, witnesses for all input and return
+words, and the counterexample for slot 2.
 
 ### Continuation observations
 
@@ -399,3 +400,30 @@ the original x18, with a justification from the production calling
 convention. Preserve the existing weaker premises for the prefix theorem.
 The continuation samples are evidence for selecting the next obligations.
 They establish no production frame invariant.
+
+### Entry cache proof obligations
+
+The [reload theorem](../../migration/ISA.md#slow-operand-reloads) needs
+slot 2 to agree with x18 for these two-argument entries. Scope that
+requirement to edges which actually use this cached argument. At offsets
+62 and 64 we need aligned x8 and both operand reads. We cannot carry the
+entry value of x12 through the OR at offset 14.
+
+Use the following source locations in the unmodified v0.21
+`src/runtime/jit.c`. Overlay line offsets differ. Bind independent proof
+packets to the exact compiled source and bytes before claiming correspondence.
+The register map is in `vendor/sljit/sljit_src/sljitNativeRISCV_common.c`
+at lines 187–189.
+
+| Entry edge | Obligation still open |
+|---|---|
+| Nested and C calls, 4924–4957 and 4689–4701 | Relate the argument copy to slot 2 and the adapter load for positive arity. Zero arguments bypass that load. |
+| Ordinary compiled call, 1912–1938 | Account for home spills and the FP change. Justify omission of the load when the slot is already cached. |
+| Tail call, 1959–2010 | Cover argument copies, direct and patched self calls, redefinition fallback, and the conditional reload before the final spill. |
+| Compilation, 4617–4652 and 4727–4735 | Show the post-collection FP and argument window agree with the reloaded count and first argument. |
+| Growth and loops, 4121–4146 and 4287–4342 | Track restoration from a register home separately from restoration from frame memory. |
+| Omitted stores, 1554–1597 and 1642–1644 | Prove an omitted write cannot leave an argument slot stale on a relevant outgoing edge. |
+
+The code permits stale cache values outside the relevant edges. A global
+invariant requiring x18 to equal slot 2 at every PC would even exclude
+the successful returns in the observed trace.

@@ -1,0 +1,32 @@
+val _ = solve "reload_witness"
+ (rpt gen_tac >>
+  `?m ex regs. fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\ regs 18 = x /\
+     reloadFirst021 sub m ex /\ reloadSecond021 sub m ex /\ reloadSlots021 m regs y`
+    by (
+   map_every qexists_tac [
+    `λa:word64. if w2n a < 8 then SOME (w2w (ret >>> (8 * w2n a)):word8)
+                else if 16 <= w2n a /\ w2n a < 24 then SOME (w2w (x >>> (8 * (w2n a - 16))):word8)
+                else if 24 <= w2n a /\ w2n a < 32 then SOME (w2w (y >>> (8 * (w2n a - 24))):word8)
+                else ALOOKUP
+                  ([(entry_pc021 sub + 62w,8w);(entry_pc021 sub + 63w,0x68w);
+                    (entry_pc021 sub + 64w,3w);(entry_pc021 sub + 65w,0x33w);
+                    (entry_pc021 sub + 66w,0x84w);(entry_pc021 sub + 67w,1w)] ++
+                   jumpBytes021 sub ++ (if sub then bytesSub021 else bytesAdd021)) a`,
+    `λa:word64. 32 <= w2n a`,
+    `λi:num. if i = 12 then 2w else if i = 18 then x else 0w:word64`] >>
+   Cases_on `sub` >> EVAL_TAC >> blastLib.BBLAST_TAC) >>
+  map_every qexists_tac [`m`,`ex`,`regs`,
+    `(ARB:riscv_state) with
+       <| done := F; c_PC := K (entry_pc021 sub);
+          c_NextFetch := K NONE;
+          c_gpr := K (λr. regs (w2n r));
+          c_MCSR := K ((MCSR ARB) with
+             <| mtohost := 0w;
+                mcpuid := (MCSR ARB).mcpuid with ArchBase := 2w;
+                mstatus := (MCSR ARB).mstatus with VM := 0w;
+                mie := (MCSR ARB).mie with
+                   <| STIE := F; SSIE := F; HTIE := F;
+                      HSIE := F; MTIE := F; MSIE := F |> |>);
+          MEM8 := (λa. case m a of SOME b => b | NONE => 0w) |>`] >>
+  simp [bareStateL3021_def,maskedL3021_def,PC_def,MCSR_def,
+        NextFetch_def,GPR_def,gpr_def] >> rw [] >> simp []);

@@ -156,7 +156,9 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                       'carry_or_sub','xor_result','shift','overflow','fit_guard','save',
                       'move_out','return_address','return']),
                     ('L3Path021', 'path/', ['Header','Contracts'],
-                     ['body_covered','arithmetic_path','path_witness','register_outcome','frame_gap'])]
+                     ['body_covered','arithmetic_path','path_witness','register_outcome','frame_gap']),
+                    ('L3Reload021', 'reload/', ['Header','Contracts'],
+                     ['reload_x','reload_y','reload_pair','reload_path','reload_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -164,7 +166,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Installed arithmetic paths through return or slow exit under masked bare RV64'
+                or isa['scope'] != 'Installed arithmetic paths and conditional slow reloads under masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -175,14 +177,18 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
                        f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                        source('hol4/production/Replay.sml').decode()]
-            if folder in ('jal/', 'next/', 'guard/', 'body/'):
+            if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/'):
                 pieces.append(l3('jal/Jump'))
-            if folder in ('guard/', 'body/'):
+            if folder in ('guard/', 'body/', 'reload/'):
                 pieces.extend(l3('guard/'+n) for n in
                               ('FetchFrame','Interrupts','Projections'))
             if folder == 'body/':
                 pieces.append(fragment('Fetch'))
-                proofs = ['Read','LD','Sim','Proof']
+                proofs = ['Read','LD','Registers','Sim','Proof']
+            elif folder == 'reload/':
+                (work/'rv64-slow.tsv').write_bytes(source('migration/rv64-slow.tsv'))
+                pieces.extend(l3('body/'+n) for n in ('Read','LD','Registers'))
+                proofs = ['Samples','Steps','Path','Witness']
             elif folder == 'path/':
                 pieces += ['open buriRVArithmetic021Theory;',
                            source('hol4/production/Arithmetic.sml').decode(),
