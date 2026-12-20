@@ -66,12 +66,14 @@ premises. The five [allocation failure controls](../hol4/buriJitSweep021Script.s
 use a supplied retirement list. Actual GC reachability, compiler coverage,
 C correspondence and whole-system execution remain UNKNOWN.
 
-Three further [conditional execution theorems](shen-jit/dispatch.md#conditional-execution-from-installed-bytes)
+Five further [byte-model theorems](shen-jit/dispatch.md#conditional-execution-from-installed-bytes)
 use the captured add and subtract bytes in a unified byte memory. Run
-`make hol-installed021` to replay them. The installation premise fixes
-58 bytes per operation and requires permission to execute them.
-Two matching QEMU runs supplied complete 62-byte blocks for ground
-checks, including four bytes outside the execution theorems. Emission,
+`make hol-installed021` to replay them. The original premise fixes 58 executable bytes
+per operation. The full 62-byte premise also covers the wrong-count jump
+to 0x661c2. Two matching QEMU runs observed that address in the JIT
+arity field. The RV64 executable uses the arena, scalar and TLS build
+overlays. The [source comparison](../migration/rv64-overlay.json) covers
+the seven affected build inputs. Execution of the handler remains open. Emission,
 actual installation and architectural refinement remain open.
 
 The original guard checks

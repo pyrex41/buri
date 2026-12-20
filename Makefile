@@ -882,6 +882,7 @@ hol-installed021:
 	python3 scripts/check-installed.py
 
 hol-jit-entry021:
+	python3 scripts/check-rv64-overlay.py "$(SHEN_JIT_REPO)"
 	python3 scripts/check-jit-entry.py "$(SHEN_JIT_REPO)"
 
 hol-jit-symbols: hol-jit-bytecode

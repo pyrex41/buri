@@ -1,0 +1,25 @@
+{
+  "binary_sha256": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "inputs": {
+    "shen-jit-rv64-arena.patch": "74e725ddd9cb9a7bb3a4c84277c9fec129d6d5e69987f039400f3deca020462e",
+    "v021/build-rv64.sh": "0b34a36c09b165d08c77124ca88685fb00aa420dba8e6cbf83805e6b8603dd63",
+    "v021/scalar-vector.h": "94492e9e1a17c8f21b80685f04f6434d0b3a1f8c9588758ba094366657accb47",
+    "v021/scalar.patch": "c5bd2569d51351cea0c56c6859d4c5973ea66b1da8831c40460a8d178f61fa4b",
+    "v021/tls.patch": "4a5174a092d4101a409e8acad4b15dc558f930ecb879526c82011a5767f6d40e"
+  },
+  "kind": "retained_build_source_comparison",
+  "original": {
+    "src/runtime/heap.c": "5da4bb737cf7195c4204db258fae37b4862fd1c9c95e37a9763589b0728c0b64",
+    "src/runtime/jit.c": "b46fb0234a4783631ccda420bc9e4ba77c6d25203c3b4f216cc92856fe74cb8e"
+  },
+  "retained": {
+    "local.mk": "db7d8eb0f21cab701f4bfe4ba7c37a50118ebee227bb1e272e3c0c0cbb08af9a",
+    "spikes-overlay/arena.c": "385a25cb217f813b27a59bdeae665b2391bf97ab9c411a5f346dd5f57f951b0f",
+    "spikes-overlay/arena.h": "a7ce871bfdf1a740c54dc80a6acf9a97939b8441ed9ca893f009474862682557",
+    "spikes-overlay/arena.lds": "b9baf3150e11779c8a01356ed25101c6bfa727967eedd5f0decac90c9a4a0188",
+    "src/runtime/heap.c": "7bb2286642a1197fd90a29dfb483b36a88c98183b2b81c7570db4583d80c9bd3",
+    "src/runtime/jit.c": "13aed7ee7275b6e7ce90b3f2407e7767c4597b8fa55a7d3b699b647093cee7b3",
+    "src/runtime/scalar-vector.h": "94492e9e1a17c8f21b80685f04f6434d0b3a1f8c9588758ba094366657accb47"
+  },
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd"
+}

@@ -1,5 +1,10 @@
 (* Independent ground controls for memory faults and byte order. *)
 val controls = [
+  (* A proposed stronger result preserving arbitrary input x0 was false. *)
+  ("zero_normalization", “case countTransfer021 F
+       (ALOOKUP (jumpBytes021 F ++ bytesAdd021)) (K T)
+       (λi. if i = 0 then 1w else 0w) of
+       NONE => F | SOME (pc,post) => pc = 0x661c2w /\ post 0 = 0w /\ post 6 = 2w”),
   ("odd_pc", “fetchBytes021 (ALOOKUP bytesAdd021) (K T) 0x13d831w = NONE”),
   ("missing_high", “fetchBytes021 (λa. if a = 0x13d835w then NONE else ALOOKUP bytesAdd021 a)
                      (K T) 0x13d832w = NONE”),

@@ -28,7 +28,7 @@ for name, term in record['goals'].items():
     if (note['verdict'] != 'approved_local_model' or note['term_sha256'] != term
             or not note['scope']):
         raise SystemExit('missing installed model approval '+name)
-for name in ('Bytes', 'Image', 'Contracts'):
+for name in ('Bytes', 'Image', 'Contracts', 'Jump'):
     path = 'hol4/installed/'+name+'.sml'
     if review['models'][path] != record['inputs'][path]:
         raise SystemExit('installed review dependency drift '+path)
@@ -76,12 +76,12 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
 
     def fragment(name):
         return source('hol4/installed/'+name+'.sml').decode()
-    pieces = [fragment(n) for n in ('Header','Bytes','Image','Contracts')]
+    pieces = [fragment(n) for n in ('Header','Bytes','Image','Contracts','Jump')]
     pieces += ['val _ = buriTerm.emit "Installed021." goals;',
                'val _ = OS.FileSys.rename {old="buriInstalled021.terms",new="registered.terms"};',
                source('hol4/production/Replay.sml').decode(), fragment('Controls'), fragment('Blocks'),
                source('hol4/production/Arithmetic.sml').decode(),
-               fragment('Fetch'), fragment('Execution'), fragment('Witness'),
+               fragment('Fetch'), fragment('Execution'), fragment('Witness'), fragment('Transfer'),
                'val _ = writeChecked ();', 'val _ = export_theory();']
     (work/'buriInstalled021Script.sml').write_text('\n'.join(pieces))
     subprocess.run([ROOT/'scripts/hol4','-j2','buriInstalled021Theory.uo'],
@@ -89,7 +89,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
     registered = conclusions(work/'registered.terms')
     checked = conclusions(work/'buriInstalled021.terms')
     # Replay.sml uses the original Entry021 serializer prefix.
-    if (len(registered) != 3 or registered != record['goals']
+    if (len(registered) != 5 or registered != record['goals']
             or checked != {name.replace('Installed021.', 'Entry021.', 1): h
                            for name,h in registered.items()}):
         raise SystemExit('installed theorem mismatch')

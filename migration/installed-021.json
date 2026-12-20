@@ -1,4 +1,18 @@
 {
+  "arity_pointer": {
+    "arity": "661c2",
+    "handler_execution": "UNKNOWN",
+    "kind": "empirical",
+    "native_call_target": "25780",
+    "offsets": [
+      "130",
+      "f0",
+      "10"
+    ],
+    "runs": 2,
+    "samples": 38,
+    "x9": "55d61000"
+  },
   "blocks": {
     "kind": "empirical",
     "permitted_execution": "UNKNOWN",
@@ -7,6 +21,7 @@
     "size_bytes": 62
   },
   "controls": [
+    "zero_normalization",
     "odd_pc",
     "missing_high",
     "no_execute",
@@ -19,6 +34,8 @@
     "block_sub"
   ],
   "goals": {
+    "Installed021.block_witness": "3dd7615d11843988c6bedf6fc7b552e7db07fb0cf6e4e19caf1e97e07bbd24e6",
+    "Installed021.count_transfer": "e6eafb891a4254e7f3d5f99f34007bb603a8a6021a27379d018b5477803dafe1",
     "Installed021.installed_function": "ce4575efa7227a6ff81407b567e35ca4b1dbe7c83fbc613b2e64448645b6563b",
     "Installed021.installed_witness": "07714aa1879cacf95d0d5d7a4ca32697b93d96e970f3ee13b83e6d220b77c9b5",
     "Installed021.installed_wrong_count": "827548bef60ae74e54ff349fcf73000ed3c8b8a88cfe1841c57f5aefca22e529"
@@ -29,33 +46,46 @@
     "hol4/buriRVEntryStepScript.sml": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
     "hol4/buriRVFunction021Script.sml": "53c912a556717de51348ed9e4223e646f3cbc002c60a6d3e01e177a6ed0f55a5",
     "hol4/buriTerm.sml": "d32266de0b2eee1871951eccfbbe90a6df8b0a9b2b7ed3706221230fc2480644",
-    "hol4/installed/Blocks.sml": "4ed1915ea129ae09864a218783d9420b9f996737cf0e5940cdb12e4df0bcadc9",
+    "hol4/installed/Blocks.sml": "5dae9b7fb23cb654ae4df6ba0427814225f93851fcebd9c22c08557015936cb4",
     "hol4/installed/Bytes.sml": "e14fdaacef384723b94aa116c1b0ac67f4a54c6a78ab9bc07b6caccccff692bf",
     "hol4/installed/Contracts.sml": "799581a08ac211dcd2b6dc66caca07f32ad4802e350b6e50cc52e44caad7e142",
-    "hol4/installed/Controls.sml": "8edfda32041347f711576ebc181eb676a85e4c9db1a32c0275101794793ddfea",
+    "hol4/installed/Controls.sml": "89500c96403cf2d5c126c61540a337bf7ad1f25c018458260fc1fc1b38be35b7",
     "hol4/installed/Execution.sml": "bedcc857a7a8b723540dc5c53da202605e23e1d38e0e2078eeddd9a3e2782d1f",
     "hol4/installed/Fetch.sml": "6f41cd9430f0fa13a449465fec2f820fbc24acfdec5baf92b4492a1e3b161edd",
     "hol4/installed/Header.sml": "1ed42c97c3d7c31bbb0180633fb58378584c77eb5480e47b0ecf7096263049b4",
     "hol4/installed/Image.sml": "d0a99bb605fe251f8487d810447bd8194d203e1c931f2d67152fdfcd47da89ba",
+    "hol4/installed/Jump.sml": "f3672e08b12bd0509c035829818024cea492cf2a232fc6af667f985649930c8e",
+    "hol4/installed/Transfer.sml": "2ef4f730b57e15ac6b121b57c36320c1c0d0e636e11e31071e56fba3bbbb16f3",
     "hol4/installed/Witness.sml": "fd963cc926194a4a51d5884e575a9c9bc9c003b50153218138e0e21e5c54f4c0",
     "hol4/production/Arithmetic.sml": "34822270dc983813f3feb45833ef9a41fdb4dd803cfc05017e3ceb75508a8c0a",
     "hol4/production/Replay.sml": "28d901e8dcbcb5df10e5bb8f158861b560cf46cbda59e8f4f9eb68c64f1f0001",
     "hol4/toolchain.lock.json": "2db1e22ad6d457498d7d2b096b7fc667b8a13ea8900ebb009db3147ff5bc431d",
     "migration/entry-v021.json": "1686825c6d2d3a1648faf1da8ed4475b47065d742034e2a9048004a1c42c9375",
+    "migration/rv64-arity.tsv": "2d29403f8119d0b9da90f7bbf990a103701773f51c5de1d6a12e6ae9282114fc",
     "migration/rv64-blocks.tsv": "7d2e115118ec25b36f44c87318957bfad78a73f5ec368802c7d39f7dafdf206f",
     "migration/rv64-entry.json": "c025125de865ffbd2eb3e0748b794262ed048a03b37ec753a811cef07a280979",
     "migration/rv64-entry.tsv": "99ae733e7f114e986eca918ffa3127506789099ed08ece67a2f6edcc0db54770",
     "migration/rv64-exits.tsv": "9be097160c8f6df526e0675fcfa80483763d70538cbe6ffdb8daa7de4a5986d0",
     "migration/rv64-memory.tsv": "8031279c07bd6b865d9b1f82262846645d3133063805847682c1588849272335",
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
-    "scripts/capture-rv64-memory.py": "2835199fb77212357e01de6e4a4457aff439402cbdd135641c296438bb159668",
-    "scripts/check-installed.py": "fe17fba324e89a28cac04240e1a6ba743d9092cefce54a3aa3232080413f1fe8",
+    "scripts/capture-rv64-memory.py": "97c14da76158c3c33cf2c60a62a4732998b4658dc09b4442fb8474d9e97c8f4d",
+    "scripts/check-installed.py": "e82a2b1b85e9323622b79955ca48cf3f5c73fbdcaaed31cdb08afbe282bdede3",
     "scripts/hol4": "ade0d0262e4c98b723f538a7552efa877d3ba99dde047a6619d50c7cb58a5a29"
   },
   "installation": "UNKNOWN",
   "review": {
     "evidence": "independent_agent_review_only",
     "goals": {
+      "Installed021.block_witness": {
+        "scope": "Approved for both complete 62-byte snapshots under supplied execute permissions.",
+        "term_sha256": "3dd7615d11843988c6bedf6fc7b552e7db07fb0cf6e4e19caf1e97e07bbd24e6",
+        "verdict": "approved_local_model"
+      },
+      "Installed021.count_transfer": {
+        "scope": "Approved for three steps to 0x661c2. Normalize x0, set x6 to 2, preserve the remaining inputs. No destination fetch.",
+        "term_sha256": "e6eafb891a4254e7f3d5f99f34007bb603a8a6021a27379d018b5477803dafe1",
+        "verdict": "approved_local_model"
+      },
       "Installed021.installed_function": {
         "scope": "Approved under stable unified memory, executable bytes and the original frame premises. The 7, 14 and 18 step exits and preserved registers match the function claim.",
         "term_sha256": "ce4575efa7227a6ff81407b567e35ca4b1dbe7c83fbc613b2e64448645b6563b",
@@ -75,7 +105,8 @@
     "models": {
       "hol4/installed/Bytes.sml": "e14fdaacef384723b94aa116c1b0ac67f4a54c6a78ab9bc07b6caccccff692bf",
       "hol4/installed/Contracts.sml": "799581a08ac211dcd2b6dc66caca07f32ad4802e350b6e50cc52e44caad7e142",
-      "hol4/installed/Image.sml": "d0a99bb605fe251f8487d810447bd8194d203e1c931f2d67152fdfcd47da89ba"
+      "hol4/installed/Image.sml": "d0a99bb605fe251f8487d810447bd8194d203e1c931f2d67152fdfcd47da89ba",
+      "hol4/installed/Jump.sml": "f3672e08b12bd0509c035829818024cea492cf2a232fc6af667f985649930c8e"
     },
     "open": [
       "JIT emission",

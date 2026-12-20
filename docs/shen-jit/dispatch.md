@@ -14,6 +14,20 @@ valid installed sites and distinct records and omits track_compiled.
 
 ## Reproduction
 
+The locked executable is the v0.21 **RV64 arena build**. Its inputs
+differ from the upstream C checkout. The [build script](../../ports/shen-jit/v021/build-rv64.sh)
+selects arena files, changes the huge-page guard, applies scalar and TLS
+patches, and installs the scalar vector header. `make hol-jit-entry021`
+reconstructs [seven overlay inputs](../../migration/rv64-overlay.json)
+from Git blobs and checks their hashes against the build directory
+retained alongside the locked ELF. This check does not run the compiler.
+
+Source references below use upstream lines. The scalar patch adds six
+lines before the arity error function and 30 in total before the entry
+emitter. In the patched file the error helper begins at 494, the mismatch
+target is selected at 4331–4332, the stub is emitted at 4751–4755 and
+the pointer is published at 4782.
+
 Two linux/arm64 Docker builds with fresh Zig caches and shared Ubuntu
 package provenance matched the four hashes in ports/shen-jit/v021.lock.json.
 Both reported the musl prototype warning. Build log digests are provenance
@@ -152,12 +166,12 @@ and reachable memory remains open.
 
 ### Conditional execution from installed bytes
 
-Run `make hol-installed021` to reconstruct three further
+Run `make hol-installed021` to reconstruct five further
 [HOL4 contracts](../../hol4/installed/Contracts.sml). The
 [manifest](../../migration/installed-021.json) pins the exact theory fragments,
 upstream models and observations. The arithmetic input consists of the
 addressed instruction bytes from lines 55–72 and 74–91 of
-`migration/rv64-memory.tsv`, counting the header. Each sparse image covers
+`migration/rv64-memory.tsv`, counting the header. The first three goals use sparse images. Each covers
 58 bytes at offsets [0,6) and [10,62). The gap is unconstrained.
 
 * `installed_function` quantifies over both operations, arbitrary stable
@@ -171,8 +185,17 @@ addressed instruction bytes from lines 55–72 and 74–91 of
   return word with x18 set to 28. Synthetic data slots at 0 and 24
   witness satisfiability. This says nothing about OS page mappings.
 
+* `count_transfer` uses the [full block premise](../../hol4/installed/Jump.sml)
+  and adds one JAL with destination register x0. For either operation and
+  every wrong count, the next PC after three instructions is 0x661c2.
+  The result has x6 = 2, x0 = 0 and preserves all other input registers.
+  A draft preserving arbitrary x0 failed for x0 = 1 and x12 = 0. A
+  regression control retains that counterexample. The corrected statement
+  still quantifies over every input register function.
+* `block_witness` shows both 62-byte installation premises are satisfiable.
+
 The [independent review](../../migration/installed-021.json) covers the
-local predicate and its dependencies. The proof uses 36 fetch rewrites
+local predicate and its dependencies. The proof uses 36 sparse fetch rewrites and two jump rewrites
 derived from the installation premise. It does not take the trace's
 instruction values or successor PCs as additional hypotheses. Address
 arithmetic is modular. Memory, execute permissions and the instruction
@@ -186,16 +209,38 @@ same capture command with `--blocks` before the ELF argument to reproduce
 it. Both runs agreed byte for byte. The probe reads each whole block
 before each of 18 instructions and at the return site. Each block was
 identical at all 19 stops in its run. The [two block controls](../../hol4/installed/Blocks.sml)
-check the projection from each observed block to the sparse installation
-premise under a supplied executable mapping. The extra four bytes at
-offset 6 are observed data only. No step at offset 6 has been verified.
+check the projection from each observed block to the full installation
+premise under a supplied executable mapping. The four bytes at offset 6
+are included even though the observed count was two and skipped them.
 Equal samples do not exclude writes between stops.
 
-Eight other ground checks include missing bytes, denied execution, odd PC,
+Nine other ground checks include missing bytes, denied execution, odd PC,
 unsupported length, byte order and changed code. In a separate mutation
 run, changing the first add instruction from bytes 09 43 to 0d 43
 after input staging left the wrong-count proof with a false subgoal.
 No altered sample enters the evidence inventory.
+
+### Wrong-count destination identity
+
+The [pointer observations](../../migration/rv64-arity.tsv) come from
+two matching `--arity` runs of the same pinned capture command. At all
+38 stops the debugger read x9 = 0x55d61000. Little-endian pointer reads
+through VM.program (+0x130), Program.jit (+0xf0) and Jit.arity (+0x10)
+gave 0x9dd71040, 0x55d58020 and 0x661c2 respectively. This uses the
+register mapping for VMR in jit.c:29 and the RISC-V SLJIT register map.
+The [JAL model](../../hol4/installed/Jump.sml) follows the
+[RISC-V base integer specification](https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html)
+for PC-relative offsets, with 64-bit addresses and 16-bit alignment.
+
+The debugger also read 24 stub bytes at that pointer. The call word
+0xdaabf0ef at 0x661d6 targets 0x25780, the low PC of h_arity_error in
+the locked ELF's debug information. Inspect the structure members and
+subprogram with `dwarfdump --debug-info "$RV64_ELF"`. These are
+empirical identifications. The first three installed goals have no JAL requirement. The additional
+full-block goals cover only the JAL with destination register zero.
+The successful add and subtract samples
+never executed the wrong-count path. Neither the target function nor
+the unwind behavior is verified by the jump theorem.
 
 ### Path witnesses
 

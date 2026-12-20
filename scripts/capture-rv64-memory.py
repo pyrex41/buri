@@ -40,7 +40,7 @@ def request(proc, command):
     return data.decode('ascii')
 
 
-def sample(proc, emit_blocks):
+def sample(proc, extended):
     def ask(command):
         return request(proc, command)
 
@@ -63,6 +63,10 @@ def sample(proc, emit_blocks):
         require(ask('Z0,' + pc + ',2') == 'OK', 'breakpoint failed')
     result = ['pc\tbytes\taddress\tdata']
     blocks = ['entry\tstep\tpc\tbytes']
+    pointers = ['entry\tstep\tpc\tx9\tprogram\tjit\tarity\tstub']
+    def pointer(a):
+        return int.from_bytes(bytes.fromhex(read(f'{a:x}', 8)), 'little')
+
     for count in (19, 22, 9, 18, 18):
         stopped('c')
         start = steps[0]['pc']
@@ -81,7 +85,15 @@ def sample(proc, emit_blocks):
                     require(reg(int(key[1:])) == int(row[key], 16), 'different ' + key)
             ins = read(pc, len(row['bytes']) // 2)
             require(ins == row['bytes'], 'different code at ' + pc)
-            if emit_blocks and count == 18:
+            if extended and count == 18:
+                # Offsets from the locked ELF's DWARF, see dispatch.md.
+                vm = reg(9)
+                program = pointer(vm + 0x130)
+                jit = pointer(program + 0xf0)
+                arity = pointer(jit + 0x10)
+                stub = read(f'{arity:x}', 24)
+                pointers.append('\t'.join((start, str(i), pc, f'{vm:x}', f'{program:x}',
+                                           f'{jit:x}', f'{arity:x}', stub)))
                 block = read(start, 62)
                 if first is None:
                     first = block
@@ -101,7 +113,7 @@ def sample(proc, emit_blocks):
                 stopped('s')
         steps = steps[count:]
     require(not steps and not exits and ask('c') == 'W00', 'incomplete guest execution')
-    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks)]
+    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks, pointers)]
 
 
 def directory_digest(directory):
@@ -114,7 +126,7 @@ def directory_digest(directory):
     return digest.hexdigest()
 
 
-def main(binary, lib, qemu, emit_blocks=False):
+def main(binary, lib, qemu, mode):
     lock = json.loads((ROOT/'ports/shen-jit/v021.lock.json').read_text())
     trace = json.loads((ROOT/'migration/rv64-entry.json').read_text())
     fixture = ROOT/'tests/shen-jit/entry-v021.shen'
@@ -138,7 +150,7 @@ def main(binary, lib, qemu, emit_blocks=False):
             with subprocess.Popen(['docker', 'exec', '-i', name, 'bash', '-ec', relay],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
                 try:
-                    data, blocks = sample(proc, emit_blocks)
+                    data, blocks, pointers = sample(proc, mode != 'memory')
                 finally:
                     proc.stdin.close()
             require(guest.wait(timeout=10) == 0, 'guest failed')
@@ -147,12 +159,14 @@ def main(binary, lib, qemu, emit_blocks=False):
                 subprocess.run(['docker', 'stop', '-t', '1', name], timeout=10,
                                stdout=subprocess.DEVNULL)
     require(hashlib.sha256(data).hexdigest() == trace['memory_sha256'], 'memory drift')
-    sys.stdout.buffer.write(blocks if emit_blocks else data)
+    if mode == '--arity':
+        require(blocks == (ROOT/'migration/rv64-blocks.tsv').read_bytes(), 'block drift')
+    sys.stdout.buffer.write({'memory': data, '--blocks': blocks, '--arity': pointers}[mode])
 
 
 if __name__ == '__main__':
-    emit_blocks = sys.argv[1:2] == ['--blocks']
-    args = sys.argv[2:] if emit_blocks else sys.argv[1:]
+    mode = sys.argv[1] if sys.argv[1:2] in (['--blocks'], ['--arity']) else 'memory'
+    args = sys.argv[2:] if mode != 'memory' else sys.argv[1:]
     if len(args) != 3:
-        sys.exit('usage: capture-rv64-memory.py [--blocks] ELF LIB_DIRECTORY QEMU_DIRECTORY')
-    main(*(Path(arg).resolve(strict=True) for arg in args), emit_blocks=emit_blocks)
+        sys.exit('usage: capture-rv64-memory.py [--blocks|--arity] ELF LIB_DIRECTORY QEMU_DIRECTORY')
+    main(*(Path(arg).resolve(strict=True) for arg in args), mode=mode)

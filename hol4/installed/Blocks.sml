@@ -29,7 +29,7 @@ local
         fun pair i = pairSyntax.mk_pair (word 64 (base+i),word 8 (hex (String.substring(bytes,i*2,2))))
         val block = listSyntax.mk_list (List.tabulate (62,pair),``:word64 # word8``)
         val opn = if sub then boolSyntax.T else boolSyntax.F
-        val tm = ``installed021 ^opn (ALOOKUP ^block) (λa. IS_SOME (ALOOKUP ^block a))``
+        val tm = ``fullBlock021 ^opn (ALOOKUP ^block) (λa. IS_SOME (ALOOKUP ^block a))``
         val th = EVAL tm
     in check (null (hyp th) andalso aconv (lhs (concl th)) tm andalso aconv (rhs (concl th)) boolSyntax.T);
        print ("BURI_INSTALLED_CONTROL " ^ (if sub then "block_sub" else "block_add") ^ "\n")
