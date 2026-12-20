@@ -13,7 +13,7 @@ define the scope of G0–G8.
 
 ## Baseline and evidence limits
 
-Inventory snapshot at `c1821cb3`.
+Inventory snapshot at `7043a3c1`.
 Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 `264d552e81bbd81e7005620435379cd84c62cadd`, Shen kernel 43.9 and the
 `riscv64-linux-musl-static-arena` artifacts.
@@ -21,7 +21,7 @@ Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 | Scope | Starting evidence | Still open |
 |---|---|---|
 | Historical JIT graph | 1,757 of 1,774 statements typed in 462 review packets across 64 modules | 17 translations in three partial modules, independent approval and proofs |
-| Full historical migration, including the JIT graph | 3,326 of 4,444 queued statements typed | 1,118 translations and independent parity review before proof dispatch |
+| Full historical migration, including the JIT graph | 3,374 of 4,444 queued statements typed | 1,070 translations and independent parity review before proof dispatch |
 | Production artifacts | 149 RV64 primitive records, 16,435 image slot units and a trace with 41,518 symbolic primitive calls checked | Relocation, execution and semantic correctness |
 | Dynamic dispatch | [81 observed adjacent transitions and five observed exits](dispatch.md) checked in HOL4 on fixed tables, plus 91 instruction samples and 16 load reads | Memory provenance, instruction retirement, reachable states and universal simulation |
 
@@ -49,7 +49,16 @@ The bundle includes waiting work. Inspect the module queue before assigning
 anything. A definitions-only dependency can have no theorem ZIP. Give that
 module an explicit owner and a build check in the ledger.
 
-### Next wave of ten
+### Parallel runtime work
+
+Reserve eight assignments for the [runtime packets](dispatch.md#runtime-models)
+and two for historical translation and independent review. Rotate reviewers
+between waves so authors never approve their own work. Prioritize a shared
+heap and root relation, then replace abstract allocator and collector outcomes
+with transitions from the pinned implementation. Keep delegated goals open
+until the whole-repository G1 gate permits proof work.
+
+### Historical JIT wave of ten
 
 1. Assign three theory owners to JitLowerKont, JitEmitKont and JitFrontD.
    Start with the individual induction principles (4, 4 and 6). Each combined

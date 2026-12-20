@@ -9,7 +9,9 @@
     "src/runtime/ops.h": "7e1ae10449b8ec9238f3679091630866cf0794411addde4bb96deea0bc4acd62",
     "src/runtime/image.c": "c85ceebb4072930b7b277a58b4d411bfd9f591050f1d3c6cb3972dd5b95c3b49",
     "src/runtime/track.h": "553b138e239a81cfd561b2d383b38ec135c10b348c30096b9ca9578c6f22f884",
-    "src/runtime/program.c": "ee858c561efdb402f9032cd7a6ad9c3718490d6cc4a6eeeff4b4f7a471433f6f"
+    "src/runtime/program.c": "ee858c561efdb402f9032cd7a6ad9c3718490d6cc4a6eeeff4b4f7a471433f6f",
+    "src/runtime/heap.c": "5da4bb737cf7195c4204db258fae37b4862fd1c9c95e37a9763589b0728c0b64",
+    "src/runtime/vm.h": "416ada6988812aeed1ea46b506b818a492d1cce5c4af6aeb1908b7ae8e8a7452"
   },
   "model_sha256": "9e085ced0fe090abdddefecad3e6d6265e803562801d499f97d609162803b06b",
   "cases": [
@@ -36,8 +38,9 @@
     "buriRVEntryStep": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
     "buriRVDispatch": "90302e394a1b46c5eb28f5af88d88a219e4748ff33cc182ced3b2103b04cfa75",
     "buriRVArithmetic021": "f558b4891fb779fe811da8abf2c1e113244f101fd4b6440224a85bf405a4dd05",
-    "buriJitEntryObligations": "9ae5f3ca62ed9dd4efa23d81e284bf34117f227d9c0f6b85a3566c61b2153479",
-    "buriRVFunction021": "53c912a556717de51348ed9e4223e646f3cbc002c60a6d3e01e177a6ed0f55a5"
+    "buriJitEntryObligations": "377e6215ad37da206b21b3d2f55c8c6793c97bde44e96206604f4fe396f67878",
+    "buriRVFunction021": "53c912a556717de51348ed9e4223e646f3cbc002c60a6d3e01e177a6ed0f55a5",
+    "buriRuntime021": "aff18e2870fe9f89c5c1cf5730630ea56fa7aa338ac499319d285e0fcfa8f964"
   },
   "release_goals": {
     "Entry021.ordinary": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
@@ -62,7 +65,26 @@
     "Entry021.arity_exit": "69c1b1c22727876fe0ca602b9d7bce39f8b88ea26283f55d89fb16f2330a4f80",
     "Entry021.function_add": "6b2cfd341fa4476c7a3bab6731b564702ca53bc27061c25061ac48a591e53c41",
     "Entry021.function_sub": "b6b0c4f3c52b576791b9a18a9fbfaae01cda849cdfbfc5d0cd4ae028048a7f91",
-    "Entry021.path_witness": "7c5d83858ad689f080963c29073e512be08a689e0cd1c5ae36c14d735db845c2"
+    "Entry021.path_witness": "7c5d83858ad689f080963c29073e512be08a689e0cd1c5ae36c14d735db845c2",
+    "Entry021.layout_copy_tags": "0553cbd6029ac2067399804d54fad1dc5e4ec7fc53dfd7a38ed3efc98e8aef31",
+    "Entry021.layout_object_header": "9d250378e854d727f6027310c3501d820b8cb206fc7215cdb87d4197f4f79d98",
+    "Entry021.roots_growth_boundary": "37e2c1a7c29949b86df269ee8a41bca3290627c3ebedd6bf16048606613165e8",
+    "Entry021.tags_classification_and_decomposition": "50e22e1af8ee779bfbcdd6c165f86814908cad7323c8e72d87f97fdc66f976d6",
+    "Entry021.tags_aligned_roundtrip": "49ac9f8f24d9a8b1afb80f87dacb97a122374d7bccaee306a50a9636b906fbb0",
+    "Entry021.headers_extract": "e7e5b08ac101bef9a1162d8e0ceffe87297ffd9913c2b3734c754e3dbdc7dc5a",
+    "Entry021.headers_unique_encoding": "094eaf997258cc9645ad6fc87025cd19fdef3ee1e7fd8509d21c5c5edffb2019",
+    "Entry021.sizes_payload_minimal": "b372d9b4a476d25365ba22311ff6f96b529ae1752343cba2e0e51cb8edefdc3d",
+    "Entry021.sizes_extent_supported": "eb0c6e7247d83be2ed8689698a0b12bd11d33c0412ddd2983df87e9ad0b5d78e",
+    "Entry021.allocation_fast_interval": "f5b7e492f84946bb56812e992b3f990a9a8e031e9b337f1ba78641ebd35ecc3b",
+    "Entry021.allocation_slow_outcome": "3ae15802c673511f36fc2629c90ec753e6917b0656038a16a7f5bd4e1aba0902",
+    "Entry021.roots_push_growth_or_fatal": "3b7c8181c7bbf27489d26e8447b9af214030e7310d4b6a09ee9503bbc3c5dca5",
+    "Entry021.roots_pop_preserves_prefix": "81b4c09d3150bb34a766cfe3aa8643f568d364b2cdde36086827197ec2ae1e3c",
+    "Entry021.copy_stationary_routes": "d7cc572746c450df459b68a1c6ae50dd531563a79e039ca20aedf98826c0ac60",
+    "Entry021.copy_forwarding_routes": "af528b784714dc8f3ae05f6e44577cda27a91e24ebc442872cff448d28f01f65",
+    "Entry021.closure_layout_and_captures": "7dc9519b99b866554316109b99382ed03cc4256b453a0ad1779ec705b354bfb0",
+    "Entry021.closure_failure_and_frame": "dc7badd8b07f819ad37df18111ab50830dbfc95d5cf74e67467a99f4668669cb",
+    "Entry021.exception_success": "75cdabf8db08869c98c0f5a49148fddc93099af6806c619ead4b219123bbde4e",
+    "Entry021.exception_null": "8a6b1f3d96bbaca440b5e68a4a9ac3263c19e217b09b0bf991f52368c0b3c758"
   },
   "release_goal_status": "UNKNOWN"
 }

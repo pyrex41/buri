@@ -11,11 +11,14 @@ reconstructed from the trace. Two expanded QEMU runs observed the five
 destinations with matching projected registers in the next filtered events.
 Two separate QEMU debugger runs matched 91 instruction samples and 16
 load reads. HOL4 checked the sampled addresses and values. Memory safety,
-hardware retirement and runtime invariants remain open. Twenty-three v0.21 model
+hardware retirement and runtime invariants remain open. Forty-two v0.21 model
 statements elaborate in HOL4 and remain UNKNOWN. Five cover execution
 from two captured arithmetic entry points, including register representation,
-arity mismatch and conditional add and subtract behavior. The fifth asks for witnesses
-for seven cases per operation. Synthetic frame checks leave runtime reachability open. No universal production
+arity mismatch and conditional add and subtract behavior. The fifth asks
+for witnesses for seven cases per operation. Synthetic frame checks leave
+runtime reachability open. Nineteen [runtime obligations](shen-jit/dispatch.md#runtime-models)
+cover representation, allocation, roots, copy routing and object construction.
+The models take collector outcomes as inputs. No universal production
 execution theorem has been established.
 
 The historical lowering checker, primitive and continuation modules

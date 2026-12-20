@@ -40,6 +40,10 @@ class Packages(unittest.TestCase):
             data = api['files'](spec)
             self.assertIn('theory/buriRVArithmetic021Script.sml', data)
             self.assertIn('theory/buriRVFunction021Script.sml', data)
+            self.assertIn('theory/buriRuntime021Script.sml', data)
+            sources = json.loads(data['source/migration/entry-v021.json'])['sources']
+            for filename in ('value.h', 'objects.c', 'heap.c', 'vm.h'):
+                self.assertIn('src/runtime/' + filename, sources)
             for kind in ('entry', 'exits', 'memory'):
                 self.assertIn(f'theory/rv64-{kind}.tsv', data)
             manifest = json.loads(data['package.json'])

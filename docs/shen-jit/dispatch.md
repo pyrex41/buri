@@ -2,7 +2,7 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact 23 open model terms, and replays the captured data.
+checks the exact 42 open model terms, and replays the captured data.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.
@@ -161,3 +161,54 @@ controls. These use synthetic register files and a memory overlay on the
 sampled argument slot. They establish ground examples only. The quantified
 obligation remains open. A separate runtime argument must explain which
 of these inputs can occur in production.
+
+## Runtime models
+
+The [runtime theory](../../hol4/buriRuntime021Script.sml) supplies 19 open
+statements in nine review packets. Each row gives the suffix of an
+`Entry021-review-` package. The [manifest](../../migration/entry-v021.json)
+pins source blobs under `src/runtime` at the locked release. HOL4 checks
+the typed propositions and concrete controls. Correspondence to the C
+implementation and its compiled bytes remains open.
+
+| Packet | Source | What to check |
+|---|---|---|
+| tags | value.h 9–62 | Low bits, pointer classification and aligned address round trips |
+| object-headers | value.h 64–98 | Four type bits, shared flag and truncation to 56 size bits |
+| sizes | value.h 100–141 | Byte rounding, minimum two words, known sizes and unsupported types |
+| layout | value.h 45–141 | Agreement between tag and copy models and between header and size models |
+| allocation | heap.c 1207–1217 | Stress, fast bump, slow result and failure cursors |
+| roots | heap.c 619–626 and vm.h 16–36, 399 | C slot addresses, growth, fatal failure and active prefix after pop |
+| copy | heap.c 677–690 and vm.h 303–306 | Immediate, program, large object, forwarding hit and copy dispatch |
+| closure | objects.c 86–99 | Compile stub, rooted code, relocated captures, failure and untouched memory |
+| exception | objects.c 15–26, 154–166 | Pair and exception layouts, relocated slot values and allocation failure |
+
+These models assume 64-bit addresses and size_t, eight-byte words and
+lossless pointer conversions. Address arithmetic alone cannot establish
+pointer provenance, lifetime, writable capacity or exclusive access.
+The copy model observes a memory snapshot and abstracts helper returns.
+It leaves marking, transitive copying, alias preservation and reclamation open.
+
+The root stack stores slot addresses. Its abstract array preserves the active
+prefix on successful growth. Failure to grow is fatal. Applying the abstract
+push to C requires a representable byte count, including after a zero-length
+pop. At a full capacity of 2^60 slots, doubling and multiplying by eight
+would wrap to zero. A control checks the arithmetic boundary. The separate
+`roots_growth_boundary` obligation characterizes when the next push fits.
+Reachability of such a capacity is unknown.
+
+### Allocation and relocation
+
+On the locked non-Windows target, vm.h 416–421 selects collection for
+the slow path. The allocator assumes sufficient writable space on success.
+Collection can relocate roots and reset limits before reporting failure
+(heap.c 901–992, 1000–1084). The failure result therefore retains the
+post-helper cursors. Pair and exception constructors consume updated slot
+values. Establishing the relocation relation on both outcomes remains open.
+
+The closure constructor roots code and reads captures after allocation.
+The two loader calls (loader.c 288, 450) have no captures. The tracking
+call (track.h 102–127) relies on a program-space procedure remaining stable
+(heap.c 667–684). Movable captures require a stable array and collector-visible
+slots. The generated closure path (jit.c 4384–4413) needs its own frame-home,
+stack-map and restart argument. These are source observations.
