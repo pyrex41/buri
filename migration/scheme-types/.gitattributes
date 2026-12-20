@@ -1,0 +1,2 @@
+# Keep byte-exact coqc pretty-printer output for replay.
+*.txt whitespace=-blank-at-eol
