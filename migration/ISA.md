@@ -197,3 +197,20 @@ offset 5,858,280. The computed program and heap offsets within that image
 are 70,560 and 1,012,032. The loader has 65,740 bytes left for slot data
 before the trailer. These ground calculations leave allocation, decoding,
 relocation, validation of references and operational behavior open.
+
+### Slot streams
+
+Run `make hol-rv64-slots` with the same ELF. The scanner consumes all
+16,435 little-endian 32-bit units from the three slot tables. It checks
+monotone ranges, slot limits, terminators, full-width escapes, pointer
+tags and space bounds in stream order. It specializes the three space
+sizes and table counts to the header checked above. The external byte
+reader splits words and chunks. HOL4 evaluates each chunk with the
+previous result as its initial state and requires the final state Done.
+The harness tests an incomplete escape, overlap, extra input, a malformed
+terminator and out-of-bounds offsets. A partial state at EOF is rejected.
+
+This is a sequence of ground checks. It does not construct the relocated
+values, establish that pointers refer to live objects, or verify the C
+implementation of read_slots. It does not prove that slot validation
+suffices for safe execution.

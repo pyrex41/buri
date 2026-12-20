@@ -242,3 +242,7 @@ hol-capture-tag:
 .PHONY: hol-encoder-klambda
 hol-encoder-klambda:
 	./scripts/check-hol-module EncoderKLambda
+
+.PHONY: hol-rv64-slots
+hol-rv64-slots: hol-rv64-primitives
+	python3 scripts/check-rv64-slots.py "$(RV64_ELF)"

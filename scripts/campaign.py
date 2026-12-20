@@ -46,7 +46,7 @@ def snapshot():
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
     inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module','migration/kl-semantics.sha256','migration/kl-bridge.sha256','migration/sbcl-repr.sha256','migration/encoder-frontend.sha256','migration/encoder-frontend-tests.sha256','migration/capture-tag.sha256','migration/encoder-klambda.sha256','migration/native-capture.sha256',
                    'migration/stage0-primitives.json','scripts/stage0-primitives.py','tests/shen-jit/stage0_to_rocq.py',
-                   'migration/rv64-primitives.json','scripts/rv64-primitives.py','scripts/check-rv64-hol.py','scripts/primitive-hashes.c','migration/review-klbridge.md','migration/review-encoder-frontend.md','migration/review-native-sbcl.md',
+                   'migration/rv64-primitives.json','scripts/rv64-primitives.py','scripts/check-rv64-hol.py','scripts/check-rv64-slots.py','scripts/primitive-hashes.c','migration/review-klbridge.md','migration/review-encoder-frontend.md','migration/review-native-sbcl.md',
                    'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
