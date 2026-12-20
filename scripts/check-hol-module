@@ -198,6 +198,10 @@ case ${1:-Arithmetic} in
   SchemePortMerge) name=SchemePortMerge; count=5; manifest=migration/scheme-port-merge.sha256 ;;
   StockDivisionGeneral) name=StockDivisionGeneral; count=7; manifest=migration/stock-division-general.sha256 ;;
   CLLowering) name=CLLowering; count=92; manifest=migration/cl-lowering.sha256 ;;
+  CLLoweringCapture) name=CLLoweringCapture; count=3; manifest=migration/cl-lowering-capture.sha256 ;;
+  PortReader) name=PortReader; count=0; manifest=migration/port-reader.sha256 ;;
+  StageTests) name=StageTests; count=18; manifest=migration/stage-tests.sha256 ;;
+  OrderCallPreserve) name=OrderCallPreserve; count=27; manifest=migration/order-call-preserve.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
