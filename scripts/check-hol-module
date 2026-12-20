@@ -34,10 +34,21 @@ case ${1:-Arithmetic} in
   EquationBridge) name=EquationBridge; count=20; manifest=migration/bridge.sha256 ;;
   NativeOutput) name=NativeOutput; count=12; manifest=migration/native-output.sha256 ;;
   Equality) name=Equality; count=2; manifest=migration/equality.sha256 ;;
+  PrimitiveSources) name=PrimitiveSources; count=0; manifest=migration/primitive-sources.sha256 ;;
+  Prims2Sources) name=Prims2Sources; count=0; manifest=migration/prims2-sources.sha256 ;;
+  StockDivisionInput) name=StockDivisionInput; count=0; manifest=migration/stock-division-input.sha256 ;;
+  PatchedPrimitiveSources) name=PatchedPrimitiveSources; count=0; manifest=migration/patched-primitive-sources.sha256 ;;
+  EncoderScheme) name=EncoderScheme; count=6; manifest=migration/encoder-scheme.sha256 ;;
+  SourceReader) name=SourceReader; count=5; manifest=migration/source-reader.sha256 ;;
+  ChezWord) name=ChezWord; count=18; manifest=migration/chez-word.sha256 ;;
+  SbclWord) name=SbclWord; count=19; manifest=migration/sbcl-word.sha256 ;;
+  Native) name=Native; count=0; manifest=migration/native.sha256 ;;
+  SbclA64) name=SbclA64; count=17; manifest=migration/sbcl-a64.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
 python3 scripts/hol-inventory.py
+python3 scripts/package-hol-strings.py
 mkdir -p _build
 work=$(mktemp -d "$root/_build/$name.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -59,7 +70,7 @@ if not re.fullmatch(r'"[01]+"(?:;\s*"[01]+")*', chunks) or ''.join(re.findall('[
     raise SystemExit(name+' literal mismatch')
 CHECK_BITS
 fi
-if [ "$name" = EncoderSource ] || [ "$name" = EncoderKLambda ]; then
+if [ "$name" = SourceReader ] || [ "$name" = EncoderSource ] || [ "$name" = EncoderKLambda ]; then
   cp shen/wire.shen "$work/"
   python3 scripts/package-encoder.py "$work/wire.shen" "$work/EncoderSource.v"
   cmp rocq/EncoderSource.v "$work/EncoderSource.v"
@@ -111,7 +122,7 @@ if len(expected) != int(count) or actual != expected:
 pinned = json.loads(Path('migration/terms.json').read_text())
 path = Path(sys.argv[1]).parents[1] / f'buri{name}.terms'
 seen = []
-for line in path.read_bytes().splitlines():
+for line in (path.read_bytes().splitlines() if expected or path.exists() else []):
     key, tree = line.split(b'\t', 1)
     label = key.decode()
     if pinned.get(label) != hashlib.sha256(tree).hexdigest():

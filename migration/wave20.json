@@ -1,0 +1,1148 @@
+{
+  "source_revision": "b849cf703ab39bea73b9fc6beb6136c794fdf801",
+  "status": "preliminary-comparison",
+  "historical_discharge": false,
+  "reviewer": "gpt-6.3-astra-low",
+  "packets": [
+    {
+      "packet": "Arithmetic-review-002",
+      "slot": 1,
+      "binding": "8d3724ebb2d945c73b191aefff10c932be23d55f23ec5ab94b7fc3e073651a49",
+      "terms": {
+        "Arithmetic.compiler_no_stack_fault": "179c1a65f6fe747d543961417bcbe7aee41c5f01f6aa27a2d66c1e84c4b60f70",
+        "Arithmetic.evaluation_sound": "9ae8e55aba7a6850269aaf5248e161bafd29c80fe4e8c5e4988be7483e1ac685",
+        "Arithmetic.evaluation_complete": "69867f37e414b6f48736741b421b8e993eea6d184571c5280e0061a9064a24a2",
+        "Arithmetic.evaluation_deterministic": "9f2070b8cc800c74daad1310c886b8995b25f6ed7d61425161f483f5d44a84ec"
+      },
+      "notes": {
+        "Arithmetic.compiler_no_stack_fault": "Both exclude Fault for every expression e and initial stack s when compile ends in Halt. Neither restricts s to empty or quantifies over arbitrary continuations.",
+        "Arithmetic.evaluation_sound": "For every e both derive evaluates e (eval e) without premises. The Lit, Add and Mul rules use the same literal, nadd and nmul results.",
+        "Arithmetic.evaluation_complete": "For all e,n both require a derivation of evaluates e n and conclude eval e = n, preserving the direction from relational to functional evaluation.",
+        "Arithmetic.evaluation_deterministic": "For all e,a,b HOL retains both successive evaluation hypotheses on the same e before concluding a = b. Neither assumes a chosen eval result."
+      }
+    },
+    {
+      "packet": "Arithmetic-review-003",
+      "slot": 2,
+      "binding": "20581fbed7be42b64e8dff1f9e84666b321927c821d0429e7519590c23caed5a",
+      "terms": {
+        "Arithmetic.compiler_relational": "c415465be87b63d7ba6eb72f5dfcdbc57f5592ddd969e0921ed435bdb32f9f07"
+      },
+      "notes": {
+        "Arithmetic.compiler_relational": "For every e,n,s both require relational evaluates e n (literal, nadd or nmul rules) and run left-first compile e Halt on arbitrary s to Ok (n::s), with no stack condition."
+      }
+    },
+    {
+      "packet": "CLPortCapture-review-001",
+      "slot": 3,
+      "binding": "3ea3c305043036fabacf8e2b3055ed595e60369713949c7d5419b4b3ba9316aa",
+      "terms": {
+        "CLPortCapture.captured_guard_admitted": "d8c8578d9b12c51c8781c784aa18d75839463d3f395ff81a11dc2a0de845a7e2",
+        "CLPortCapture.captured_guard_correct": "bcafb38599f2ccb174f53f52ac41886d783894a7652ecfef7b07822e8a02bc72"
+      },
+      "notes": {
+        "CLPortCapture.captured_guard_admitted": "Both ground assertions require sexp_eq against expected to return true (HOL T) on the identical DEFUN tree including the FORMAT error branch.",
+        "CLPortCapture.captured_guard_correct": "Both quantify every x without an admission premise. run uses fuel 20 on the captured body and strict_guard returns HostTrue or HostNil for Shen booleans and BooleanError otherwise."
+      }
+    },
+    {
+      "packet": "CLPortGuard-review-001",
+      "slot": 4,
+      "binding": "d2091447f199b054e2f557804c303d96f900fc21ff55c54f82abcac375261bc3",
+      "terms": {
+        "CLPortGuard.CLPortGuard.sexp_eq_sound": "251985effa2b73d466a0176b578d12918242a49b873459e75bc8eb5ccc19f460",
+        "CLPortGuard.CLPortGuard.admission_exact": "8ff033ab53fefcc7f7769e49e47ba45ac50818002c5bd54ffe0a3b2a6a18fdbf",
+        "CLPortGuard.CLPortGuard.actual_guard_refinement": "d73dc22cc43c827c3cd9c9ac92c4d6cd258081479837bc9665dd51232bbddcb3",
+        "CLPortGuard.CLPortGuard.conditional_refinement": "c3665b5d94daf4964355fba9e6fc2373fc5e494affa4a3bdb2b0fb1174dd9d71"
+      },
+      "notes": {
+        "CLPortGuard.CLPortGuard.sexp_eq_sound": "For all sexps a,b HOL uses the Boolean sexp_eq directly for Rocq equality to true. Matching Sym/Text payloads, Nil and pairwise recursive conjunction give the same one-way conclusion a=b.",
+        "CLPortGuard.CLPortGuard.admission_exact": "For every root both require admission via sexp_eq against the fixed shen-cl.true? DEFUN and conclude structural equality to expected. Neither asserts the converse.",
+        "CLPortGuard.CLPortGuard.actual_guard_refinement": "For any admitted root and any x both compare run (body evaluation at fuel 20, Unsupported if missing) to strict_guard, including HostTrue, HostNil and BooleanError for other inputs.",
+        "CLPortGuard.CLPortGuard.conditional_refinement": "Rocq S,R become HOL type parameters (inhabited types). For all root,x,state and yes/no/bad functions admission still forces SOME of source_if, including bad applied to the same state for non-Booleans."
+      }
+    },
+    {
+      "packet": "CLPortGuard-review-002",
+      "slot": 5,
+      "binding": "9cc51946a1e0049c433853cc005a470c58effae070e4d1dab5464f2baf981b28",
+      "terms": {
+        "CLPortGuard.CLPortGuard.other_values_rejected": "3e78d642dc998b875444edbf1a45637dde4aa2624eba746b80426f4580951837"
+      },
+      "notes": {
+        "CLPortGuard.CLPortGuard.other_values_rejected": "For every root and n, HOL admitted root expresses Rocq admission = true (sexp_eq against expected). Both require run on Other n to give BooleanError, retaining the body lookup and eval fuel 20."
+      }
+    },
+    {
+      "packet": "CaptureTag-review-001",
+      "slot": 6,
+      "binding": "77092127b5a687fe6df34df1ec830a50a44bc8d49a0e44d85b4dbe3511aae405",
+      "terms": {
+        "CaptureTag.CaptureTag.decimal_small": "73a3db3246c8ccd0d562c1e592dfa87c6c8e71c649ff1ed621496501273b2520",
+        "CaptureTag.CaptureTag.bytes_roundtrip": "0c34a50fd18dde798ff96f131afa059f852ae0f8fc22b76964364a55c265a5bc",
+        "CaptureTag.CaptureTag.tag_roundtrip": "21093601faf738d25a9186a65fac800b49c49e2e7415b2e661f7ddfc9cc4c75e",
+        "CaptureTag.CaptureTag.tag_injective": "4ea96b14a5cbcfcb1d6495f629d1d94e57efc5e6dd15f82b3878c098f92bc302"
+      },
+      "notes": {
+        "CaptureTag.CaptureTag.decimal_small": "For every nat/num n both require n <= 256 inclusive and recover Some n via small_nat after decimal. HOL uses ws(toString n) for NilZero.string_of_uint.",
+        "CaptureTag.CaptureTag.bytes_roundtrip": "Every Rocq string becomes a wstr of char8 values. Both require byte_string after bytes to return the original string unconditionally, with decimal octets in true-tagged atoms.",
+        "CaptureTag.CaptureTag.tag_roundtrip": "Both quantify datum then fuel, requiring recursive admission (numeric leaves <= 256) and depth <= fuel (pair depth one plus max) before untag of tag returns SOME d.",
+        "CaptureTag.CaptureTag.tag_injective": "For arbitrary a,b both demand admission separately for each before equal tags imply equal data. Neither carries a fuel premise."
+      }
+    },
+    {
+      "packet": "CaptureTag-review-002",
+      "slot": 7,
+      "binding": "22ab8447a17ca1f5ec3cbea0cf1bf3edf97ef232eca7bd5507fc7cca466f329d",
+      "terms": {
+        "CaptureTag.CaptureTag.wire_tag_roundtrip": "72fa03bbc7d2e5e5a9776ea2431ee4f660b19adc4c61b8071683828b4e7f0ffb",
+        "CaptureTag.CaptureTag.capture_root_exact": "c47eaaeacc3bc24e7194a7ce563691607a7a779a42a5ce070b05e9a89d558924"
+      },
+      "notes": {
+        "CaptureTag.CaptureTag.capture_root_exact": "For every admitted d (numeric leaves <=256), both require one raw witness shared by decode_text of capture(tag d) and successful untag at exactly depth d.",
+        "CaptureTag.CaptureTag.wire_tag_roundtrip": "All root, fuel, prog retain recursive admission, depth root <= fuel and successful capture_program on the singleton tagged root under buri-encoder-kl-1. Both require complete_program at that fuel and resolution (HOL nprogram_resolves)."
+      }
+    },
+    {
+      "packet": "Encoder-review-001",
+      "slot": 8,
+      "binding": "21801685482f61c6d70bf183992d0ff99bca9f028b3124615c943b773cd356c9",
+      "terms": {
+        "Encoder.Encoder.eval_monotone": "3a09baaeaa090db4258b8af9843a465d5590092f925ccc3b33b64f3f5e3d3f04",
+        "Encoder.Encoder.lit_evaluates": "56bc9ed2ffd82c23b3cb8ba2cd21b6f461781bf99780beeb5eef4d2ed0dd167a",
+        "Encoder.Encoder.var_evaluates": "bcef8605242047c2ea702c56b7f28e2629a7168d0d67c1b30667bf0d0bbf60bd",
+        "Encoder.Encoder.op_evaluates": "e7f2966049a6d8040b322e038ae7aecc307a11dbf238d5476ac86e1e3fff44b7"
+      },
+      "notes": {
+        "Encoder.Encoder.eval_monotone": "HOL moves forall m ahead of the return premise and conjoins n <= m. For every n, env, e, v, both preserve Returned v at any such m, with no claim for Stuck or Exhausted.",
+        "Encoder.Encoder.lit_evaluates": "For every env and v, Lit becomes ELit and both evaluates predicates require some fuel returning v. No premise or success at zero fuel is asserted.",
+        "Encoder.Encoder.var_evaluates": "For all env, i, v, HOL zero-based lookup env i = SOME v replaces nth_error success as the sole premise for existential-fuel evaluation of EVar i to v.",
+        "Encoder.Encoder.op_evaluates": "For all env,p,a,b,x,y,v HOL conjoins the two evaluations a to x and b to y in env with primitive p x y = SOME v, retaining all three Rocq premises for EOp success without requiring equal operand fuels."
+      }
+    },
+    {
+      "packet": "Encoder-review-002",
+      "slot": 9,
+      "binding": "cc0dd94f11877e4e20227d36991f4850dd9b19ab6ba30c7cc10ea0bc0ea52377",
+      "terms": {
+        "Encoder.Encoder.if_evaluates": "924fc0ae725b8b698c807a765ff65bc2dca4f16caa4bf1cd58030f7b204a8cc6",
+        "Encoder.Encoder.let_evaluates": "5f64de955b35ba1c43e28c2fb62e184e7ef9bee6d81455bc3f59eb2f21cb1d6e",
+        "Encoder.Encoder.call_evaluates": "ab9cb11f7dcc608a2f14fb53ba81d35be75618796d1015aaf5d5f4a3b4555fa5",
+        "Encoder.Encoder.evaluation_deterministic": "39fa3c480b320ab9d4dcf93fde974f78f590a2b5393847c5797561669ed68205"
+      },
+      "notes": {
+        "Encoder.Encoder.if_evaluates": "For all env,c,a,b,flag,v HOL conjoins the two Rocq premises: c returns EBoolean flag and only the selected branch returns v in env. EIf returns v with existential fuel.",
+        "Encoder.Encoder.let_evaluates": "All env,a,b,x,v retained. HOL groups successful evaluation of a to x and b to v under x::env as one antecedent for ELet in the original env.",
+        "Encoder.Encoder.call_evaluates": "For arbitrary env,f,a,b,x,y,v the three curried hypotheses become a conjunction in order: a and b in env yield x and y, encbody f in exactly [x;y] yields v, hence ECall yields v.",
+        "Encoder.Encoder.evaluation_deterministic": "Both quantify env,e,x,y. HOL conjoins two evaluations with independent existential fuel witnesses for Returned and concludes x=y, without requiring equal fuel."
+      }
+    },
+    {
+      "packet": "Encoder-review-003",
+      "slot": 10,
+      "binding": "1c6ddb81da85bfe6291acff66e88d14d186342536b7d593482adbb0b11dd18ea",
+      "terms": {
+        "Encoder.Encoder.byte_correct": "1a1032eb1a32563815cff350e84e211ae7cd5559a96ee6c322082a7d98fe73e6",
+        "Encoder.Encoder.byte_ascii": "5128971ef00e5c66ddd6c0879692f6239ece8585f064fbd7530dea0439b1a2bb",
+        "Encoder.Encoder.bit_text_app": "c9592591655023a2951821fa9ca831847c91ecb4a407fe6204be6320732abaed",
+        "Encoder.Encoder.string_correct": "9af72393410c7df5668691d35b68690d267f2b319a90eabc590ba5507beba4f3"
+      },
+      "notes": {
+        "Encoder.Encoder.byte_correct": "For all count,n both evaluate Byte in [n,count] to text of count parity bits from repeated halving. HOL evaluates retains existential successful fuel and imposes no eight-bit bound.",
+        "Encoder.Encoder.byte_ascii": "Every ascii c becomes a C8 with octet weights 1 through 128 replacing nat_of_ascii. Both compare exactly eight low-first byte_bits with char_bits, without a range hypothesis.",
+        "Encoder.Encoder.bit_text_app": "For all bit lists a,b, HOL keeps list append inside bit_text and translates Rocq string append outside to wappend in the same order. Neither requires a valid encoding.",
+        "Encoder.Encoder.string_correct": "Every s starts Str with [Text s,Number 0] in both. HOL requires some fuel returning bit_text of string_bits s, retaining a true prefix per character and false terminator."
+      }
+    },
+    {
+      "packet": "Encoder-review-004",
+      "slot": 1,
+      "binding": "4b3ecfc491a6de755c9da2d5cff268cc1a52e5c05dbe308e60e6582ec5c3810d",
+      "terms": {
+        "Encoder.Encoder.datum_correct": "5b9fc6cd301b9672dfb1d59b988e6411ba098d918b28d06d9e52e6cb78a9671b",
+        "Encoder.Encoder.encoder_output_unique": "03a39d6a317bc3a14b9c5598f0719d47a6c1c5893d60ac3bae8943c3dec13913",
+        "Encoder.Encoder.encoder_decodes": "0c1794192f4eb7d80b4155822fd969820058876d2be4eac28f69abdc9c904a43"
+      },
+      "notes": {
+        "Encoder.Encoder.datum_correct": "For every datum d HOL keeps the ordered environment [EData d; ENumber 0] and encbody EDatum returning EText (capture d). Both evaluates definitions existentially quantify successful fuel.",
+        "Encoder.Encoder.encoder_output_unique": "Both quantify d and arbitrary value v. Successful Datum evaluation with data d then number zero forces v equal to the captured text, with no text-type premise or common fuel.",
+        "Encoder.Encoder.encoder_decodes": "For every d,out HOL requires evaluation of encbody EDatum at [EData d; ENumber 0] specifically to EText out before concluding decode_text out = SOME d, matching Wire.decode_text success."
+      }
+    },
+    {
+      "packet": "EncoderFrontend-review-001",
+      "slot": 2,
+      "binding": "97a4bacaaaecdfa61a88489112d03bf98f09ae225d1e21aa18ea4bb565f1d740",
+      "terms": {
+        "EncoderFrontend.EncoderFrontend.datum_eq_dec": "9504054fe293db5772e16a01fe73c6350899fc9432d4132fb70513668760a51d",
+        "EncoderFrontend.EncoderFrontend.value_eq_dec": "899762139f0edd816fdcbbbe9272e20df6f53b5ee64e8f75995e17be98267f5b",
+        "EncoderFrontend.EncoderFrontend.expr_eq_dec": "f4d2783065405cf62b9181c61f0633388939f30423646a55b35fcbad7ec0f226",
+        "EncoderFrontend.EncoderFrontend.definition_ok_sound": "b2bffbc3d128f82dc77b4001b39f95e9f5206a8a24617ef90cd0456e662a9eea"
+      },
+      "notes": {
+        "EncoderFrontend.EncoderFrontend.datum_eq_dec": "For all Wire.datum a,b Rocq supplies a constructive equality/disequality sum. HOL defines datum_eq_dec as datum equality and asserts both Boolean branch implications, retaining the decision but erasing proof witnesses.",
+        "EncoderFrontend.EncoderFrontend.value_eq_dec": "For every value pair, Rocq decides equality constructively using datum and scalar decisions. HOL uses equality on evalue and states true implies equal and false implies unequal. The proof-bearing sum is absent.",
+        "EncoderFrontend.EncoderFrontend.expr_eq_dec": "For all expressions a,b the Rocq decider returns equality or inequality evidence recursively using value_eq_dec. HOL asserts both outcomes of direct expr equality, without a computational witness of the Rocq sum.",
+        "EncoderFrontend.EncoderFrontend.definition_ok_sound": "For every f and definition d both require successful definition_ok, rejecting failed resolution and unequal bodies. HOL nresolve on nparams and nexpression must yield SOME (encbody f), matching Some (body f)."
+      }
+    },
+    {
+      "packet": "EncoderFrontend-review-002",
+      "slot": 3,
+      "binding": "8b28243dd9d01f32e43fa06641e0f28c2860c003831af20853b328957893f9ee",
+      "terms": {
+        "EncoderFrontend.EncoderFrontend.check_program_sound": "0e6722520dff7696fcff37a0a32ae30512bcb80192357cfef516a9bf31eee066",
+        "EncoderFrontend.EncoderFrontend.check_program_coverage": "6b369116dfd2337610e52973b4c740c1801e893c0ae991d285b34220d2915a73",
+        "EncoderFrontend.EncoderFrontend.capture_program_sound": "122f2dd25ca31aa3b30fb0e15eefc06b335300e5457647e7ef5599e368bd8311",
+        "EncoderFrontend.EncoderFrontend.capture_program_coverage": "ddd47251993eeef5fc8202be22a726938d2ba811d5284da1da656e84aa6d398e"
+      },
+      "notes": {
+        "EncoderFrontend.EncoderFrontend.check_program_sound": "For all fuel, root and prog, successful three-definition checking implies program_resolves, rendered nprogram_resolves with nresolve returning SOME (encbody f) for every f.",
+        "EncoderFrontend.EncoderFrontend.check_program_coverage": "Both quantify fuel root prog and require Some prog. complete_program witnesses exactly three elements and Byte, Str, Datum decodes in order at that fuel, with prog equal to their assembly.",
+        "EncoderFrontend.EncoderFrontend.capture_program_sound": "For every fuel raw prog, capture success after profile matching and untagging implies resolution of every function body, via nprogram_resolves in HOL. No separate raw validity premise.",
+        "EncoderFrontend.EncoderFrontend.capture_program_coverage": "Both take arbitrary fuel raw prog and success, then witness tagged and root with the exact false-tagged buri-encoder-kl-1 envelope, same-fuel untag success and complete_program."
+      }
+    },
+    {
+      "packet": "EncoderFrontend-review-003",
+      "slot": 4,
+      "binding": "1453c3fdd431c03d2f66dfd95212b37752af2c36e46b631f601a83f13641671f",
+      "terms": {
+        "EncoderFrontend.EncoderFrontend.check_capture_coverage": "e0bbb58e4addc8d147140163a818144ed342307d7437a99f5531c5d5c0c325ee",
+        "EncoderFrontend.EncoderFrontend.check_capture_sound": "eb196112040330cd3254dc2ddc75bcdacce124baae2ff2c1ef2300e848b98ed9",
+        "EncoderFrontend.EncoderFrontend.accepted_sound": "afaeaddd2b12f72a6a57cea1dff3f5e3b72697b38540ac935e2a34d4fb79dc2e",
+        "EncoderFrontend.EncoderFrontend.accepted_execution": "3dfef1774d5a9f0cd29d942586c16f882de64188af5ddac56076e6cab9363ee7"
+      },
+      "notes": {
+        "EncoderFrontend.EncoderFrontend.check_capture_coverage": "For every fuel,bits,raw,prog the same successful pair is required. HOL frontend_check_capture uses OPTION_MAP after decode_text and coverage retains the buri-encoder-kl-1 wrapper, same-fuel untag and complete_program witnesses.",
+        "EncoderFrontend.EncoderFrontend.check_capture_sound": "For all fuel,bits,raw,prog success of the renamed frontend_check_capture implies both exact capture raw = bits and nprogram_resolves prog, with no additional fuel bound.",
+        "EncoderFrontend.EncoderFrontend.accepted_sound": "For all fuel and bits accepted = T retains the existential raw,prog under acceptance, jointly witnessing the successful check, identical re-encoding and program resolution.",
+        "EncoderFrontend.EncoderFrontend.accepted_execution": "For each accepted fuel,bits both choose one checked raw,prog with coverage. All f,x,y,n compare neval with indexed eval at equal n and [x;y]. For each datum some n returns capture text with second argument zero, and every d,n,v returning successfully fixes that same text."
+      }
+    },
+    {
+      "packet": "EncoderFrontendTests-review-001",
+      "slot": 5,
+      "binding": "8f793a7716e1d8f20c7e007dd6c7676cc8451c72a9f9a13d185d68dfe9a1c7bf",
+      "terms": {
+        "EncoderFrontendTests.frontend_alpha_scope": "4d6e07946432a47d7fa5ead77c5fd46d1271cc301eecfd4701f851305557a2f4",
+        "EncoderFrontendTests.frontend_shadowing": "bd72ea14abc1d7fc86b8dcf05268d80ab91f519442d82614c403ba0a0239ea74",
+        "EncoderFrontendTests.frontend_unbound": "075cf8344319ef301c6e3f522b02f2eb3f68568a0e55c7505e907ed68f176e6d",
+        "EncoderFrontendTests.frontend_duplicate_parameters": "ad8d7ff2fda98d76c05172ec48256aa2232d1cc8aa520a5fc06c32939d093d07"
+      },
+      "notes": {
+        "EncoderFrontendTests.frontend_alpha_scope": "Closed example keeps decode fuel 20 and the let W7 8 W7 list under ws spelling. Both propagate decode failure and resolve success in [V9] to Some (Let (Lit (Number 8)) (Var 0)).",
+        "EncoderFrontendTests.frontend_shadowing": "Closed X-in-[X] binding resolves initializer in the outer scope and body in the extended scope. HOL nresolve retains both index zeros in SOME (ELet (EVar 0) (EVar 0)).",
+        "EncoderFrontendTests.frontend_unbound": "Closed lookup of Y in the singleton X scope returns Rocq None and HOL NONE with ws names, without extending the scope.",
+        "EncoderFrontendTests.frontend_duplicate_parameters": "Closed Byte case retains two X symbols. HOL EByte has the required arity but x <> y fails just as negated String.eqb does, yielding NONE."
+      }
+    },
+    {
+      "packet": "EncoderFrontendTests-review-002",
+      "slot": 6,
+      "binding": "ba00ca1d7297046b1b8845066cfc7f9669c019e46103482326562d816e35ff3a",
+      "terms": {
+        "EncoderFrontendTests.frontend_wrong_arity": "1c4c0b602f03e86b52caf232accfe789a78a56c9281721d4705365b8c2c3d395",
+        "EncoderFrontendTests.frontend_wrong_name": "d27bd0846619f3e882527114762ad5202f3cc1b1a7e7a1b2f63a459b49b20f87",
+        "EncoderFrontendTests.frontend_unknown_call": "8b5a3c78674037e14328b54c3782a699cefbbfd07872ff139829536adf02f92d",
+        "EncoderFrontendTests.frontend_changed_divisor": "30a8886eed836a17b659d970e439b11f73e7478b9bc9e04fad0beed2db3e4954"
+      },
+      "notes": {
+        "EncoderFrontendTests.frontend_wrong_arity": "Closed params case maps Byte to EByte and singleton Sym X to FSym(ws X). Both reject with None since Byte requires two distinct variables.",
+        "EncoderFrontendTests.frontend_wrong_name": "Both ask decode_definition at fuel 20 for Byte to reject defun other with X,Y parameters and empty text body. HOL preserves the mismatched name via ws and body via FText.",
+        "EncoderFrontendTests.frontend_unknown_call": "Closed decode at 20 becomes frontend_decode at 20 on the same two-symbol list eval-kl,X. Both yield None for this unrecognized call.",
+        "EncoderFrontendTests.frontend_changed_divisor": "Both reject floor of (/ X 3) at fuel 20. HOL FNum 3 preserves the deviation from the exact Num 2 required by the Half branch."
+      }
+    },
+    {
+      "packet": "EncoderFrontendTests-review-003",
+      "slot": 7,
+      "binding": "4df807a0979e13b9d97dc0c276b9480ea29425cee7ab9d34ead6d3180226c2f6",
+      "terms": {
+        "EncoderFrontendTests.frontend_mixed_range": "19cd22b9b647d8917a412016976efc5121c83e2a99545f2817074716957dfa37",
+        "EncoderFrontendTests.frontend_effectful_range": "00fd31c4d291a695cb565cbff4d93d3de69e16f32caa59c1b34d9ffc0993464e",
+        "EncoderFrontendTests.frontend_text_tag": "18870f332d38e16265fc7a2e11329d4543c72e9bcb6b11fd11bf3b7f05e9dfc9",
+        "EncoderFrontendTests.frontend_symbol_tag": "c0f0d6d84cf533b368badb8c33da7f558932c2c79a7fde7a6be6ab93caffa554"
+      },
+      "notes": {
+        "EncoderFrontendTests.frontend_effectful_range": "Closed fuel-20 rejection keeps buri.wire X in the >=0 operand and bare X in the <256 operand of and. HOL frontend_decode yields NONE.",
+        "EncoderFrontendTests.frontend_mixed_range": "Closed decode at 20 rejects and with X >= 0 and Y < 256. HOL preserves distinct symbols and lower then upper comparison order.",
+        "EncoderFrontendTests.frontend_symbol_tag": "At fuel 20 the closed sym list has two false-tag atoms including literal 0. HOL SOME (FSym (ws \"0\")) preserves symbol identity.",
+        "EncoderFrontendTests.frontend_text_tag": "Closed untag at 20 retains false text tag and nested singleton true-tag 48, yielding text character 0 (FText), with raw_list folded onto DNil."
+      }
+    },
+    {
+      "packet": "EncoderFrontendTests-review-004",
+      "slot": 8,
+      "binding": "6e6e4602a17b9f9ae62e6148b0e82399688cd9c7186313ae83afa0544b8e9fa3",
+      "terms": {
+        "EncoderFrontendTests.frontend_nonbyte": "5e1a7107c2a9e7e8cf8dd5253694f504ab75bec5e1269fcd841f88b30d3871ea",
+        "EncoderFrontendTests.frontend_extra_definition": "a144d3a8d6fe341c5716851b17bcb099ee3b6371a220579abfec5527cef05c4b",
+        "EncoderFrontendTests.frontend_no_fuel": "e2f2811bf7acb1b356316cdb9f133e80fa143f417ed156af75e25469085cf63a",
+        "EncoderFrontendTests.frontend_wrong_profile": "38f6ff409ea63ed0bea2b3fbaac387d750eeb60337c05d19db424d847b36fa18"
+      },
+      "notes": {
+        "EncoderFrontendTests.frontend_nonbyte": "Both closed byte_string tests reject a raw singleton true-tagged decimal 256 (HOL Atom T with ws). Both byte constructors require strictly less than 256.",
+        "EncoderFrontendTests.frontend_extra_definition": "Both closed check_program tests use fuel 20 and four Nil nodes (HOL FNil). The three-element pattern fails, yielding None/NONE.",
+        "EncoderFrontendTests.frontend_no_fuel": "Both closed untag tests pass zero fuel and a singleton false-tagged nil atom. The zero branch returns None/NONE before tag decoding.",
+        "EncoderFrontendTests.frontend_wrong_profile": "Both closed capture_program tests use fuel 20, false-tagged wrong and wire Nil (DNil). The buri-encoder-kl-1 profile comparison fails before untag, yielding NONE."
+      }
+    },
+    {
+      "packet": "EncoderNames-review-001",
+      "slot": 9,
+      "binding": "b4a522ed721ba721a1939550721bb1672516ef0aa354532c77821d985f0fcfd5",
+      "terms": {
+        "EncoderNames.EncoderNames.update_corresponds": "18f746e096c0434ed5816fc9a69ec9b8b850b78c1b139e06d0c94ea4ba3cf507",
+        "EncoderNames.EncoderNames.arguments_correspond": "55b428c111fb64a5362f8d42db272f205651d30f2ccb10f47e4c13067d91db19",
+        "EncoderNames.EncoderNames.resolve_preserves": "8243066a2414df8e775f57b1b297c79d9948f97fb34062bc53ca72e002081b92",
+        "EncoderNames.EncoderNames.program_preserves": "68660b062b7f016029d4ffc55f7004034dbf21e14d2f9ad1274698517c3a863c"
+      },
+      "notes": {
+        "EncoderNames.EncoderNames.update_corresponds": "For every scope,env,stack,x,v both lift lookup correspondence by prepending x and v and updating env at x. No freshness premise excludes shadowing.",
+        "EncoderNames.EncoderNames.arguments_correspond": "Both quantify all params,x,y and relate argument lookup to [x;y] via optional indexing, with no arity or distinctness restriction.",
+        "EncoderNames.EncoderNames.resolve_preserves": "For every fuel and resolving prog, all e,scope,env,stack,lowered require successful resolution and lookup correspondence. HOL equates full neval and positional eval results at identical fuel as in Rocq.",
+        "EncoderNames.EncoderNames.program_preserves": "For all resolving prog and f,x,y,fuel, HOL retains named evaluation of the program expression in its parameter-derived environment versus encbody f in [x;y], including unsuccessful outcomes."
+      }
+    },
+    {
+      "packet": "EncoderNames-review-002",
+      "slot": 10,
+      "binding": "5b79923f7ca00677d169ed32d904ca94c5354e8a6a28627adfc7927e6476bd2a",
+      "terms": {
+        "EncoderNames.EncoderNames.program_encoder_total": "015a5faf5e05bb5a5b8144e87f019c785cd553d82cd5f01589c2d5e5325af3ac",
+        "EncoderNames.EncoderNames.program_encoder_unique": "96ebbc7c3a4cf9eeb6c22110d4df07866eae104d262e5af3f37b182bd81510ff"
+      },
+      "notes": {
+        "EncoderNames.EncoderNames.program_encoder_total": "Both require every function in prog to resolve under its parameters to the encoder body. For each datum d some fuel must return text of capture d from the Datum expression with parameter-bound Data d and zero.",
+        "EncoderNames.EncoderNames.program_encoder_unique": "Under the same all-functions resolution premise, both quantify d,fuel,v and require Returned v from Datum with its parameters bound to Data d and zero before concluding v equals capture text. No success premise for other fuels."
+      }
+    },
+    {
+      "packet": "EncoderSource-review-001",
+      "slot": 1,
+      "binding": "c2de914ef3e1febc25d24c96f1c67111d9aecf5c9a530654cf7107c8763504bd",
+      "terms": {
+        "EncoderSource.encoder_source_exact": "5db7d490eedae4133b68d1b7eaaef8f634b3bff012db2bd13433c14ebd7654d8",
+        "EncoderSource.source_linked_encoder": "bf128afab14ad992ac58cc57c0de56fd0bbf358957cff5ebdd04ef7f0cb09abc",
+        "EncoderSource.source_linked_roundtrip": "dc0f6253b2817c05ceee76a37bc691bedd766a4cf8905745ba341079fa94b510"
+      },
+      "notes": {
+        "EncoderSource.encoder_source_exact": "Both assert unconditional equality to the rendered Encoder source. HOL embeds wire.shen through ws and the 671 bytes match the unescaped Rocq literal including final newline.",
+        "EncoderSource.source_linked_encoder": "Both conjoin source equality with evaluation for all d at [Data d; Number 0]. HOL uses encbody EDatum and EText (capture d), retaining successful existential-fuel evaluation.",
+        "EncoderSource.source_linked_roundtrip": "Both require source equality outright and separately quantify d,out. Successful Datum evaluation at data d and zero to text out implies decode_text out = SOME d in HOL as in Rocq."
+      }
+    },
+    {
+      "packet": "EncoderTests-review-001",
+      "slot": 2,
+      "binding": "2ecfe8549505a6593829501730866123365721d6ac329e06efa361c99bcb3e8c",
+      "terms": {
+        "EncoderTests.encoder_no_fuel": "d2806f693b88c2e3de903598ac44088d7198040afd1a2771c11baa147f9b297c",
+        "EncoderTests.encoder_lazy_branch": "15721d736d2e5d8e6c2d980cfb2487f267c154a6c1b05b129dbba346e2e8e351",
+        "EncoderTests.encoder_byte_boundary": "51cb7cde0190fc528353906b7a1a0195b6aa9705e69c00a48303e54d0848b1a6",
+        "EncoderTests.encoder_string_boundary": "d87913118e846f1fbff671d1424921eada8580148c4d742de0255038bbab71b5"
+      },
+      "notes": {
+        "EncoderTests.encoder_no_fuel": "Both ground evaluations use zero fuel, empty environment and a literal empty text (ws in HOL). Exhausted precedes literal return.",
+        "EncoderTests.encoder_lazy_branch": "Both use fuel 2 and [] with a true literal selecting text ok. The unary Head dummy branch stays unevaluated and the result is Returned text ok, encoded via ws.",
+        "EncoderTests.encoder_byte_boundary": "Both run Byte body (encbody EByte) at fuel 100 with numeric arguments 128 then 8 and return the exact text 00000001, preserving leading zeros.",
+        "EncoderTests.encoder_string_boundary": "Both run Str body at fuel 100 with text A then number 0. HOL EStr returns EText of ws 1100000100 with the same bit order and trailing zeros."
+      }
+    },
+    {
+      "packet": "EncoderTests-review-002",
+      "slot": 3,
+      "binding": "932c913174b514c2f8ea626d06c2c82cd649a8833309c871388f6e2aaaa256a7",
+      "terms": {
+        "EncoderTests.encoder_nonbyte_refused": "49e2fc7cdf220af7472b64260f2c5e33361dfb868b316cd95c55e7be421cb386",
+        "EncoderTests.encoder_bad_projection": "1a7a5ace38ad16526f3a98f2b3b826e208b7a859f7ec869d94f7b496943e74cb",
+        "EncoderTests.encoder_numeric_atom": "415e3e4df240c33c86f044eaa704fb1d9da6e92767d0beef59c129cd41fea503",
+        "EncoderTests.encoder_symbol_atom": "10a969696143cea9c330e93839911ab91d0e10634cd8774feae2bdd0b8062ec6"
+      },
+      "notes": {
+        "EncoderTests.encoder_nonbyte_refused": "Ground ByteRange on 256 and dummy 0 retains the strict less-than-256 boundary and returns Some false as SOME (EBoolean F).",
+        "EncoderTests.encoder_bad_projection": "Both ground Head applications supply text x and number 0. EText (ws \"x\") fails the data-pair pattern and preserves None as NONE.",
+        "EncoderTests.encoder_numeric_atom": "Ground eval at 100 on [Data (Atom true \"1\"), Number 0] uses encbody EDatum for body Datum and retains Returned text 0111100011000 via ws.",
+        "EncoderTests.encoder_symbol_atom": "Ground eval at 100 preserves the false atom tag on spelling 1 and second argument 0. encbody EDatum returns the same symbol encoding 0101100011000 as text."
+      }
+    },
+    {
+      "packet": "EncoderTests-review-003",
+      "slot": 4,
+      "binding": "343b56b21c79ff8ac972b8901da47578a0f24cc1626fb6f657209e937ab5e39e",
+      "terms": {
+        "EncoderTests.encoder_invalid_condition": "2063f28b90dc3f4e725394030859ed9679298feaa648626b30202d877685b6a2",
+        "EncoderTests.encoder_left_to_right_failure": "5c15088aa863465a475350c32a0a471cde944fdf37c32a760bcedfa08d0daeb2"
+      },
+      "notes": {
+        "EncoderTests.encoder_invalid_condition": "Both are closed Stuck examples at fuel 2 in the empty environment. EIf tests dummy (numeric zero) with the same a and b text branches represented via ws.",
+        "EncoderTests.encoder_left_to_right_failure": "Both closed examples use fuel 3 and [] with Cat taking unary Head of numeric dummy before the Datum call on Nil (DNil) and dummy. Stuck is required for this expression only."
+      }
+    },
+    {
+      "packet": "EquationBridge-review-001",
+      "slot": 5,
+      "binding": "b1945424c305fd17e7a13061f443e24eb9558b4d6c547d3bef5a32153af3d056",
+      "terms": {
+        "EquationBridge.equation_0": "a03455d756171b92804032bd9fdbdbc937fffc70d58c85e1d428a4c20a42c94c",
+        "EquationBridge.equation_1": "3d56a50bc53727177211ed6211fc28d6a04f917fef67ac780be2dbbf34a04930",
+        "EquationBridge.equation_2": "d20f6aabe3241239dd5ebe3ba54edabde21d1c6ecc5e61c53e6ec61bfc10b5b8",
+        "EquationBridge.equation_3": "f7032bb3b480a14fa55587e53d93463384a36dc820580ad07e098a28b28b31db"
+      },
+      "notes": {
+        "EquationBridge.equation_0": "For every natural v_y, HOL num and 0 encode nat and O in the unconditional nadd base clause returning v_y.",
+        "EquationBridge.equation_1": "For all naturals v_x then v_y, HOL SUC replaces S on the first nadd argument and around the recursive result, keeping v_y fixed without premises.",
+        "EquationBridge.equation_2": "For every natural v_y, the unconditional nmul O v_y = O uses HOL 0 on both sides with v_y : num.",
+        "EquationBridge.equation_3": "For all natural v_x and v_y, HOL nmul (SUC v_x) v_y retains the unconditional S clause with v_y first in nadd and nmul v_x v_y second."
+      }
+    },
+    {
+      "packet": "EquationBridge-review-002",
+      "slot": 6,
+      "binding": "1476c531405c880d6b955e1a4fc5e03dec07a1375f5199ef33ddfea0a9d7b7da",
+      "terms": {
+        "EquationBridge.equation_4": "77509788f6d55e31f6f82464bb6097f012e7a7dc51fc58638a31f3fd446f7c4d",
+        "EquationBridge.equation_5": "1ff9d8441591f46eea0a72ab3393c0aa859715343b9a76cf32f105dd3326128e",
+        "EquationBridge.equation_6": "2bdf3da77a189909414f132a5da1ed1407c0ca2796088a346efda67b804a6652",
+        "EquationBridge.equation_7": "20aaa572902450535747a0503ab1e15de84905fda4d30f873dceeb3422ad4ab2"
+      },
+      "notes": {
+        "EquationBridge.equation_4": "For every nat n represented by num, eval of Lit n equals n without hypotheses in both. Packet lacks imported Rocq arithmetic definitions for independent checking.",
+        "EquationBridge.equation_5": "Both quantify two expr operands unconditionally and evaluate Add by nadd of eval a then eval b in that order. Imported Rocq arithmetic definitions absent.",
+        "EquationBridge.equation_6": "Both quantify a,b over expr with no premises and retain nmul (eval a) (eval b) for Mul, including argument order. Imported Rocq arithmetic definitions absent.",
+        "EquationBridge.equation_7": "For all nat/num n and code k, both compile Lit n with continuation k to Push n k without stack conditions. Imported Rocq compiler definition absent."
+      }
+    },
+    {
+      "packet": "EquationBridge-review-003",
+      "slot": 7,
+      "binding": "cc109d66e53840a42db6a318bf2b578179c05c3d283ec383df4bcdd1d9cff481",
+      "terms": {
+        "EquationBridge.equation_8": "860bb220403f016ca84e5d69a53a182a817d4dcfe2ad81baefdb3cc31f2446b2",
+        "EquationBridge.equation_9": "22050c11e6f5262cb8d817e8689616d753d8fbd21ba58b76fcc292cc8f4c0625",
+        "EquationBridge.equation_10": "34db8fc3cbf4cc5e7db03e7c62238687bb8ad8f53a5ff3c2cc48ffbba2786724",
+        "EquationBridge.equation_11": "88086192bb9ed5afb59db013959f3371c9f98c4bda57c659268ef6311e9254fe"
+      },
+      "notes": {
+        "EquationBridge.equation_10": "For all stacks, Halt returns Ok of the unchanged stack unconditionally. HOL uses num list, with imported Rocq stack alias absent from packet.",
+        "EquationBridge.equation_11": "For every natural n, code k and stack s, Push runs k on CONS n s without a size premise. HOL num list assumes the omitted Rocq stack alias.",
+        "EquationBridge.equation_8": "For all expressions a,b and code k, Add compiles a with continuation compile b (Plus k), preserving left-first nesting without premises.",
+        "EquationBridge.equation_9": "For all expressions a,b and code k, Mul compiles a then b with Times k innermost. No stack or success premise in either."
+      }
+    },
+    {
+      "packet": "EquationBridge-review-004",
+      "slot": 8,
+      "binding": "8315c03690d99e7c57c7c42523e36c5772f98907250dea5e2c9451e7ffd1bd0f",
+      "terms": {
+        "EquationBridge.equation_12": "32dc0705b6c81546c943f477b1b60b6ea20c9d9e19468383c06dddc9da697748",
+        "EquationBridge.equation_13": "c48b4d92e5414df9fb9b5e9540204649aca69039bb2be5702537fc3b57d50d1f",
+        "EquationBridge.equation_14": "83fef2c2b4a570e6c5f616102d0739333806045e38ce1f7d245da687f5c8891f",
+        "EquationBridge.equation_15": "87403cab4c3ab743917a4c8be3ca1ef6c9e3d3f78edf3b0d8d0d4556d460f740"
+      },
+      "notes": {
+        "EquationBridge.equation_12": "For all code k, naturals x,y and stacks s (num list), both Plus runs pop y then x and continue k with nadd x y on s. Imported Rocq Arithmetic run definition absent.",
+        "EquationBridge.equation_13": "For arbitrary k,x,y,s the HOL Times case consumes y::x::s and runs k on nmul x y::s, preserving Rocq operand order and no further conditions. Arithmetic.v absent for definition comparison.",
+        "EquationBridge.equation_14": "For every continuation k both state Plus on nil (HOL []) returns Fault unconditionally. HOL run catches underflow in its fallback, Rocq Arithmetic.v unavailable.",
+        "EquationBridge.equation_15": "For every k and natural x both state Plus on singleton cons x nil returns Fault. HOL requires two entries to continue, imported Rocq run body absent."
+      }
+    },
+    {
+      "packet": "EquationBridge-review-005",
+      "slot": 9,
+      "binding": "7530360b6306fb1aff5fd6f8c6a30664a2bf87c794e74abe59671d96340a24f2",
+      "terms": {
+        "EquationBridge.equation_16": "0b8026301b9d357566b20a1248d97057f2263c429c6188423fc9354984a48e93",
+        "EquationBridge.equation_17": "437a175c40de340438ab86fc66c938177ae6430f272db425f2b1ba9d558b535d",
+        "EquationBridge.exported_compiler_continuation": "3d11d04fe0bcee8bcc86ed7866f208f0feedafdbad299e640516bae7ae2b8963",
+        "EquationBridge.exported_compiler_result": "9f3bd3e09dfbf95a61909958edcd140c812f47964732b7163f758c36271e3e57"
+      },
+      "notes": {
+        "EquationBridge.equation_16": "Every code continuation k has Times k on nil rendered as [] returning Fault unconditionally. Imported Rocq run definition absent for independent comparison.",
+        "EquationBridge.equation_17": "All k and natural x retained as code and num. Times k on CONS x [] returns Fault even for x=0. Rocq machine import unavailable.",
+        "EquationBridge.exported_compiler_continuation": "All expressions, continuations and stacks retained with stack rendered num list. Both equate compiled execution to running k with eval e prepended, without success assumptions. Imported stack and compiler definitions pending.",
+        "EquationBridge.exported_compiler_result": "For arbitrary e,s both specialize compile to Halt and require Ok with eval e consed onto the entire initial stack. Rocq imported machine definitions unavailable."
+      }
+    },
+    {
+      "packet": "JitBytecode-review-001",
+      "slot": 10,
+      "binding": "7c4b3ebe0854707904b5e134f2b47d2c7b984be4045882788e1b7e0263a3fd2d",
+      "terms": {
+        "JitBytecode.JitBytecode.text_of_sym_go_push": "0346e3f8efb31581b721a46ffcacf967cdd2d80761e2710b309c9241f69de67b",
+        "JitBytecode.JitBytecode.text_of_sym_of_text": "f2d0b202a60dfaafdb0e5a681b2509a61720abfd11b288e21f7ee079a1be72d5",
+        "JitBytecode.JitBytecode.sym_of_text_inj": "12713080a9044a57fca04f7e4083e251f36f036acae9acfdcb3fec59441821d4",
+        "JitBytecode.JitBytecode.text_eqb_true_iff": "c6c7c42e11f32d58e362f2e0ae34524160398810569b6cbe324f39295440b1d7"
+      },
+      "notes": {
+        "JitBytecode.JitBytecode.text_of_sym_go_push": "For arbitrary positive q,acc and positive endofunction k both decode the pushed symbol to pred_N of k q followed by decoding acc with identity. HOL binary_nat preserves the zero predecessor of XH.",
+        "JitBytecode.JitBytecode.text_of_sym_of_text": "For every text including empty, HOL retains decode after encode as identity. FOLDR starts at XH and pushes succ_pos of each binary natural as in Rocq, with identity decoder continuation.",
+        "JitBytecode.JitBytecode.sym_of_text_inj": "For any two texts s1,s2 both assume equality of their positive fold encodings and conclude list equality. HOL binary_nat lists retain the unrestricted N domain.",
+        "JitBytecode.JitBytecode.text_eqb_true_iff": "For all a,b HOL keeps both directions between text_eqb returning T and equality. Structural binary_nat equality replaces N.eqb on heads and unequal lengths still yield false."
+      }
+    },
+    {
+      "packet": "JitBytecode-review-002",
+      "slot": 1,
+      "binding": "f198413e863305e8fa5707dca8d2005898d1758bf24e3da57ef890efe8fd89ee",
+      "terms": {
+        "JitBytecode.JitBytecode.sym_of_text_eqb": "952c60b1f94fc344e006dbca745eaccc68a9d226d7b94bdc6e6fbbd2d4d40036"
+      },
+      "notes": {
+        "JitBytecode.JitBytecode.sym_of_text_eqb": "For all texts a,b HOL equates Boolean equality of their symbols to text_eqb, replacing Pos.eqb and element N.eqb by structural equality. Both right-fold sym_push of successor positives from xH/XH without byte bounds."
+      }
+    },
+    {
+      "packet": "KLBridge-review-001",
+      "slot": 2,
+      "binding": "cc9914da24ce5e3b5b4212d12f2165330e3f129d4d48ee579d06583134f8d150",
+      "terms": {
+        "KLBridge.KLBridge.tr_val_closure": "18a8dd192b1e7c07ac69fc635155c45b58d6e179aafa81284d4e54583ecafd6f",
+        "KLBridge.KLBridge.lvl_eqb": "092f193e6971c10bd5cd54006b19183038d2917e51cb036c0b22bf98309c6ca5",
+        "KLBridge.KLBridge.lookup_unbound": "edd77461a06a4b9af8688884086e454a42029f099c5197e19f0ee6cbb7cc3b45",
+        "KLBridge.KLBridge.lookup_level": "a4c17d3a47f8c02f68f88aba2449fd0eee6274b9a7e81a79caeddcf90a9e610e"
+      },
+      "notes": {
+        "KLBridge.KLBridge.tr_val_closure": "For all b,env both map a closure to VLam named by lvl of environment length, translate b at successor depth and capture tr_env env unchanged.",
+        "KLBridge.KLBridge.lvl_eqb": "For all n,m both equate text equality on singleton level names to numeric equality. HOL [n] replaces [N.of_nat n] and Boolean n=m replaces Nat.eqb.",
+        "KLBridge.KLBridge.lookup_unbound": "For every env lookup of the empty unbound_name in tr_env env returns NONE in both, with no well-formedness condition. Generated level names are singletons.",
+        "KLBridge.KLBridge.lookup_level": "For any env,i,v both require successful zero-based nth_error (nth_opt in HOL) and return Some translated v at lvl (length env - 1 - i), retaining natural subtraction and reversed indexing."
+      }
+    },
+    {
+      "packet": "KLBridge-review-002",
+      "slot": 3,
+      "binding": "6144e0b5d52c6565f4f9517d1c81e6d2f6f41f43e9be5479df5e2850dd4e9f3a",
+      "terms": {
+        "KLBridge.KLBridge.tau_step": "fde24cc0b4d94c102ee70a11cf0d526ee020d69f8587e4a05a4481f6f8df08e3",
+        "KLBridge.KLBridge.tau_trans": "835243bba215a7c1d873009228a03c25a9f16289f7e33650226a9b8cc21cc614",
+        "KLBridge.KLBridge.push_free": "a6d844e7d1672fce04180517678a40813b6098a9b2c48797377396f480ee2024",
+        "KLBridge.KLBridge.throw_unwind": "c080237d7699f9c65d73850e2b393b4de78ad6e2789bbbff8a8ec8d4eee1358c"
+      },
+      "notes": {
+        "KLBridge.KLBridge.tau_step": "For arbitrary P and a b c, both prepend next P a = MTau b to the silent closure b to c. RTC represents clos_refl_trans_1n and unbounded is unused.",
+        "KLBridge.KLBridge.tau_trans": "For all P a b c, HOL composes RTC a b then b c under the same next P relation, preserving reflexive cases and requiring no stack hypothesis.",
+        "KLBridge.KLBridge.push_free": "HOL generalizes section P and the used stack_limit P = None premise before all f k c s. The resulting record preserves c and s and prepends f to k as Cfg does.",
+        "KLBridge.KLBridge.throw_unwind": "For all P x f k s the universal exclusion of every KTrap h r remains. Both take one MTau dropping only f while retaining Throw x and s, independently of stack limit."
+      }
+    },
+    {
+      "packet": "KLBridge-review-003",
+      "slot": 4,
+      "binding": "c07a3f353a50dca4af87fe8bac30e09ab7ee70a913ca43e83dbc5948c65462ed",
+      "terms": {
+        "KLBridge.KLBridge.embed": "d51be0ab0aef092736ccfaf70369709a0ff5cc2ef4043001fe10f5cad3576495",
+        "KLBridge.KLBridge.embed_final": "45e7aefc6b8f25a3383283355f766da16ce2d5674f2d7762bb0b19bff3539352"
+      },
+      "notes": {
+        "KLBridge.KLBridge.embed": "HOL makes the unbounded profile explicit. For every n,env,e,r with Lambda eval SOME r and all k,s binding + to FPrim PAdd, RTC of MTau reaches tr_out r from the environment-length translation with identical k,s at both endpoints.",
+        "KLBridge.KLBridge.embed_final": "For each unbounded P and e,r,s with empty-environment evaluates and primitive + installed, both require a reachable final c from depth zero and empty continuation. Returned maps to Normal via tr_val and Raised to Error via tr_err."
+      }
+    },
+    {
+      "packet": "KLSyntax-review-001",
+      "slot": 5,
+      "binding": "fcdcdd115d2f3b219add5dfcef8d14ffc3376ae73a32dd5114b68ab610cb97f3",
+      "terms": {
+        "KLSyntax.KLSyntax.text_eqb_eq": "4e1d5e2f18e291c5e05fcf4a17d80bd45f3abcfd625a46aa6f0029bbbf2debe1",
+        "KLSyntax.KLSyntax.text_eqb_refl": "9076a487be382e865cfc91a1e1039f55d82abdf78744703e3f6a11001f848732",
+        "KLSyntax.KLSyntax.text_eqb_neq": "aa4270317724c8002dd34fcac981463fcd659c468c85bbf2d7e455d55d21c28d",
+        "KLSyntax.KLSyntax.all_prims_complete": "0057a74219d250db62f793e5c82a6201c9605c9e98c4ce255690184fc9c7c2af"
+      },
+      "notes": {
+        "KLSyntax.KLSyntax.text_eqb_eq": "For all texts a,b, HOL recursive num-list equality uses head equality for N.eqb and keeps both directions of text_eqb = T iff a = b.",
+        "KLSyntax.KLSyntax.text_eqb_refl": "For every text a including the empty list, HOL keeps the unconditional boolean test text_eqb a a = T corresponding to true.",
+        "KLSyntax.KLSyntax.text_eqb_neq": "For every pair of texts, HOL F corresponds to false and remains equivalent in both directions to list disequality, with no code-point bounds.",
+        "KLSyntax.KLSyntax.all_prims_complete": "For every primitive p, MEM translates In over the same 36 entries from PIntern through PNumberP. Neither statement adds a name or uniqueness premise."
+      }
+    },
+    {
+      "packet": "KLSyntax-review-002",
+      "slot": 6,
+      "binding": "68b396aeab0452ea2a30e0c65767fd0166b3292457f81ee8b189762ef15d506b",
+      "terms": {
+        "KLSyntax.KLSyntax.all_specials_complete": "f250a56ceb328babb0ff8f95d87a956deb3a086d68a239acf33b8097ad7a4e90",
+        "KLSyntax.KLSyntax.canonical_kl_surface": "9894d9bd1f37b6b64986020ddf84c84e541b347f63e4a8ee1c95114e826043ff"
+      },
+      "notes": {
+        "KLSyntax.KLSyntax.all_specials_complete": "For every special s, Rocq In becomes HOL MEM on the same ten constructors from SIf through SType, without a premise.",
+        "KLSyntax.KLSyntax.canonical_kl_surface": "Both closed conjunctions require 36 primitives and 10 specials, then NoDup/ALL_DISTINCT across the concatenated mapped names, primitive names first."
+      }
+    },
+    {
+      "packet": "KLValue-review-001",
+      "slot": 7,
+      "binding": "71d596c7138d19b3f5987c23e816a387cba4c2379c1cf2fb0abddff8c12a3fec",
+      "terms": {
+        "KLValue.KLValue.replace_nth_length": "b160f5eaea14a54f48b4cefe64fe8a7f90238f54d80304d6227cb6e0f3ec2be5",
+        "KLValue.KLValue.fold_lok": "3251f12ce2fb8a313c4c6d9fb5d51647378e7a59e0121cd6d34b4f2ccca6fb41",
+        "KLValue.KLValue.fold_eok": "e0dc8d377884236ca8e882e505b67b8ad7c90855b9be219da07dd71c07db3d96",
+        "KLValue.KLValue.value_rect'": "d0945ad22385c878d76042926b58af9b7fac1f835f7922c0dd7a8004b1a3ee01"
+      },
+      "notes": {
+        "KLValue.KLValue.fold_eok": "For all n and environments, both equate the True-seeded right conjunction of vok n on second components with eok n. HOL SND replaces pair destructuring.",
+        "KLValue.KLValue.fold_lok": "For every n and value list, both directions of the True-seeded right fold of vok n against lok n remain, including the empty list. HOL lok uses EVERY.",
+        "KLValue.KLValue.replace_nth_length": "Rocq forall A becomes HOL type polymorphism. All indices, elements and lists preserve length under replace_nth, including out-of-range indices without a bound.",
+        "KLValue.KLValue.value_rect'": "For every value predicate the twelve constructor premises imply it for all values. HOL retains both cons hypotheses, EVERY on lambda/frozen environment values and partial arguments. This expresses the Prop induction principle of the Rocq fixpoint, without its reduction equations."
+      }
+    },
+    {
+      "packet": "KLValue-review-002",
+      "slot": 8,
+      "binding": "097d804883bb6d91706eb11e805ec09b604b53b21d06722f6060dfa9e23e1cea",
+      "terms": {
+        "KLValue.KLValue.vok_mono": "94147c9bdd3209c69abf23e28ffa2869771c6ee963caa3419dff1ed3ec0c4463",
+        "KLValue.KLValue.lok_mono": "672f5d35aed0ce1fae6441daa3fb1304fd04a426f8dae3528f226abe6807cc88",
+        "KLValue.KLValue.eok_mono": "42211476c31990f5a8b6bc2a72a3e0fd501cfba868962f4b801fb9e38b52c0ed",
+        "KLValue.KLValue.lookup_ok": "d3445c8f1a4733979de16d842919babba1d904fa2a5157e6f7f097b28977b78e"
+      },
+      "notes": {
+        "KLValue.KLValue.vok_mono": "Both quantify v,n,m and require n <= m then vok n v for vok m v. HOL mutual inductive rules replace recursive folds for captured bindings and arguments, retaining strict vector index < bound.",
+        "KLValue.KLValue.lok_mono": "Both quantify n,m and an arbitrary value list. Given n <= m and lok n, HOL EVERY lifts the same pointwise vok condition as Rocq Forall to m.",
+        "KLValue.KLValue.eok_mono": "For every n,m and environment, n <= m and eok n imply eok m. HOL EVERY checks each binding value like Rocq Forall over snd, without a key uniqueness condition.",
+        "KLValue.KLValue.lookup_ok": "For every n,x,rho,v both require eok n rho and successful first-match lookup of x yielding v to conclude vok n v. HOL env renames rho and SOME replaces Some."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-001",
+      "slot": 9,
+      "binding": "ec615101f65aacd30f61f1f003fd68314789db2e202c313a95ddd2c454411e7f",
+      "terms": {
+        "KLWellFormed.KLWellFormed.frame_mono": "722a6c97eb71ce461c87dbd5d5faaac14f6b86c4caa2a141df233c90807312f8",
+        "KLWellFormed.KLWellFormed.frames_mono": "becd072d209e251b5330ba7976f238baf58e93bd1ca44af24fddd1ef7ec05879",
+        "KLWellFormed.KLWellFormed.control_mono": "46ecc5049bfbb4a861ceab1368851b6b311ad413cea4d6f234d975a821f7cdd8",
+        "KLWellFormed.KLWellFormed.lok_app": "ee2ff5f0bce39511b18912fd2112f9c507b928524f805aa88b0e254b0d0eb513"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.frame_mono": "For every n,m,f both require n<=m then frame_ok n f to infer frame_ok m f, including KArgs function value, accumulated values and environment checks.",
+        "KLWellFormed.KLWellFormed.frames_mono": "All n,m,k retained with n<=m. Rocq Forall over continuation frames at n and m maps to HOL EVERY over the same k, including empty k.",
+        "KLWellFormed.KLWellFormed.control_mono": "For any n<=m and control c both lift control_ok n c to m with Eval checking the environment, Ret checking the value and remaining cases true.",
+        "KLWellFormed.KLWellFormed.lok_app": "Both quantify n,a,b and require lok separately for a then b at n before concluding lok for a ++ b at unchanged n, without length constraints."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-002",
+      "slot": 10,
+      "binding": "d0395e403d8929ecc379f2e84a82a3fc24fa5290c57a7c4614a27880ee2f4575",
+      "terms": {
+        "KLWellFormed.KLWellFormed.lok_rev": "0e4845313654d60bcfbc55f56eb18cdd0f86073557d2cd9e0ffddb1ba34e60b0",
+        "KLWellFormed.KLWellFormed.lok_firstn": "06bf05a2f038cf662e83924321f7f8f9a1fdc6df05376a5afc718c7045cf133a",
+        "KLWellFormed.KLWellFormed.lok_skipn": "38f46abbbab82f7863d62f171bde57c9e897616d052910034f0b3237e10006b0",
+        "KLWellFormed.KLWellFormed.eok_combine": "6ac90e7ff5580a0d3e59f7b14948d27d91f5b656ee8ae88319d2d322012ea948"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.lok_rev": "Every n,a satisfying Forall (vok n) gives the same predicate after rev. HOL uses EVERY and REVERSE with n unchanged and no nonempty premise.",
+        "KLWellFormed.KLWellFormed.lok_firstn": "For all n,k,a, lok n a alone implies lok n of the prefix. TAKE corresponds to firstn including k beyond length, with EVERY checking the same vok n.",
+        "KLWellFormed.KLWellFormed.lok_skipn": "For arbitrary n,k,a HOL carries EVERY (vok n) from a to DROP k a as Rocq does for skipn. No length restriction excludes empty suffixes.",
+        "KLWellFormed.KLWellFormed.eok_combine": "For all n,ps,vs only lok n vs is required. HOL combine stops at either empty list as in Rocq and eok checks vok n on second components, without key or equal-length constraints."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-003",
+      "slot": 1,
+      "binding": "6d0f3bc492a299a4eb2fee9178339da4ab91e1d9f9a0cb36f7f31bd8d9a147b5",
+      "terms": {
+        "KLWellFormed.KLWellFormed.lok_repeat": "ea9c42716d8814d08b114df772302aa4b8a3ae33cc81a6bb3a162fab89d323df",
+        "KLWellFormed.KLWellFormed.lok_replace": "ea60e46f6f61e055804abab150ab3b903066efe6d1c31ee781d7581e13004bc1",
+        "KLWellFormed.KLWellFormed.forall_replace": "64b52b05ecedfe1e945fad90ff465e2e641d39da17cd5e62729ed2818248653b",
+        "KLWellFormed.KLWellFormed.lok_nth": "18080e5054fe2edab518c16d148d2ad45a2678e4b493b1bbc03bfb5701a64213"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.lok_repeat": "For every n,v,k both assume vok n v. HOL REPLICATE k v reverses the argument order of repeat v k correctly, including zero copies, with lok as EVERY in place of Forall.",
+        "KLWellFormed.KLWellFormed.lok_replace": "For all n,i,x,l HOL keeps vok n x then lok n l before lok of replace_nth i x l. Both leave out-of-range replacements unchanged and require no index bound.",
+        "KLWellFormed.KLWellFormed.forall_replace": "Rocq quantification over A becomes HOL type polymorphism. For every predicate Q and i,x,l both require Q x and Forall/EVERY Q l, preserving Q throughout replacement even for an absent index.",
+        "KLWellFormed.KLWellFormed.lok_nth": "For all n,l,i,v HOL uses nth_opt l i = SOME v for nth_error success after lok n l. Both infer vok n v only for a present element."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-004",
+      "slot": 2,
+      "binding": "e69eb047417904e5e00b4d265c9821fc71c1bf20bccefb492307ed96cf1faccd",
+      "terms": {
+        "KLWellFormed.KLWellFormed.push_ok": "9d137ee5382e496f031758387f51c861d76a80f1eef39770af15b897961204f5",
+        "KLWellFormed.KLWellFormed.continue_ok": "7934c5d7076f0dff80c9b469208995430cc07da3f6915ce1b28229a1daf1e7d0",
+        "KLWellFormed.KLWellFormed.pout_config_ok": "560b7b42ebee3b093efd51f9f51beb0031b80a283cbbaf7a0ebaa550831af4b3",
+        "KLWellFormed.KLWellFormed.rule_ok": "e18a18c256c66955bcabb8acabfe739788ef0c8ae3232624602938bbb686078a"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.push_ok": "For all P,f,k,c,s both require valid control, pushed frame and every prior frame at current heap length plus store_ok s to conclude wf of push. Neither requires profile_ok.",
+        "KLWellFormed.KLWellFormed.continue_ok": "For any P,rest,k,c,s both require control_ok, lok for remaining values and Forall/EVERY frame_ok at the original heap length, then store_ok s, yielding wf of continue_with.",
+        "KLWellFormed.KLWellFormed.pout_config_ok": "For every P,output,rest,k,s both assume store_ok and pout_ok before lok and all frame checks at original heap size, concluding wf of pout_config. Returned values use the new heap with nondecreasing length inside pout_ok.",
+        "KLWellFormed.KLWellFormed.rule_ok": "For all P,p,args,s both require profile_ok, store_ok and lok args at current heap size. presult_ok of prim_rule covers a completed output or every response to an IO continuation."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-005",
+      "slot": 3,
+      "binding": "950bbd326825261e6aca59052fc267f4cfc5988c533eddfd3f863655b405300e",
+      "terms": {
+        "KLWellFormed.KLWellFormed.prim_move_ok": "a27a12f6ed8162caaa98703b855ffc8edbb75b43668d29d3871c70623b8d7208",
+        "KLWellFormed.KLWellFormed.wf_simple": "23958ae9055081b8d7de5fd5bcb7cbb3145dfafca11af0b90488805e432afb42",
+        "KLWellFormed.KLWellFormed.call_named_ok": "f366f868218dc96369f469da61669850113be06a78b80cdb8d043f3b36654c0d",
+        "KLWellFormed.KLWellFormed.apply_value_ok": "ffdc3438a76fd9cf7c33cd3794061f28a7688acf2295ec4d33c0c693f1c4468b"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.prim_move_ok": "HOL exposes section P and profile_ok (vok 0 on vector fill). For all p args rest k s both require store_ok, heap-bounded args and rest, then Forall frames as EVERY, preserving move_ok including all IO replies.",
+        "KLWellFormed.KLWellFormed.wf_simple": "For all c k s both require control and every frame valid at the heap length of s, then store_ok s. Cfg maps to ctl/kont/mem with no profile dependency.",
+        "KLWellFormed.KLWellFormed.call_named_ok": "For every profile satisfying profile_ok and g args k s, store validity, heap-bounded args and EVERY valid frame imply move_ok for call_named. Section PO enters through prim_move_ok.",
+        "KLWellFormed.KLWellFormed.apply_value_ok": "HOL retains the profile premise inherited via call_named_ok. For all f args k s both require store_ok, vok f, lok args and frame validity at the same heap length before move_ok of apply_value."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-006",
+      "slot": 4,
+      "binding": "be832d7acc3298fe824f5f053230c1972395902f29246168bafb37189fee9183",
+      "terms": {
+        "KLWellFormed.KLWellFormed.eval_move_ok": "90266051cd59afd3d2581f248e85a64acec770e096ee788bdbef1426487d1003",
+        "KLWellFormed.KLWellFormed.ret_move_ok": "05305b39538786e5a7a3ffe27c51e853a0544aa7284892df5c8a559a6e052e6e",
+        "KLWellFormed.KLWellFormed.throw_move_ok": "880028094fa33513479c77b2d5c8bf58106b37f2c0bb57e1632ebbcb94e63f76",
+        "KLWellFormed.KLWellFormed.next_preserves_wf": "b4fff3add741d1f505e29ddab9ab004bad5c26c3a436e1992d8e2e344828e000"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.eval_move_ok": "For every P satisfying the section premise vok 0 P.absvector_fill and all rho,e,k,s both require store_ok, eok and all frames valid at heap length (Forall becomes EVERY), yielding move_ok for eval_move.",
+        "KLWellFormed.KLWellFormed.ret_move_ok": "For every profile_ok P and v,f,k,s HOL retains store_ok and heap-length checks for v, the popped frame and every remaining frame before concluding move_ok for ret_move.",
+        "KLWellFormed.KLWellFormed.throw_move_ok": "For arbitrary x,f,k,s both require only store_ok and heap-length validity of f and every frame in k for throw_move safety. This profile-independent lemma uses neither P nor a validity test on x.",
+        "KLWellFormed.KLWellFormed.next_preserves_wf": "For every profile_ok P and wf configuration c both demand move_ok of next P c. MTau requires a well-formed successor and MIO requires one for every response, with other moves unrestricted."
+      }
+    },
+    {
+      "packet": "KLWellFormed-review-007",
+      "slot": 5,
+      "binding": "af9883ef5657ed520f903122afba163e7e802458bc9ee381591b393307878005",
+      "terms": {
+        "KLWellFormed.KLWellFormed.step_preserves_wf": "2dd2c9795bdd180c910b6ab0400a5d61d9cdc485393020052836399aa48afc5c"
+      },
+      "notes": {
+        "KLWellFormed.KLWellFormed.step_preserves_wf": "HOL explicitly quantifies profile P and carries section hypothesis PO (vok 0 on absvector_fill), then all c,l,c′. Both require wf c and step P c l c′ to preserve heap-relative control and frame checks and store_ok for Tau and every IO response."
+      }
+    },
+    {
+      "packet": "Lambda-review-002",
+      "slot": 6,
+      "binding": "c3b5cb9ac0f5c1da2d101d3725930fb38c6d6f03cbf05d00338cc26b4d3f27de",
+      "terms": {
+        "Lambda.Lexical.let_lowering": "77f22718897a3b3c70baec699388185953dbe1515b42fa945866a5ed42c96698",
+        "Lambda.Lexical.lexical_capture": "1f6250adc00bb0f9fd247038b36e74ce10f2fbb736b50e651b034b4d2841a58d",
+        "Lambda.Lexical.exhausted_is_not_error": "66db5b4975058caff1dad3ee5e88bdfb3ade1307be4f4a2f7774c69f88a7cb3f",
+        "Lambda.Lexical.wrong_type_is_error": "f99688eef9b0ee14941343acfba5750e33250f01b15e8958dfc478e6a9a0ffff"
+      },
+      "notes": {
+        "Lambda.Lexical.let_lowering": "Both quantify env,a,b,r and equate evaluation of LetIn a b with App (Lam b) a in both directions. Each evaluates independently existentially binds fuel yielding Some r.",
+        "Lambda.Lexical.lexical_capture": "Both closed eval 20 [] terms bind 10, capture Var 1 plus Var 0 in a lambda, shadow with 99 and apply Var 1 to 2. Both expect SOME (Returned (Int 12)).",
+        "Lambda.Lexical.exhausted_is_not_error": "Both closed calls use zero fuel, empty environment and Lit 1, yielding NONE for exhaustion without a Raised result.",
+        "Lambda.Lexical.wrong_type_is_error": "Both evaluate App (Lit 1) (Lit 2) at fuel 10 in [] and require SOME (Raised NotCallable) for the nonclosure."
+      }
+    },
+    {
+      "packet": "NativeCapture-review-001",
+      "slot": 7,
+      "binding": "4e0ec05d36d7b7c7911d6941724e1fa7e5ba25358fba45b84c1aea9a6dff9881",
+      "terms": {
+        "NativeCapture.native_capture_checked": "b7bb77242593d67b003a5690e51156b2034cf87d4b30b9297046aeafdae8a45e",
+        "NativeCapture.native_capture_sound": "232201234873ee46d536d0e99f328ab5bd2c1bf76d5dd8137a0bccf2a10bce43",
+        "NativeCapture.native_capture_record_coverage": "2d96fdf2bf8c24a1531d2d281a2a9fbfabad0b55c6061f9fdcfd009818fade44"
+      },
+      "notes": {
+        "NativeCapture.native_capture_checked": "Closed native_capture_ok = true maps to T with count_ok fuel 100 and count 12. The concatenated HOL literal matches all 5269 Rocq bits.",
+        "NativeCapture.native_capture_record_coverage": "Both existentially bind raw, es, ds with successful check_capture at 100, length es 12, false-tag buri-native-1 and singleton list_data ds tail. LIST_REL preserves ordered Forall2 check_record 100 d = Some e.",
+        "NativeCapture.native_capture_sound": "Both require witnesses raw and es from checking native_capture_text at 100, exactly 12 entries, exact recapture and Forall entry_sound represented by EVERY."
+      }
+    },
+    {
+      "packet": "NativeOutput-review-001",
+      "slot": 8,
+      "binding": "ca1d4090580fb904cb1f8cf30149b9bb76caade32b2bba8fd60f51f216730626",
+      "terms": {
+        "NativeOutput.native_schema_0": "cc7b2f3bc7ac902eac36f2c9b6a985086d0aad5f5d20622c754c8440e8d2086a",
+        "NativeOutput.native_schema_1": "86768bfc32852c32c1e23a57fda1d7660247a7580f5a8472d36d1fe6b885eb4f",
+        "NativeOutput.native_schema_2": "cafb05399f6a9651796a36f81f57a05dc7efa7eb7d90cfd666f9c925acb0d579",
+        "NativeOutput.native_schema_3": "0ac0f76dd9ac658a9dd4a08e8f52b686387da220f5b0681f506c715c668ad066"
+      },
+      "notes": {
+        "NativeOutput.native_schema_0": "Both universally equate keval KAdd with seval SAdd on variables 0 then 1 under the same unrestricted rho. HOL rho maps num to int, imported Rocq NativeArithmetic body absent.",
+        "NativeOutput.native_schema_1": "For all rho both compare KSub and SSub with variable 0 as minuend and 1 as subtrahend, without sign bounds. Rocq NativeArithmetic.v unavailable to compare evaluator definitions.",
+        "NativeOutput.native_schema_2": "Both equate KMul and SMul of variables 0 and 1 for every rho, without overflow premises. HOL uses integer arithmetic, imported Rocq NativeArithmetic definitions unavailable.",
+        "NativeOutput.native_schema_3": "For all rho both compare K product(0,1) plus (var 2 minus literal 3) with SLet binding that product then adding var 0 to (var 3 minus 3). HOL extend shifts 2 to 3. Rocq NativeArithmetic.v absent."
+      }
+    },
+    {
+      "packet": "NativeOutput-review-002",
+      "slot": 9,
+      "binding": "7a2fe13e499fa90add3ef0c44b152d339b2fe079cd10e3a029f5e8d72c71ad15",
+      "terms": {
+        "NativeOutput.native_schema_4": "a43f8a63c09d6651a487eaa1212c1b25f4679a32cecb0e696662620ec8303aa9",
+        "NativeOutput.native_schema_5": "48df2662758affb5e7413206ec3c24eca7a4b72e2263f2323482470314881c4e",
+        "NativeOutput.native_schema_6": "7f4da6b0d7732dc2552e667e1199b16cc6065be3b52687837cf19516a8d33576",
+        "NativeOutput.native_schema_7": "26c13c03866f02616ce0f1864c5b573092bb7186502b1aaf9ecebedae35d6c51"
+      },
+      "notes": {
+        "NativeOutput.native_schema_4": "Both equate keval and seval for every rho without premises, preserving let var0+1 then multiply indices 0 and 2 under the binder. Imported Rocq evaluator definitions unavailable.",
+        "NativeOutput.native_schema_5": "Both equate keval and seval for every rho without premises, preserving let var0+1 then subtract index 2 from index 0 in the extended environment. Imported Rocq evaluator definitions unavailable.",
+        "NativeOutput.native_schema_6": "Both equate keval and seval for every rho without premises, preserving nested lets for var0+1 and var0*var2 followed by var0-var1 under both bindings. Imported Rocq evaluator definitions unavailable.",
+        "NativeOutput.native_schema_7": "Both equate keval and seval for every rho without premises, preserving outer var0+var1, inner var0 times literal 2, then var0-var3 with both shifts. Imported Rocq evaluator definitions unavailable."
+      }
+    },
+    {
+      "packet": "NativeOutput-review-003",
+      "slot": 10,
+      "binding": "13a718663d65ed60865f61779b3d1abd1dca2c6425e132819ec5a44f2b7dbf9f",
+      "terms": {
+        "NativeOutput.native_schema_8": "948edd7b32aa0ee159f7809b8e72a3455991076fb89693215d6fe8d5bcd279b8",
+        "NativeOutput.native_schema_9": "b7ce4be4b5be8d85f93376a06631887781139a897f73025d63189bcbe71d9002",
+        "NativeOutput.native_schema_10": "7bf1f3bcfda40312b92007e50af48343b2626a93a93ee2e1be72dd43ff6ecc9b",
+        "NativeOutput.native_schema_11": "bc29ebd74501aa81fd63f530ff7c4d270be462f784e7bb62a71961401291aa90"
+      },
+      "notes": {
+        "NativeOutput.native_schema_8": "Both quantify all rho and compare (v0+v1)-v1*v2 with an SLet binding the sum then subtracting the product at shifted indices 2,3 from index 0. HOL extend shifts by one. Rocq NativeArithmetic absent.",
+        "NativeOutput.native_schema_9": "All rho, no bounds. Both add literal -17 on the right of variable 0 in K and S. HOL uses int for the Z-scope literal. Imported Rocq NativeArithmetic unavailable for evaluator comparison.",
+        "NativeOutput.native_schema_10": "For every rho both add 9223372036854775808 to variable 0 on each side. HOL int preserves the Z literal without signed-word truncation. Rocq NativeArithmetic absent for evaluator comparison.",
+        "NativeOutput.native_schema_11": "For every rho both KLet and SLet bind the product at 0,1 then add variables 1,2, leaving the new index 0 unused. HOL extend shifts old bindings. Rocq NativeArithmetic absent."
+      }
+    },
+    {
+      "packet": "NativeValidation-review-001",
+      "slot": 1,
+      "binding": "f0a8449c03a053ed336af4b37b3e15696e42dd59e712a0db986c84303307d538",
+      "terms": {
+        "NativeValidation.NativeValidation.unique_names_sound": "ba214cae685a9628bdbe257864087f6fc53d7c488658b91ba32e19abc0f7f889",
+        "NativeValidation.NativeValidation.agrees_sound": "578bc77af8e9deb8bfc338f8f99e5ac0ae399917898594a002fd5dc5438f9a1f",
+        "NativeValidation.NativeValidation.check_record_sound": "9ef5024fb7414d6c0b812378e88393fedfeffe0e10ad652912346fb861d9c2ef",
+        "NativeValidation.NativeValidation.check_records_exact": "cd092a6fd6b04eb07f365253f82e04adcd6e536df2311169532f3cff57bb20d7"
+      },
+      "notes": {
+        "NativeValidation.NativeValidation.unique_names_sound": "For every names list HOL uses unique_names directly for the true test and ALL_DISTINCT for NoDup. MEM checks each head against its tail as existsb String.eqb does.",
+        "NativeValidation.NativeValidation.agrees_sound": "For all names,a,b both require agrees, meaning both resolutions succeed and normalized forms compare equal. Equality of meanings then holds for every env without a uniqueness premise.",
+        "NativeValidation.NativeValidation.check_record_sound": "For all fuel,raw,e both require check_record success at e, retaining decoding and agrees. HOL entry_sound unpacks source and target fields and equates their meanings for every environment.",
+        "NativeValidation.NativeValidation.check_records_exact": "For all fuel,raw,es both infer some ds with raw = list_data ds and pairwise check_record success from check_records success. LIST_REL preserves Forall2 order, length and the same fuel for every pair."
+      }
+    },
+    {
+      "packet": "NativeValidation-review-002",
+      "slot": 2,
+      "binding": "76a00e8ff75447503d3e524777564909f3ba0515290173b97e9ea44f9dd3e46c",
+      "terms": {
+        "NativeValidation.NativeValidation.check_records_sound": "f75f84df44c0b4bc2aafcd8189145578b50e333985c61568eaee097f2fa45655",
+        "NativeValidation.NativeValidation.check_capture_sound": "07ba896a9325ad3e41917a35147f060d00335a5a01c507de44af5bba9d0fc872",
+        "NativeValidation.NativeValidation.capture_records_shape": "29991ae77b7e94e051277850e2f47d8cb95eaafb6ab63f945a97b83d684a29c8",
+        "NativeValidation.NativeValidation.check_capture_complete_record_coverage": "24f516a13074a240f22c2ede140e9a3fac91826b90ce6c156875dc108e21023e"
+      },
+      "notes": {
+        "NativeValidation.NativeValidation.check_records_sound": "For all fuel,raw,es both require check_records to yield Some es and conclude Forall/EVERY entry_sound, preserving equality of source and target meanings in every environment.",
+        "NativeValidation.NativeValidation.check_capture_sound": "For any fuel,bits,raw,es successful check_capture of bits must return that pair. Both conclude capture raw = bits and semantic soundness of every entry, retaining both conjuncts.",
+        "NativeValidation.NativeValidation.capture_records_shape": "For all raw,records successful capture_records fixes exactly the two-element form with false-tagged buri-native-1 then records and Nil. HOL uses ws for the profile and DNil for the tail.",
+        "NativeValidation.NativeValidation.check_capture_complete_record_coverage": "For all fuel,bits,raw,es successful capture checking entails some ds with exact false-tagged buri-native-1 wrapper around list_data ds. LIST_REL retains Forall2 order, length and successful check_record at unchanged fuel for each pair."
+      }
+    },
+    {
+      "packet": "NativeValidation-review-003",
+      "slot": 3,
+      "binding": "558d7c7910c5005af3ddb76f64153062b7af5ee20e5d5648b7c3a923357f99c3",
+      "terms": {
+        "NativeValidation.NativeValidation.checked_count_sound": "610fb49b44ee92cc29a2d783398509d11d0b8233761d215c4ab2c25c8cba6c28",
+        "NativeValidation.NativeValidation.checked_count_coverage": "cb52262dc9f11f745d7cacbcaf5728e6aea5da7afd2d767bf2498d9ce504f96a"
+      },
+      "notes": {
+        "NativeValidation.NativeValidation.checked_count_sound": "For all fuel bits count, HOL uses count_ok directly for equality to true. Both witness raw es with successful capture check, exact length, recapture equality and every entry preserving meaning in every environment.",
+        "NativeValidation.NativeValidation.checked_count_coverage": "For all fuel bits count passing count_ok both witness raw es ds with exact check result and count, false-tagged buri-native-1 envelope ending in Nil (DNil), and same-fuel record success pairwise via LIST_REL for Forall2."
+      }
+    },
+    {
+      "packet": "Observation-review-001",
+      "slot": 4,
+      "binding": "bece87ba1ace32ee7589cfe873444ad8518603d9f188e02ad84174f370c77708",
+      "terms": {
+        "Observation.Observation.bisim_in_stream": "493ea88415a950343501a4471e21e59fc8fdac57a340f9c15b307b69201ab56c",
+        "Observation.Observation.in_prepend": "906f06de684e93a2633d8504bd96f813ed95c301d95f0ede3ecba6b96c5d9372",
+        "Observation.Observation.prefix_occurs": "94079983c14ce9a4b4ced618f113c8836ab6afa07eb9fef67c105f81ea99280d",
+        "Observation.Observation.refines_occurs": "10704a320a49a1b154986533ad5a677ffec8350b0bf5d94154b968d955dd3201"
+      },
+      "notes": {
+        "Observation.Observation.bisim_in_stream": "For all e and both streams, bisimulation and membership on the left still imply membership on the right. HOL replaces coinductive bisimulation by equality at all natural indices and inductive membership by an existential index.",
+        "Observation.Observation.in_prepend": "For all e,t,s HOL MEM replaces In on the finite prefix, sufficient for indexed membership after recursive SCons prepending to arbitrary s. No suffix hypothesis.",
+        "Observation.Observation.prefix_occurs": "Rocq V,X become HOL behavior type parameters. For any e,t,b both prefix_of t b and finite membership imply occurrence, including reactive streams with a prepend decomposition.",
+        "Observation.Observation.refines_occurs": "For arbitrary value/error relations, behaviors and event both transport occurrence from first to second under strict refines. Equal finite traces and bisimilar reactions remain distinct from resource-relaxed refinement."
+      }
+    },
+    {
+      "packet": "Observation-review-002",
+      "slot": 5,
+      "binding": "34202fa8baf50f4a419ba5a908c22a64dc927aa2e70f8aef2055c7accc54fedc",
+      "terms": {
+        "Observation.Observation.refines_res_occurs": "e9acd44de33cca3ab589f474b07e9d1b0904e921aca230bb2e7a69d8bd755c18",
+        "Observation.Observation.refinement_preserves_errors": "422c097fabf22eabc26c2e70532db8e53ef20ecbd976627b90ae101ed1898b9d",
+        "Observation.Observation.refinement_preserves_errors_res": "e7f1382d9d34940b2f8c6a77a9363a1f8fa64779ceffa97dc0e28d1e037acd43",
+        "Observation.Observation.refinement_preserves_events": "9efe29ea68e6a4744b4da4b9c52083c6dba42d514400966e91788b16d225da74"
+      },
+      "notes": {
+        "Observation.Observation.refines_res_occurs": "HOL makes RV,RX explicit before all behaviors a,b and events e. Both transfer occurrence from a to b under strict refinement or ResourceOut prefix refinement, including stream occurrence for Reacts.",
+        "Observation.Observation.refinement_preserves_errors": "For all relations, target/source predicates, traces t and errors x, strict program refinement and target termination in Error x require a source Error y on the identical t with rx x y in that order.",
+        "Observation.Observation.refinement_preserves_errors_res": "For all RV,RX,T,S,t,x the resource-aware refinement and target Error x still require some source Error y with the same t and RX x y. The extra prefix branch applies only to target ResourceOut.",
+        "Observation.Observation.refinement_preserves_events": "For arbitrary relations, target/source predicates, behavior b and event e, HOL keeps resource refinement, target membership and occurrence as premises and existentially binds a source behavior containing e, without requiring behavior equality."
+      }
+    },
+    {
+      "packet": "Observation-review-003",
+      "slot": 6,
+      "binding": "105682d24a2ec636de0c2ea64415c0809c4f2b457addb660397f9821b3d0ed79",
+      "terms": {
+        "Observation.Observation.refinement_preserves_failed_writes": "5faad8ba99d4d3dd80a66eb522c3e58bb49700b6f618e92e1339d12455724b69",
+        "Observation.Observation.divergence_not_hidden": "d65a48767ef795a52ec1af2c07693f6786900c7052a001b1591b3be3eee8c415",
+        "Observation.Observation.diverging_target_needs_diverging_source": "af093344ef985527bcdcb5b027c8e86a7cc81382062b17db96a769e0db201fe5",
+        "Observation.Observation.terminating_source_forbids_divergence": "911a659d07262bfdef031bbefc941a4a14263eed9567f6840083d8d9a481ed66"
+      },
+      "notes": {
+        "Observation.Observation.refinement_preserves_failed_writes": "HOL exposes section relations rv,rx then quantifies target,source,b,e. Both require resource refinement, target b, occurrence and failed write (including short writes), then a source witness with that same event and failure.",
+        "Observation.Observation.divergence_not_hidden": "For arbitrary relations, trace t and second behavior, both require refines_res from Diverges t to force exact equality with Diverges t. Prefix latitude applies only to resource termination.",
+        "Observation.Observation.diverging_target_needs_diverging_source": "For all relations, target,source and t both require program_refines_res and target divergence on t, concluding source membership of Diverges on the identical trace.",
+        "Observation.Observation.terminating_source_forbids_divergence": "For arbitrary relations, target,source and t both require resource refinement and termination of every source behavior before excluding target Diverges t. No source nonemptiness premise."
+      }
+    },
+    {
+      "packet": "Observation-review-004",
+      "slot": 7,
+      "binding": "735f87836563163211c42ffecb2833edd56e7402ed43e92706e9b9cb6a72f426",
+      "terms": {
+        "Observation.Observation.strict_refinement_preserves_resource_failure": "8dbb4f7a2c745e83c447e0b64f0ed39e827d1e8c4d2abc4d9ab304b6ff663b7d",
+        "Observation.Observation.exhaustion_claims_only_prefix": "39b3f0224924dda2fae46ce78a612ef6a7d38ade9e7194933ac5bc2563ea7bfd",
+        "Observation.Observation.star_trans": "411449ea470228328a85d8f9c8dbbb3aaa35319a87dfb5b5fc0949b4b42a68ce",
+        "Observation.Observation.silent_forever_inert": "8e66fd890bfead4e6d8851d48837a2fbbe1d23b3a383f17d12fa8ae857eed39b"
+      },
+      "notes": {
+        "Observation.Observation.exhaustion_claims_only_prefix": "For any behavior predicate, trace and behavior, membership and prefix_of imply soundness of VExhausted at that trace. HOL polymorphism carries V,X and the verdict requires only an existential prefix witness.",
+        "Observation.Observation.silent_forever_inert": "For every step and final satisfying final_inert, all states and outcomes retain silent_forever implying nonfinality. HOL expresses coinductive silence through a Tau-closed witness predicate. No determinism premise.",
+        "Observation.Observation.star_trans": "For arbitrary step, states a,b,c and traces t,u, both compose stars sharing b into a star from a to c with t appended before u. No determinism required.",
+        "Observation.Observation.strict_refinement_preserves_resource_failure": "For arbitrary value/error relations, target, source, trace and resource, strict program_refines and target termination with ResourceOut imply source termination with identical trace and resource. No prefix relaxation."
+      }
+    },
+    {
+      "packet": "Observation-review-005",
+      "slot": 8,
+      "binding": "9782d1e1335e7886b063ad1b94953320f53b15bd5a2683f32a5914aa3f7de6fb",
+      "terms": {
+        "Observation.Observation.silent_forever_stuck": "b201a46d0a4c30cf4b779f3cd7531b87f554ce98e260f7719e933205579699a4",
+        "Observation.Observation.silent_forever_unique_step": "76ee2b8ccb56a779bbf7dafe8c76d8669172b49a76d60979a6c1c0966c74fe8c",
+        "Observation.Observation.silent_forever_star": "2dec6c5121dbba2f2ed2098647b374386729bae3d744d704eee1ae30dc8f9ad0",
+        "Observation.Observation.star_final_after_silent": "ce5fd4456920fba6e782590c438fa3bd9bf7f1acb064db0ceb9a8a018d593aed"
+      },
+      "notes": {
+        "Observation.Observation.silent_forever_stuck": "For arbitrary step, final and s, HOL expresses Rocq coinductive silence via a Tau-closed witness predicate containing s. Both exclude stuck since a step exists, without needing D, FI or FU.",
+        "Observation.Observation.silent_forever_unique_step": "HOL makes section D explicit for arbitrary step. For all s,l,u silence and a step s l u entail both l = Tau and silence at u, preserving the Rocq conjunction without final-state assumptions.",
+        "Observation.Observation.silent_forever_star": "For any deterministic step and all s,t,u both carry silence through star s t u and require t = []. HOL exposes section D, with no final predicate needed.",
+        "Observation.Observation.star_final_after_silent": "HOL exposes D and FI for step and final. For all s,t,u,ot,t2,v both contradict star s t u with final u ot and star s t2 v with silence at v. No equal traces or final uniqueness required."
+      }
+    },
+    {
+      "packet": "Observation-review-006",
+      "slot": 9,
+      "binding": "e4dd987f54510a4dcab9e3ad508433c013e233f92292c812875528514070eb1d",
+      "terms": {
+        "Observation.Observation.star_halt_after_silent": "c9066cfc6caffdef296efc714f5707f69a7c842baf24d0803fe904810c9794aa",
+        "Observation.Observation.wrong_excludes_divergence": "593ab6d05c484edf8678678b533d194d467503dc1f0e713f26cc22bcfa3b1345",
+        "Observation.Observation.terminates_excludes_divergence": "4fb92056406596d97b16e4fa13ff8c328517d3c45ec1a5d68409d03e32807369",
+        "Observation.Observation.star_det_final": "bc68b0c2e2038a343045b3555eb927165d06b7dbcd3c289f3fe5f6995b6536c1"
+      },
+      "notes": {
+        "Observation.Observation.star_halt_after_silent": "Under deterministic step both quantify s,t,u with a star to u and no outgoing label or successor. Any second star from s to w with silent_forever w implies False. HOL encodes coinduction by a Tau-closed witness predicate.",
+        "Observation.Observation.wrong_excludes_divergence": "For any step,final with deterministic step, both exclude Diverges u given GoesWrong t from s for all s,t,u. Neither final inertness nor uniqueness is needed.",
+        "Observation.Observation.terminates_excludes_divergence": "For deterministic step and inert final both quantify s, termination trace and outcome, and independent divergence trace. Terminates excludes Diverges without assuming final uniqueness.",
+        "Observation.Observation.star_det_final": "Both use determinism, final inertness and uniqueness. For all common starts and two trace, endpoint and outcome triples, alternating star and final premises yield equality of traces and outcomes only."
+      }
+    },
+    {
+      "packet": "Observation-review-007",
+      "slot": 10,
+      "binding": "e27b4779302ab3ecd36fb8fed7babae1472c6a26fa3166d33597b95b834a1416",
+      "terms": {
+        "Observation.Observation.terminates_unique": "4cdd7e4903db2fb77c0d745a505ad7db026a9c1020b9e8e1c509871a4e96f09e"
+      },
+      "notes": {
+        "Observation.Observation.terminates_unique": "HOL makes section parameters step,final and D,FI,FU explicit as determinism, final inertness and unique outcome. For every s,t,a,v,b both require two terminating behaviors from s and conclude trace and outcome equality, without final-state equality."
+      }
+    },
+    {
+      "packet": "Resolve-review-002",
+      "slot": 1,
+      "binding": "f80c0eb9e9e3b6f2a68bd9f27274337b5a71514f2cc4ba19b48c64ed4997190f",
+      "terms": {
+        "Resolve.Resolve.resolve_named_meaning": "36ec438a49e7c990ad50a05cc17ae342195fcfdf2d97aae9a3458cbef2aa39d1",
+        "Resolve.Resolve.resolved_equal_sound": "0b2d186605b491fd22d7a0379ed7fe072a30fb14a2dc3c9abef7662017fbdb6b"
+      },
+      "notes": {
+        "Resolve.Resolve.resolve_named_meaning": "For every n,scope,e,env successful resolution of n to e entails keval under valuation scope env equals named meaning. Both valuations use the indexed name or default zero with no scope uniqueness premise.",
+        "Resolve.Resolve.resolved_equal_sound": "For all scope,a,b,e HOL keeps both successful resolutions to the very same e in that scope before quantifying every env and equating meanings. No injectivity or distinct-name assumption enters."
+      }
+    },
+    {
+      "packet": "SbclRepr-review-001",
+      "slot": 2,
+      "binding": "6c4dc6fcbce7ab4f3cc9c82966d7fa595c879adb92a296540f64268a0f03a647",
+      "terms": {
+        "SbclRepr.SbclRepr.sbcl_source_matches_image": "16c0fce70af45ebaf7ce5163e92d793e045e7e28e44ff58ea4ec1ba27a97d0bc",
+        "SbclRepr.SbclRepr.sbcl_layout_facts": "a4b799794154ec798308e5b7abc1ffdbc4317cc15ff195427a57cbec1322f993"
+      },
+      "notes": {
+        "SbclRepr.SbclRepr.sbcl_source_matches_image": "Both closed conjunctions pair the same widths, lowtags, widetags and register offsets through r3, compare Unicode, threading and 64-bit features with image values and require arm64=1 and ppc64=0.",
+        "SbclRepr.SbclRepr.sbcl_layout_facts": "Both closed statements retain fixnum tag width and mask 1, width 63 and signed limits, lowtag mask, NIL remainder, pointer spacing, character limit and cons, float and vector slots. HOL Num converts the fixed integer exponent 4 for powers of two."
+      }
+    },
+    {
+      "packet": "Wire-review-002",
+      "slot": 3,
+      "binding": "a2b61865faa187f4ea53ad64659ac525db2d02a91d13a79b12ce4c6049d973dc",
+      "terms": {
+        "Wire.Wire.read_sound": "9a1512996c7ec34e32e5c404fdef7e90f83361aae9c336df11643050f63149a5",
+        "Wire.Wire.height_fits": "ec64ddd8929ae76641201acfbc1b9ee94d1ed3115f463484737bd1e6d6679b2d",
+        "Wire.Wire.decode_encode": "77fb435c51760c3611317e6cac606467fc3ee1d037810c8787494095162a049b",
+        "Wire.Wire.decode_exact": "1e4d30a3dc55b2c48627102666a9ca86c1d5efb4ee5860341756880e51cf170d"
+      },
+      "notes": {
+        "Wire.Wire.read_sound": "Both quantify n bs d tail and require successful read at n, yielding bs equal to encode d followed by that exact tail. Neither requires a fuel lower bound or empty suffix.",
+        "Wire.Wire.height_fits": "For every datum both bound height (leaf 1, successor of maximum child height for Cons) non-strictly by encoded bit-list length, rendered LENGTH.",
+        "Wire.Wire.decode_encode": "Both quantify every datum with no premise and require SOME of that datum after encoding and decoding. Both decoders read with successor of bit length and require an empty remainder.",
+        "Wire.Wire.decode_exact": "For arbitrary bs d, both require successful full decode and conclude encode d = bs in that direction. The empty-tail check excludes successful prefix reads with leftover bits."
+      }
+    },
+    {
+      "packet": "Wire-review-003",
+      "slot": 4,
+      "binding": "158225f871090307472daa7a3212a9b006d54c65ae497daefbfed1ef8961b477",
+      "terms": {
+        "Wire.Wire.encode_injective": "ea17aa560ee2fdb8577da9058bcb6fedc86ce1d7505d8743f47505facee9eea9",
+        "Wire.Wire.text_roundtrip": "a28fc7d56a6984affd75678c1f02845331003aa1a3ae76a02912296aa35c5138",
+        "Wire.Wire.text_exact": "6a1960e30dc6bea28997f4b07014b31a68477cb7998e7ecc353dc7aa7215f77b",
+        "Wire.Wire.capture_roundtrip": "1a314f57ba33fac6291f87e80f23aa132f5613f3d761fd656a0b773389e81da2"
+      },
+      "notes": {
+        "Wire.Wire.encode_injective": "For all data a,b equality of the full encodings implies a=b without a decoding premise. HOL DNil keeps 00, Atom keeps 01 then tag and string bits, and Cons keeps 1 then both subencodings.",
+        "Wire.Wire.text_roundtrip": "For every Boolean list including empty, both require text_bits of bit_text to return SOME of the same list. HOL uses WNil and C8 codes for ASCII 0 and 1.",
+        "Wire.Wire.text_exact": "For every string s and bit list bs both require successful text_bits parsing before concluding bit_text bs = s. HOL WCons byte patterns retain rejection of other characters.",
+        "Wire.Wire.capture_roundtrip": "For every datum d both require decode_text of capture d to return SOME d, composing bit_text after encode and text_bits before decode without a caller-supplied bound."
+      }
+    },
+    {
+      "packet": "Wire-review-004",
+      "slot": 5,
+      "binding": "82f70c4144c576f65019394cf9e194fd0eabe307084677b832d9cd596294c57e",
+      "terms": {
+        "Wire.Wire.capture_exact": "b6007e9c19db8938f07301b223f6429fa528b5a2d03ff59e3b1307860dfc02fa"
+      },
+      "notes": {
+        "Wire.Wire.capture_exact": "For all s,d, successful text_bits then decode yielding SOME d corresponds to Rocq Some d and requires bit_text (encode d) = s. Neither imposes a separate canonical-input premise or constrains failed decoding."
+      }
+    },
+    {
+      "packet": "WireTests-review-001",
+      "slot": 6,
+      "binding": "b04fea79bea4cd618272cc0b0837ac76f67c6f81ee99a986abb27032c4d71e18",
+      "terms": {
+        "WireTests.nil_roundtrip": "e92e14d0705ae5d6cd80ce8457b0c0465430d0a2fabee793972e4e217f6585aa",
+        "WireTests.truncated_prefix": "4d1beaf5eadb8eac98afe1c88fb075fe43f9621cb43d73a1d9ebf037dafbcf96",
+        "WireTests.trailing_data": "f745b523ffc3491243f19a2fbd379ab3bb48beb06ca4a273670eccbe7a39aee2",
+        "WireTests.invalid_text_digit": "b2754c991402d9e8781272f630c3ce2c685b9f54ca90d61c2b02f48e646dba51"
+      },
+      "notes": {
+        "WireTests.nil_roundtrip": "Closed decode_text of 00 becomes decode_text (ws \"00\") with Some Nil mapped to SOME DNil. Imported Rocq decoder absent from this packet.",
+        "WireTests.truncated_prefix": "Both closed decode calls reject exactly one false bit ([F]) as NONE. The packet omits the imported Rocq prefix reader.",
+        "WireTests.trailing_data": "Both reject [false,false,true] as [F,F,T] with NONE. HOL requires empty remainder after read. Imported Rocq decode definition absent.",
+        "WireTests.invalid_text_digit": "Both closed decode_text cases reject 002 with None. HOL text_bits rejects the final 2 in ws \"002\". Imported Rocq text parser absent."
+      }
+    },
+    {
+      "packet": "WireTests-review-002",
+      "slot": 7,
+      "binding": "ddf6cf5c14a2bb2ed0aca8e8b4cc1450b6c1d5f7b8e8c983a6fb78238974a177",
+      "terms": {
+        "WireTests.incomplete_octet": "b8f101686a023317476dedd48265159713e8bd26fd43fe1945b3509ea31d9206",
+        "WireTests.atom_tags_distinct": "eefb937e996519f679b1f9fed06b41c88489c8200cde974568824151a13f8bb0",
+        "WireTests.malformed_integer": "1d2ebd36d052bc4a776f4d4305158215f4de9e875be10e98e6b80a9800ebdb2b",
+        "WireTests.empty_integer": "a9e05f2a30345702f666b06cb72d59277cb521fbf157a3460fa5578d52f6995e"
+      },
+      "notes": {
+        "WireTests.atom_tags_distinct": "Closed capture inequality preserves true versus false Atom tags on the same string 1 in that order. HOL ws embeds the literal.",
+        "WireTests.empty_integer": "Closed integer rejection of the empty string becomes parse_integer (ws \"\") = NONE, consistent with HOL WNil failure. Imported Rocq parser body absent.",
+        "WireTests.incomplete_octet": "Closed decode of exactly five bits false,true,false,true,true retains order and NONE for the incomplete octet.",
+        "WireTests.malformed_integer": "Closed integer case preserves the trailing x in 12x and requires NONE from parse_integer even with a valid numeric prefix. Imported Rocq parser body absent."
+      }
+    },
+    {
+      "packet": "WireTests-review-003",
+      "slot": 8,
+      "binding": "067003bfab0e395c00272b1f7f64222036aac9b00e68048799688a45f453e376",
+      "terms": {
+        "WireTests.incomplete_negative": "05620f87b4cc9ac6acbc62f54967f6475a4d731540f067418bf8ded1a5fe0562",
+        "WireTests.negative_integer": "6aba53f82b853069107cbc4e72d9b3b2ef61d7b87120b3c0761ea4552ae99f00",
+        "WireTests.large_integer": "51d6f6ff056c4a531669cb8db172f453f6ede63d2ffdcb6f1f79dfd53dc40618",
+        "WireTests.duplicate_inputs": "351ff6fff3a847916eadc389ae5c77a7851922f5ddb6c5ee6a12c77a2315e699"
+      },
+      "notes": {
+        "WireTests.incomplete_negative": "Closed Rocq integer test on lone minus becomes parse_integer (ws \"-\") = NONE. HOL rejects an empty suffix after octet 45. Imported Rocq Wire body absent.",
+        "WireTests.negative_integer": "Both closed tests parse decimal -17 to Some negative seventeen (Z to HOL int). HOL negates parsed suffix digits, Rocq Wire.v missing for definition comparison.",
+        "WireTests.large_integer": "Both closed tests require successful parsing of 9223372036854775808 exactly as Z/HOL int with no signed 64-bit bound. Imported Rocq parser definition absent.",
+        "WireTests.duplicate_inputs": "Both closed unique_names tests reject exactly two identical x strings. HOL uses MEM on the ws-encoded tail, returning F. Imported Rocq uniqueness definition unavailable."
+      }
+    },
+    {
+      "packet": "WireTests-review-004",
+      "slot": 9,
+      "binding": "f2950ca300ae123b412c91bac81aebae065149efdae49347b93f4bb35d522929",
+      "terms": {
+        "WireTests.unbound_names": "28172b8a7af6f2c296668157c82175fb7d61aadc226ed69570503c0de4632586",
+        "WireTests.wrong_operator": "c86c08402243e832a09ea62ad0ac13ffe4d80bea4f5ba162a256a30ce70b9eec",
+        "WireTests.alpha_renaming_and_let": "9b5807a1e51ba93fffeae52625e1a6d9599efbb2616112610a9775eee2602cfa",
+        "WireTests.wrong_shadow_capture": "a8a0520c777c0f6de072fbf2e138e0096d010d47d3171b189064eeeca998949d"
+      },
+      "notes": {
+        "WireTests.unbound_names": "Ground example without premises. Both reject identical Name x in empty scope, HOL using ws and F on failed resolution. Imported Rocq agrees definition missing.",
+        "WireTests.wrong_operator": "Ground example without premises. Both reject Plus(x,y) against Times(x,y) in ordered [x,y] with names encoded by ws. Imported Rocq agrees definition missing.",
+        "WireTests.alpha_renaming_and_let": "Ground example without premises. Both accept x*3+y against binding temporary to x*3 then adding temporary and y under [x,y], using RNum and RLet. Imported Rocq agrees definition missing.",
+        "WireTests.wrong_shadow_capture": "Ground example without premises. Both reject changing binder x to z for x+1 while leaving x-y unchanged in [x,y], preserving the changed capture. Imported Rocq agrees definition missing."
+      }
+    },
+    {
+      "packet": "WireTests-review-005",
+      "slot": 10,
+      "binding": "655760d4cf81589149abfec5208a7430d0030cbe57cf2aab1ebc125305012253",
+      "terms": {
+        "WireTests.sequential_shadowing": "142952a8592c05c48768742252cc85621d99a386f62216c8b1139fb9d9d81b75",
+        "WireTests.source_let_binds_after_rhs": "916b0c4d30d0fcf1d336c58457f8b650ae06d1a9872da194d78c928ff2fc737a",
+        "WireTests.reject_host_code": "d297dae2bf3e3c1efdb8ce58f7e26b3330fed35fb5e06190ea676893b7b20b4e",
+        "WireTests.reject_mutation": "444c75313ad6b4f05645b5e73a3775b820afe082efe9c25656f8ec0913e0ff66"
+      },
+      "notes": {
+        "WireTests.sequential_shadowing": "Ground agrees=T retains scope [x], successive x bindings to x+1 then x*2 and comparison with (x+1)*2. HOL compares resolved normal forms. Rocq Resolve and Normalize imports absent.",
+        "WireTests.source_let_binds_after_rhs": "Ground resolve under [x] keeps let x=x in x and SOME KLet with two index-zero variables. HOL extends scope only for the body. Equal indices cannot distinguish premature extension here. Rocq Resolve absent.",
+        "WireTests.reject_host_code": "Ground decode_expr 10 KLambda retains unquoted eval-kl and tagged numeral 1 ending in DNil with expected NONE. Rocq NativeValidation absent for independent decoder comparison.",
+        "WireTests.reject_mutation": "Ground KLambda decoding at budget 10 preserves false tags for set and x and true for 1 in order, ending in Nil mapped to DNil. Both expect None. Imported Rocq NativeValidation unavailable."
+      }
+    },
+    {
+      "packet": "WireTests-review-006",
+      "slot": 1,
+      "binding": "75eb8aec643b6b44030503eaa23ae5b7681b5f8cd75d85d663288f2f21a68fcf",
+      "terms": {
+        "WireTests.insufficient_decode_budget": "c4c00ba5a80340e1ffa088d4e8f0d89d3c4d3f0a19a023e5b57ab823645fb79d",
+        "WireTests.wrong_profile": "d76c6ee67d26d6b04cb98024bbc0091dad041ea2b0590bf76efad1ef39638ce7",
+        "WireTests.symbol_integer_confusion": "4496072b8988fb7315aaccad5f93fadf4e08d2fc94110cb43c1b90e09ad013af",
+        "WireTests.boolean_variable_confusion": "3d176f4735a1f118612adc4c1df2ff0be1c020c1f9eb223bd65a72b62b85e1d1"
+      },
+      "notes": {
+        "WireTests.insufficient_decode_budget": "Both ground examples return None/NONE for KLambda with fuel 0 and true-tagged text 1. HOL unpack exhausts before parsing the integer.",
+        "WireTests.wrong_profile": "Both ground capture_records inputs pair false-tagged another-profile with an empty records list and nil terminator. HOL DNil preserves both Nil positions and the profile mismatch gives NONE.",
+        "WireTests.symbol_integer_confusion": "Both ground decodes use fuel 10, KLambda and false-tagged 17. HOL ws retains the digits, so the name branch rejects the initial digit and returns NONE.",
+        "WireTests.boolean_variable_confusion": "Both ground decodes use fuel 10 and KLambda with false-tagged true. HOL name_ok excludes the reserved spelling via MEM as Rocq does via existsb, yielding NONE."
+      }
+    },
+    {
+      "packet": "WireTests-review-007",
+      "slot": 2,
+      "binding": "62f2606209a9b298a1ed3797271b24d6581076d377ec63f35df15d2264dda60f",
+      "terms": {
+        "WireTests.reserved_scope": "e1feb63f275d2ca0234a9bf5cce4ec863c8e7ae31b81c985b420c8a032b9cfd1"
+      },
+      "notes": {
+        "WireTests.reserved_scope": "Both ground checks decode a singleton scope containing false-tagged true. HOL ws preserves the reserved spelling and DNil closes the list. Both require rejection as NONE."
+      }
+    }
+  ]
+}

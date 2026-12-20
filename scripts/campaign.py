@@ -51,7 +51,7 @@ def snapshot():
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
     inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
-                   'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
+                   'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','migration/primitive-sources.sha256','migration/prims2-sources.sha256','migration/stock-division-input.sha256','migration/patched-primitive-sources.sha256','migration/encoder-scheme.sha256','migration/source-reader.sha256','migration/chez-word.sha256','migration/sbcl-word.sha256','migration/native.sha256','migration/sbcl-a64.sha256','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []

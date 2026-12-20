@@ -28,6 +28,17 @@ class Packages(unittest.TestCase):
                 self.assertIn('theory/buriTerm.sml',data)
         self.assertCountEqual(ids,api['QUEUE']['inventory']().keys())
 
+    def test_review_dependencies(self):
+        for module, dependencies in {
+            'EquationBridge': ['Arithmetic'],
+            'NativeOutput': ['NativeArithmetic'],
+            'WireTests': ['Wire', 'Normalize', 'Resolve', 'NativeValidation', 'NativeArithmetic'],
+            'SourceReader': ['Encoder', 'Wire', 'EncoderSource', 'EncoderFrontend'],
+        }.items():
+            packet = api['files'](api['find'](module + '-review-001'))
+            for dep in dependencies:
+                self.assertIn('source/rocq/' + dep + '.v', packet)
+
     def test_returns(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'agent'

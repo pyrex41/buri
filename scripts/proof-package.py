@@ -1,6 +1,7 @@
 """Build disjoint work packages and check inert returns against the local inventory."""
 import argparse
 import collections
+import functools
 import hashlib
 import json
 from pathlib import Path
@@ -23,6 +24,34 @@ def sha(raw):
 
 def serialize(obj):
     return (json.dumps(obj,indent=2,ensure_ascii=True)+'\n').encode()
+
+
+@functools.lru_cache(maxsize=1)
+def historical_modules():
+    modules = {}
+    for lane in ('core', 'jit'):
+        with (ROOT/f'migration/{lane}-818.jsonl').open() as records:
+            for entry in map(json.loads, records):
+                if 'object' in entry:
+                    modules.setdefault(entry['module'], entry)
+    return modules
+
+
+def review_sources(module):
+    modules = historical_modules()
+    pending = ['Buri.' + module]
+    seen = set()
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        record = modules[key]
+        path = record['path']
+        if sha((ROOT/path).read_bytes()) != record['source']:
+            raise ValueError('historical source drift ' + path)
+        yield path
+        pending.extend(ref for ref in record['referenced_modules'] if ref.startswith('Buri.'))
 
 
 def packages():
@@ -80,6 +109,8 @@ def files(spec):
             script=items[0]['theory']['path']
             theory=Path(script).name.removesuffix('Script.sml')
             module=Path(items[0]['source']['path']).stem
+            for path in review_sources(module):
+                add('source/'+path,path)
             checker=(ROOT/'scripts/check-hol-module').read_text()
             match=re.search(r'^  '+re.escape(module)+r'\).* manifest=(migration/[\w-]+\.sha256) ',checker,re.M)
             if not match:

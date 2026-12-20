@@ -161,3 +161,20 @@ stalls and independent audits to Astra Low. Compare the search input to the
 packet before crediting discovery. Keep failed attempts and separate tactic
 fallbacks from direct reconstruction. Before G1 use only translation and
 review for historical packets. Never infer a G1 decision from a batch.
+
+### Wave 20 handoff
+
+The 72 remaining packets at b849cf70 cover 246 distinct statements. Each
+passed a fresh packet statement check. The inert comparisons and original
+binding digests in wave20.json are preliminary. Reviewers lacked imported
+definitions in some packets, including EquationBridge, NativeOutput and
+WireTests. Regenerate packets for further work. Review exports now include
+the transitive Buri source references recorded in the historical objects.
+
+The next ten modules added 65 typed statements. Separate Astra Low source
+reviews found no discrepancies in ChezWord, SbclWord, EncoderScheme,
+SourceReader, SbclA64 and Native. Review the positive denominator encoding
+and signed bit operations again at parity. The other four modules contain
+inert strings and spans. scripts/package-hol-strings.py checks their literal
+packaging, including Rocq's left-associated products. No historical proof
+was attempted and no comparison closes the G1 semantic review gate.

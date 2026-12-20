@@ -96,7 +96,47 @@ hol-native-arithmetic:
 hol-native-output:
 	./scripts/check-hol-module NativeOutput
 
-hol-pilot: hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+.PHONY: hol-primitive-sources
+hol-primitive-sources:
+	./scripts/check-hol-module PrimitiveSources
+
+.PHONY: hol-prims2-sources
+hol-prims2-sources:
+	./scripts/check-hol-module Prims2Sources
+
+.PHONY: hol-stock-division-input
+hol-stock-division-input:
+	./scripts/check-hol-module StockDivisionInput
+
+.PHONY: hol-patched-primitive-sources
+hol-patched-primitive-sources:
+	./scripts/check-hol-module PatchedPrimitiveSources
+
+.PHONY: hol-encoder-scheme
+hol-encoder-scheme:
+	./scripts/check-hol-module EncoderScheme
+
+.PHONY: hol-source-reader
+hol-source-reader:
+	./scripts/check-hol-module SourceReader
+
+.PHONY: hol-chez-word
+hol-chez-word:
+	./scripts/check-hol-module ChezWord
+
+.PHONY: hol-sbcl-word
+hol-sbcl-word:
+	./scripts/check-hol-module SbclWord
+
+.PHONY: hol-native
+hol-native:
+	./scripts/check-hol-module Native
+
+.PHONY: hol-sbcl-a64
+hol-sbcl-a64:
+	./scripts/check-hol-module SbclA64
+
+hol-pilot: hol-sbcl-a64 hol-native hol-sbcl-word hol-chez-word hol-source-reader hol-encoder-scheme hol-patched-primitive-sources hol-stock-division-input hol-prims2-sources hol-primitive-sources hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve
