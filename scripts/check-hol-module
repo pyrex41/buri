@@ -136,6 +136,8 @@ case ${1:-Arithmetic} in
   JitKTermFv) name=JitKTermFv; count=37; manifest=migration/jit-k-term-fv.sha256 ;;
   JitKRefGround) name=JitKRefGround; count=47; manifest=migration/jit-k-ref-ground.sha256 ;;
   JitKTermGround) name=JitKTermGround; count=46; manifest=migration/jit-k-term-ground.sha256 ;;
+  JitKRefCompose) name=JitKRefCompose; count=5; manifest=migration/jit-k-ref-compose.sha256 ;;
+  JitKRefTerm) name=JitKRefTerm; count=15; manifest=migration/jit-k-ref-term.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
