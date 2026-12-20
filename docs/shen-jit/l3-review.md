@@ -13,9 +13,9 @@ python3 scripts/l3-review.py
 python3 tests/l3_review.py
 ```
 
-Ten explicit records cover three draft goals for `L3VMRootFast021` and
-46 inventory goals. These include 19 Resources, ImageAll and OverflowRoot
-goals and 27 goals reviewed before proof in six subsequent packets.
+Eleven explicit records cover three draft goals for `L3VMRootFast021` and
+53 inventory goals. These include 19 Resources, ImageAll and OverflowRoot
+goals and 34 goals reviewed before proof in seven subsequent packets.
 The fast-path draft remains separate from inventory attribution.
 
 | Reviewer | Pre-proof packet | Goals |
@@ -26,6 +26,7 @@ The fast-path draft remains separate from inventory attribution.
 | image_advice63 | ReallocSuccess | 2 |
 | strategy63 | ReallocFailureDraft | 2 |
 | strategy63 | AllocatorEntryDraft | 4 |
+| image_advice63 | RequestBridge | 7 |
 
 Three independent post-proof semantic review batches by strategy63 are bound
 to the complete `migration/l3-021.json` at baseline `661a5e82` with SHA-256
@@ -43,7 +44,7 @@ full SML input closure.
 The 398-file post-proof model closure is the full SML input set recorded by
 the pinned inventory, including imported dependencies. The caller-bounds
 record binds the current 401-file SML input closure, which adds its three
-source files. Both baseline closures exclude the six later packets listed above. The checker verifies each local input hash and each
+source files. Both baseline closures exclude the seven later packets listed above. The checker verifies each local input hash and each
 closure count and digest, so omitted dependencies or source drift fail
 validation.
 

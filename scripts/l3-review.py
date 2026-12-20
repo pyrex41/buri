@@ -54,6 +54,15 @@ EXPECTED = {
         'L3VmRootZeroInit021.vm_root_init_nonwrap_satisfiable',
         'L3VmRootZeroInit021.vm_root_init_zero_prefix_satisfiable',
         'L3VmRootZeroInit021.vm_root_init_offsets_nonwrapping'}),
+    'L3VmRootRequestBridge021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                                  'hol4/l3/vmrootrequestbridge', {
+        'L3VmRootRequestBridge021.vm_root_request_positive_capacity_exact',
+        'L3VmRootRequestBridge021.vm_root_request_guard_and_capacity_bridge',
+        'L3VmRootRequestBridge021.vm_root_request_positive_full_push_preserves_invariant',
+        'L3VmRootRequestBridge021.vm_root_request_guard_implies_allocator_arithmetic_bound',
+        'L3VmRootRequestBridge021.vm_root_request_restore_invariant',
+        'L3VmRootRequestBridge021.vm_root_request_zero_fallback',
+        'L3VmRootRequestBridge021.vm_root_request_guard_alone_allows_wrap_witness'}),
     'L3VmRootReallocSuccess021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
                                   'hol4/l3/vmrootreallocsuccess', {
         'L3VmRootReallocSuccess021.vm_root_realloc_success_composed',
@@ -192,7 +201,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(theory + ': goal omission, duplication, or addition')
         model_path = ROOT / model_dir
         model_files = sorted(model_path.glob('*.sml'))
-        if theory in ('L3VmRootResourceDiscipline021','L3VmRootGrowthArgs021','L3VmRootZeroInit021','L3VmRootReallocSuccess021','L3ReallocFailureDraft'):
+        if theory in ('L3VmRootResourceDiscipline021','L3VmRootGrowthArgs021','L3VmRootZeroInit021','L3VmRootReallocSuccess021','L3ReallocFailureDraft','L3VmRootRequestBridge021'):
             model_files = [p for p in model_files if p.name in ('Header.sml', 'Contracts.sml')]
         elif theory == 'L3AllocatorEntryDraft':
             model_files = [p for p in model_files if p.name in ('Header.sml','Projection.sml','Contracts.sml')]
@@ -253,9 +262,9 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(batch_id + ': duplicate goal attribution')
         all_recorded.update(selected)
         closure = batch.get('model_closure', {})
-        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules'
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules'
                  if expected['exclude_caller_bounds'] else
-                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules')
+                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules')
         if closure.get('scope') != scope or closure.get('closure') != {
                 'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
             errors.append(batch_id + ': model closure binding drift')
@@ -269,6 +278,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
                             and 'hol4/l3/vmrootreallocsuccess/' not in path
                             and 'hol4/l3/vmrootreallocfailure/' not in path
                             and 'hol4/l3/vmrootallocatorentry/' not in path
+                            and 'hol4/l3/vmrootrequestbridge/' not in path
                             and (not closure_key or 'hol4/l3/vmrootcallerbounds/' not in path)}
             model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
             closure_ok = (len(model_inputs) == expected['model_file_count']

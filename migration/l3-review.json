@@ -9,7 +9,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -49,7 +49,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -82,7 +82,7 @@
           "file_count": 401,
           "sha256": "33ebc2f96ef1b7e5560b5591586af41065bb6999ea1ba42185f45f6d0c37f548"
         },
-        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules"
+        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
       },
       "review_reference": "46090680",
       "review_stage": "pre-proof-review",
@@ -100,7 +100,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -365,6 +365,53 @@
       "review_stage": "pre-proof-review",
       "reviewer": "image_advice63",
       "theory": "L3VmRootReallocSuccess021"
+    },
+    {
+      "binding_scope": "l3-021-inventory",
+      "goals": [
+        {
+          "conclusion_sha256": "ddf50c2fdf2cabfb7ddb6df60e44523848b0c0d370cbe8080341bfb18ed8389c",
+          "id": "L3VmRootRequestBridge021.vm_root_request_guard_alone_allows_wrap_witness",
+          "typed_term_sha256": "ddf50c2fdf2cabfb7ddb6df60e44523848b0c0d370cbe8080341bfb18ed8389c"
+        },
+        {
+          "conclusion_sha256": "3cc198a3cfe507bc47dddbd160a0d9db303793214f4e572fb8434693370da122",
+          "id": "L3VmRootRequestBridge021.vm_root_request_guard_and_capacity_bridge",
+          "typed_term_sha256": "3cc198a3cfe507bc47dddbd160a0d9db303793214f4e572fb8434693370da122"
+        },
+        {
+          "conclusion_sha256": "765a9c19f128aa4d84fef8e377339a461bc78fe280a484cd82926b828b03e826",
+          "id": "L3VmRootRequestBridge021.vm_root_request_guard_implies_allocator_arithmetic_bound",
+          "typed_term_sha256": "765a9c19f128aa4d84fef8e377339a461bc78fe280a484cd82926b828b03e826"
+        },
+        {
+          "conclusion_sha256": "950afe187dfbee7919e1e08ae17f67d5ff704ff7202fa02c7c5149c4c27d87ce",
+          "id": "L3VmRootRequestBridge021.vm_root_request_positive_capacity_exact",
+          "typed_term_sha256": "950afe187dfbee7919e1e08ae17f67d5ff704ff7202fa02c7c5149c4c27d87ce"
+        },
+        {
+          "conclusion_sha256": "328a398208511959be037062d90b70d61d219144e1286443ba8e559dd460cfc9",
+          "id": "L3VmRootRequestBridge021.vm_root_request_positive_full_push_preserves_invariant",
+          "typed_term_sha256": "328a398208511959be037062d90b70d61d219144e1286443ba8e559dd460cfc9"
+        },
+        {
+          "conclusion_sha256": "a4d033cab567396d08b7b546247e9471ed5570cf0b55d7960dec75f58e528380",
+          "id": "L3VmRootRequestBridge021.vm_root_request_restore_invariant",
+          "typed_term_sha256": "a4d033cab567396d08b7b546247e9471ed5570cf0b55d7960dec75f58e528380"
+        },
+        {
+          "conclusion_sha256": "5d5b53f93fb262f31fa3d14c1577f75403cf9620747963e6bb99f510e69f17d1",
+          "id": "L3VmRootRequestBridge021.vm_root_request_zero_fallback",
+          "typed_term_sha256": "5d5b53f93fb262f31fa3d14c1577f75403cf9620747963e6bb99f510e69f17d1"
+        }
+      ],
+      "model_sha256": {
+        "hol4/l3/vmrootrequestbridge/Contracts.sml": "023eadd21f5420c9ace8da9528e0c062d48f687b14891c9d211b04ac18199232",
+        "hol4/l3/vmrootrequestbridge/Header.sml": "24f0ba0bf7541209abad514663f95f031772b936d4f05d6e7a1e2bf16d680759"
+      },
+      "review_stage": "pre-proof-review",
+      "reviewer": "image_advice63",
+      "theory": "L3VmRootRequestBridge021"
     },
     {
       "binding_scope": "l3-021-inventory",

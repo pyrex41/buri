@@ -26,13 +26,13 @@ class L3ReviewTests(unittest.TestCase):
 
     def test_current_manifest(self):
         result = self.check()
-        self.assertEqual(result['records'], 10)
+        self.assertEqual(result['records'], 11)
         self.assertEqual(result['batches'], 4)
-        self.assertEqual(result['inventory_reviewed'], 279)
-        self.assertEqual(result['explicit_record_inventory_reviewed'], 46)
+        self.assertEqual(result['inventory_reviewed'], 286)
+        self.assertEqual(result['explicit_record_inventory_reviewed'], 53)
         self.assertEqual(result['batch_inventory_reviewed'], 233)
         self.assertEqual(result['post_proof_semantic_reviewed'], 223)
-        self.assertEqual(result['pre_proof_reviewed'], 37)
+        self.assertEqual(result['pre_proof_reviewed'], 44)
         self.assertEqual(result['draft_reviewed'], 3)
         self.assertEqual(result['historical_goals_unchanged'], 2)
         self.assertEqual(result['historical_goals_mismatched'], 0)
@@ -50,6 +50,17 @@ class L3ReviewTests(unittest.TestCase):
         self.assertEqual(set(record['model_sha256']), {
             'hol4/l3/vmrootresourcediscipline/Header.sml',
             'hol4/l3/vmrootresourcediscipline/Contracts.sml'})
+
+    def test_request_bridge_pre_proof_review_is_exact(self):
+        record = next(r for r in self.doc['records']
+                      if r['theory'] == 'L3VmRootRequestBridge021')
+        self.assertEqual(record['reviewer'], 'image_advice63')
+        self.assertEqual(record['review_stage'], 'pre-proof-review')
+        self.assertEqual(record['binding_scope'], 'l3-021-inventory')
+        self.assertEqual(len(record['goals']), 7)
+        self.assertEqual(set(record['model_sha256']), {
+            'hol4/l3/vmrootrequestbridge/Header.sml',
+            'hol4/l3/vmrootrequestbridge/Contracts.sml'})
 
     def test_growth_args_pre_proof_review_is_exact(self):
         record = next(r for r in self.doc['records']

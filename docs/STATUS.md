@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 281 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 288 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -114,6 +114,15 @@ cover pushes, bounded pops, callback restoration and the size boundary.
 The doubling proof assumes a request below 2^63 bytes. The restoration
 proof assumes capacity has not decreased. Neither condition has been
 established for every production execution.
+
+Seven additional HOL4 results relate the mathematical request to the RV64
+word. With capacity below 2^60 and a full, positive-capacity array satisfying
+the resource invariant, a request word below 2^63 − 4097 suffices to preserve
+the invariant after doubling and pushing. The zero-capacity case uses 512
+bytes for 64 slots. At capacity 2^60 the mathematical request wraps to zero
+in a 64-bit word, so the word comparison alone cannot establish the bound.
+This arithmetic witness says nothing about reachability. Execution of the
+allocator's comparison and the conditions for success remain open.
 
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.

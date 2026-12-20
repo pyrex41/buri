@@ -483,7 +483,17 @@
       "goal": "Bind the eight realloc entry bytes to the locked executable and prove two L3 steps from 0x4e1ee to __libc_realloc at 0x4e1f6, preserving arguments, return link, memory and host state. Include a nonhalted witness."
     },
     {
-      "id": "vm-root-allocator-size", "after": ["vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
+      "id": "vm-root-request-bridge", "after": ["vm-root-resource-discipline", "vm-root-growth-args"], "state": "local_conditional",
+      "theorem": "L3VmRootRequestBridge021.vm_root_request_positive_full_push_preserves_invariant", "replay": "make hol-l3-021",
+      "draft": {"Contracts.sml": "023eadd21f5420c9ace8da9528e0c062d48f687b14891c9d211b04ac18199232", "Header.sml": "24f0ba0bf7541209abad514663f95f031772b936d4f05d6e7a1e2bf16d680759"},
+      "goal": "Relate the mathematical growth request to the received RV64 word under the capacity invariant. Check restoration under the strict request limit, the 512-byte fallback and the wrap witness outside the invariant."
+    },
+    {
+      "id": "vm-root-allocator-guard", "after": ["vm-root-allocator-entry"], "state": "UNKNOWN",
+      "goal": "Prove the actual __libc_realloc prefix from the installed entry bytes through the size guard and null-pointer delegation, with precise stack updates and entry witnesses."
+    },
+    {
+      "id": "vm-root-allocator-size", "after": ["vm-root-request-bridge", "vm-root-allocator-guard", "vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
       "goal": "Establish the actual size limit on successful requests for both existing and null backing, including the delegated malloc path. Distinguish the received RV64 word from the mathematical request before encoding."
     },
     {

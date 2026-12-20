@@ -350,7 +350,13 @@ End
                      ['vm_root_null_to_fprintf_entry','vm_root_null_fprintf_joint_witness']),
                     ('L3AllocatorEntryDraft', 'vmrootallocatorentry/', ['Header','Projection','Contracts'],
                      ['allocator_realloc_entry_projection','allocator_realloc_code_projection',
-                      'allocator_realloc_two_step_forwarding','allocator_realloc_entry_nonhalted_witness'])]
+                      'allocator_realloc_two_step_forwarding','allocator_realloc_entry_nonhalted_witness']),
+                    ('L3VmRootRequestBridge021', 'vmrootrequestbridge/', ['Header','Contracts'],
+                     ['vm_root_request_positive_capacity_exact','vm_root_request_guard_and_capacity_bridge',
+                      'vm_root_request_positive_full_push_preserves_invariant',
+                      'vm_root_request_guard_implies_allocator_arithmetic_bound',
+                      'vm_root_request_restore_invariant','vm_root_request_zero_fallback',
+                      'vm_root_request_guard_alone_allows_wrap_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -527,6 +533,8 @@ End
                 proofs = ['Proof']
             elif folder == 'vmrootallocatorentry/':
                 pieces.extend(l3(n) for n in ('guard/FetchFrame','guard/Interrupts','guard/Projections'))
+                proofs = ['Proof']
+            elif folder == 'vmrootrequestbridge/':
                 proofs = ['Proof']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
