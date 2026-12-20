@@ -11,25 +11,41 @@ import tempfile
 
 def run_holmake(command, *, cwd, timeout):
     """Keep a timed-out theory builder from writing after its workdir closes."""
-    def cancelled(signum, frame):
-        raise SystemExit(128 + signum)
+    # Popen can receive SIGTERM before it returns a process-group handle.
+    # Defer cancellation until we own the handle and can reap the group.
+    pending = None
+    waiting = False
 
-    with subprocess.Popen(command, cwd=cwd, start_new_session=True) as job:
-        previous = signal.signal(signal.SIGTERM, cancelled)
-        try:
-            code = job.wait(timeout=timeout)
-            if code:
-                raise subprocess.CalledProcessError(code, command)
-        except BaseException:
-            # Holmake starts buildheap. Killing just Holmake orphans the ML job.
+    def cancelled(signum, frame):
+        nonlocal pending
+        pending = signum
+        if waiting:
+            raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, cancelled)
+    try:
+        with subprocess.Popen(command, cwd=cwd, start_new_session=True) as job:
             try:
-                os.killpg(job.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            job.wait()
-            raise
-        finally:
-            signal.signal(signal.SIGTERM, previous)
+                waiting = True
+                if pending is not None:
+                    raise SystemExit(128 + pending)
+                code = job.wait(timeout=timeout)
+                if code:
+                    raise subprocess.CalledProcessError(code, command)
+            except BaseException:
+                waiting = False
+                try:
+                    os.killpg(job.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                job.wait()
+                raise
+            finally:
+                waiting = False
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+    if pending is not None:
+        raise SystemExit(128 + pending)
 
 
 def stage(root, work):

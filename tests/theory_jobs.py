@@ -23,6 +23,24 @@ class TheoryJobs(unittest.TestCase):
             run_holmake(['/bin/sh', '-c', 'exit 7'], cwd=ROOT, timeout=10)
         self.assertEqual(failure.exception.returncode, 7)
 
+    def test_cancel_during_spawn(self):
+        from unittest.mock import patch
+        original = subprocess.Popen
+        previous = signal.getsignal(signal.SIGTERM)
+        jobs = []
+
+        def spawn(*args, **kwargs):
+            jobs.append(original(*args, **kwargs))
+            signal.raise_signal(signal.SIGTERM)
+            return jobs[0]
+
+        with patch.object(subprocess, 'Popen', spawn):
+            with self.assertRaises(SystemExit) as cancelled:
+                run_holmake(['/bin/sleep', '30'], cwd=ROOT, timeout=5)
+        self.assertEqual(cancelled.exception.code, 128 + signal.SIGTERM)
+        self.assertEqual(jobs[0].returncode, -signal.SIGKILL)
+        self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
+
     def test_timeout_includes_child(self):
         # A surviving child would keep the FIFO writer open after the timeout.
         with tempfile.TemporaryDirectory() as tmp:
