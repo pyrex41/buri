@@ -183,6 +183,10 @@ case ${1:-Arithmetic} in
   EffectBigStep) name=EffectBigStep; count=51; manifest=migration/effect-big-step.sha256 ;;
   ObserverPipeline) name=ObserverPipeline; count=18; manifest=migration/observer-pipeline.sha256 ;;
   OrderCallCorrect) name=OrderCallCorrect; count=15; manifest=migration/order-call-correct.sha256 ;;
+  AdapterCorrect) name=AdapterCorrect; count=7; manifest=migration/adapter-correct.sha256 ;;
+  FreshSupply) name=FreshSupply; count=11; manifest=migration/fresh-supply.sha256 ;;
+  IOReadCorrect) name=IOReadCorrect; count=4; manifest=migration/io-read-correct.sha256 ;;
+  ObserverTotal) name=ObserverTotal; count=4; manifest=migration/observer-total.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
