@@ -41,6 +41,16 @@ class Packages(unittest.TestCase):
             self.assertIn('theory/buriRVArithmetic021Script.sml', data)
             self.assertIn('theory/buriRVFunction021Script.sml', data)
             self.assertIn('theory/buriRuntime021Script.sml', data)
+            notes = json.loads(data['source/review.json'])
+            self.assertEqual(notes['evidence'], 'agent_review_only')
+            self.assertEqual(set(notes['reviews']), {item['id'] for item in items})
+            for item in items:
+                self.assertEqual(item['proof'], 'UNKNOWN')
+                self.assertEqual(item['proof_gate'], 'blocked_pending_G1')
+                note = notes['reviews'][item['id']]
+                self.assertIn(note['verdict'], ('issue', 'unknown', 'model_consistent'))
+                for key in ('source', 'scope', 'gap'):
+                    self.assertTrue(note[key].strip())
             sources = json.loads(data['source/migration/entry-v021.json'])['sources']
             for filename in ('value.h', 'objects.c', 'heap.c', 'vm.h'):
                 self.assertIn('src/runtime/' + filename, sources)

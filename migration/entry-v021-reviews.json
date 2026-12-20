@@ -1,0 +1,343 @@
+{
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "manifest_sha256": "1686825c6d2d3a1648faf1da8ed4475b47065d742034e2a9048004a1c42c9375",
+  "evidence": "agent_review_only",
+  "reviews": {
+    "Entry021.allocation_fast_interval": {
+      "packet": "Entry021-review-allocation",
+      "term_sha256": "f5b7e492f84946bb56812e992b3f990a9a8e031e9b337f1ba78641ebd35ecc3b",
+      "source": "src/runtime/heap.c:1207-1217, src/runtime/vm.h:161",
+      "scope": "Aligned ordered endpoints, enough words and inactive stress trigger imply no slow call, return of old hp, exact remaining room and nonwrapping addresses for every requested word.",
+      "gap": "Requires same-array pointer provenance, valid writable storage, eight-byte words and 64-bit size_t. Numeric alignment and distance alone cannot justify C pointer subtraction. Zero words gives no writable interval.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.allocation_slow_outcome": {
+      "packet": "Entry021-review-allocation",
+      "term_sha256": "3ae15802c673511f36fc2629c90ec753e6917b0656038a16a7f5bd4e1aba0902",
+      "source": "src/runtime/heap.c:1199-1217, src/runtime/vm.h:161,418-420",
+      "scope": "Insufficient space or nonzero stress below remaining room is equivalent to the slow branch. Given valid sufficient success endpoints it returns the updated base and advances exactly n words. Failure returns NONE with supplied post-call endpoints.",
+      "gap": "The slow result and endpoints are inputs. This assumes successful room provision and same-array pointer validity and does not establish collection, extension, preservation of roots or unchanged heap on failure.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.alternate": {
+      "packet": "Entry021-review-arity",
+      "term_sha256": "1bf1b1e37a83e6ac2a707032c78dc05b31664ce96213a7cc9d5103b1de87a90d",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/loader.c:102-115,182-185,350-356,393-400",
+      "scope": "For procedure tag 5 and closure byte 55 with a < b < 256 and byte count n, the packed arity accepts exactly b.",
+      "gap": "For a=1 and b=2 the full word differs from 1. Loader frame capacity and the presence of a leading OP_ENTRY supplying b are separate requirements for a concrete code object.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.arith_add": {
+      "packet": "Entry021-review-arithmetic",
+      "term_sha256": "942c725d15026cd3043d5245bf4e93c666935316b27fbb0d1ec6c5a6957d3bd5",
+      "source": "264d552e src/runtime/value.h:40-43, src/runtime/jit.c:2076-2091,2994-3017, src/runtime/prims.c:499-510",
+      "scope": "For every initial register map, the supplied RV64 segment rejects either bad tag at relative PC 48 preserving x10. For aligned operands the signed tagged sum in range exits at PC 38 with that exact aligned x10, otherwise at PC 48. The carry comparison uses the post-addition result. Largest positive fixnum plus one crosses the signed bound.",
+      "gap": "Requires operands already in x10 and x11 and the fixed two-register instruction layout. No derivation from SLJIT emission, constant-operand path, fetch, result store or slow-path behavior. On overflow x10 need not retain its input.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.arith_sub": {
+      "packet": "Entry021-review-arithmetic",
+      "term_sha256": "4d1fbbaaf2efda092b5ae86c30aa1af8d86117d3bf14647056521c4ab9f00828",
+      "source": "264d552e src/runtime/value.h:40-43, src/runtime/jit.c:2076-2091,2994-3017, src/runtime/prims.c:499-510",
+      "scope": "For every register map, either bad tag exits at relative PC 48 preserving x10. For aligned operands the signed tagged difference x10 minus x11 in range exits at PC 38 with that exact aligned x10, otherwise at PC 48. The unsigned borrow comparison precedes subtraction. Minimum fixnum minus one crosses the lower bound.",
+      "gap": "Assumes the supplied instruction layout and operand order after loads. The source excludes swapping subtraction operands. No validation of actual emitted bytes, constant operands, slow-path operand recovery or delivered exception. The overflow exit constrains only PC.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.arity_exit": {
+      "packet": "Entry021-review-function",
+      "term_sha256": "69c1b1c22727876fe0ca602b9d7bce39f8b88ea26283f55d89fb16f2330a4f80",
+      "source": "src/runtime/jit.c:4287-4303,4721-4724, buriRVDispatchScript.sml:40-51",
+      "scope": "For both fixed entries and any x12 other than 2, loading 2 into x6 and skipping the equality branch leaves PC at entry + 6 after two instructions, preserving x12, x18 and x8.",
+      "gap": "The next transfer and error stub are outside the captured prefix. This assumes the ordinary arity-two entry, excluding alternate entries.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.closure_failure_and_frame": {
+      "packet": "Entry021-review-closure",
+      "term_sha256": "dc7badd8b07f819ad37df18111ab50830dbfc95d5cf74e67467a99f4668669cb",
+      "source": "src/runtime/objects.c:13,84-99, src/runtime/value.h:21-27,61-62,103-105, src/runtime/heap.c:619-626",
+      "scope": "For fitting counts and valid successful replies, failure value 26 occurs exactly on NONE. Failure preserves heap_post and success leaves word cells outside the allocated extent unchanged. Tag 5 excludes the failure sentinel.",
+      "gap": "NONE must correspond to NULL. The frame starts after allocation and cannot rule out collector writes or relocation. Word cells abstract aligned storage. Root growth can abort before allocation and is outside this result.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.closure_layout_and_captures": {
+      "packet": "Entry021-review-closure",
+      "term_sha256": "7dc9519b99b866554316109b99382ed03cc4256b453a0ad1779ec705b354bfb0",
+      "source": "src/runtime/objects.c:84-99, src/runtime/value.h:12-19,61-62,72-93,103-105",
+      "scope": "A fitting aligned successful allocation yields a procedure tag, closure header byte 55, exact count, entry and post-allocation code, and all n post-allocation captures in order. For n zero the capture condition is empty.",
+      "gap": "The allocator supplies the block. Entry must represent compile_stub. Root relocation and readable caller-rooted captures disjoint from new stores must be justified separately. C reads captures sequentially while HOL takes a snapshot. A caps pointer overlapping p would invalidate that correspondence.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.copy_forwarding_routes": {
+      "packet": "Entry021-review-copy",
+      "term_sha256": "af528b784714dc8f3ae05f6e44577cda27a91e24ebc442872cff448d28f01f65",
+      "source": "src/runtime/heap.c:677-690, src/runtime/vm.h:303-306, src/runtime/value.h:21-28,55-62,150-155",
+      "scope": "For tagged in-range addresses or enabled large copying outside program space, with range bounds and nonwrapping second-word address, marker 34 selects the next word. Otherwise the model selects the supplied forward_object result.",
+      "gap": "The large parameter is copy_large, not object membership. Flat address comparisons and the total memory function do not justify C pointer validity. An address at the final from-space word can satisfy the numerical premises without a readable second word. A valid object boundary, accessible storage, marker invariant and forward_object effects require separate evidence.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.copy_stationary_routes": {
+      "packet": "Entry021-review-copy",
+      "term_sha256": "d7cc572746c450df459b68a1c6ae50dd531563a79e039ca20aedf98826c0ac60",
+      "source": "src/runtime/heap.c:640-687, src/runtime/vm.h:303-306, src/runtime/value.h:45-62",
+      "scope": "Under nonwrapping range bounds, immediates return unchanged. For tagged addresses outside from-space, program membership takes priority even when copy_large is true. Otherwise disabled large copying routes to reach_large.",
+      "gap": "Assumes flat 64-bit address ordering for C comparisons across allocations and a valid from-space endpoint. The unsigned subtraction test agrees with the half-open program interval even when its mathematical end is 2^64. The rp and rl options abstract helper results, excluding proof of unchanged values, mark effects or fatal invalid-large handling.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.exception_null": {
+      "packet": "Entry021-review-exception",
+      "term_sha256": "8a6b1f3d96bbaca440b5e68a4a9ac3263c19e217b09b0bf991f52368c0b3c758",
+      "source": "src/runtime/objects.c:13-22,154-161, src/runtime/value.h:21-27, src/runtime/heap.c:619-626, src/runtime/vm.h:398-399",
+      "scope": "For either constructor, a zero allocation address and length-preserving root reply yield 26, the post-allocation root prefix and no constructor stores.",
+      "gap": "Zero represents NULL. Numeric capacity alone cannot ensure root growth succeeds. A failed grow_array calls fatal before vm_alloc. The empty log permits allocator effects and the returned root prefix may differ from its input.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.exception_success": {
+      "packet": "Entry021-review-exception",
+      "term_sha256": "75cdabf8db08869c98c0f5a49148fddc93099af6806c619ead4b219123bbde4e",
+      "source": "src/runtime/objects.c:15-26,153-166, src/runtime/value.h:12-19,61-62,72-91,111, src/runtime/heap.c:619-626, src/runtime/vm.h:398-399",
+      "scope": "Successful allocation pops two abstract roots and records their updated values in order. Exceptions have header 79, message then value, and tag 1. Pairs have two fields and tag 3. Both recover the aligned base and exclude 26.",
+      "gap": "The model assumes root pushes succeed and the allocator returns a length-preserving updated slot sequence. Actual roots are pointers. The write log requires separate heap correspondence. The comment at value.h:82 reverses the order given by offsets at line 111 and stores at objects.c:163-164. HOL follows the executable order.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.foreign": {
+      "packet": "Entry021-review-headers",
+      "term_sha256": "3546521252d1dc5f65225f84f3435a74a2910ccb5f68311fffa113b2b6ad6c5e",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/value.h:11-19,72-91, src/runtime/ops.h:35",
+      "scope": "For procedure tag 5 and foreign header with 56-bit payload a, byte count n passes exactly when a equals n, independent of the arity word.",
+      "gap": "Requires a readable full header encoded with low byte 63. The guard bypasses the code load. This does not establish a valid foreign descriptor or call ABI.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.format8_bytes": {
+      "packet": "Entry021-review-format8",
+      "term_sha256": "473c3168aa87ea95bdf08614f4e19af9ecf80e357d5ac6217dd88c773891bee1",
+      "source": "src/runtime/ops.h:222-236; src/runtime/loader.c:402-410; hol4/buriJitFormat8Script.sml:35-44; hol4/buriJitEntryObligationsScript.sml:181-183",
+      "scope": "Each input below 2^32 produces one to five natural numbers below 256. Four continuation groups leave at most four significant bits in the unmasked final digit. The upper boundary 0xffffffff corresponds to [255,255,255,255,15].",
+      "gap": "The length bound concerns a single modeled word. C buffer safety also requires representable multiplication, rounding and capacity addition in loader.c, successful growth with sufficient disjoint storage, and correspondence of the write count and emitted bytes to the model.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.format8_injective": {
+      "packet": "Entry021-review-format8",
+      "term_sha256": "361509a100aa89d58648f5a46c2473e9e18c562fe0df211f494974f9d1134ac4",
+      "source": "src/runtime/ops.h:222-236,238-253; hol4/buriJitFormat8Script.sml:35-44; hol4/buriJitEntryObligationsScript.sml:179-180",
+      "scope": "For two naturals below 2^32, equality of the single-word byte lists is equivalent to input equality. The C rotate moves bit 31 to bit 0, preserving the distinction between 0 and 0x80000000. The model uses the same low-first seven-bit groups.",
+      "gap": "Requires separate correspondence of C shifts and uint8_t truncation with the natural-number encoding. Single-word injectivity alone establishes neither unique boundaries for concatenated words nor correctness of bytecode_unpack on arbitrary byte streams.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.function_add": {
+      "packet": "Entry021-review-function",
+      "term_sha256": "6b2cfd341fa4476c7a3bab6731b564702ca53bc27061c25061ac48a591e53c41",
+      "source": "src/runtime/jit.c:2076-2092,3001-3017,4342, vendor/sljit/sljit_src/sljitNativeRISCV_common.c:2045-2140, buriRVDispatchScript.sml:40-49",
+      "scope": "Given count two, aligned x8 and successful reads of y and ret, tagged signed add reaches entry + 62 on tag miss or overflow in 7 or 14 steps, preserving x18 and x11 operands. Otherwise in 18 steps it returns the exact signed result in x10 and x18 at ret with bit zero cleared. Listed registers are preserved. Carry compares the wrapped sum with y after addition.",
+      "gap": "Fixed captured bytes and independent read-only memory. No proof of emission for other operands or builds, executable return address, caller frame validity, or slow-handler outcome.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.function_sub": {
+      "packet": "Entry021-review-function",
+      "term_sha256": "b6b0c4f3c52b576791b9a18a9fbfaae01cda849cdfbfc5d0cd4ae028048a7f91",
+      "source": "src/runtime/jit.c:2076-2092,3001-3017,4342, vendor/sljit/sljit_src/sljitNativeRISCV_common.c:2239-2320, buriRVDispatchScript.sml:50-59",
+      "scope": "Given count two, aligned x8 and successful reads of y and ret, tagged signed sub reaches entry + 62 on tag miss or overflow in 7 or 14 steps, preserving x18 and x11 operands. Otherwise in 18 steps it returns the exact signed result in x10 and x18 at ret with bit zero cleared. Listed registers are preserved. Borrow compares x with y before subtraction.",
+      "gap": "Fixed captured bytes and independent read-only memory. No proof of emission for other operands or builds, executable return address, caller frame validity, or slow-handler outcome.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.headers_extract": {
+      "packet": "Entry021-review-object-headers",
+      "term_sha256": "e7e5b08ac101bef9a1162d8e0ceffe87297ffd9913c2b3734c754e3dbdc7dc5a",
+      "source": "src/runtime/value.h:64-67,87-98",
+      "scope": "For four-bit types, packing preserves marker, type and shared flag and recovers size modulo 2^56, exactly below that limit.",
+      "gap": "Models unsigned bit operations with optional SHARED_BIT. The size boundary collides with zero. Rejection at construction is separate.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.headers_unique_encoding": {
+      "packet": "Entry021-review-object-headers",
+      "term_sha256": "094eaf997258cc9645ad6fc87025cd19fdef3ee1e7fd8509d21c5c5edffb2019",
+      "source": "src/runtime/value.h:64-67,72-98",
+      "scope": "For bounded type and size, marker and all three decoded fields characterize the packed word exactly.",
+      "gap": "Uniqueness covers bit encodings. Type 15 passes the field bound but is outside the current type enumeration. No heap well-formedness follows.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.inline_alloc_failure": {
+      "packet": "Entry021-review-inline",
+      "term_sha256": "f2b7e2146fe0de955ed3540022827400b12d8339523a1862333922b1ef76a4a3",
+      "source": "src/runtime/track.h:63-84, src/runtime/jit.c:354-360,4782-4816, src/runtime/program.c:416-421 and src/runtime/heap.c:983-984,1009,1074-1076,1207-1212",
+      "scope": "When the cell is tracked and another id remains, modeled allocation failure returns false and preserves the projected binding, tracked ids and entire site list.",
+      "gap": "The HOL failure branch explicitly abstracts allocator effects. C returns before untracking or assigning the cell, but an owner VM can sweep a dead weak native body during collection and still have insufficient room. retire_native unlinks its patches before vm_alloc returns NULL. Unchanged membership of the entire projected bucket therefore requires excluding such sweeps or tracking only surviving sites. No failure of the abstract equality itself was found.",
+      "verdict": "issue"
+    },
+    "Entry021.inline_other_cell": {
+      "packet": "Entry021-review-inline",
+      "term_sha256": "23484bf9aa9611652c9009e1e72467807f5036e2f5098176928f9c6c49da6b16",
+      "source": "src/runtime/jit.c:99-119,369-375 and src/runtime/track.h:1-6",
+      "scope": "For either write mode, a projected site with a different cell key retains its key, linked flag and live and saved instruction classes.",
+      "gap": "Both loops compare the full cell even on bucket collisions. This local model assumes distinct, nonoverlapping sites. Removing an adjacent link may change raw next or prev pointers, which the site projection omits.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.inline_restore_twice": {
+      "packet": "Entry021-review-inline",
+      "term_sha256": "1545d697c2622147747eb797277417fab7af600042a7d5a4a471794af1b8d34d",
+      "source": "src/runtime/jit.c:324-343 and src/runtime/track.h:1-6,39-47",
+      "scope": "Two reversible writes to the same linked matching site restore both instruction classes and preserve the link.",
+      "gap": "The byte exchange requires an installed PATCH_SELF site, stable address and size, successful writes and no intervening mutation or retirement. This does not establish that two tracking API calls perform these writes or that processors execute the restored bytes.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.layout_copy_tags": {
+      "packet": "Entry021-review-layout",
+      "term_sha256": "0553cbd6029ac2067399804d54fad1dc5e4ec7fc53dfd7a38ed3efc98e8aef31",
+      "source": "src/runtime/value.h:9-19,45,55-62 and src/runtime/heap.c:677-689",
+      "scope": "Copy and tag models classify the same four low-bit tags and clear the same three bits on every word.",
+      "gap": "Requires a width-preserving uintptr_t interpretation. Tag 1 on word 1 yields address zero. Classification cannot justify a dereference or a live object.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.layout_object_header": {
+      "packet": "Entry021-review-layout",
+      "term_sha256": "9d250378e854d727f6027310c3501d820b8cb206fc7215cdb87d4197f4f79d98",
+      "source": "src/runtime/value.h:64-67,87-98,125-128",
+      "scope": "Arithmetic and bitwise decoders agree on every word. For kinds below 16 both encoders give the same word including optional bit 7.",
+      "gap": "Both encoders truncate large sizes. Equal encodings do not establish that constructors reject sizes at 2^56 or restrict sharing to vectors and buffers.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.mutable_current": {
+      "packet": "Entry021-review-sealed",
+      "term_sha256": "1f6edf3e123f7d7e884d719ac181a9ada23c40d5b1c2b362d9add7d4a243956e",
+      "source": "src/runtime/loader.c:198-207, src/runtime/ops.h:172-175, src/runtime/jit.c:1884-1888,1905-1909,1959-1967",
+      "scope": "Mutable dispatch reads the current procedure from the designated cell independently of the constant pool and leaves that pool unchanged.",
+      "gap": "Requires the loader's symbol-to-cell mapping and an accurate snapshot at the emitted load. Optimized self tail calls can bypass load_callee and need independent patching and redefinition correspondence.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.ordinary": {
+      "packet": "Entry021-review-arity",
+      "term_sha256": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/loader.c:102-115,182-185,350-356,393-400",
+      "scope": "For procedure tag 5 and closure byte 55 with ordinary arity a below 256 and zero upper half, positive byte count n falls through exactly when a equals n.",
+      "gap": "Requires the loaded closure code and arity to match the supplied words. With n zero even a=2 passes the shifted comparison. The positivity premise is material.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.ordinary_witness": {
+      "packet": "Entry021-review-arity",
+      "term_sha256": "ef02fdb1f2e2bb12b9d371503da283d0972d89e0efd1ff66c9962fe524e1655f",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/loader.c:102-115,182-185,350-356,393-400",
+      "scope": "Some procedure-tagged word and closure header accept a matching positive ordinary byte count.",
+      "gap": "An existential word tuple supplies no allocated closure, code pointer, valid frame, or reachable bytecode execution.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.other_header": {
+      "packet": "Entry021-review-headers",
+      "term_sha256": "fb5b3f39414a9a835fab1ea50afc279d4a001566b02c49b4e72db9e93db066ac",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/value.h:11-19,72-91",
+      "scope": "Every header with low byte different from both 55 and 63 rejects for arbitrary value, arity and count.",
+      "gap": "Closure and foreign comparisons use different widths. Byte 63 alone is insufficient for acceptance. A tagged pointer requires a valid header read, and emitted control flow is outside the predicate.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.other_tag": {
+      "packet": "Entry021-review-headers",
+      "term_sha256": "689a7258169cb7f70d58b9392b73a2530428f29d1c854df61382834353b208a3",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/jit.c:172-177, src/runtime/value.h:11-19,72-91",
+      "scope": "All words with low three bits different from 5 reject for arbitrary header, arity and count.",
+      "gap": "Correspondence relies on SLJIT subtraction and masked zero flag semantics plus the fallback fixup. No header load is needed on this path.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.path_witness": {
+      "packet": "Entry021-review-paths",
+      "term_sha256": "7c5d83858ad689f080963c29073e512be08a689e0cd1c5ae36c14d735db845c2",
+      "source": "src/runtime/jit.c:2076-2092,3001-3017,4301-4302, buriRVFunction021Script.sml:118-160",
+      "scope": "Each operation admits synthetic inputs for wrong count, either or both bad tags, each overflow direction and normal return. Signed minimum with +8 for subtraction or -8 for addition reaches below minimum. At the maximum aligned signed value, adding +8 or subtracting -8 exceeds the signed maximum.",
+      "gap": "Existential synthetic frames do not imply runtime reachability. Wrong count requires neither frame read. No requirement that mistagged words denote valid objects.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.register_materialization": {
+      "packet": "Entry021-review-function",
+      "term_sha256": "2294e17ca8fc09765dd437e23ee1c802ba307e4245bac55d22d8e017ef7e61b4",
+      "source": "vendor/sljit/sljit_src/sljitNativeRISCV_common.c:187-189,203-205,214-221, buriRVEntryStepScript.sml:20-100, buriRVFunction021Script.sml:12-51",
+      "scope": "For any fuel, memory, PC and register function, materialization and direct recursion agree on failure or on PC and registers 0 through 31. Five-bit and compact fields stay in range.",
+      "gap": "Both use the same fetch and decoder. Agreement cannot establish RV64 decoding, trap semantics or actual fetched bytes. Zero steps preserve the supplied x0 in both representations.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.roots_growth_boundary": {
+      "packet": "Entry021-review-roots",
+      "term_sha256": "37e2c1a7c29949b86df269ee8a41bca3290627c3ebedd6bf16048606613165e8",
+      "source": "src/runtime/vm.h:19-35,399, src/runtime/heap.c:619-625",
+      "scope": "For a valid stack and k <= n, the next capacity fits in 64-bit bytes exactly when k > 0, n < cap or cap < 2^60.",
+      "gap": "Assumes eight-byte root pointers and size_t width 64. Arithmetic fit does not imply allocation success or a reachable capacity. C does not check the byte product.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.roots_pop_preserves_prefix": {
+      "packet": "Entry021-review-roots",
+      "term_sha256": "81b4c09d3150bb34a766cfe3aa8643f568d364b2cdde36086827197ec2ae1e3c",
+      "source": "src/runtime/vm.h:399,19-35, src/runtime/heap.c:619-626",
+      "scope": "Popping k <= n retains storage and subtracts k. A successful abstract push replaces the next entry and preserves the remaining prefix, with no growth if k > 0.",
+      "gap": "For k=0, base=8, n=cap=2^60 and grown=16, model push succeeds but doubled bytes wrap to zero at vm.h:26 on 64-bit size_t. Require the separate growth bound for C. This is an abstract boundary case with no reachability claim.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.roots_push_growth_or_fatal": {
+      "packet": "Entry021-review-roots",
+      "term_sha256": "3b7c8181c7bbf27489d26e8447b9af214030e7310d4b6a09ee9503bbc3c5dca5",
+      "source": "src/runtime/heap.c:619-626, src/runtime/vm.h:16-36,184",
+      "scope": "With a valid count and representable increment and bytes, push fails exactly on a full stack and null growth result. Success preserves the live prefix, adds the slot and retains capacity or grows from zero to 64 or doubles.",
+      "gap": "NONE abstracts the fatal branch. Requires 64-bit pointers, a valid backing array, successful realloc preserving existing entries and a live slot address. These properties do not follow from nonzero base or grown.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.sealed_late_bind": {
+      "packet": "Entry021-review-sealed",
+      "term_sha256": "8034dc029ac83c928429e55f0f766b018cdc7892d785632dd63ec43c35b64c33",
+      "source": "src/runtime/loader.c:461-477,562-567, src/runtime/jit.c:556-569,1894-1903,4033-4042",
+      "scope": "For a valid waiting slot whose symbol cell contains a procedure, dispatch returns it and replaces exactly that slot in the projected pool.",
+      "gap": "Requires the symbol to identify the same cell at resolution. Compilation can bind before execution. Relaxed loads and stores rely on immutable shared targets. The model does not establish synchronization or a unique physical write.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.sealed_missing": {
+      "packet": "Entry021-review-sealed",
+      "term_sha256": "d2308761a37b1328d39ed4b7d65106609df8b8475a5916bc7eaea0e8d6eb75e2",
+      "source": "src/runtime/jit.c:562-576,1894-1903,4033-4042, src/runtime/loader.c:461-477",
+      "scope": "At resolution, a waiting symbol with a non-procedure cell yields Undefined021 and leaves the projected pool unchanged.",
+      "gap": "A miss at compilation only schedules a slow path. Runtime resolution can succeed if the definition appears meanwhile. Undefined021 abstracts the failing runtime check and excludes exception allocation, unwinding and loader rejection.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.sealed_stable": {
+      "packet": "Entry021-review-sealed",
+      "term_sha256": "9a42ac3d90cd98467449495a6d75e287245df6345ec9697145e79d4c19ea3191",
+      "source": "src/runtime/ops.h:172-175, src/runtime/jit.c:558-564,1894-1903",
+      "scope": "At a valid bound constant slot, dispatch returns the stored procedure and the same pool regardless of the current symbol cell.",
+      "gap": "Bound021 must represent a tagged procedure in a live constant slot. The emitted load skips the tag check after successful compile-time resolution, requiring slot stability until execution. This single observation does not establish that lifetime invariant.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.sizes_extent_supported": {
+      "packet": "Entry021-review-sizes",
+      "term_sha256": "eb0c6e7247d83be2ed8689698a0b12bd11d33c0412ddd2983df87e9ad0b5d78e",
+      "source": "src/runtime/value.h:72-85,95-98,100-144",
+      "scope": "Every word decodes to a bounded size. Kinds 1 through 11 have positive extents of at least two words with representable byte counts. Other kinds return zero. Closure and fixed extents match the switch.",
+      "gap": "Requires 64-bit size_t. obj_words ignores the header marker, so word 8 decodes as kind 1 despite failing is_header. Caller validation, pair handling and actual heap bounds are separate.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.sizes_payload_minimal": {
+      "packet": "Entry021-review-sizes",
+      "term_sha256": "b372d9b4a476d25365ba22311ff6f96b529ae1752343cba2e0e51cb8edefdc3d",
+      "source": "src/runtime/value.h:73-78,90-98,116-133",
+      "scope": "For representable string, byte and vector lengths, the extent is the least capacity covering one header, the payload and the two-word minimum.",
+      "gap": "Requires 64-bit size_t and eight-byte words. At zero length the minimum still needs two words. No allocation success or payload initialization follows.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.tags_aligned_roundtrip": {
+      "packet": "Entry021-review-tags",
+      "term_sha256": "49ac9f8f24d9a8b1afb80f87dacb97a122374d7bccaee306a50a9636b906fbb0",
+      "source": "src/runtime/value.h:9-19,45-62",
+      "scope": "For a tag below eight, masking after tagging recovers the original numeric address exactly when aligned. On aligned addresses OR equals nonoverflowing addition, recovers the tag and preserves its classification.",
+      "gap": "Applies to address bits. C callers must supply representable pointers and three-bit tags. The maximum aligned base plus tag seven reaches exactly the maximum word. Unaligned 9 OR 6 instead masks back to 8, as the equivalence permits.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.tags_classification_and_decomposition": {
+      "packet": "Entry021-review-tags",
+      "term_sha256": "50e22e1af8ee779bfbcdd6c165f86814908cad7323c8e72d87f97fdc66f976d6",
+      "source": "src/runtime/value.h:9-19,45-62",
+      "scope": "Every 64-bit word splits into an eight-byte-aligned numeric base and a three-bit remainder. Exactly tags 1, 3, 5 and 6 classify as pointers. Recombining the fields recovers the word.",
+      "gap": "The C correspondence needs lossless uintptr_t and pointer conversions for represented addresses. For example word 1 satisfies is_ptr but has base zero. Classification alone provides no dereference or heap validity guarantee.",
+      "verdict": "model_consistent"
+    },
+    "Entry021.zero_count": {
+      "packet": "Entry021-review-arity",
+      "term_sha256": "6175d283b958b0183d0aa44ec47dc01dde950656365126eeada576e688463204",
+      "source": "src/runtime/jit.c:4489-4509, src/runtime/loader.c:102-115,182-185,350-356,393-400, src/lowerer/emit.shen:82-97",
+      "scope": "For procedure tag 5 and closure byte 55, every ordinary byte arity with zero upper half accepts count zero.",
+      "gap": "The shifted comparison accepts even arity 2 at zero. This describes the guard, without justifying a zero-argument call. The apply-all path documents counts of at least two. Loader byte validation alone does not enforce that lower bound.",
+      "verdict": "model_consistent"
+    }
+  }
+}

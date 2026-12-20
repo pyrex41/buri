@@ -212,3 +212,19 @@ call (track.h 102–127) relies on a program-space procedure remaining stable
 (heap.c 667–684). Movable captures require a stable array and collector-visible
 slots. The generated closure path (jit.c 4384–4413) needs its own frame-home,
 stack-map and restart argument. These are source observations.
+
+## Review of the 42 local statements
+
+The [per-goal review ledger](../../migration/entry-v021-reviews.json)
+records the source locations, scope and remaining gaps for each packet.
+The 41 model-consistent assessments and one flagged issue are agent
+observations. All 42 proof statuses remain UNKNOWN.
+
+The issue concerns `inline_alloc_failure`. The local model omits allocator
+effects. On failure, `stop_tracking` returns before publishing a replacement
+list or explicitly removing tracking (track.h 60–83). However, allocation
+can first trigger collection. Native sweeping can retire a dead body and
+unlink its patches (heap.c 983–984 and jit.c 4782–4815). The original
+model equality must stay intact. Production correspondence needs a
+separate account of which sites survive collection. An actual reachable
+execution exhibiting this combination remains unconfirmed.

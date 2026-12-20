@@ -141,6 +141,17 @@ def files(spec):
                      'tests/shen-jit/entry-v021.shen', 'migration/jit-bytecode.sha256'):
             add('source/'+path, path)
         record = json.loads(data['source/migration/entry-v021.json'])
+        # Reviewer observations are inert. They never set proof state or
+        # select the theorem, its premises, or its expected fingerprint.
+        notes = json.loads((ROOT/'migration/entry-v021-reviews.json').read_bytes())
+        if (notes['manifest_sha256'] == sha(data['source/migration/entry-v021.json'])
+                and notes['revision'] == record['revision']):
+            selected = {key: notes['reviews'][key] for key in terms}
+            for key, note in selected.items():
+                if note['packet'] != name or note['term_sha256'] != terms[key]:
+                    raise ValueError('misbound release review ' + key)
+            data['source/review.json'] = json.dumps(
+                dict(notes, reviews=selected), sort_keys=True, indent=2).encode() + b'\n'
         trace = json.loads(data['source/migration/rv64-entry.json'])
         pins = {'hol4/'+model+'Script.sml': digest for model, digest in record['models'].items()}
         pins['hol4/buriJitEntry021Script.sml'] = record['model_sha256']
