@@ -128,6 +128,14 @@ case ${1:-Arithmetic} in
   JitNormStage0) name=JitNormStage0; count=3; manifest=migration/jit-norm-stage0.sha256 ;;
   JitEmitKont) name=JitEmitKont; count=3; manifest=migration/jit-emit-kont.sha256 ;;
   JitLowerStep) name=JitLowerStep; count=84; manifest=migration/jit-lower-step.sha256 ;;
+  JitLowerThm) name=JitLowerThm; count=5; manifest=migration/jit-lower-thm.sha256 ;;
+  JitImage) name=JitImage; count=11; manifest=migration/jit-image.sha256 ;;
+  JitKRef) name=JitKRef; count=0; manifest=migration/jit-k-ref.sha256 ;;
+  JitKTerm) name=JitKTerm; count=0; manifest=migration/jit-k-term.sha256 ;;
+  JitKRefFv) name=JitKRefFv; count=37; manifest=migration/jit-k-ref-fv.sha256 ;;
+  JitKTermFv) name=JitKTermFv; count=37; manifest=migration/jit-k-term-fv.sha256 ;;
+  JitKRefGround) name=JitKRefGround; count=47; manifest=migration/jit-k-ref-ground.sha256 ;;
+  JitKTermGround) name=JitKTermGround; count=46; manifest=migration/jit-k-term-ground.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

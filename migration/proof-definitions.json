@@ -777,5 +777,29 @@
     "kind": "proof-valued Fixpoint",
     "correspondence": "Nested expression induction over argument lists",
     "status": "UNKNOWN"
+  },
+  "JitImage.JitImage.code_eqb_true": {
+    "source": "rocq/JitImage.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Recursive soundness of equality over nested code objects",
+    "status": "UNKNOWN"
+  },
+  "JitKRefFv.JitKRefFv.expr_ind'": {
+    "source": "rocq/JitKRefFv.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Nested expression induction over clause and argument lists",
+    "status": "UNKNOWN"
+  },
+  "JitKTermFv.JitKTermFv.expr_ind'": {
+    "source": "rocq/JitKTermFv.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Nested expression induction over clause and argument lists",
+    "status": "UNKNOWN"
+  },
+  "JitFrontCheck.JitFrontCheck.expr_ind'": {
+    "source": "rocq/JitFrontCheck.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Nested expression induction over clause and argument lists",
+    "status": "UNKNOWN"
   }
 }
