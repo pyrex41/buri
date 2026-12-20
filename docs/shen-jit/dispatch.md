@@ -339,8 +339,8 @@ that the modeled states are reachable.
 `make hol-l3-021` replays the five installed-byte results and then builds
 the [HOL4 L3 decoder comparison](../../migration/ISA.md). It covers all
 38 instruction sites across the two arithmetic blocks under the existing
-installation premise. Agreement concerns decoding. Execution of the arithmetic
-body still uses Búri's step model.
+installation premise. Agreement concerns decoding. [Body simulations](../../migration/ISA.md#body-simulation) connect each
+successful arithmetic step to L3 under the bare-state assumptions.
 
 The same replay also executes the arity jump at offset 6 in L3. For
 either block, the L3 instruction function changes only the current

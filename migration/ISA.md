@@ -272,7 +272,7 @@ zero for alignment. This proof does not qualify a standalone L3 simulator.
 The bare-mode result does not cover page tables, cache coherence, access
 control, the preceding guard, or the handler. To extend the proof to
 another memory regime, derive the fetch premises of `checked_jal_next`
-for that regime. Replay all ten L3 results with `make hol-l3-021`.
+for that regime. Replay the L3 results with `make hol-l3-021`.
 
 ## Arity guard from entry
 
@@ -293,6 +293,27 @@ outside the host frame unless a statement explicitly constrains them.
 
 The first two instructions and the jump are fetched from L3 memory.
 Only the named frame fields are preserved by the pair. The third step's
-conclusion in `arity_wrong` concerns PC. These proofs do not establish
+conclusion in `arity_wrong` concerns PC. These five proofs do not establish
 the arithmetic body, execution at the stub, page permissions, interrupt
 handling in general, or the production runtime's installation invariant.
+
+## Body simulation
+
+The 16 statements in `hol4/l3/body/Contracts.sml` cover the remaining
+32 instruction sites. They quantify over both installed blocks, every
+matching bare state and every successful one-step byte-model result.
+Each conclusion relates the entire general register file and PC to the
+result of L3 Next, reestablishes the bare-state relation, and preserves
+the named host fields. The six interrupt masks, zero mailbox, RV64 base
+and memory agreement are the same as in the arity guard.
+
+The two loads require a successful aligned eight-byte read. HOL4 derives
+the L3 memory word using all eight bytes, then proves the register write.
+Búri rejects missing and misaligned reads. L3 has total memory and can
+read unaligned data. No fault or reverse simulation claim follows.
+The final jump clears bit zero of x6. It makes no claim about the fetch
+at the resulting address.
+
+These local implications need a separate path argument establishing that
+the byte model succeeds and visits only covered sites for the required
+number of steps. The checker retains UNKNOWN for full ISA refinement.

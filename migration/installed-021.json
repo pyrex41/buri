@@ -69,7 +69,7 @@
     "migration/rv64-memory.tsv": "8031279c07bd6b865d9b1f82262846645d3133063805847682c1588849272335",
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
     "scripts/capture-rv64-memory.py": "97c14da76158c3c33cf2c60a62a4732998b4658dc09b4442fb8474d9e97c8f4d",
-    "scripts/check-installed.py": "239004cf8a0932994033c84562fa4a17c0481f7e2e3d4b4dc359effa706fa86c",
+    "scripts/check-installed.py": "e9ae8d81db3617842b6fef36f6e44d33dc4e705533661e5d1e878f6bf03b38ac",
     "scripts/hol4": "ade0d0262e4c98b723f538a7552efa877d3ba99dde047a6619d50c7cb58a5a29"
   },
   "installation": "UNKNOWN",

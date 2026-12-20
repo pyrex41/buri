@@ -150,7 +150,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3JalNext021', 'next/', ['Header','Contracts'],
                      ['jal_next','bare_jal','bare_witness']),
                     ('L3Arity021', 'guard/', ['Header','Contracts'],
-                     ['entry_li','entry_beq','arity_pair','arity_wrong','arity_witness'])]
+                     ['entry_li','entry_beq','arity_pair','arity_wrong','arity_witness']),
+                    ('L3Body021', 'body/', ['Header','Contracts'],
+                     ['move_in','operand','tags','mask','tag_guard','xor_args','add_or_borrow',
+                      'carry_or_sub','xor_result','shift','overflow','fit_guard','save',
+                      'move_out','return_address','return'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -158,7 +162,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Linear decoding, JAL steps and masked bare RV64 arity paths'
+                or isa['scope'] != 'Linear decoding, arity and successful body steps in masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -171,7 +175,16 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        source('hol4/production/Replay.sml').decode()]
             if folder:
                 pieces.append(l3('jal/Jump'))
-            proofs = ['Fetch','Interrupts','Step','Witness'] if folder == 'guard/' else ['Proof']
+            if folder in ('guard/', 'body/'):
+                pieces.extend(l3('guard/'+n) for n in
+                              ('FetchFrame','Interrupts','Projections'))
+            if folder == 'body/':
+                pieces.append(fragment('Fetch'))
+                proofs = ['Read','LD','Sim','Proof']
+            elif folder == 'guard/':
+                proofs = ['Fetch','Step','Witness']
+            else:
+                proofs = ['Proof']
             pieces.extend(l3(folder+n) for n in proofs)
             pieces += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(pieces))

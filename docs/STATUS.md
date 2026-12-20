@@ -5,8 +5,8 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
-Ten [L3 results](../migration/ISA.md) replay with `make hol-l3-021`.
-They cover decoding at all 38 sites in the installed arithmetic blocks,
+Twenty-six [L3 results](../migration/ISA.md) replay with `make hol-l3-021`.
+The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
 and final PC 0x661c2 under bare translation and memory agreement, with
@@ -20,6 +20,11 @@ either installed function entry in bare RV64 with zero mailbox and memory
 agreement. For every input register assignment, two L3 steps select the
 arithmetic body when x12 is 2 or the jump otherwise. A third step reaches
 0x661c2 for every wrong count. HOL4 proves that each input has a witness.
+
+Sixteen [body simulations](../migration/ISA.md#body-simulation) connect
+each successful Búri step after the guard to a full L3 step, with the
+same bare-state and interrupt assumptions. They cover both operations.
+A rejected Búri read does not imply a fault in L3.
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
 and five jump transitions using fixed instruction and data tables
