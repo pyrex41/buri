@@ -1,5 +1,6 @@
 from pathlib import Path
 import runpy
+import json
 import subprocess
 import tempfile
 import unittest
@@ -27,6 +28,27 @@ class Packages(unittest.TestCase):
                 data=api['files'](spec)
                 self.assertIn('theory/buriTerm.sml',data)
         self.assertCountEqual(ids,api['QUEUE']['inventory']().keys())
+
+    def test_release_reviews(self):
+        terms = json.loads((ROOT/'migration/entry-v021.json').read_text())['release_goals']
+        ids = []
+        for spec in api['selected_packages'](release=True):
+            name, stage, items = spec
+            self.assertEqual(stage, 'review')
+            self.assertTrue(0 < len(items) <= api['COUNT'])
+            self.assertEqual(api['find'](name), spec)
+            data = api['files'](spec)
+            self.assertIn('theory/buriRVArithmetic021Script.sml', data)
+            self.assertIn('theory/rv64-entry.tsv', data)
+            manifest = json.loads(data['package.json'])
+            for key, digest in manifest['terms'].items():
+                self.assertEqual(digest, terms[key])
+                ids.append(key)
+            with self.assertRaises(ValueError):
+                api['files']((name, 'solve', items))
+        self.assertCountEqual(ids, terms.keys())
+        with self.assertRaises(ValueError):
+            list(api['selected_packages'](jit=True, release=True))
 
     def test_jit_subset(self):
         schedule = runpy.run_path(str(ROOT/'scripts/hol-queue.py'))['jit_rows']()

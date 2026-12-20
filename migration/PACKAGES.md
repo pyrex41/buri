@@ -93,3 +93,18 @@ correspondence or production machine code.
 
 Run `make check-packages` for the partition tests, bad return cases,
 negative HOL4 replays and the checked-in agent return.
+
+## Shen-JIT v0.21 model reviews
+
+```sh
+python3 scripts/proof-package.py list --release
+python3 scripts/proof-package.py bundle --release _build/release-reviews
+python3 scripts/proof-package.py export Entry021-review-arithmetic _build/arith-review
+HOL4_ROOT="$PWD/.tools/hol4-k14" python3 _build/arith-review/run.py check
+```
+
+The six disjoint review packages cover 18 open propositions. Reviewers
+share an immutable theory and own only their assigned IDs. Review against
+the pinned upstream Git blobs and [dispatch observations](../docs/shen-jit/dispatch.md).
+Use the normal partial return flow for findings. The G1 gate remains closed.
+Release packages are separate from historical migration totals and the demo.

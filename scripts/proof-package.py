@@ -70,8 +70,36 @@ def packages():
     yield 'demo','solve',[]
 
 
+def release_packages():
+    record = json.loads((ROOT/'migration/entry-v021.json').read_bytes())
+    lock = json.loads((ROOT/'ports/shen-jit/v021.lock.json').read_bytes())
+    if (record['revision'] != lock['commit'] or lock['release'] != 'v0.21'
+            or record['release_goal_status'] != 'UNKNOWN'):
+        raise ValueError('unexpected release scope')
+    groups = {
+        'arity': 'ordinary alternate zero_count ordinary_witness',
+        'headers': 'foreign other_tag other_header',
+        'arithmetic': 'arith_add arith_sub',
+        'format8': 'format8_injective format8_bytes',
+        'sealed': 'sealed_stable sealed_late_bind sealed_missing mutable_current',
+        'inline': 'inline_other_cell inline_restore_twice inline_alloc_failure',
+    }
+    terms = record['release_goals']
+    ids = ['Entry021.'+key for names in groups.values() for key in names.split()]
+    if sorted(ids) != sorted(terms):
+        raise ValueError('release package coverage changed')
+    for family, names in groups.items():
+        items = []
+        for label in names.split():
+            key = 'Entry021.' + label
+            items.append(dict(id=key, term_sha256=terms[key], state='todo',
+                              revision=record['revision'], proof='UNKNOWN',
+                              proof_gate='blocked_pending_G1'))
+        yield 'Entry021-review-'+family, 'review', items
+
+
 def find(name):
-    for spec in packages():
+    for spec in (release_packages() if name.startswith('Entry021-') else packages()):
         if spec[0] == name:
             return spec
     raise ValueError('unknown package '+name)
@@ -91,7 +119,31 @@ def files(spec):
     theory = None
     if stage=='solve':
         add('theory/buriProofReplay.sml','hol4/packages/buriProofReplay.sml')
-    if name=='demo':
+    if name.startswith('Entry021-'):
+        if stage != 'review' or spec != find(name):
+            raise ValueError('release packages are review only')
+        data['TASK.md'] += b'\n' + (ROOT/'migration/RELEASE-TASK.md').read_bytes()
+        theory = 'buriJitEntryObligations'
+        terms = {j['id']: j['term_sha256'] for j in items}
+        for path in ('migration/entry-v021.json', 'ports/shen-jit/v021.lock.json',
+                     'migration/rv64-entry.json', 'docs/shen-jit/dispatch.md',
+                     'tests/shen-jit/entry-v021.shen', 'migration/jit-bytecode.sha256'):
+            add('source/'+path, path)
+        record = json.loads(data['source/migration/entry-v021.json'])
+        trace = json.loads(data['source/migration/rv64-entry.json'])
+        pins = {'hol4/'+model+'Script.sml': digest for model, digest in record['models'].items()}
+        pins['hol4/buriJitEntry021Script.sml'] = record['model_sha256']
+        pins['migration/rv64-entry.tsv'] = trace['trace_sha256']
+        for line in data['source/migration/jit-bytecode.sha256'].decode().splitlines():
+            digest, path = line.split()
+            pins[path] = digest
+        for path, expected in pins.items():
+            local = ('theory/'+Path(path).name if path.endswith(('.sml','.tsv'))
+                     else 'source/'+path)
+            add(local,path)
+            if sha(data[local]) != expected:
+                raise ValueError('release input drift '+path)
+    elif name=='demo':
         theory='buriPackageDemo'
         terms={'Demo.reflexive':None,'Demo.transitive':None}
         add('theory/buriPackageDemoScript.sml','hol4/packages/buriPackageDemoScript.sml')
@@ -174,7 +226,12 @@ def receive(spec,folder,partial):
     return {p.removeprefix('return/'):raw for p,raw in data.items() if p.startswith('return/')}
 
 
-def selected_packages(jit=False):
+def selected_packages(jit=False, release=False):
+    if release:
+        if jit:
+            raise ValueError('select one evidence scope')
+        yield from release_packages()
+        return
     if not jit:
         yield from packages()
         return
@@ -187,10 +244,10 @@ def selected_packages(jit=False):
         yield from by_source[row['source']]
 
 
-def bundle(directory, jit=False):
+def bundle(directory, jit=False, release=False):
     directory.mkdir(parents=True,exist_ok=False)
     index=[]
-    for spec in selected_packages(jit):
+    for spec in selected_packages(jit, release):
         name,stage,items=spec
         data=files(spec)
         archive=directory/(name+'.zip')
@@ -211,7 +268,9 @@ def main():
     bundler.add_argument('directory',type=Path)
     listing=sub.add_parser('list')
     for parser in (listing, bundler):
-        parser.add_argument('--jit', action='store_true',
+        scope = parser.add_mutually_exclusive_group()
+        scope.add_argument('--release', action='store_true', help='v0.21 model reviews only')
+        scope.add_argument('--jit', action='store_true',
                             help='historical JIT dependencies only, without the demo')
     listing.add_argument('--module')
     listing.add_argument('--stage',choices=['review','translate','solve'])
@@ -224,10 +283,10 @@ def main():
             p.add_argument('--partial',action='store_true')
     args=cli.parse_args()
     if args.command=='bundle':
-        bundle(args.directory, args.jit)
+        bundle(args.directory, args.jit, args.release)
         return
     if args.command=='list':
-        for name,stage,items in selected_packages(args.jit):
+        for name,stage,items in selected_packages(args.jit, args.release):
             if args.module and not name.startswith(args.module+'-'):
                 continue
             if not args.stage or stage==args.stage:
