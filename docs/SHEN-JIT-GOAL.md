@@ -14,7 +14,11 @@ migration/queue.json. Inspect local changes and fetch upstream safely.
 Preserve uncommitted work and the pinned release. Identify the exact revision,
 revalidate evidence and run make check-work, make check-packages and
 python3 scripts/proof-shards.py --summary. Reproduce failures before relying
-on previous reports. Select and execute the first unblocked work immediately.
+on previous reports. Prioritize production v0.21 and RV64GC work. Use
+`python3 scripts/hol-queue.py --jit` for historical prerequisites, including
+partial translations and missing query captures. Keep unrelated ports in
+the full migration ledger. Their progress cannot establish JIT correctness.
+Check version differences before transferring any historical claim.
 
 HOL4 is the sole final proof authority. Use Rocq only to reproduce historical
 evidence, recover statements and audit assumptions until migration parity.

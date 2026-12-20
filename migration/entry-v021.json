@@ -1,0 +1,28 @@
+{
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "sources": {
+    "src/runtime/value.h": "2312a9272f2afff39a72e738be5773af8eee0038596a92cd0d4da4640c502e03",
+    "src/runtime/jit.c": "b46fb0234a4783631ccda420bc9e4ba77c6d25203c3b4f216cc92856fe74cb8e",
+    "src/runtime/loader.c": "ac411dd49ca70f0c522e616a7ed039ae7390f0884533fbf12a24889bc6e77c6a",
+    "src/runtime/objects.c": "ac499a52f2e5d42aa842f5de18ad571613dd88e80ecd1aa193d275c9e6c566e1",
+    "docs/bytecode.md": "c3181482fa943e7823be1c6e734a6e31977de37ea3b43b56d222d3590723443b"
+  },
+  "model_sha256": "9e085ced0fe090abdddefecad3e6d6265e803562801d499f97d609162803b06b",
+  "cases": [
+    "ordinary_arity_delta",
+    "alternate",
+    "packed_not_low_half",
+    "zero_high_half",
+    "foreign",
+    "foreign_wrong_count",
+    "non_proc"
+  ],
+  "kind": "ground_model_comparisons",
+  "production_correctness": "UNKNOWN",
+  "open": [
+    "loader reachability",
+    "tag and heap relation",
+    "emitter correspondence",
+    "RV64 execution"
+  ]
+}

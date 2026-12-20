@@ -37,6 +37,17 @@ class QueueTests(unittest.TestCase):
                 self.assertTrue(row.get('goal'))
         self.assertEqual(found, set(definitions))
 
+    def test_jit_schedule(self):
+        api = runpy.run_path(str(ROOT/'scripts/hol-queue.py'))
+        selected = api['jit_rows']()
+        with (ROOT/'migration/jit-818.jsonl').open() as stream:
+            modules = [r for r in map(json.loads, stream) if 'object' in r]
+        self.assertCountEqual([r['source'] for r in selected], [m['path'] for m in modules])
+        local = {m['module'] for m in modules}
+        for m in modules:
+            self.assertTrue({x for x in m['referenced_modules'] if x.startswith('Buri.')} <= local)
+        self.assertTrue(all(row['queries'] for row in selected))
+
     def test_arm_objects_remain_separate(self):
         arm = [r for r in rows() if 'arm819' in r.get('glob', {})]
         self.assertTrue(any(r['qualified'] == 'BuriArm.BuriArmAdds.chez_0014_execute'

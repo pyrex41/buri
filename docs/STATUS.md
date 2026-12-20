@@ -3,6 +3,36 @@
 This status describes the committed source, not a prediction of future work.
 Run `make report` for evidence from your own image and toolchain.
 
+## Shen-JIT v0.21 on RV64GC
+
+Run `make jit-queue` for the historical JIT dependencies. Keep other port
+packages in the repository-wide inventory for migration parity. Chez is
+absent from the 64-object JIT snapshot. The next JIT translations after
+KLPort and JitBytecode are JitMeta and JitProfile.
+
+`make hol-jit-bytecode` elaborates the historical 0.6 register machine
+through its loader, primitive dispatch, call transitions and execution loop.
+The five registered statements concern the symbol codec. Their proofs and
+the correspondence of the imported definitions remain UNKNOWN.
+
+`make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` checks the pinned release
+blobs and replays seven ground HOL4 comparisons. At slot 2, a closure
+with arity 2 and no alternate entry jumps to label 7 in the constructed
+historical state. The v0.21 guard model falls through for count 2.
+The emitter compares the full packed arity word and then its high half.
+It also recognizes a matching foreign function header. See
+`src/runtime/jit.c` lines 4489–4509 and `src/runtime/loader.c` lines 393–401
+at the revision in [the entry manifest](../migration/entry-v021.json).
+
+The model assumes successful loads. It does not establish a reachable
+heap, executable instruction semantics, or a refinement from C to RV64.
+Treat the different branch decisions as a version difference. A proof of
+production behavior still needs a v0.21 transition relation and a connection
+to the actual emitted bytes. Sealed binding, redefinition and inline
+invalidation also need separate correspondence checks.
+
+## Evidence by claim
+
 | Claim | Evidence now | Important limit |
 |---|---|---|
 | Arithmetic compiler continuation preservation | Generic Rocq theorem and Shen induction certificate | Small reference compiler, not a Shen port |

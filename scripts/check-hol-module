@@ -106,6 +106,7 @@ case ${1:-Arithmetic} in
   ContractLogic) name=ContractLogic; count=51; manifest=migration/contract-logic.sha256 ;;
   KLambdaEvaluatorCapture) name=KLambdaEvaluatorCapture; count=41; manifest=migration/k-lambda-evaluator-capture.sha256 ;;
   ChezNpGrammarCheck) name=ChezNpGrammarCheck; count=4; manifest=migration/chez-np-grammar-check.sha256 ;;
+  KLPort) name=KLPort; count=26; manifest=migration/kl-port.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
@@ -159,10 +160,20 @@ from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
 source = next(f for f in sources if f['path'] == f'rocq/{name}.v')
-lane = 'jit' if name in ('JitBytecode', 'JitFloat') else 'core'
-with Path(f'migration/{lane}-818.jsonl').open() as records:
-    module = next(f for f in map(json.loads, records) if f['path'] == source['path'])
-if module['source'] != source['sha256'] or not module.get('queries'):
+# A source can occur in several captures. A recovery may add a missing
+# transcript, but cannot silently change the historical declaration list.
+captures = []
+for lane in ('core', 'jit', 'recovery'):
+    with Path(f'migration/{lane}-818.jsonl').open() as records:
+        captures.extend(r for r in map(json.loads, records)
+                        if r['path'] == source['path'] and 'object' in r)
+if not captures or any(r['source'] != source['sha256'] or
+                       r['module'] != 'Buri.' + name or
+                       r['declarations'] != captures[0]['declarations']
+                       for r in captures):
+    sys.exit('missing or inconsistent Rocq declarations for ' + name)
+module = next((r for r in captures if r.get('queries')), None)
+if module is None:
     sys.exit('missing source-bound Rocq query record')
 # Rocq records Examples as definitions in .glob. Keep their evidence kind.
 examples = {r[3] for r in source['commands'] if r[2] == 'Example'}

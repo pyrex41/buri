@@ -82,7 +82,21 @@ def rows():
                    queries=queries, remaining_references=remaining, proof='UNKNOWN')
 
 
+def jit_rows():
+    """Historical dependencies for the JIT track. No release proof inference."""
+    priority = ('reconcile', 'capture_object', 'capture_queries', 'complete_translation',
+                'inspect_translation', 'semantic_review', 'waiting_for_definitions')
+    selected = (row for row in rows() if 'jit' in row['objects'])
+    return sorted(selected, key=lambda r: (priority.index(r['next']),
+                                          len(r['remaining_references']), r['source']))
+
+
 if __name__ == '__main__':
-    for row in rows():
-        if not sys.argv[1:] or row['next'] in sys.argv[1:]:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--jit', action='store_true', help='only the historical JIT object graph')
+    parser.add_argument('actions', nargs='*')
+    args = parser.parse_args()
+    for row in (jit_rows() if args.jit else rows()):
+        if not args.actions or row['next'] in args.actions:
             print(json.dumps(row, sort_keys=True))
