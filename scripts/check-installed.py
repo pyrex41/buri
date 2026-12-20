@@ -187,7 +187,14 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Stack021', 'stack/', ['Header','Contracts'],
                      ['primitive_stack','stack_witness']),
                     ('L3CallStack021', 'callstack/', ['Header','Contracts'],
-                     ['overflow_sp','call_sp','call_stack','call_stack_witness'])]
+                     ['overflow_sp','call_sp','call_stack','call_stack_witness']),
+                    ('L3Selector021', 'selector/', ['Header','Contracts'],
+                     ['selector_lookup','selector_oob','selector_arithmetic',
+                      'selector_witness','selector_table_witness']),
+                    ('L3Enter021', 'enter/', ['Header','Contracts'],
+                     ['publish_count','enter_steps','primitive_enter','enter_witness']),
+                    ('L3Prologue021', 'prologue/', ['Header','Contracts'],
+                     ['primitive_prologue','prologue_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -234,6 +241,27 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Samples','Fetch','Save','Steps','Compose','Witness']
                 else:
                     proofs = ['Samples','Fetch','Steps','Compose','Witness']
+            elif folder in ('selector/', 'enter/'):
+                pieces.append(l3('jal/Jump'))
+                pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Interrupts','Projections'))
+                pieces.append(l3('body/Registers'))
+                if folder == 'selector/':
+                    layout = json.loads(source('migration/rv64-primitives.json'))
+                    table = bytes.fromhex(source('migration/rv64-primitive-table.hex').decode())
+                    if (layout['revision'] != lock['commit'] or layout['proof'] != 'UNKNOWN'
+                            or layout['kind'] != 'static_ELF_observation'
+                            or layout['executable'] != lock['binary_sha256']
+                            or layout['layout'] != dict(address=0x60588, offset=0x50588,
+                                                       size=2384, sha256=digest(table))
+                            or len(table) != 2384):
+                        raise SystemExit('unexpected primitive table projection')
+                    (work/'primitive-table.bin').write_bytes(table)
+                    proofs = ['Samples','Steps','Load','Compose','Arithmetic','Witness']
+                else:
+                    pieces.append(l3('store/Mem'))
+                    proofs = ['Samples','Steps','SW','Publish','Compose','Witness']
+            elif folder == 'prologue/':
+                proofs = ['Keep','Prefix','Compose','Witness']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))

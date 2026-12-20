@@ -98,7 +98,7 @@ def packet(name, rows, queue, manifest, output):
         drafts['migration/l3-drafts/'+name+'/'+part] = digest
     paths.update(drafts)
     paths.add('migration/rv64-primitives.json')
-    if name == 'primitive-arity':
+    if name == 'helper-install':
         paths.update({'scripts/rv64-primitives.py', 'rocq/JitBytecode.v'})
     files = {path: (ROOT/path).read_bytes() for path in sorted(paths)}
     if sum(map(len, files.values())) > 16 * 1024 * 1024:
@@ -114,7 +114,7 @@ def packet(name, rows, queue, manifest, output):
     table = 'migration/rv64-primitives.json'
     if hashes[table] != queue['primitive_table_sha256']:
         raise ValueError('changed primitive table while packaging')
-    if name == 'primitive-arity' and hashes['rocq/JitBytecode.v'] != json.loads(files[table])['historical_source']:
+    if name == 'helper-install' and hashes['rocq/JitBytecode.v'] != json.loads(files[table])['historical_source']:
         raise ValueError('changed historical source while packaging')
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:

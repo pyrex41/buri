@@ -118,25 +118,35 @@
       "goal": "From sj_primitive entry prove the stack adjustment and register saves. Specify alignment, modular separation from live VM data, table and later fetches, and exact memory updates."
     },
     {
-      "id": "primitive-arity", "after": ["primitive-call"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "838164558669d3bedf25bd18c22939f3869daaf7664e606f1be3bf232df26d7e", "Contracts.sml": "95db4d98bd808f4e208284c2f8d707ac3722a5f6c2d1f2f50d80f80e71a37593"},
+      "id": "primitive-arity", "after": ["primitive-call"], "state": "local_conditional",
+      "theorem": "L3Selector021.selector_lookup", "replay": "make hol-l3-021",
       "goal": "Isolate the selector dispatch and arity lookup in sj_primitive. Cover both arithmetic selectors and every bounds case. Relate loaded data to actual ELF table bytes and state explicit installation premises."
     },
     {
-      "id": "primitive-enter", "after": ["primitive-call"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "c1b2263cd8bcbf7c97c81fae1b3b7fe6171028a322dc289c3c43a3cc2fbd7831", "Contracts.sml": "6d4809a778760fb67b43cd9b8bfbbde081d4d314f1dcefad43a7c16969be898f"},
+      "id": "primitive-enter", "after": ["primitive-call"], "state": "local_conditional",
+      "theorem": "L3Enter021.primitive_enter", "replay": "make hol-l3-021",
       "goal": "From publication of nargs_active prove the four-byte update and transfer to run_primitive with exact argument registers and return link. Protect code and live data from the write."
     },
     {
-      "id": "helper-install", "after": ["call-stack"], "state": "UNKNOWN",
+      "id": "helper-install", "after": ["call-stack", "primitive-prologue"], "state": "UNKNOWN",
       "goal": "Carry installed sj_primitive and run_primitive code and all 149 arity fields through the five VM writes of the 33-step overflow call. Require explicit initial installation and modular non-aliasing. Prove joint satisfiability for both selectors."
     },
     {
+      "id": "run-dispatch", "after": ["primitive-prologue"], "state": "UNKNOWN",
+      "goal": "Capture and bind the signed dispatch offsets to the actual ELF. From 0x1da94 derive the selector range check, out-of-range path and all in-range jump destinations. Preserve the distinction between destination and execution."
+    },
+    {
+      "id": "run-table-live", "after": ["primitive-prologue"], "state": "UNKNOWN",
+      "goal": "Prove jump table preservation through the five VM stores, two stack saves and arity store from explicit disjointness. Include the stronger callee stack separation and a common witness."
+    },
+    {
       "id": "run-stack", "after": ["primitive-stack"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "57fa05fa7a59ca3a71132cbf4246c558c07e5e8fd924d52884cc64c6586b5fec", "Contracts.sml": "171e4270d4a025c81b63edfda9449c1152fff1085a80e49b27d931d82231391b"},
       "goal": "From run_primitive at 0x1da80 prove the stack adjustment and all callee saves up to the selector bounds check. State the actual register-to-slot map, exact writes, stack alignment and separation including the outer saved pair. Include an entry witness."
     },
     {
-      "id": "primitive-prologue", "after": ["call-stack", "primitive-stack", "primitive-arity", "primitive-enter"], "state": "UNKNOWN",
+      "id": "primitive-prologue", "after": ["call-stack", "primitive-stack", "primitive-arity", "primitive-enter"], "state": "local_conditional",
+      "theorem": "L3Prologue021.primitive_prologue", "replay": "make hol-l3-021",
       "goal": "From 0x1da40 prove the sj_primitive prologue, stack saves, arity-table access and nargs_active publication up to the call to run_primitive. Derive both selector paths, protect the stack, VM, table and future fetches from aliasing, and connect installed bytes to the ELF."
     },
     {
@@ -173,7 +183,7 @@
       "goal": "Capture the unwind destination at 0x66182 and prove the cleared-result path through actual exception handling, including frame and stack restoration."
     },
     {
-      "id": "primitive-handler", "after": ["helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
+      "id": "primitive-handler", "after": ["run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

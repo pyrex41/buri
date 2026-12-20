@@ -604,3 +604,29 @@ modular separation. The stack_witness permits any selector and link
 with the epilogue installed. These witnesses are separate. Neither
 establishes production stack availability, ABI compliance or a reachable
 state with every required code and data installation.
+
+## Primitive prologue
+
+L3Prologue021.primitive_prologue starts at 0x1da40 and ends at 0x1da80
+with x1 set to 0x1da72. Under prologueEntry021, x10 is restored to the
+VM pointer, x11 retains the selector and the saved pair survives.
+
+| Unsigned x11 | Selector instructions | Count written at VM + 968 | Total steps |
+| --- | ---: | --- | ---: |
+| 0 through 148 | 9 | Low four bytes at 0x60590 + 16 × x11 | 16 |
+| 149 or greater | 4 | Zero without a table read | 11 |
+
+L3Selector021.selector_lookup covers arbitrary 32-bit fields with sign
+extension. Its arithmetic specialization uses the installed table to
+derive count two for either operation. The separate out-of-range theorem
+requires no table premise. The combined prologue assumes the full arity
+table on both paths. HOL4 checks its 149 fields against the pinned
+2,384-byte projection in `rv64-primitive-table.hex`. Re-extract with
+`scripts/rv64-primitives.py` and the locked checkout and ELF using
+`--check`. Pointer and padding bytes carry no arity semantics.
+
+L3Enter021.primitive_enter composes the four-byte store, VM argument
+move and transfer. The prologue theorem records the exact two saves
+followed by this store. Its witness permits every selector and link.
+This result assumes installed instructions and separation of live data.
+The 33-step call theorem alone does not imply those assumptions.

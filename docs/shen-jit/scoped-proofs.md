@@ -62,7 +62,7 @@ by `make check-work check-packages`.
 
 ### Sending one assignment to a worker
 
-For example, `python3 scripts/l3-work.py --packet primitive-arity primitive-arity.zip`
+For example, `python3 scripts/l3-work.py --packet run-stack run-stack.zip`
 writes a new source archive. Extract it in an empty directory and read
 `assignment.json` for the bounded goal, release and input hashes. Use
 `scripts/bootstrap-hol4` with Nix or supply the pinned `HOL4_ROOT`.
@@ -72,12 +72,9 @@ correspondence also obtain the pinned Shen-JIT checkout and executable.
 The worker should return a statement draft and explicit dependencies
 for review. The archive grants no proof credit.
 
-The selector and count publication packets include typechecked HOL4 statement drafts in
-`migration/l3-drafts/`. Review the premises and dependencies before proof
-development. The stack layout theorem imports the stack-save definitions.
-The selector draft covers the unsigned bounds check and signed word load.
-For the static table comparison, run
+The run-stack packet includes a typechecked HOL4 statement draft in
+`migration/l3-drafts/`. The queue pins the draft separately from the proof
+manifest. Its status remains UNKNOWN until replay. For the static arity
+table comparison, run
 `python3 scripts/rv64-primitives.py SHEN_JIT_CHECKOUT LOCKED_ELF --check`
-in the extracted primitive-arity packet. Its historical source is a data
-input. The queue pins draft files separately from the proof manifest.
-Both assignments remain UNKNOWN until their proofs replay.
+in the extracted helper-install packet. Its historical source is a data input.

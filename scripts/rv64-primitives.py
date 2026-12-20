@@ -128,6 +128,11 @@ if __name__=='__main__':
         require(encoded==(ROOT/'migration/rv64-primitives.json').read_text(),'capture drift')
         rows=[(r['id'],r['name'],r['arity']) for r in result['records']]
         raw=bytearray(args.elf.read_bytes())
+        layout=result['layout']
+        start=layout['offset']
+        table_hex=raw[start:start+layout['size']].hex()+'\n'
+        require(table_hex==(ROOT/'migration/rv64-primitive-table.hex').read_text(),
+                'primitive table byte drift')
         first=result['records'][0]
         for index in (0,first['offset'],first['offset']+8,first['name_offset']):
             raw[index]^=1

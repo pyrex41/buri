@@ -459,5 +459,6 @@ return. A [conditional return proof](../../migration/ISA.md#conditional-helper-r
 covers the last twelve ELF bytes of `sj_primitive` and the return stub.
 The [ordinary continuation](../../migration/ISA.md#ordinary-caller-return)
 also reaches the masked caller address under explicit premises.
-The earlier helper instructions, execution of `run_primitive`, unwinding
+The [prologue](../../migration/ISA.md#primitive-prologue) separately
+reaches 0x1da80. Execution of `run_primitive`, unwinding
 and caller fetch remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
