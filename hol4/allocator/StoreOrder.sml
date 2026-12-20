@@ -82,3 +82,22 @@ val allocatorGuard_storeLE_commute_function021 = prove(
     storeLE021 put (storeLE021 put m b y) a x”,
  rpt gen_tac >> strip_tac >> rw [FUN_EQ_THM] >>
  metis_tac [allocatorGuard_storeLE_commute021]);
+
+(* Cancel the common stack pointer before reasoning about natural offsets.
+   The bound is 2^64. The stack pointer itself may wrap on subtraction. *)
+val allocatorGuard_lane_cancel021 = prove(
+ “!p a b i j:word64. (p - a) + i = (p - b) + j ==> i + b = j + a”,
+ rpt gen_tac >> PURE_REWRITE_TAC [GSYM WORD_ADD_SUB_SYM] >>
+ DISCH_THEN (mp_tac o AP_TERM “\x:word64. x + a + b”) >>
+ BETA_TAC >> PURE_REWRITE_TAC [WORD_SUB_ADD,GSYM WORD_ADD_SUB_SYM] >>
+ PURE_REWRITE_TAC [WORD_SUB_ADD,GSYM WORD_ADD_ASSOC,WORD_EQ_ADD_LCANCEL] >> simp []);
+
+val allocatorGuard_lane_disjoint021 = prove(
+ “!p:word64 a b i j. a + 8 <= b /\ b + 8 <= 18446744073709551616 /\ i < 8 /\ j < 8 ==>
+   (p - n2w a) + n2w i <> (p - n2w b) + n2w j”,
+ rpt gen_tac >> DISCH_THEN (map_every assume_tac o CONJUNCTS) >>
+ `i + b < 18446744073709551616 /\ j + a < 18446744073709551616` by
+   (POP_ASSUM_LIST (map_every mp_tac) >> DECIDE_TAC) >>
+ DISCH_THEN (mp_tac o AP_TERM “w2n:word64->num” o MATCH_MP allocatorGuard_lane_cancel021) >>
+ PURE_REWRITE_TAC [word_add_n2w,w2n_n2w,EVAL “dimword (:64)”] >>
+ ASM_SIMP_TAC bool_ss [LESS_MOD] >> POP_ASSUM_LIST (map_every mp_tac) >> DECIDE_TAC);
