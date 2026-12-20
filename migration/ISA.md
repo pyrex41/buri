@@ -793,7 +793,7 @@ trace capture, exception construction, return and unwinding open.
 
 ### Handler inputs
 
-The next three packets include the 278 bytes of raise_with, starting
+The three local packets use the 278 bytes of raise_with, starting
 at 0x1c500. Reproduce the static projection with
 `python3 scripts/rv64-raise.py LOCKED_ELF`. The address and extent
 come from ELF symbol 18652. The extractor checks the complete binary
@@ -806,3 +806,24 @@ and `quiet_handler` in `src/runtime/prims.c` at the locked revision.
 The low bit of the last frame offset is the quiet flag. This layout
 information guides statement review. It does not establish any
 runtime values or that the last handler can safely be read.
+
+## Exception frame and root call
+
+At 0x1c500, `L3RaiseFrame021.raise_frame` takes ten RV64 steps to
+0x1c514. It allocates 48 bytes on the stack and writes five eight-byte
+slots. The proof identifies the resulting memory, reads back the saved
+link, x8, x9, x18 and x12, and preserves memory outside the 40 written
+bytes. It assumes an aligned stack, executable bytes outside the writes
+and a separate aligned count field at VM+104. The witness admits every
+64-bit count, including zero. It does not establish a valid handler array.
+
+Independently, `L3RaiseRoot021.raise_root` runs four instructions from
+0x1c528 to 0x110c0. It passes x8 as the VM pointer and sp+8 as the
+address of the saved value, with link 0x1c534. Its witness admits every
+VM pointer and saved word. Reaching the entry of vm_root leaves the
+actual root registration and collector invariant open.
+
+Both results assume the specified instruction bytes and masked bare
+execution. Joining the two paths requires the handler branch and
+preservation of its code across the prologue. Joining the preceding
+overflow theorem also requires a compatible incoming stack and VM layout.

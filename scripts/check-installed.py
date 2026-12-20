@@ -237,7 +237,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3RunExitCall021', 'runexitcall/', ['Header','Contracts'],
                      ['run_exit_call','run_exit_call_witness']),
                     ('L3RunRaiseEntry021', 'runraiseentry/', ['Header','Contracts'],
-                     ['raise_code','raise_message','overflow_raise','raise_witness'])]
+                     ['raise_code','raise_message','overflow_raise','raise_witness']),
+                    ('L3RaiseRoot021', 'raiseroot/', ['Header','Contracts'],
+                     ['raise_root','raise_root_witness']),
+                    ('L3RaiseFrame021', 'raiseframe/', ['Header','Contracts'],
+                     ['raise_frame','raise_frame_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -352,7 +356,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Prefix','Dispatch','Compose','Witness','Literal']
             elif folder in ('runtags/', 'runopclass/', 'runintegerbranch/',
                              'rununtag/', 'runoproute/', 'runopcalc/', 'runrange/',
-                             'runexitsetup/', 'runexitcall/'):
+                             'runexitsetup/', 'runexitcall/', 'raiseroot/'):
                 pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts','guard/Projections'))
                 if folder == 'runintegerbranch/':
                     proofs = ['Steps','Witness']
@@ -365,6 +369,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Code','Compose','Witness','Literal']
                 if folder == 'runoverflowexit/':
                     proofs.insert(1, 'Result')
+            elif folder == 'raiseframe/':
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers','body/Read',
+                                               'body/LD','store/Mem','store/Agree','store/SD'))
+                proofs = ['Fetch','Preserve','Stores','Moves','Count','Compose','Readbacks','Finish','Witness']
             elif folder == 'runraiseentry/':
                 msg = json.loads(source('migration/rv64-overflow-message.json'))
                 message = bytes.fromhex(msg['data'])

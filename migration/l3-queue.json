@@ -327,8 +327,8 @@
       "goal": "Derive raise_with entry from both arithmetic overflow paths including the exact error bytes, argument registers, link and common witness."
     },
     {
-      "id": "raise-frame", "after": ["run-raise-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "1c9a96a3e6ace8351ae723dd942f394135ac10e465d95aafc8d85e05d1e7cf1a", "Header.sml": "5f5146a79767b9dc74b4a3f1cb2f1da20a407b9d747146dfef62005348f0e8a1"},
+      "id": "raise-frame", "after": ["run-raise-entry"], "state": "local_conditional",
+      "theorem": "L3RaiseFrame021.raise_frame", "replay": "make hol-l3-021",
       "goal": "Bind the locked raise_with function. Prove the prologue up to 0x1c514 including all stack writes, live registers and VM handler count read. Supply a joint layout witness."
     },
     {
@@ -337,12 +337,20 @@
       "goal": "Model 0x1c514 through both quiet_handler outcomes. Derive the last handler address under count, array bounds and non-wrap constraints. Cover the empty stack without any handler-array load."
     },
     {
-      "id": "raise-root", "after": ["run-raise-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "fdd295cc1621824b2534b763e6f027585d5bc2a2027d3e2a9d8573f977b64c50", "Header.sml": "f06bf816c1499a060c44a2ae827f0975263f98ebfed2c474b87851df8c86f958"},
+      "id": "raise-root", "after": ["run-raise-entry"], "state": "local_conditional",
+      "theorem": "L3RaiseRoot021.raise_root", "replay": "make hol-l3-021",
       "goal": "Execute the non-quiet call sequence from 0x1c528 to vm_root entry and prove the argument is the address of the saved value argument. Keep root registration and collector behavior open."
     },
     {
-      "id": "raise-effects", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "id": "raise-install", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "goal": "Prove the three local code predicates from a single installed projection of the 278 locked bytes and supply an installation witness."
+    },
+    {
+      "id": "raise-empty-call", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "goal": "Compose the 15 steps from raise_with entry to vm_root for an empty handler stack. Retain all five stores, saved argument address, metadata and a joint witness."
+    },
+    {
+      "id": "raise-effects", "after": ["raise-install", "raise-empty-call"], "state": "UNKNOWN",
       "goal": "Prove quiet clearing and ordinary exception construction, roots, trace capture, message lifetime, allocation failure, VM exception publication and return for raise_with."
     },
     {
