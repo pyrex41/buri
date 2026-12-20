@@ -147,6 +147,7 @@ case ${1:-Arithmetic} in
   JitEqBudget) name=JitEqBudget; count=30; manifest=migration/jit-eq-budget.sha256 ;;
   JitFrontChainTest) name=JitFrontChainTest; count=12; manifest=migration/jit-front-chain-test.sha256 ;;
   JitEqBudgetStep) name=JitEqBudgetStep; count=50; manifest=migration/jit-eq-budget-step.sha256 ;;
+  JitEqBudgetWalk) name=JitEqBudgetWalk; count=78; manifest=migration/jit-eq-budget-walk.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
