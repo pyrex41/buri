@@ -47,13 +47,26 @@ records log hashes. The raw logs are local and unnecessary for HOL replay.
 | 13d830 | 51–68 | 36 | dyn-bin, add |
 | 13df60 | 69–86 | 20 | dyn-bin, subtract |
 
-HOL4 checks 81 adjacent PC and projected register transitions within
-those five segments and checks the final JR encoding in each. It assumes
-the supplied instruction word and uses each load's observed destination
-as a separate read witness. Unlisted registers default to zero. There is
-no shared memory proof, independent fetch or retirement evidence, return
-target check, or connection across filtered gaps. The instruction subset
-still requires independent ISA refinement. Production correctness is UNKNOWN.
+HOL4 checks 81 adjacent PCs and projected register transitions. A fixed
+table of 101 observed instruction halfwords supplies all 86 fetches.
+Fetch rejects odd PCs and holes, and assembles 32-bit instructions low
+halfword first. A separate table of 14 aligned 64-bit data words accounts
+for all 16 loads across the five segments. Both tables were reconstructed
+from the trace. The two arithmetic paths reuse the same operand and return
+address slots. A changed load result must still agree with the fixed table.
+
+At each final compressed JR, the model computes the target from x6 and
+checks that the eight projected registers are unchanged. In path order
+the predicted PCs are `13a73c`, `13a874`, `13a964`, `8b658` and `8b658`.
+The filtered log does not establish that execution reached these PCs.
+Ground controls reject a missing halfword, odd PC, incorrect load result
+and incorrect jump destination.
+
+These are ground consistency checks. Unlisted registers default to zero
+at each snapshot. Neither table independently establishes the contents
+of machine memory, permissions, cache coherence or instruction retirement.
+Execution across filtered gaps and refinement of this instruction subset
+to RV64GC remain open. Production correctness is UNKNOWN.
 
 ## Arithmetic obligations
 
