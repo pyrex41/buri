@@ -101,3 +101,12 @@ val allocatorGuard_lane_disjoint021 = prove(
  DISCH_THEN (mp_tac o AP_TERM “w2n:word64->num” o MATCH_MP allocatorGuard_lane_cancel021) >>
  PURE_REWRITE_TAC [word_add_n2w,w2n_n2w,EVAL “dimword (:64)”] >>
  ASM_SIMP_TAC bool_ss [LESS_MOD] >> POP_ASSUM_LIST (map_every mp_tac) >> DECIDE_TAC);
+
+(* Changing memory away from every listed instruction byte preserves fetch
+   evidence for both the guard and malloc code predicates. *)
+val allocator_code_congruence021 = prove(
+ “!bytes:(word64 # word8) list. !m n ex.
+    EVERY (λ(p,b). m p = SOME b /\ ex p) bytes /\
+    (!p b. MEM (p,b) bytes ==> n p = m p) ==>
+    EVERY (λ(p,b). n p = SOME b /\ ex p) bytes”,
+ Induct >> simp [] >> Cases >> simp [] >> metis_tac []);
