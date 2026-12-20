@@ -11,9 +11,15 @@ import tempfile
 
 def run_holmake(command, *, cwd, timeout):
     """Keep a timed-out theory builder from writing after its workdir closes."""
+    def cancelled(signum, frame):
+        raise SystemExit(128 + signum)
+
     with subprocess.Popen(command, cwd=cwd, start_new_session=True) as job:
+        previous = signal.signal(signal.SIGTERM, cancelled)
         try:
             code = job.wait(timeout=timeout)
+            if code:
+                raise subprocess.CalledProcessError(code, command)
         except BaseException:
             # Holmake starts buildheap. Killing just Holmake orphans the ML job.
             try:
@@ -22,8 +28,8 @@ def run_holmake(command, *, cwd, timeout):
                 pass
             job.wait()
             raise
-        if code:
-            raise subprocess.CalledProcessError(code, command)
+        finally:
+            signal.signal(signal.SIGTERM, previous)
 
 
 def stage(root, work):

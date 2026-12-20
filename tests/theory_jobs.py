@@ -5,6 +5,7 @@ from pathlib import Path
 import select
 import signal
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -39,5 +40,45 @@ class TheoryJobs(unittest.TestCase):
                 os.close(fd)
 
 
+    def test_cancel_checker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fifo = Path(tmp)/'writer'
+            os.mkfifo(fifo)
+            fd = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK)
+            try:
+                with subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
+                                       '--worker'], cwd=tmp) as worker:
+                    try:
+                        self.assertEqual(select.select([fd], [], [], 10)[0], [fd])
+                        self.assertEqual(os.read(fd, 1), b'x')
+                    finally:
+                        worker.terminate()
+                        worker.wait(timeout=5)
+                    self.assertEqual(worker.returncode, 128 + signal.SIGTERM)
+                self.assertEqual(select.select([fd], [], [], 2)[0], [fd])
+                self.assertEqual(os.read(fd, 1), b'')
+            finally:
+                os.close(fd)
+
+    def test_failed_parent_leaves_no_child(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fifo = Path(tmp)/'writer'
+            os.mkfifo(fifo)
+            fd = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK)
+            try:
+                cmd = ['/bin/sh', '-c', 'exec 3>writer; sleep 10 & exit 9']
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    run_holmake(cmd, cwd=tmp, timeout=5)
+                self.assertEqual(failure.exception.returncode, 9)
+                self.assertEqual(select.select([fd], [], [], 2)[0], [fd])
+                self.assertEqual(os.read(fd, 1), b'')
+            finally:
+                os.close(fd)
+
+
 if __name__ == '__main__':
-    unittest.main()
+    if sys.argv[1:] == ['--worker']:
+        run_holmake(['/bin/sh', '-c', "sh -c 'printf x; exec sleep 20' >writer & wait"],
+                    cwd=Path.cwd(), timeout=30)
+    else:
+        unittest.main()
