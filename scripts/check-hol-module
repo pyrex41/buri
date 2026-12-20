@@ -204,6 +204,7 @@ case ${1:-Arithmetic} in
   OrderCallPreserve) name=OrderCallPreserve; count=27; manifest=migration/order-call-preserve.sha256 ;;
   CLLoweringSamples) name=CLLoweringSamples; count=34; manifest=migration/cl-lowering-samples.sha256 ;;
   SchemeBranches) name=SchemeBranches; count=45; manifest=migration/scheme-branches.sha256 ;;
+  SchemeWrappers) name=SchemeWrappers; count=28; manifest=migration/scheme-wrappers.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
