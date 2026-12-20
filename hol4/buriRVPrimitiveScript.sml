@@ -32,4 +32,42 @@ Definition image_prefix_def:
     le_bytes (TAKE 8 (DROP 104 header)) = 147 /\
     le_bytes (DROP 112 header) = image_checksum 0 (TAKE 147 hashes)
 End
+(* v0.21 src/runtime/image.c through the initial extent checks.
+   File size is the nonnegative result of a successful ftell. *)
+Definition image_field_def:
+ image_field hdr i = le_bytes (TAKE 8 (DROP (8*i) hdr))
+End
+Definition symbol_stride_def:
+ symbol_stride program heap =
+   if program > 134217728 \/ heap > 134217728 then 24:num else 20
+End
+Definition image_extents_def:
+ image_extents size symbols program heap cells consts globals free_slot =
+   let stride = symbol_stride program heap;
+       left = size - 136;
+       count = symbols DIV 4;
+       space = left - count * stride;
+       rest = space - (program + heap) * 8
+   in if size < 136 \/ symbols MOD 4 <> 0 \/ count > left DIV stride \/
+         free_slot > count \/ cells > 536870910 \/
+         ((symbols <> 0 \/ cells <> 0) /\ cells <> 2 * (count + 1)) \/
+         consts > 4294967295 \/ globals < 1 \/ globals > 268435455 \/
+         program > space DIV 8 \/ heap > space DIV 8 - program \/
+         rest MOD 4 <> 0 \/ rest < 24
+      then NONE
+      else SOME (120 + count * stride,120 + count * stride + program * 8,rest)
+End
+Definition image_layout_def:
+ image_layout file_size start build hdr trailer =
+   let size = le_bytes (TAKE 8 trailer);
+       magic = DROP 8 trailer
+   in if LENGTH trailer <> 16 \/ LENGTH hdr <> 120 \/
+         size > file_size \/ start + size <> file_size \/
+         (magic <> [83;74;72;73;45;69;78;68] /\ magic <> [83;74;72;80;45;69;78;68]) \/
+         TAKE 32 (DROP 8 hdr) <> build
+      then NONE
+      else image_extents size (image_field hdr 6) (image_field hdr 7)
+        (image_field hdr 8) (image_field hdr 9) (image_field hdr 10)
+        (image_field hdr 11) (image_field hdr 12)
+End
 val _ = export_theory ();

@@ -39,7 +39,10 @@ with tempfile.TemporaryDirectory() as temp:
                    check=True, timeout=30)
     hashes = subprocess.check_output([work/'hashes',*[r['name'] for r in rows]],
                                      text=True, timeout=10)
-    (work/'header.txt').write_text(octets(image[:120])+'\n'+hashes+'\n')
+    # Build ID slice in the pinned executable. No claim of code reachability.
+    fields = [octets(image[:120]), hashes, octets(image[-16:]),
+              octets(raw[315784:315816]), str(len(raw)), str(len(raw)-size)]
+    (work/'header.txt').write_text('\n'.join(fields)+'\n')
     for suffix in ('', 'Checks'):
         shutil.copy(root / f'hol4/buriRVPrimitive{suffix}Script.sml', work)
     with (work / 'records.txt').open('w') as out:
@@ -50,4 +53,4 @@ with tempfile.TemporaryDirectory() as temp:
                   octets(raw[addr:addr+len(name)+1]), octets(name), row['arity'], file=out)
     subprocess.run([root / 'scripts/hol4', '-j1', 'buriRVPrimitiveChecksTheory.uo'],
                    cwd=work, check=True, timeout=120)
-print('149 HOL4 record checks, 147-name image checksum and nine negative probes. Runtime correctness UNKNOWN.')
+print('149 HOL4 record checks, 147-name image checksum and loader layout with boundary probes. Runtime correctness UNKNOWN.')

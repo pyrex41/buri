@@ -37,6 +37,24 @@ val header = bytes (line ());
 val hashes = listSyntax.mk_list
   (map (numSyntax.mk_numeral o Arbnum.fromString) (String.tokens (fn c => c = #",") (line ())),
    numSyntax.num);
+val trailer = bytes (line ());
+val build = bytes (line ());
+val fileSize = num (line ());
+val start = num (line ());
+val _ = check T ``image_layout ^fileSize ^start ^build ^header ^trailer =
+                    SOME (70560,1012032,65740)``;
+val _ = List.app (check T)
+ [``image_layout ^fileSize (SUC ^start) ^build ^header ^trailer = NONE``,
+  ``image_layout ^fileSize ^start (REVERSE ^build) ^header ^trailer = NONE``,
+  ``image_layout ^fileSize ^start ^build ^header (TAKE 15 ^trailer ++ [0]) = NONE``,
+  ``symbol_stride 134217728 0 = 20 /\ symbol_stride 134217729 0 = 24 /\
+    symbol_stride 0 134217729 = 24``,
+  ``image_extents 160 0 0 0 0 0 1 0 = SOME (120,120,24)``,
+  ``image_extents 156 0 0 0 0 0 1 0 = NONE``,
+  ``image_extents 180 4 0 0 4 0 1 1 = SOME (140,140,24)``,
+  ``image_extents 180 4 0 0 2 0 1 1 = NONE``,
+  ``image_extents 180 4 0 0 4 0 1 2 = NONE``,
+  ``image_extents 180 0 18446744073709551615 1 0 0 1 0 = NONE``];
 val _ = TextIO.closeIn hdr;
 val _ = check T ``image_prefix ^header ^hashes``;
 val _ = List.app (check F)

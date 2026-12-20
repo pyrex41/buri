@@ -181,3 +181,19 @@ follows. The stage-0 reader separately counts symbolic instructions across
 all 25 files and their nested code. Of 41,518 primitive uses, 1,386 refer to
 moved names and 338 to names absent from the old table. This leaves the
 actual encoded operands, reachability and runtime transitions to verify.
+
+### Image extent checks
+
+The `image_layout` and `image_extents` definitions model the size checks
+in v0.21 `src/runtime/image.c` through the last check before
+`vm_semispace_for`. They use natural numbers for the nonnegative fields
+under successful I/O, RV64 word sizes and an intact 120-byte header.
+`image_prefix` separately checks the header magic, version, word size,
+primitive count and checksum. Byte extraction and the choice of the
+32-byte build ID slice at file offset 315784 are outside HOL4.
+
+For the pinned ELF the trailer selects 1,365,612 bytes starting at file
+offset 5,858,280. The computed program and heap offsets within that image
+are 70,560 and 1,012,032. The loader has 65,740 bytes left for slot data
+before the trailer. These ground calculations leave allocation, decoding,
+relocation, validation of references and operational behavior open.
