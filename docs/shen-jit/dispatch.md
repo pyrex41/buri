@@ -29,7 +29,10 @@ SHEN_JIT_PERF_MAP=1 qemu-riscv64 -R 0x100000000 -one-insn-per-tb \
   -D events bin/shen-jit eval -m native -l entry.shen
 ```
 
-Check same-run /tmp/perf-*.map starts before comparing traces. Sizes
+Run `python3 scripts/check-rv64-dispatch.py events /tmp/perf-123.map`
+with the actual same-run map filename to check the entry points and
+all projected rows. This compares supplied logs and cannot authenticate
+which executable produced them. Sizes
 overlap. Addresses can move with launch configuration. For each Trace
 record use the CPU dump's matching guest PC and pre-dispatch registers.
 Reverse the corresponding in_asm instruction hex into memory byte order.

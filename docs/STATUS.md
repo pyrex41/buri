@@ -10,6 +10,12 @@ in five captured paths under explicit read witnesses. Six v0.21 guard
 statements elaborate in HOL4 and remain UNKNOWN. No universal production
 execution theorem has been established.
 
+The historical lowering checker, primitive and continuation modules
+contribute 45 statements. The seven JitEmitRule families contribute
+42 further proof-valued definitions. Each family has three empty
+inductives. Its map and all statements cannot establish that any real
+instructions implement an expression. The HOL4 proofs remain UNKNOWN.
+
 Run `make jit-queue` for the historical JIT dependencies. Keep other port
 packages in the repository-wide inventory for migration parity. Chez is
 absent from the 64-object JIT snapshot. Use `python3 scripts/proof-package.py list --jit`

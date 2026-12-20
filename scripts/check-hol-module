@@ -110,6 +110,16 @@ case ${1:-Arithmetic} in
   JitMeta) name=JitMeta; count=21; manifest=migration/jit-meta.sha256 ;;
   JitProfile) name=JitProfile; count=27; manifest=migration/jit-profile.sha256 ;;
   JitLowerRel) name=JitLowerRel; count=0; manifest=migration/jit-lower-rel.sha256 ;;
+  JitEmitRuleApp) name=JitEmitRuleApp; count=6; manifest=migration/jit-emit-rule-app.sha256 ;;
+  JitEmitRuleClo) name=JitEmitRuleClo; count=6; manifest=migration/jit-emit-rule-clo.sha256 ;;
+  JitEmitRuleDoFold) name=JitEmitRuleDoFold; count=6; manifest=migration/jit-emit-rule-do-fold.sha256 ;;
+  JitEmitRuleEq) name=JitEmitRuleEq; count=6; manifest=migration/jit-emit-rule-eq.sha256 ;;
+  JitEmitRulePrim) name=JitEmitRulePrim; count=6; manifest=migration/jit-emit-rule-prim.sha256 ;;
+  JitEmitRuleStore) name=JitEmitRuleStore; count=6; manifest=migration/jit-emit-rule-store.sha256 ;;
+  JitEmitRuleTrap) name=JitEmitRuleTrap; count=6; manifest=migration/jit-emit-rule-trap.sha256 ;;
+  JitLowerKont) name=JitLowerKont; count=3; manifest=migration/jit-lower-kont.sha256 ;;
+  JitLowerCheck) name=JitLowerCheck; count=22; manifest=migration/jit-lower-check.sha256 ;;
+  JitLowerPrim) name=JitLowerPrim; count=20; manifest=migration/jit-lower-prim.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

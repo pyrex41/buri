@@ -400,7 +400,47 @@ hol-jit-profile:
 hol-jit-lower-rel:
 	./scripts/check-hol-module JitLowerRel
 
-hol-pilot: hol-jit-lower-rel hol-jit-profile hol-jit-meta hol-kl-port hol-chez-np-grammar-check hol-k-lambda-evaluator-capture hol-contract-logic hol-chez-np-syntax hol-equality-induction-specs hol-sealed-input hol-equality-core-correct hol-constructor-input hol-compiler-pass-correct hol-chez-np-validate hol-checked-file-io hol-adapter-input hol-sbcl-tests hol-equality-induction-kernel hol-equality-induction-oracle hol-native-helpers hol-observed-capture hol-chez-np-reloc hol-native-composition hol-effect-contract hol-decode-facts hol-chez-prim-blocks hol-chez-np-core hol-chez-np-grammar hol-sealed hol-kl-tail hol-kl-examples hol-observed-tests hol-observer-io hol-observer-effects hol-native-simulation hol-native-tests hol-chez-prim-raw-input hol-chez-np-languages-input hol-chez-np-capture-input hol-contract-cert hol-equality-induction-model hol-chez-repr hol-order-call-input hol-observer-input hol-observer-forms-input hol-kernel-list-input hol-kernel-element-input hol-k-lambda-evaluator-input hol-io-read-input hol-equality-seal-input hol-equality-induction-theory-input hol-equality-induction-kernel-input hol-equality-induction-equations-input hol-equality-induction-base-input hol-equality-core-input hol-compiler-pass-input hol-compiler-branches-patched-input hol-compiler-branches-input hol-checked-io-input hol-bootstrap-input hol-jit-float hol-kl-metatheory hol-sbcl-type-tests hol-chez-np-reader hol-observed-encoder hol-native-runtime hol-sbcl-a64 hol-native hol-sbcl-word hol-chez-word hol-source-reader hol-encoder-scheme hol-patched-primitive-sources hol-stock-division-input hol-prims2-sources hol-primitive-sources hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+.PHONY: hol-jit-emit-rule-app
+hol-jit-emit-rule-app:
+	./scripts/check-hol-module JitEmitRuleApp
+
+.PHONY: hol-jit-emit-rule-clo
+hol-jit-emit-rule-clo:
+	./scripts/check-hol-module JitEmitRuleClo
+
+.PHONY: hol-jit-emit-rule-do-fold
+hol-jit-emit-rule-do-fold:
+	./scripts/check-hol-module JitEmitRuleDoFold
+
+.PHONY: hol-jit-emit-rule-eq
+hol-jit-emit-rule-eq:
+	./scripts/check-hol-module JitEmitRuleEq
+
+.PHONY: hol-jit-emit-rule-prim
+hol-jit-emit-rule-prim:
+	./scripts/check-hol-module JitEmitRulePrim
+
+.PHONY: hol-jit-emit-rule-store
+hol-jit-emit-rule-store:
+	./scripts/check-hol-module JitEmitRuleStore
+
+.PHONY: hol-jit-emit-rule-trap
+hol-jit-emit-rule-trap:
+	./scripts/check-hol-module JitEmitRuleTrap
+
+.PHONY: hol-jit-lower-kont
+hol-jit-lower-kont:
+	./scripts/check-hol-module JitLowerKont
+
+.PHONY: hol-jit-lower-check
+hol-jit-lower-check:
+	./scripts/check-hol-module JitLowerCheck
+
+.PHONY: hol-jit-lower-prim
+hol-jit-lower-prim:
+	./scripts/check-hol-module JitLowerPrim
+
+hol-pilot: hol-jit-lower-prim hol-jit-lower-check hol-jit-lower-kont hol-jit-emit-rule-trap hol-jit-emit-rule-store hol-jit-emit-rule-prim hol-jit-emit-rule-eq hol-jit-emit-rule-do-fold hol-jit-emit-rule-clo hol-jit-emit-rule-app hol-jit-lower-rel hol-jit-profile hol-jit-meta hol-kl-port hol-chez-np-grammar-check hol-k-lambda-evaluator-capture hol-contract-logic hol-chez-np-syntax hol-equality-induction-specs hol-sealed-input hol-equality-core-correct hol-constructor-input hol-compiler-pass-correct hol-chez-np-validate hol-checked-file-io hol-adapter-input hol-sbcl-tests hol-equality-induction-kernel hol-equality-induction-oracle hol-native-helpers hol-observed-capture hol-chez-np-reloc hol-native-composition hol-effect-contract hol-decode-facts hol-chez-prim-blocks hol-chez-np-core hol-chez-np-grammar hol-sealed hol-kl-tail hol-kl-examples hol-observed-tests hol-observer-io hol-observer-effects hol-native-simulation hol-native-tests hol-chez-prim-raw-input hol-chez-np-languages-input hol-chez-np-capture-input hol-contract-cert hol-equality-induction-model hol-chez-repr hol-order-call-input hol-observer-input hol-observer-forms-input hol-kernel-list-input hol-kernel-element-input hol-k-lambda-evaluator-input hol-io-read-input hol-equality-seal-input hol-equality-induction-theory-input hol-equality-induction-kernel-input hol-equality-induction-equations-input hol-equality-induction-base-input hol-equality-core-input hol-compiler-pass-input hol-compiler-branches-patched-input hol-compiler-branches-input hol-checked-io-input hol-bootstrap-input hol-jit-float hol-kl-metatheory hol-sbcl-type-tests hol-chez-np-reader hol-observed-encoder hol-native-runtime hol-sbcl-a64 hol-native hol-sbcl-word hol-chez-word hol-source-reader hol-encoder-scheme hol-patched-primitive-sources hol-stock-division-input hol-prims2-sources hol-primitive-sources hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve

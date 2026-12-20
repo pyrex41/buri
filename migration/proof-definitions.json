@@ -58,5 +58,257 @@
     "kind": "proof-valued induction principle",
     "correspondence": "Nested induction over Native expressions and every call argument",
     "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.Rule_App_map": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.Rule_App_all": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.RuleT_App_map": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.RuleT_App_all": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.RuleO_App_map": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleApp.JitEmitRuleApp.RuleO_App_all": {
+    "source": "rocq/JitEmitRuleApp.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.Rule_Clo_map": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.Rule_Clo_all": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.RuleT_Clo_map": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.RuleT_Clo_all": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.RuleO_Clo_map": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleClo.JitEmitRuleClo.RuleO_Clo_all": {
+    "source": "rocq/JitEmitRuleClo.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.Rule_DoFold_map": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.Rule_DoFold_all": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.RuleT_DoFold_map": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.RuleT_DoFold_all": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.RuleO_DoFold_map": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleDoFold.JitEmitRuleDoFold.RuleO_DoFold_all": {
+    "source": "rocq/JitEmitRuleDoFold.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.Rule_Eq_map": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.Rule_Eq_all": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.RuleT_Eq_map": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.RuleT_Eq_all": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.RuleO_Eq_map": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleEq.JitEmitRuleEq.RuleO_Eq_all": {
+    "source": "rocq/JitEmitRuleEq.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.Rule_Prim_map": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.Rule_Prim_all": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.RuleT_Prim_map": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.RuleT_Prim_all": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.RuleO_Prim_map": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRulePrim.JitEmitRulePrim.RuleO_Prim_all": {
+    "source": "rocq/JitEmitRulePrim.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.Rule_Store_map": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.Rule_Store_all": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.RuleT_Store_map": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.RuleT_Store_all": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.RuleO_Store_map": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleStore.JitEmitRuleStore.RuleO_Store_all": {
+    "source": "rocq/JitEmitRuleStore.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.Rule_Trap_map": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.Rule_Trap_all": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.RuleT_Trap_map": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.RuleT_Trap_all": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.RuleO_Trap_map": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise inclusion",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRuleTrap.JitEmitRuleTrap.RuleO_Trap_all": {
+    "source": "rocq/JitEmitRuleTrap.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Pointwise conjunction under an empty emission rule",
+    "status": "UNKNOWN"
   }
 }
