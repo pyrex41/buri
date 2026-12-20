@@ -32,3 +32,17 @@ The 10 GiB retry produced the Islaris and Sail environment. The memory
 parameter changes only the build limit. The original 7 GiB Nix derivation
 is preserved. Historical object recovery used a disposable script copy
 that retained the build directory in place of the cleanup trap.
+
+## Part B observation
+
+All eight instruction modules and ten BuriArm modules compiled with
+Coq 8.19.0. There are 107 compiled proof declarations. The audit requests
+cover a different set. They refer to 72 BuriArm declarations and the
+imported SailArm.armv9.__DecodeA64 definition. The printed reports have
+47 closed entries and 26 entries depending on all three of
+ClassicalDedekindReals.sig_not_dec, ClassicalDedekindReals.sig_forall_dec
+and FunctionalExtensionality.functional_extensionality_dep. The JSON
+binds each report to the qualified name at its compiled reference span.
+An absent request is unknown. Empty `queries` still denotes missing
+general declaration-inspection transcripts. No coqchk or mutation verdict
+is inferred from the compiler logs.

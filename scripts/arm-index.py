@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import sys
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACES = 'a0 a4 a8 ac a10 a14 a18 a20'.split()
@@ -12,6 +13,36 @@ MODULES = ('Adds Decode BridgeValues Bridge Seq FastPath PC BridgeLib '
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def audit(src, log):
+    refs = {}
+    for row in src.with_suffix('.glob').read_text().splitlines():
+        if row.startswith('R'):
+            span,mod,scope,label,_ = row.split()
+            target = '.'.join([mod]+([] if scope == '<>' else [scope])+[label])
+            refs.setdefault(span[1:],set()).add(target)
+    order = []
+    for m in re.finditer(rb'^Print Assumptions ([\w.]+)\.',src.read_bytes(),re.M):
+        span = f'{m.start(1)}:{m.end(1)-1}'
+        targets = refs.get(span,set())
+        if len(targets) != 1:
+            raise ValueError((src,span,targets))
+        order.append(next(iter(targets)))
+    blocks = re.split(r'\n(?=Axioms:|Closed under the global context)',log.read_text())
+    blocks = [b for b in blocks if b.startswith(('Axioms:', 'Closed under'))]
+    if not order or len(set(order)) != len(order) or len(order) != len(blocks):
+        raise ValueError('ambiguous audit '+str(src))
+    dependencies = {}
+    for name,block in zip(order,blocks,strict=True):
+        if block.startswith('Closed under the global context'):
+            dependencies[name] = []
+        else:
+            names = set(re.findall(r'^([A-Za-z_][\w.]*)(?: :|$)',block,re.M))
+            if not names:
+                raise ValueError('unrecognized audit block '+name)
+            dependencies[name] = sorted(names)
+    return dict(log=digest(log),printed_assumptions=dependencies)
 
 
 def capture(work, through):
@@ -29,7 +60,8 @@ def capture(work, through):
             if (digest(ROOT/path) != sources[path] or digest(base.with_suffix('.v')) != sources[path]
                     or lines[1] != 'F'+prefix+name or not obj.stat().st_size):
                 raise ValueError(path)
-            yield dict(path=path,source=sources[path],state='object observed',
+            evidence = audit(base.with_suffix('.v'),work/(name+'.log')) if subdir == 'buri' else None
+            yield dict(audit=evidence,path=path,source=sources[path],state='object observed',
                        object=digest(obj),glob=digest(glob),module=prefix+name,queries=[],
                        declarations=[x for x in lines[2:] if not x.startswith(('R','binder '))],
                        referenced_modules=sorted({x.split()[1] for x in lines[2:] if x.startswith('R')}))
