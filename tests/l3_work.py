@@ -25,6 +25,34 @@ class Wave(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(reviewed, bad, b'T', b'Entry')
 
+    def test_candidate_provenance(self):
+        root = api['ROOT']
+        tasks = json.loads((root/'migration/l3-queue.json').read_bytes())['tasks']
+        records = json.loads((root/'migration/allocator-candidates.json').read_bytes())
+        name = 'vm-root-malloc-prefix'
+        for mutation in ('reviewer', 'missing', 'duplicate', 'extra', 'proof', 'terms'):
+            with self.subTest(mutation=mutation):
+                changed = copy.deepcopy(records)
+                row = changed[name]
+                if mutation == 'reviewer':
+                    row['reviewer'] = 'stale'
+                elif mutation == 'missing':
+                    row['pending'].pop()
+                elif mutation == 'duplicate':
+                    row['pending'].extend(row['expected'])
+                elif mutation == 'extra':
+                    row['inputs']['hol4/allocator/extra.sml'] = '0'*64
+
+                def read(path):
+                    data = (root/path).read_bytes()
+                    if ((mutation == 'proof' and path.endswith('/Proof.sml')) or
+                            (mutation == 'terms' and path.endswith('/reviewed.tsv'))):
+                        return data + b' '
+                    return data
+
+                with self.assertRaises(ValueError):
+                    api['candidate_inputs'](changed, tasks, read)
+
     def test_reviewed_guard_packet(self):
         queue, manifest = api['inventory']()
         name = 'vm-root-allocator-guard'

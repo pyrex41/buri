@@ -158,6 +158,37 @@ def validate_allocator_artifact(raw, expected_digest, lock, release):
     return artifact
 
 
+def candidate_inputs(records, tasks, read):
+    """Check packaging provenance and coverage only. HOL4 checks conclusions."""
+    if set(records) != set(GUARD_PROJECTIONS):
+        raise ValueError('wrong allocator candidate set')
+    reviews = {t['id']: t.get('statement_review') for t in tasks}
+    pins = {}
+    for name, record in records.items():
+        review = reviews.get(name)
+        if not review or record.get('reviewer') != review['reviewer']:
+            raise ValueError('missing or stale allocator review '+name)
+        base = 'migration/l3-drafts/'+name+'/'
+        terms = base+'reviewed.tsv'
+        proof = 'hol4/allocator/'+name+'/Proof.sml'
+        required = {base+part: digest for part, digest in review['sources'].items()}
+        required[terms] = review['terms_sha256']
+        inputs = record['inputs']
+        if set(inputs) != set(required) | {proof} or any(
+                inputs[path] != digest for path, digest in required.items()):
+            raise ValueError('wrong allocator candidate inputs '+name)
+        for path, digest in inputs.items():
+            if (ROOT/path).resolve() != ROOT/path or hashlib.sha256(read(path)).hexdigest() != digest:
+                raise ValueError('changed allocator candidate '+path)
+        labels = [line.split(b'\t', 1)[0].decode().rsplit('.', 1)[-1]
+                  for line in read(terms).splitlines()]
+        declared = record['expected'] + record['pending']
+        if len(set(labels)) != len(labels) or sorted(declared) != sorted(labels):
+            raise ValueError('incomplete or duplicate allocator goals '+name)
+        pins.update(inputs)
+    return pins
+
+
 def inventory():
     data = ROOT / 'migration'
     queue = json.loads((data / 'l3-queue.json').read_bytes())
@@ -181,6 +212,8 @@ def inventory():
             or not {queue['source'], queue['primitive_source']} <= installed['inputs'].keys()):
         raise ValueError('unbound sample source')
     validate_draft_dependencies(queue['tasks'])
+    candidate_inputs(json.loads((data/'allocator-candidates.json').read_bytes()),
+                     queue['tasks'], lambda path: (ROOT/path).read_bytes())
     if not set(queue['prerequisites']) <= manifest['goals'].keys():
         raise ValueError('unknown prerequisite')
     raw = (data / 'rv64-call-bytes.json').read_bytes()
@@ -282,11 +315,7 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         raw = source(index)[0]
         if hashlib.sha256(raw).hexdigest() != manifest['inputs'][index]:
             raise ValueError('changed candidate index')
-        for record in json.loads(raw).values():
-            for path, pin in record['inputs'].items():
-                if not path.startswith(('migration/l3-drafts/', 'hol4/allocator/')) or '..' in Path(path).parts:
-                    raise ValueError('invalid allocator candidate path')
-                candidates[path] = pin
+        candidates = candidate_inputs(json.loads(raw), queue['tasks'], lambda path: source(path)[0])
         paths.update(candidates)
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
