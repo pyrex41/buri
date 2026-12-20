@@ -1,7 +1,7 @@
 open HolKernel Parse boolLib bossLib arithmeticTheory wordsTheory wordsLib
      buriJitEntry021Theory listTheory optionTheory alistTheory
      buriJitInline021Theory buriJitSealed021Theory buriJitFormat8Theory
-     buriRVArithmetic021Theory;
+     buriRVArithmetic021Theory buriRVFunction021Theory;
 val _ = new_theory "buriJitEntryObligations";
 
 (* loader.c stores the ordinary arity in the low half. A leading OP_ENTRY
@@ -14,6 +14,13 @@ End
 (* These are local word-level claims. Successful memory reads, well-tagged
    objects and reachability require separate refinement obligations. *)
 val goals = [
+ ("register_materialization", “!n mem pc regs.
+     agrees021 (follow021 n mem pc regs) (direct021 n mem pc regs)”),
+ ("arity_exit", “!sub mem regs. regs 12 <> 2w ==> arity_exit021 sub mem regs”),
+ ("function_add", “!mem regs y ret. frame021 mem regs y ret ==>
+     function021 F mem regs y ret”),
+ ("function_sub", “!mem regs y ret. frame021 mem regs y ret ==>
+     function021 T mem regs y ret”),
  ("ordinary", “!v h a n. (v && 7w = 5w) /\ (h && 255w = 55w) /\
      a < 256 /\ 0 < n /\ n < 256 ==>
      (fallthrough021 v h (packed021 a 0) (n2w n) <=> a = n)”),

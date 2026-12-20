@@ -2,7 +2,7 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact 18 open model terms, and replays the captured data.
+checks the exact 22 open model terms, and replays the captured data.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.
@@ -116,3 +116,33 @@ Non-loads must have no data sample. This supplies direct observations for
 the fixed tables. Both experiments depend on QEMU. Debugger access does
 not establish guest permissions, cache synchronization, hardware behavior
 or a universal invariant over the runtime heap.
+
+## Arithmetic entry through return
+
+The [function model](../../hol4/buriRVFunction021Script.sml) starts at
+`13d830` or `13df60` and fetches the next instruction at the computed PC.
+The fixed code comes from the two captured dynamic functions. Each data
+read uses a separate memory parameter. The model takes x18 as the first
+argument, x12 as the argument count and x8 as the aligned frame address.
+The second operand is at x8 + 24 and the return slot is at x8.
+
+| Steps | Condition | Required observation |
+|---|---|---|
+| 2 | Count differs from two | Fall through to offset 6 |
+| 7 | Either operand fails the fixnum tag check | Branch to offset 62 |
+| 14 | Signed tagged result overflows | Branch to offset 62 |
+| 18 | Both tags valid and signed result fits | Result in x10 and x18, return PC with bit zero cleared |
+
+The four open statements in `Entry021-review-function` cover the two
+operations, the count mismatch, and agreement between a 32-register list
+and direct register functions at every finite step bound. Successful
+frame reads are explicit premises of the arithmetic claims. The argument
+and return slots are assumed readable even on slow exits. The model
+stops before executing caller or slow-handler instructions. A wrong count
+does not establish that fallback succeeds. The memory parameter has no
+write transitions and supplies no permission or lifetime guarantees.
+
+Ground controls exercise each exit, missing memory and an incorrect return
+target. Only the two successful arithmetic paths have direct guest samples.
+The universal statements remain open, as do correspondence with the full
+ISA, production emission, frame construction and reachable memory.

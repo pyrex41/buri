@@ -103,7 +103,7 @@ python3 scripts/proof-package.py export Entry021-review-arithmetic _build/arith-
 HOL4_ROOT="$PWD/.tools/hol4-k14" python3 _build/arith-review/run.py check
 ```
 
-The six disjoint review packages cover 18 open propositions. Reviewers
+The seven disjoint review packages cover 22 open propositions. Reviewers
 share an immutable theory and own only their assigned IDs. Review against
 the pinned upstream Git blobs and [dispatch observations](../docs/shen-jit/dispatch.md).
 Use the normal partial return flow for findings. The G1 gate remains closed.

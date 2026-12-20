@@ -39,7 +39,9 @@ class Packages(unittest.TestCase):
             self.assertEqual(api['find'](name), spec)
             data = api['files'](spec)
             self.assertIn('theory/buriRVArithmetic021Script.sml', data)
-            self.assertIn('theory/rv64-entry.tsv', data)
+            self.assertIn('theory/buriRVFunction021Script.sml', data)
+            for kind in ('entry', 'exits', 'memory'):
+                self.assertIn(f'theory/rv64-{kind}.tsv', data)
             manifest = json.loads(data['package.json'])
             for key, digest in manifest['terms'].items():
                 self.assertEqual(digest, terms[key])

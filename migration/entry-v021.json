@@ -36,7 +36,8 @@
     "buriRVEntryStep": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
     "buriRVDispatch": "90302e394a1b46c5eb28f5af88d88a219e4748ff33cc182ced3b2103b04cfa75",
     "buriRVArithmetic021": "f558b4891fb779fe811da8abf2c1e113244f101fd4b6440224a85bf405a4dd05",
-    "buriJitEntryObligations": "c3821bd25fccdd4da8e39cb84567cb90edf68deb556925afea5dec21706c9661"
+    "buriJitEntryObligations": "c3a30ea912715737b2754f1142d77f92531b432683d3db91f2a3d58440944b60",
+    "buriRVFunction021": "ff9cb31d6c449ffe83e4c5202751a5a4d47d8830f3ba8e256ed57f60b898a4a0"
   },
   "release_goals": {
     "Entry021.ordinary": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
@@ -56,7 +57,11 @@
     "Entry021.inline_other_cell": "23484bf9aa9611652c9009e1e72467807f5036e2f5098176928f9c6c49da6b16",
     "Entry021.inline_restore_twice": "1545d697c2622147747eb797277417fab7af600042a7d5a4a471794af1b8d34d",
     "Entry021.inline_alloc_failure": "f2b7e2146fe0de955ed3540022827400b12d8339523a1862333922b1ef76a4a3",
-    "Entry021.ordinary_witness": "ef02fdb1f2e2bb12b9d371503da283d0972d89e0efd1ff66c9962fe524e1655f"
+    "Entry021.ordinary_witness": "ef02fdb1f2e2bb12b9d371503da283d0972d89e0efd1ff66c9962fe524e1655f",
+    "Entry021.register_materialization": "2294e17ca8fc09765dd437e23ee1c802ba307e4245bac55d22d8e017ef7e61b4",
+    "Entry021.arity_exit": "69c1b1c22727876fe0ca602b9d7bce39f8b88ea26283f55d89fb16f2330a4f80",
+    "Entry021.function_add": "6b2cfd341fa4476c7a3bab6731b564702ca53bc27061c25061ac48a591e53c41",
+    "Entry021.function_sub": "b6b0c4f3c52b576791b9a18a9fbfaae01cda849cdfbfc5d0cd4ae028048a7f91"
   },
   "release_goal_status": "UNKNOWN"
 }
