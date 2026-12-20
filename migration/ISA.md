@@ -1004,6 +1004,23 @@ The record binds complete symbol bytes and executable load mappings.
 | `__libc_realloc` | 0x4e1f6 | 0x3e1f6 | 896 |
 | `__libc_malloc_impl` | 0x4d64e | 0x3d64e | 734 |
 
+For statement review, the two unsigned size comparisons below use the
+little-endian instruction words from the locked symbols. HOL4 L3
+`Decode` returns the register numbers and a signed displacement in
+halfwords. The taken case of `dfn'BLTU_def` sign-extends the displacement
+and shifts it left by one before adding it to the instruction PC.
+
+| PC | Word | L3 operands | Taken PC | Fallthrough PC |
+| --- | --- | --- | --- | --- |
+| 0x4e212 | 0x02c5e063 | x11, x12, 16 | 0x4e232 | 0x4e216 |
+| 0x4d664 | 0x02b56263 | x10, x11, 18 | 0x4d688 | 0x4d668 |
+
+The second displacement is 36 bytes. Each entry-to-branch proof must
+also establish the register values and instruction availability after
+the stack stores. `hostFrameL3021` requires unchanged memory, so a prefix
+that saves registers needs an explicit updated memory map and separate
+equalities for the preserved host fields.
+
 Static correspondence leaves execution `UNKNOWN`. The proof needs both
 the null-input allocation path and growth of an existing allocation. A
 bound on the request received by the allocator can only support the caller

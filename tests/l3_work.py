@@ -6,12 +6,67 @@ import runpy
 import tempfile
 import unittest
 from zipfile import ZipFile
+from unittest.mock import patch
 
 
 api = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/l3-work.py'))
 
 
 class Wave(unittest.TestCase):
+    def test_statement_comparison(self):
+        compare = runpy.run_path(str(api['ROOT']/'scripts/compare-l3-terms.py'))['compare']
+        reviewed = b'T.a\tleft\nT.b\tright\n'
+        subset = b'Entry.a\tleft\n'
+        report = compare(reviewed, subset, b'T', b'Entry')
+        self.assertEqual(report, {'matched': ['a'], 'missing': ['b'],
+                                  'proof_validity': 'NOT_EVALUATED'})
+        for bad in (b'', subset[:-1], subset*2, reviewed, b'Entry.a\tright\n',
+                    b'Entry.c\tleft\n', b'Entry.a\tleft\tfoo\n'):
+            with self.assertRaises(ValueError):
+                compare(reviewed, bad, b'T', b'Entry')
+
+    def test_reviewed_guard_packet(self):
+        queue, manifest = api['inventory']()
+        name = 'vm-root-allocator-guard'
+        task = next(t for t in queue['tasks'] if t['id'] == name)
+        # Recreate draft scheduling even after the packet is discharged.
+        task['state'] = 'UNKNOWN'
+        rows = [dict(task, ready_for_statement=True)]
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp)/'guard.zip'
+            api['packet'](name, rows, queue, manifest, packet)
+            with ZipFile(packet) as archive:
+                terms = archive.read('migration/l3-drafts/'+name+'/reviewed.tsv')
+                review = json.loads(archive.read('assignment.json'))['task']['statement_review']
+                self.assertEqual(hashlib.sha256(terms).hexdigest(), review['terms_sha256'])
+                self.assertEqual(len(terms.splitlines()), 8)
+        for key, value in [('terms_sha256', '0'*64), ('sources', {}), ('goals', 7)]:
+            changed = copy.deepcopy(task)
+            changed['statement_review'][key] = value
+            with self.assertRaises(ValueError):
+                api['validate_draft_dependencies']([changed])
+
+    def test_allocator_guard_projection(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = (root/'migration/rv64-allocator.json').read_bytes()
+        self.check_projection(raw, 'vm-root-allocator-guard',
+                              [*range(0x4e1f6, 0x4e216), *range(0x4e228, 0x4e232)])
+        self.check_projection(raw, 'vm-root-malloc-prefix', range(0x4d64e, 0x4d668))
+
+    def check_projection(self, raw, name, addresses):
+        source = api['draft_path'](name, 'Contracts.sml').read_text()
+        validate = api['validate_guard_bytes']
+        validate(raw, source, name)
+        for pc in addresses:
+            marker = f'(0x{pc:x}w,0x'
+            before, found, after = source.partition(marker)
+            self.assertTrue(found)
+            byte = int(after[:2], 16)
+            for mutant in (source.replace(marker, f'(0x{pc+1:x}w,0x'),
+                           before + marker + f'{byte ^ 1:02x}' + after[2:]):
+                with self.subTest(pc=pc), self.assertRaises(ValueError):
+                    validate(raw, mutant, name)
+
     def test_allocator_artifact_mutations_rejected(self):
         root = Path(__file__).resolve().parents[1]
         queue = json.loads((root/'migration/l3-queue.json').read_bytes())
@@ -175,7 +230,18 @@ class Wave(unittest.TestCase):
             return
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)/'next'
-            api['wave'](dest, rows, queue, manifest)
+            original = Path.read_bytes
+            reads = []
+            def track(path):
+                if path == api['ROOT']/'migration/installed-021.json':
+                    reads.append(path)
+                return original(path)
+            with patch.object(Path, 'read_bytes', track):
+                api['wave'](dest, rows, queue, manifest)
+            self.assertEqual(len(reads), 1)
+            standalone = Path(tmp)/'standalone.zip'
+            api['packet'](ready[0], rows, queue, manifest, standalone)
+            self.assertEqual(standalone.read_bytes(), (dest/(ready[0]+'.zip')).read_bytes())
             with self.assertRaises(FileExistsError):
                 api['wave'](dest, rows, queue, manifest)
             index = json.loads((dest/'index.json').read_bytes())

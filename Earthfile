@@ -19,12 +19,16 @@ VERSION 0.8
 FROM nixos/nix:2.24.14@sha256:4411619b45575be9fb47063c0878e2d9ef86988678b23c01bf3dd1b967d753fc
 WORKDIR /buri
 
-nix-env:
+ca-bundle:
     # Optional extra CA for TLS-intercepting egress proxies. Normal CI has no
     # such file; the image's bundle is then used unchanged.
     COPY --if-exists ci-extra-ca.crt /etc/ssl/certs/ci-extra-ca.crt
     RUN cat /nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt > /etc/ssl/certs/buri-ca.crt && \
         if [ -f /etc/ssl/certs/ci-extra-ca.crt ]; then cat /etc/ssl/certs/ci-extra-ca.crt >> /etc/ssl/certs/buri-ca.crt; fi
+    SAVE ARTIFACT /etc/ssl/certs/buri-ca.crt /buri-ca.crt
+
+nix-env:
+    FROM +ca-bundle
     ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/buri-ca.crt
     ENV SSL_CERT_FILE=/etc/ssl/certs/buri-ca.crt
     RUN printf 'experimental-features = nix-command flakes\nsandbox = true\nsandbox-fallback = false\n' >> /etc/nix/nix.conf
@@ -52,9 +56,11 @@ gates:
 host:
     FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
     # Package index from the same Ubuntu snapshot as rocq-packages.lock.
-    RUN apt-get update --snapshot 20260828T000000Z && \
-        apt-get install -y --no-install-recommends --snapshot 20260828T000000Z \
-            ca-certificates curl make python3 && \
+    # The minimal Ubuntu image lacks trust roots before the first HTTPS fetch.
+    COPY +ca-bundle/buri-ca.crt /tmp/buri-ca.crt
+    RUN apt-get -o Acquire::https::CaInfo=/tmp/buri-ca.crt update --snapshot 20260828T000000Z && \
+        apt-get -o Acquire::https::CaInfo=/tmp/buri-ca.crt install -y --no-install-recommends --snapshot 20260828T000000Z \
+            ca-certificates curl make patch python3 && \
         rm -rf /var/lib/apt/lists/*
     WORKDIR /buri
     COPY . .

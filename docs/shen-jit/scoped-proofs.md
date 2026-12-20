@@ -90,3 +90,23 @@ author and reviewer separate. A first pass may return a blocker or a statement
 draft. Run the statement-only harness before proof development. Record
 the emitted term digest with the review and repeat review after any
 change to a proposition. A worker report never grants theorem credit.
+
+## Comparing returned statement sets
+
+The allocator guard packet includes the reviewed terms and the source
+hashes for its eight goals. Compare a worker's independently emitted terms
+with the frozen copy in the original packet. For the local Replay.sml
+harness that writes the Entry021 namespace, run
+
+```sh
+python3 scripts/compare-l3-terms.py \
+  migration/l3-drafts/vm-root-allocator-guard/reviewed.tsv \
+  worker/buriL3AllocatorGuard021.terms \
+  --source AllocatorGuard021 --target Entry021 --partial
+```
+
+Omit `--partial` to require all eight statements. Duplicate labels,
+unexpected names and changed term bytes fail either way. This comparison
+checks only serialized statements. A worker can copy them without proving
+anything. Replay the proof sources independently in HOL4 before crediting
+any theorem.

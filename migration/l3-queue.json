@@ -490,10 +490,24 @@
     },
     {
       "id": "vm-root-allocator-guard", "after": ["vm-root-allocator-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076", "Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3"},
+      "statement_review": {"goals": 8, "reviewer": "image_advice63", "sources": {"Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076", "Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3"}, "stage": "pre_proof", "terms_sha256": "82d8ab805b75b365fd4f3ac91baafd9a503989655b5df51b945c6a5dce8b5b89"},
       "goal": "Prove the actual __libc_realloc prefix from the installed entry bytes through the size guard and null-pointer delegation, with precise stack updates and entry witnesses."
     },
     {
-      "id": "vm-root-allocator-size", "after": ["vm-root-request-bridge", "vm-root-allocator-guard", "vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
+      "id": "vm-root-growth-guard", "after": ["vm-root-growth-args", "vm-root-request-bridge", "vm-root-allocator-entry", "vm-root-allocator-guard"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6", "Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87"},
+      "statement_review": {"goals": 4, "reviewer": "strategy63", "sources": {"Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6", "Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87"}, "stage": "pre_proof", "terms_sha256": "0a8540602fbb35ec02218969fa1f78039d49398df845728a55bbc63e0f9a236f"},
+      "goal": "Compose growth, forwarding and the actual size comparison in one RV64 state. Prove the full positive nonnull path to both guard exits, the zero null path to malloc and compatible nonhalted entry witnesses. The arithmetic postcondition concerns a prospective push only."
+    },
+    {
+      "id": "vm-root-malloc-prefix", "after": ["vm-root-allocator-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e", "Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96"},
+      "statement_review": {"goals": 4, "reviewer": "strategy63", "sources": {"Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e", "Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96"}, "stage": "pre_proof", "terms_sha256": "3f3c71ada9c559f66637826e5358708bceb62cbd9800f769c4b2cac335e2fff9"},
+      "goal": "Prove the delegated malloc entry through seven saved registers and the actual unsigned size comparison. Include nonhalted 512-byte and threshold-equality witnesses from function entry. Allocation, error handling and return remain separate."
+    },
+    {
+      "id": "vm-root-allocator-size", "after": ["vm-root-malloc-prefix", "vm-root-growth-guard", "vm-root-request-bridge", "vm-root-allocator-guard", "vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
       "goal": "Establish the actual size limit on successful requests for both existing and null backing, including the delegated malloc path. Distinguish the received RV64 word from the mathematical request before encoding."
     },
     {

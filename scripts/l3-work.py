@@ -44,6 +44,20 @@ def validate_draft_dependencies(task_rows, root=ROOT):
             if actual != digest:
                 raise ValueError('changed statement draft '+str(path.relative_to(root)))
 
+        if 'statement_review' in task:
+            review = task['statement_review']
+            if (not isinstance(review, dict) or review.get('stage') != 'pre_proof'
+                    or not review.get('reviewer') or not own_draft
+                    or review.get('sources') != own_draft):
+                raise ValueError('stale statement review for '+name)
+            path = draft_path(name, 'Contracts.sml', root).with_name('reviewed.tsv')
+            if path.is_symlink() or not path.is_file():
+                raise ValueError('missing reviewed terms for '+name)
+            terms = path.read_bytes()
+            if (hashlib.sha256(terms).hexdigest() != review.get('terms_sha256')
+                    or not terms or len(terms.splitlines()) != review.get('goals')):
+                raise ValueError('changed reviewed terms for '+name)
+
         dependencies = task.get('draft_dependencies', {})
         if not isinstance(dependencies, dict):
             raise ValueError('invalid draft dependencies for '+name)
@@ -73,6 +87,32 @@ def validate_draft_dependencies(task_rows, root=ROOT):
         list(graph.static_order())
     except CycleError as exc:
         raise ValueError('cyclic task or draft dependency') from exc
+
+
+GUARD_PROJECTIONS = {
+    'vm-root-allocator-guard': ('__libc_realloc', (
+        ('allocatorGuardPrefixBytes021', 0x4e1f6, 0x4e216),
+        ('allocatorNullDelegateBytes021', 0x4e228, 0x4e232))),
+    'vm-root-malloc-prefix': ('__libc_malloc_impl', (
+        ('allocatorMallocPrefixBytes021', 0x4d64e, 0x4d668),)),
+}
+
+
+def validate_guard_bytes(raw, contracts, task_id):
+    """Compare draft literal lists to the locked symbol before distributing it."""
+    symbol_name, ranges = GUARD_PROJECTIONS[task_id]
+    symbol, = [s for s in json.loads(raw)['symbols'] if s['name'] == symbol_name]
+    data = bytes.fromhex(symbol['data'])
+    start = symbol['address']
+    for name, lo, hi in ranges:
+        if not start <= lo < hi <= start + len(data):
+            raise ValueError('allocator guard outside symbol')
+        pairs = ';'.join(f'(0x{pc:x}w,0x{data[pc-start]:02x}w)' for pc in range(lo, hi))
+        marker = f'Definition {name}_def:'
+        body = contracts.partition(marker)[2].partition('\nEnd')
+        expected = f'{name}:(word64#word8)list=[{pairs}]'
+        if contracts.count(marker) != 1 or not body[1] or ''.join(body[0].split()) != expected:
+            raise ValueError('allocator byte projection drift in ' + name)
 
 
 def validate_allocator_artifact(raw, expected_digest, lock, release):
@@ -161,6 +201,9 @@ def inventory():
     allocator_raw = (data/'rv64-allocator.json').read_bytes()
     validate_allocator_artifact(allocator_raw, queue['allocator_bytes_sha256'],
                                 lock, queue['release'])
+    for task in queue['tasks']:
+        if task['id'] in GUARD_PROJECTIONS:
+            validate_guard_bytes(allocator_raw, draft_path(task['id'], 'Contracts.sml').read_text(), task['id'])
     for name, symbol, address, size in (('raise', 'raise_with', 0x1c500, 278),
                                         ('root', 'vm_root', 0x110c0, 148)):
         raw = (data / f'rv64-{name}.json').read_bytes()
@@ -204,18 +247,29 @@ def assignments(queue, manifest):
 
 
 
-def packet(name, rows, queue, manifest, output):
+def packet(name, rows, queue, manifest, output, *, snapshot=None):
     """Export a deterministic source packet. No agent response is loaded here."""
     validate_draft_dependencies(queue['tasks'])
     task = next((r for r in rows if r['id'] == name), None)
     if not task or not task['ready_for_statement']:
         raise ValueError('not ready for statement drafting: '+name)
-    installed = json.loads((ROOT/'migration/installed-021.json').read_bytes())
+    # A wave shares one immutable copy of each input and executable bit.
+    # Never cache across independent exports. Each packet still checks its pins.
+    if snapshot is None:
+        snapshot = {}
+
+    def source(path):
+        if path not in snapshot:
+            file = ROOT/path
+            snapshot[path] = (file.read_bytes(), bool(file.stat().st_mode & 0o111))
+        return snapshot[path]
+
+    installed = json.loads(source('migration/installed-021.json')[0])
     paths = set(manifest['inputs']) | set(installed['inputs']) | {
         'tests/shen-jit/entry-v021.shen',
         'scripts/rv64-raise.py', 'migration/rv64-raise.json', 'migration/rv64-root.json',
         'scripts/rv64-call-bytes.py', 'migration/rv64-call-bytes.json',
-        'scripts/rv64-allocator.py', 'tests/rv64_allocator.py',
+        'scripts/rv64-allocator.py', 'tests/rv64_allocator.py', 'scripts/compare-l3-terms.py',
         'migration/rv64-allocator.json', 'tests/l3_preflight.py',
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
@@ -227,6 +281,8 @@ def packet(name, rows, queue, manifest, output):
     for part, digest in task.get('draft', {}).items():
         draft_path(name, part)
         drafts['migration/l3-drafts/'+name+'/'+part] = digest
+    if 'statement_review' in task:
+        drafts['migration/l3-drafts/'+name+'/reviewed.tsv'] = task['statement_review']['terms_sha256']
     draft_dependencies = {}
     for dep_id, declaration in task.get('draft_dependencies', {}).items():
         recorded = {}
@@ -242,7 +298,7 @@ def packet(name, rows, queue, manifest, output):
     paths.add('migration/rv64-primitives.json')
     if name == 'run-arity-connection':
         paths.update({'scripts/rv64-primitives.py', 'rocq/JitBytecode.v'})
-    files = {path: (ROOT/path).read_bytes() for path in sorted(paths)}
+    files = {path: source(path)[0] for path in sorted(paths)}
     if sum(map(len, files.values())) > 16 * 1024 * 1024:
         raise ValueError('oversized packet')
     hashes = {path: hashlib.sha256(data).hexdigest() for path, data in files.items()}
@@ -277,7 +333,7 @@ def packet(name, rows, queue, manifest, output):
         for path, data in files.items():
             info = ZipInfo(path)
             info.create_system = 3
-            executable = path != 'assignment.json' and (ROOT/path).stat().st_mode & 0o111
+            executable = path != 'assignment.json' and source(path)[1]
             info.external_attr = (0o100755 if executable else 0o100644) << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
 
@@ -294,9 +350,10 @@ def wave(directory, rows, queue, manifest, prefix=''):
     directory = Path(directory)
     directory.mkdir()
     packets = []
+    snapshot = {}
     for name in ready:
         path = directory / (name + '.zip')
-        packet(name, rows, queue, manifest, path)
+        packet(name, rows, queue, manifest, path, snapshot=snapshot)
         packets.append(dict(id=name, archive=path.name,
                             sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
     index = dict(release=queue['release'], workers=workers, packets=packets,

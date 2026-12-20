@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Discovery is optional. The L3 replay independently reads the pinned plan.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+planner=${ANVIL_PROVER:-$root/../ANVIL/build/prover}
+[[ "$planner" == /* && -x "$planner" ]] || { echo 'Set ANVIL_PROVER to an absolute executable path' >&2; exit 2; }
+mkdir -p "$root/_build"
+run=$(mktemp -d "$root/_build/cost-request.XXXXXXXX")
+echo "CoST request artifacts in $run"
+cd "$run"
+shasum -a 256 "$planner" "$root"/shen/cost-{replay,request}.shen >inputs.sha256
+(ulimit -f 16384
+ python3 -c 'import os,signal,sys; signal.alarm(60); os.execv(sys.argv[1],sys.argv[1:])' \
+   "$planner" eval -l "$root/shen/cost-replay.shen" -l "$root/shen/cost-request.shen") >plan.log 2>&1
+grep -Fq 'Tarver (datatype plan) typecheck passed' plan.log
+test -s proof.txt
+sed -n 's/^BURI_COST //p' plan.log >candidate.plan
+cmp candidate.plan "$root/hol4/l3/vmrootrequestbridge/request.plan"
+shasum -a 256 candidate.plan proof.txt plan.log >outputs.sha256
+echo 'Request plan reproduced. HOL4 reconstruction requires make hol-l3-021.'

@@ -8,11 +8,16 @@ semantics. Theorem validity comes only from `coqc`/`coqchk` running under
 decides whether a theorem holds. Steps 20–32 of END-TO-END-PLAN.md still have to
 close the semantic gap.
 
+The Ubuntu bootstrap uses the CA bundle from the pinned Nix image for
+the first HTTPS snapshot fetch. APT still verifies repository signatures.
+The historical proof build needs `patch` to reconstruct the pinned compiler
+inputs checked by `scripts/package-patched.py`.
+
 ## Routes
 
 | Route | Command | Toolchain | Hermetic |
 |---|---|---|---|
-| Bootstrap (canonical, host) | `make bootstrap test prove manifest` | `scripts/bootstrap`, `scripts/bootstrap-rocq` download and check the pinned archives into `.tools/` | No. Uses the host's `/lib64` loader, glibc, libgmp, `/bin/sh`, python3 and make |
+| Bootstrap (canonical, host) | `make bootstrap test prove manifest` | `scripts/bootstrap`, `scripts/bootstrap-rocq` download and check the pinned archives into `.tools/` | No. Uses the host's `/lib64` loader, glibc, libgmp, `/bin/sh`, python3, patch and make |
 | Nix | `nix build .#gates` (also `nix flake check`) | `flake.nix` with nixpkgs pinned in `flake.lock` | Yes. Non-fixed-output steps run in the Nix sandbox with no network, no `/usr`, no `/lib64` and no `/home` (probe result below) |
 | Earthly | `earthly -P +gates`, `+test`, `+host`, `+compare` | `Earthfile`, base images pinned by digest | `+gates` and `+test` call the Nix route. `+host` runs the bootstrap route on Ubuntu 24.04 and needs network. Only `+test` has been executed (see Results) |
 

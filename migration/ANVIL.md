@@ -232,3 +232,27 @@ No module in the 64-object JIT snapshot references Chez. Schedule KLPort
 query recovery and the remaining JitBytecode semantics ahead of additional
 historical port work. These modules are excluded by a filter that selects
 only inspect_translation.
+
+## Root-array request normalization
+
+Run `make cost-request` with the ANVIL prover available to reproduce
+`hol4/l3/vmrootrequestbridge/request.plan`. The Shen fixture asks CoST
+for the transitive consequence of two equalities. The command retains the
+THORN transcript, the generated step and hashes in a new build directory.
+The three abstract names have a fixed interpretation in the HOL4 script.
+
+| Name | HOL4 expression |
+| --- | --- |
+| a | `w2n (n2w (vmRootAllocationRequest021 cap) : word64)` |
+| b | `vmRootAllocationRequest021 cap` |
+| c | `16 * cap` |
+
+The offline `make hol-l3-021` replay reads the pinned record as inert data.
+The decoder supports one instruction, `TRANS a b c`. HOL4 supplies the
+first equality from request exactness under the capacity invariant and
+the second by unfolding the positive-capacity request definition. The
+kernel's transitivity rule combines them. This replaces a repeated
+arithmetic derivation in the proof script. HOL4 still handles the word
+conversion, numeric inequalities and resource invariant. The plan gives
+no evidence of allocator execution or success. The seven statement
+fingerprints stay unchanged.

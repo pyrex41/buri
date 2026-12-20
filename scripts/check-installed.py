@@ -641,6 +641,13 @@ End
                 proofs = ['Fetch','Step','Witness']
             else:
                 proofs = ['Proof']
+            if folder == 'vmrootrequestbridge/':
+                plan_path = 'hol4/l3/vmrootrequestbridge/request.plan'
+                with (ROOT/plan_path).open('rb') as stream:
+                    plan = stream.read(65)
+                if len(plan) > 64 or digest(plan) != isa['inputs'][plan_path]:
+                    raise SystemExit('request plan input drift')
+                (work/'candidate.plan').write_bytes(plan)
             pieces.extend(l3(folder+n) for n in proofs)
             pieces += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(pieces))
