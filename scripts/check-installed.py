@@ -183,7 +183,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Exit021', 'exit/', ['Header','Contracts'],
                      ['save_result','exit_steps','caller_return','exit_witness']),
                     ('L3Finish021', 'finish/', ['Header','Contracts'],
-                     ['ordinary_return','ordinary_witness'])]
+                     ['ordinary_return','ordinary_witness']),
+                    ('L3Stack021', 'stack/', ['Header','Contracts'],
+                     ['primitive_stack','stack_witness']),
+                    ('L3CallStack021', 'callstack/', ['Header','Contracts'],
+                     ['overflow_sp','call_sp','call_stack','call_stack_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -230,6 +234,16 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Samples','Fetch','Save','Steps','Compose','Witness']
                 else:
                     proofs = ['Samples','Fetch','Steps','Compose','Witness']
+            elif folder == 'stack/':
+                # The epilogue projection stages the same locked 62-byte function.
+                pieces.append(l3('jal/Jump'))
+                pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Interrupts','Projections'))
+                pieces.append(l3('body/Registers'))
+                pieces.extend(l3('store/'+n) for n in ('Mem','SD','Agree'))
+                proofs = ['Samples','Preserve','Keep','Steps','Compose','Witness']
+            elif folder == 'callstack/':
+                pieces.extend([l3('overflow/Path'), l3('stub/Preserve')])
+                proofs = ['Compose','Layout','Witness']
             elif folder in ('rejoin/', 'finish/'):
                 proofs = ['Compose','Witness']
             elif folder == 'body/':

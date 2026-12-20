@@ -92,12 +92,10 @@ def packet(name, rows, queue, manifest, output):
     }
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
-    for row in rows:
-        if row['id'] == name or (name == 'call-stack' and row['id'] == 'primitive-stack'):
-            for part, digest in row.get('draft', {}).items():
-                if part not in ('Header.sml', 'Contracts.sml') or not row['id'].replace('-', '').isalnum():
-                    raise ValueError('invalid draft path')
-                drafts['migration/l3-drafts/'+row['id']+'/'+part] = digest
+    for part, digest in task.get('draft', {}).items():
+        if part not in ('Header.sml', 'Contracts.sml') or not name.replace('-', '').isalnum():
+            raise ValueError('invalid draft path')
+        drafts['migration/l3-drafts/'+name+'/'+part] = digest
     paths.update(drafts)
     paths.add('migration/rv64-primitives.json')
     if name == 'primitive-arity':

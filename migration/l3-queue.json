@@ -108,13 +108,13 @@
       "goal": "Prove 33 steps from tagged overflow to the locked sj_primitive address under the additional stub installation and separation premises."
     },
     {
-      "id": "call-stack", "after": ["primitive-call"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "7bcff7e8649e5e77b9f2ac61669ac09ddbb82135f3522cc896cb112d1a78e68c", "Contracts.sml": "4c928f8450e5a9436b6794363318c36d90d799365573d1f9983543d52fb042ad"},
+      "id": "call-stack", "after": ["primitive-call", "primitive-stack"], "state": "local_conditional",
+      "theorem": "L3CallStack021.call_stack", "replay": "make hol-l3-021",
       "goal": "Prove x2 is unchanged over all 33 steps under callEntry021 for both blocks. Preserve the existing overflow_call conclusion and establish the stack layout at 0x1da40 from explicit initial separation and alignment premises."
     },
     {
-      "id": "primitive-stack", "after": ["primitive-call"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "29d25495fa2764f0b7446c1296900ea7d0fcc702b6305f291c5c0f7bae756404", "Contracts.sml": "fcb3e8a2a6982f7e4240efde8603c3bcc6d618e733c96fccd020a1d10479cd9b"},
+      "id": "primitive-stack", "after": ["primitive-call"], "state": "local_conditional",
+      "theorem": "L3Stack021.primitive_stack", "replay": "make hol-l3-021",
       "goal": "From sj_primitive entry prove the stack adjustment and register saves. Specify alignment, modular separation from live VM data, table and later fetches, and exact memory updates."
     },
     {
@@ -126,6 +126,14 @@
       "id": "primitive-enter", "after": ["primitive-call"], "state": "UNKNOWN",
       "draft": {"Header.sml": "c1b2263cd8bcbf7c97c81fae1b3b7fe6171028a322dc289c3c43a3cc2fbd7831", "Contracts.sml": "6d4809a778760fb67b43cd9b8bfbbde081d4d314f1dcefad43a7c16969be898f"},
       "goal": "From publication of nargs_active prove the four-byte update and transfer to run_primitive with exact argument registers and return link. Protect code and live data from the write."
+    },
+    {
+      "id": "helper-install", "after": ["call-stack"], "state": "UNKNOWN",
+      "goal": "Carry installed sj_primitive and run_primitive code and all 149 arity fields through the five VM writes of the 33-step overflow call. Require explicit initial installation and modular non-aliasing. Prove joint satisfiability for both selectors."
+    },
+    {
+      "id": "run-stack", "after": ["primitive-stack"], "state": "UNKNOWN",
+      "goal": "From run_primitive at 0x1da80 prove the stack adjustment and all callee saves up to the selector bounds check. State the actual register-to-slot map, exact writes, stack alignment and separation including the outer saved pair. Include an entry witness."
     },
     {
       "id": "primitive-prologue", "after": ["call-stack", "primitive-stack", "primitive-arity", "primitive-enter"], "state": "UNKNOWN",
@@ -165,7 +173,7 @@
       "goal": "Capture the unwind destination at 0x66182 and prove the cleared-result path through actual exception handling, including frame and stack restoration."
     },
     {
-      "id": "primitive-handler", "after": ["primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
+      "id": "primitive-handler", "after": ["helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

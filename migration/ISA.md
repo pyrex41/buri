@@ -584,3 +584,23 @@ no persistent VM invariant. The exit_witness and ordinary_witness results
 show satisfiability. They do not show reachability from the 33-step call.
 Execution from 0x1da40 through the helper body, write permissions,
 unwinding and fetching the caller's next instruction remain open.
+
+## Helper stack
+
+L3CallStack021.overflow_sp and call_sp preserve x2 through the 30-step
+transfer and 33-step call respectively. The call_stack theorem transfers
+the initial separation and alignment conditions to the helper entry,
+where x10 now holds the VM pointer. Its witness covers both arithmetic
+blocks and any caller return word. This says nothing about installation
+of the six bytes at 0x1da40 after the preceding VM writes.
+
+L3Stack021.primitive_stack assumes those bytes are installed and the
+original stack pointer is eight-byte aligned. In three steps x2 decreases
+by 16, x1 is stored at the new x2 + 8 and x8 at the new x2. At 0x1da46
+the two slots satisfy the return proof's frame predicate. Both memory
+maps preserve executable bytes, the first 972 VM bytes, five guest frame
+slots, the primitive table and both helper functions under explicit
+modular separation. The stack_witness permits any selector and link
+with the epilogue installed. These witnesses are separate. Neither
+establishes production stack availability, ABI compliance or a reachable
+state with every required code and data installation.
