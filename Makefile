@@ -136,7 +136,115 @@ hol-native:
 hol-sbcl-a64:
 	./scripts/check-hol-module SbclA64
 
-hol-pilot: hol-sbcl-a64 hol-native hol-sbcl-word hol-chez-word hol-source-reader hol-encoder-scheme hol-patched-primitive-sources hol-stock-division-input hol-prims2-sources hol-primitive-sources hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
+.PHONY: hol-native-runtime
+hol-native-runtime:
+	./scripts/check-hol-module NativeRuntime
+
+.PHONY: hol-observed-encoder
+hol-observed-encoder:
+	./scripts/check-hol-module ObservedEncoder
+
+.PHONY: hol-chez-np-reader
+hol-chez-np-reader:
+	./scripts/check-hol-module ChezNpReader
+
+.PHONY: hol-sbcl-type-tests
+hol-sbcl-type-tests:
+	./scripts/check-hol-module SbclTypeTests
+
+.PHONY: hol-kl-metatheory
+hol-kl-metatheory:
+	./scripts/check-hol-module KLMetatheory
+
+.PHONY: hol-jit-float
+hol-jit-float:
+	./scripts/check-hol-module JitFloat
+
+.PHONY: hol-bootstrap-input
+hol-bootstrap-input:
+	./scripts/check-hol-module BootstrapInput
+
+.PHONY: hol-checked-io-input
+hol-checked-io-input:
+	./scripts/check-hol-module CheckedIOInput
+
+.PHONY: hol-compiler-branches-input
+hol-compiler-branches-input:
+	./scripts/check-hol-module CompilerBranchesInput
+
+.PHONY: hol-compiler-branches-patched-input
+hol-compiler-branches-patched-input:
+	./scripts/check-hol-module CompilerBranchesPatchedInput
+
+.PHONY: hol-compiler-pass-input
+hol-compiler-pass-input:
+	./scripts/check-hol-module CompilerPassInput
+
+.PHONY: hol-equality-core-input
+hol-equality-core-input:
+	./scripts/check-hol-module EqualityCoreInput
+
+.PHONY: hol-equality-induction-base-input
+hol-equality-induction-base-input:
+	./scripts/check-hol-module EqualityInductionBaseInput
+
+.PHONY: hol-equality-induction-equations-input
+hol-equality-induction-equations-input:
+	./scripts/check-hol-module EqualityInductionEquationsInput
+
+.PHONY: hol-equality-induction-kernel-input
+hol-equality-induction-kernel-input:
+	./scripts/check-hol-module EqualityInductionKernelInput
+
+.PHONY: hol-equality-induction-theory-input
+hol-equality-induction-theory-input:
+	./scripts/check-hol-module EqualityInductionTheoryInput
+
+.PHONY: hol-equality-seal-input
+hol-equality-seal-input:
+	./scripts/check-hol-module EqualitySealInput
+
+.PHONY: hol-io-read-input
+hol-io-read-input:
+	./scripts/check-hol-module IOReadInput
+
+.PHONY: hol-k-lambda-evaluator-input
+hol-k-lambda-evaluator-input:
+	./scripts/check-hol-module KLambdaEvaluatorInput
+
+.PHONY: hol-kernel-element-input
+hol-kernel-element-input:
+	./scripts/check-hol-module KernelElementInput
+
+.PHONY: hol-kernel-list-input
+hol-kernel-list-input:
+	./scripts/check-hol-module KernelListInput
+
+.PHONY: hol-observer-forms-input
+hol-observer-forms-input:
+	./scripts/check-hol-module ObserverFormsInput
+
+.PHONY: hol-observer-input
+hol-observer-input:
+	./scripts/check-hol-module ObserverInput
+
+.PHONY: hol-order-call-input
+hol-order-call-input:
+	./scripts/check-hol-module OrderCallInput
+
+.PHONY: hol-chez-repr
+hol-chez-repr:
+	./scripts/check-hol-module ChezRepr
+
+.PHONY: hol-equality-induction-model
+hol-equality-induction-model:
+	./scripts/check-hol-module EqualityInductionModel
+
+.PHONY: hol-contract-cert
+hol-contract-cert:
+	./scripts/check-hol-module ContractCert
+
+hol-pilot: hol-contract-cert hol-equality-induction-model hol-chez-repr hol-order-call-input hol-observer-input hol-observer-forms-input hol-kernel-list-input hol-kernel-element-input hol-k-lambda-evaluator-input hol-io-read-input hol-equality-seal-input hol-equality-induction-theory-input hol-equality-induction-kernel-input hol-equality-induction-equations-input hol-equality-induction-base-input hol-equality-core-input hol-compiler-pass-input hol-compiler-branches-patched-input hol-compiler-branches-input hol-checked-io-input hol-bootstrap-input hol-jit-float hol-kl-metatheory hol-sbcl-type-tests hol-chez-np-reader hol-observed-encoder hol-native-runtime hol-sbcl-a64 hol-native hol-sbcl-word hol-chez-word hol-source-reader hol-encoder-scheme hol-patched-primitive-sources hol-stock-division-input hol-prims2-sources hol-primitive-sources hol-encoder-klambda hol-capture-tag hol-encoder-frontend-tests hol-encoder-frontend hol-native-capture hol-sbcl-repr hol-kl-bridge hol-encoder-names hol-kl-well-formed hol-kl-semantics hol-byte-domain hol-encoder-tests hol-kl-syntax hol-kl-value hol-observation hol-encoder hol-encoder-source hol-layouts hol-arithmetic hol-equality hol-lambda hol-bridge hol-native-arithmetic hol-native-output hol-resolve hol-wire hol-normalize hol-binding-versions hol-cl-port-guard hol-cl-port-capture hol-native-validation hol-wire-tests hol-jit-symbols
 	sh tests/hol-arithmetic-mutation.sh
 
 .PHONY: hol-resolve

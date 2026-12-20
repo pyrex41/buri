@@ -44,6 +44,33 @@ case ${1:-Arithmetic} in
   SbclWord) name=SbclWord; count=19; manifest=migration/sbcl-word.sha256 ;;
   Native) name=Native; count=0; manifest=migration/native.sha256 ;;
   SbclA64) name=SbclA64; count=17; manifest=migration/sbcl-a64.sha256 ;;
+  NativeRuntime) name=NativeRuntime; count=6; manifest=migration/native-runtime.sha256 ;;
+  ObservedEncoder) name=ObservedEncoder; count=9; manifest=migration/observed-encoder.sha256 ;;
+  ChezNpReader) name=ChezNpReader; count=1; manifest=migration/chez-np-reader.sha256 ;;
+  SbclTypeTests) name=SbclTypeTests; count=0; manifest=migration/sbcl-type-tests.sha256 ;;
+  KLMetatheory) name=KLMetatheory; count=27; manifest=migration/kl-metatheory.sha256 ;;
+  JitFloat) name=JitFloat; count=0; manifest=migration/jit-float.sha256 ;;
+  BootstrapInput) name=BootstrapInput; count=2; manifest=migration/bootstrap-input.sha256 ;;
+  CheckedIOInput) name=CheckedIOInput; count=2; manifest=migration/checked-io-input.sha256 ;;
+  CompilerBranchesInput) name=CompilerBranchesInput; count=3; manifest=migration/compiler-branches-input.sha256 ;;
+  CompilerBranchesPatchedInput) name=CompilerBranchesPatchedInput; count=3; manifest=migration/compiler-branches-patched-input.sha256 ;;
+  CompilerPassInput) name=CompilerPassInput; count=2; manifest=migration/compiler-pass-input.sha256 ;;
+  EqualityCoreInput) name=EqualityCoreInput; count=3; manifest=migration/equality-core-input.sha256 ;;
+  EqualityInductionBaseInput) name=EqualityInductionBaseInput; count=3; manifest=migration/equality-induction-base-input.sha256 ;;
+  EqualityInductionEquationsInput) name=EqualityInductionEquationsInput; count=3; manifest=migration/equality-induction-equations-input.sha256 ;;
+  EqualityInductionKernelInput) name=EqualityInductionKernelInput; count=3; manifest=migration/equality-induction-kernel-input.sha256 ;;
+  EqualityInductionTheoryInput) name=EqualityInductionTheoryInput; count=3; manifest=migration/equality-induction-theory-input.sha256 ;;
+  EqualitySealInput) name=EqualitySealInput; count=3; manifest=migration/equality-seal-input.sha256 ;;
+  IOReadInput) name=IOReadInput; count=2; manifest=migration/io-read-input.sha256 ;;
+  KLambdaEvaluatorInput) name=KLambdaEvaluatorInput; count=3; manifest=migration/k-lambda-evaluator-input.sha256 ;;
+  KernelElementInput) name=KernelElementInput; count=3; manifest=migration/kernel-element-input.sha256 ;;
+  KernelListInput) name=KernelListInput; count=3; manifest=migration/kernel-list-input.sha256 ;;
+  ObserverFormsInput) name=ObserverFormsInput; count=2; manifest=migration/observer-forms-input.sha256 ;;
+  ObserverInput) name=ObserverInput; count=2; manifest=migration/observer-input.sha256 ;;
+  OrderCallInput) name=OrderCallInput; count=2; manifest=migration/order-call-input.sha256 ;;
+  ChezRepr) name=ChezRepr; count=27; manifest=migration/chez-repr.sha256 ;;
+  EqualityInductionModel) name=EqualityInductionModel; count=51; manifest=migration/equality-induction-model.sha256 ;;
+  ContractCert) name=ContractCert; count=16; manifest=migration/contract-cert.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
@@ -97,7 +124,7 @@ from pathlib import Path
 name, count = sys.argv[2:]
 sources = json.loads(Path('migration/sources.json').read_text())['files']
 source = next(f for f in sources if f['path'] == f'rocq/{name}.v')
-lane = 'jit' if name == 'JitBytecode' else 'core'
+lane = 'jit' if name in ('JitBytecode', 'JitFloat') else 'core'
 with Path(f'migration/{lane}-818.jsonl').open() as records:
     module = next(f for f in map(json.loads, records) if f['path'] == source['path'])
 if module['source'] != source['sha256'] or not module.get('queries'):

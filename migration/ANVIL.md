@@ -178,3 +178,15 @@ and signed bit operations again at parity. The other four modules contain
 inert strings and spans. scripts/package-hol-strings.py checks their literal
 packaging, including Rocq's left-associated products. No historical proof
 was attempted and no comparison closes the G1 semantic review gate.
+
+### Wave 21 handoff
+
+Ten isolated translation assignments plus a shared pattern for 18 native
+input modules produced 27 distinct modules and 184 additional statements.
+All passed focused HOL4 builds. Separate Astra Low readers reviewed the
+definitions and statements. The 18 input scripts preserve 52 binary chunks
+in order and all source slices. Their program definitions leave normalization
+to HOL4. Recheck the product associations in KLMetatheory and ObservedEncoder,
+the computational equality decision in ChezNpReader, and the prefix parser
+in JitFloat during semantic parity review. There is no FPU equivalence claim.
+The 525 typed statements at this point all remain UNKNOWN.

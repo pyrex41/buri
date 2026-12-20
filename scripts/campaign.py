@@ -44,15 +44,15 @@ def snapshot():
         'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
-    inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module','migration/kl-semantics.sha256','migration/kl-bridge.sha256','migration/sbcl-repr.sha256','migration/encoder-frontend.sha256','migration/encoder-frontend-tests.sha256','migration/capture-tag.sha256','migration/encoder-klambda.sha256','migration/native-capture.sha256',
+    inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module',
                    'migration/stage0-primitives.json','scripts/stage0-primitives.py','tests/shen-jit/stage0_to_rocq.py',
-                   'migration/rv64-primitives.json','scripts/rv64-primitives.py','scripts/check-rv64-hol.py','scripts/check-rv64-slots.py','scripts/primitive-hashes.c','migration/review-klbridge.md','migration/review-encoder-frontend.md','migration/review-native-sbcl.md',
-                   'migration/kl-well-formed.sha256','migration/encoder-names.sha256'])
+                   'migration/rv64-primitives.json','scripts/rv64-primitives.py','scripts/check-rv64-hol.py','scripts/check-rv64-slots.py','scripts/primitive-hashes.c','migration/review-klbridge.md','migration/review-encoder-frontend.md','migration/review-native-sbcl.md'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
     inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
-                   'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','migration/primitive-sources.sha256','migration/prims2-sources.sha256','migration/stock-division-input.sha256','migration/patched-primitive-sources.sha256','migration/encoder-scheme.sha256','migration/source-reader.sha256','migration/chez-word.sha256','migration/sbcl-word.sha256','migration/native.sha256','migration/sbcl-a64.sha256','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
-    for pattern in ('hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
+                   'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
+    inputs.extend(['scripts/proof-package.py','scripts/package-runner.py'])
+    for pattern in ('migration/*.sha256','hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []
     for gate,(owner,names) in zip(edges,tracks,strict=True):
