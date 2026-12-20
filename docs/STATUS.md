@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 164 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 175 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -71,10 +71,13 @@ reaches 0x1dc34 on tagged overflow with the original operands in x12 and x21.
 The [first eight handler instructions](../migration/ISA.md#integer-path) reach
 0x1f146. The [runtime range check](../migration/ISA.md#runtime-range-check)
 reaches 0x1f752 on both tagged overflow paths. The [error call](../migration/ISA.md#error-argument-boundary)
-reaches raise_with at 0x1c500 with the integer overflow message. Two [local proofs](../migration/ISA.md#exception-frame-and-root-call)
-cover the ten-step callee prologue and the four-step call to vm_root.
-The intervening handler selection, composition with the incoming call,
-root registration, initial loading and unwinding remain open.
+reaches raise_with at 0x1c500 with the integer overflow message. The [exception handler proofs](../migration/ISA.md#exception-frame-and-root-call)
+cover the ten-step prologue, one-step empty and eight-step nonempty handler
+branches, and four-step call to vm_root. For an empty handler stack the
+15-step composition reaches vm_root entry under explicit layout assumptions.
+The [installation theorem](../migration/ISA.md#handler-installation) connects
+the three local code predicates to the 278 locked bytes. Composition with
+the incoming overflow call, root registration, loading and unwinding remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

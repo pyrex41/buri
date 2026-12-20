@@ -241,7 +241,16 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3RaiseRoot021', 'raiseroot/', ['Header','Contracts'],
                      ['raise_root','raise_root_witness']),
                     ('L3RaiseFrame021', 'raiseframe/', ['Header','Contracts'],
-                     ['raise_frame','raise_frame_witness'])]
+                     ['raise_frame','raise_frame_witness']),
+                    ('L3RaiseQuiet021', 'raisequiet/', ['Header','Contracts'],
+                     ['raise_quiet_empty','raise_quiet_nonempty',
+                      'raise_quiet_empty_witness','raise_quiet_nonempty_witness']),
+                    ('L3RaiseInstallPacket021','raiseinstall/', ['Header','Projection','Contracts'],
+                     ['locked_projection_slices','projection_slices_and_install_imply_components',
+                      'arbitrary_projection_counterexample','locked_install_implies_components',
+                      'locked_projection_nonvacuity']),
+                    ('L3RaiseEmptyCall021','raiseempty/', ['Header','Contracts'],
+                     ['raise_empty_call','raise_empty_call_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -369,6 +378,22 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Code','Compose','Witness','Literal']
                 if folder == 'runoverflowexit/':
                     proofs.insert(1, 'Result')
+            elif folder == 'raiseempty/':
+                proofs = ['Proof','Witness']
+            elif folder == 'raiseinstall/':
+                image = json.loads(source('migration/rv64-raise.json'))
+                raw = bytes.fromhex(image['data'])
+                if (image['binary_sha256'] != lock['binary_sha256'] or image['revision'] != lock['commit']
+                        or image['address'] != '0x1c500' or image['file_offset'] != 0xc500
+                        or image['size'] != 278 or len(raw) != 278 or image['symbol'] != 'raise_with'):
+                    raise SystemExit('changed raise_with projection')
+                (work/'raise_with.bin').write_bytes(raw)
+                pieces.append(l3('RuntimeInstances'))
+                proofs = ['Proof','Literal']
+            elif folder == 'raisequiet/':
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers','body/Read','body/LD'))
+                proofs = ['Fetch','Proof','Compose','Empty','Witness']
             elif folder == 'raiseframe/':
                 pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
                                                'guard/Projections','body/Registers','body/Read',

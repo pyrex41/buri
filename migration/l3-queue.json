@@ -14,6 +14,7 @@
   "source_kind": "empirical",
   "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
   "primitive_table_sha256": "d5875d61caf6c429d098255b3e5d64f9b6e33089bf32f871d307e453894e857b",
+  "root_bytes_sha256": "25b69f499b8605bd0e4e591059e8367ffa20570abf101a44efd3550b388e11e4",
   "raise_bytes_sha256": "9af9a831b5882bbadaf4ebf71c3112db991a75577467cecd886aef62ca252876",
   "tasks": [
     {
@@ -332,8 +333,8 @@
       "goal": "Bind the locked raise_with function. Prove the prologue up to 0x1c514 including all stack writes, live registers and VM handler count read. Supply a joint layout witness."
     },
     {
-      "id": "raise-quiet", "after": ["run-raise-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "27eae79630f860718ee9a0ba7e9f8522d2d8d5a4a5a1e2aeb2384b5b653cbbcb", "Header.sml": "2669e62820bae3c6886a28a02597a40b63e2cfb01cd04bbdf9daecbde36c884f"},
+      "id": "raise-quiet", "after": ["run-raise-entry"], "state": "local_conditional",
+      "theorem": "L3RaiseQuiet021.raise_quiet_nonempty", "replay": "make hol-l3-021",
       "goal": "Model 0x1c514 through both quiet_handler outcomes. Derive the last handler address under count, array bounds and non-wrap constraints. Cover the empty stack without any handler-array load."
     },
     {
@@ -342,15 +343,71 @@
       "goal": "Execute the non-quiet call sequence from 0x1c528 to vm_root entry and prove the argument is the address of the saved value argument. Keep root registration and collector behavior open."
     },
     {
-      "id": "raise-install", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "id": "raise-install", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "local_conditional",
+      "theorem": "L3RaiseInstallPacket021.locked_install_implies_components", "replay": "make hol-l3-021",
       "goal": "Prove the three local code predicates from a single installed projection of the 278 locked bytes and supply an installation witness."
     },
     {
-      "id": "raise-empty-call", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "id": "raise-empty-call", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "local_conditional",
+      "theorem": "L3RaiseEmptyCall021.raise_empty_call", "replay": "make hol-l3-021",
       "goal": "Compose the 15 steps from raise_with entry to vm_root for an empty handler stack. Retain all five stores, saved argument address, metadata and a joint witness."
     },
     {
-      "id": "raise-effects", "after": ["raise-install", "raise-empty-call"], "state": "UNKNOWN",
+      "id": "vm-root-frame", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "46adf44d3f9617189bac0c0c26b41f00353307d13bdc29210a9a9a34e89e8563", "Header.sml": "f6315962eee47f4935f6ef953b4760a9fcabe1ecda0fe8ca41fed68cd0dccfe1"},
+      "goal": "Prove the stack adjustment, four saves and VM register move from 0x110c0 to 0x110cc, with exact memory footprint."
+    },
+    {
+      "id": "vm-root-fields", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "8dbf4ed21f73ad54f4b1a8fae680b04a4194f97d174e8233fe6d8a13a85fa410", "Header.sml": "5be6e9bb8f28e6a4eda4d418d263b1bb7a88a3a2326ce21892e1b20b089c293b"},
+      "goal": "Load ncroots, croots_cap and croots from VM offsets 320, 328 and 312 through 0x110d8. Exhibit a joint layout."
+    },
+    {
+      "id": "vm-root-capacity", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "9ff8662cfaa956b9b047388f3828bc866e9f65b72cf97aa5414b9a99089bdad8", "Header.sml": "c12722103e2051a71d7a67a9810fd0ca17df536bfe3225c8827286d8d930088c"},
+      "goal": "Prove the 0x110d8 count increment, saved slot and unsigned capacity branch including word wrap."
+    },
+    {
+      "id": "vm-root-null", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "2542c556aa460fa0e9ec97fbb91d2527e78d6c34ce2ef6493b45736b46e4145f", "Header.sml": "7a7f7d2b81b983c03c1662a135ac627d9ff485e1f0f9351d0aecfaae8e05c269"},
+      "goal": "Check both null-result branches at 0x1110c and 0x110fc against success and fatal destinations."
+    },
+    {
+      "id": "vm-root-publish", "after": ["raise-root"], "state": "UNKNOWN",
+      "goal": "Prove the three stores from 0x1110e through 0x1111a, posting the slot address at the old count and preserving live roots."
+    },
+    {
+      "id": "vm-root-return", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "583fadc6d0b63742079b74358ccd7854cf32818387191a9c98dfc9f20fff1c8e", "Header.sml": "1f09084ff19c01eab222d3b580f03e2346b9e2e0524cd20fa02c3b12ac2e8742"},
+      "goal": "Restore saved registers, pop 32 bytes and return via the saved link from 0x1111e."
+    },
+    {
+      "id": "vm-root-growth", "after": ["raise-root"], "state": "UNKNOWN",
+      "goal": "Verify initial capacity, doubling loop and exit to 0x110f0. Establish progress under explicit size bounds and account for arithmetic wrap."
+    },
+    {
+      "id": "vm-root-realloc", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "ec1aa52a6a74fea0b80da12f7645ae4b0cecbc0d436f765084d7d3992650e3d7", "Header.sml": "2cf9fea651b3c4270f6afee3ec2895ea69c1d72b9d538b749e19682857425b44"},
+      "goal": "Prove realloc arguments and continuation from 0x110f0 to callee entry. Keep allocator effects separate."
+    },
+    {
+      "id": "vm-root-resume", "after": ["raise-root"], "state": "UNKNOWN",
+      "goal": "From non-null realloc return, prove count reload, capacity update and jump to publication at 0x1110e."
+    },
+    {
+      "id": "vm-root-fatal", "after": ["raise-root"], "state": "UNKNOWN",
+      "goal": "Bind error bytes, stream load, fprintf and abort calls from 0x1112a with explicit external contracts."
+    },
+    {
+      "id": "vm-root-fast", "after": ["vm-root-frame", "vm-root-fields", "vm-root-capacity", "vm-root-null", "vm-root-publish", "vm-root-return"], "state": "UNKNOWN",
+      "goal": "Compose the no-growth C root push under a satisfiable capacity and storage invariant, preserving prior slots and caller frame."
+    },
+    {
+      "id": "vm-root-all", "after": ["vm-root-fast", "vm-root-growth", "vm-root-realloc", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
+      "goal": "Prove all vm_root executions including realloc preservation, allocation failure and fatal effects under explicit resource and foreign-call assumptions. Connect to collector roots."
+    },
+    {
+      "id": "raise-effects", "after": ["raise-install", "raise-empty-call", "vm-root-all"], "state": "UNKNOWN",
       "goal": "Prove quiet clearing and ordinary exception construction, roots, trace capture, message lifetime, allocation failure, VM exception publication and return for raise_with."
     },
     {

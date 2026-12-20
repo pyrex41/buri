@@ -23,6 +23,20 @@ class Wave(unittest.TestCase):
                 return
         self.skipTest('no ready packet has a draft')
 
+    def test_wave_prefix(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        ids = [r['id'] for r in rows if r['ready_for_statement'] and r['id'].startswith('vm-root-')]
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)/'selected'
+            with self.assertRaises(ValueError):
+                api['wave'](dest, rows, queue, manifest, 'missing-packet-')
+            self.assertFalse(dest.exists())
+            if ids:
+                api['wave'](dest, rows, queue, manifest, 'vm-root-')
+                index = json.loads((dest/'index.json').read_bytes())
+                self.assertEqual([r['id'] for r in index['packets']], ids[:queue['workers']['wave_size']])
+
     def test_assignments(self):
         queue, manifest = api['inventory']()
         rows = list(api['assignments'](queue, manifest))

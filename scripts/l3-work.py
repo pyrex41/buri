@@ -48,14 +48,16 @@ def inventory():
             or table['executable'] != lock['binary_sha256']
             or table['kind'] != 'static_ELF_observation' or table['proof'] != 'UNKNOWN'):
         raise ValueError('unbound primitive table')
-    raw = (data / 'rv64-raise.json').read_bytes()
-    handler = json.loads(raw)
-    if (hashlib.sha256(raw).hexdigest() != queue['raise_bytes_sha256']
-            or handler['revision'] != queue['release'] or handler['binary_sha256'] != lock['binary_sha256']
-            or handler['kind'] != 'elf_bytes' or handler['execution'] != 'UNKNOWN'
-            or handler['symbol'] != 'raise_with' or handler['address'] != '0x1c500'
-            or handler['size'] != 278 or len(bytes.fromhex(handler['data'])) != 278):
-        raise ValueError('unbound raise_with projection')
+    for name, symbol, address, size in (('raise', 'raise_with', 0x1c500, 278),
+                                        ('root', 'vm_root', 0x110c0, 148)):
+        raw = (data / f'rv64-{name}.json').read_bytes()
+        fn = json.loads(raw)
+        if (hashlib.sha256(raw).hexdigest() != queue[name+'_bytes_sha256']
+                or fn['revision'] != queue['release'] or fn['binary_sha256'] != lock['binary_sha256']
+                or fn['kind'] != 'elf_bytes' or fn['execution'] != 'UNKNOWN'
+                or fn['symbol'] != symbol or fn['address'] != hex(address)
+                or fn['size'] != size or len(bytes.fromhex(fn['data'])) != size):
+            raise ValueError('unbound '+symbol+' projection')
     return queue, manifest
 
 
@@ -92,7 +94,7 @@ def packet(name, rows, queue, manifest, output):
     installed = json.loads((ROOT/'migration/installed-021.json').read_bytes())
     paths = set(manifest['inputs']) | set(installed['inputs']) | {
         'tests/shen-jit/entry-v021.shen',
-        'scripts/rv64-raise.py', 'migration/rv64-raise.json',
+        'scripts/rv64-raise.py', 'migration/rv64-raise.json', 'migration/rv64-root.json',
         'scripts/rv64-call-bytes.py', 'migration/rv64-call-bytes.json',
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
@@ -127,6 +129,8 @@ def packet(name, rows, queue, manifest, output):
         raise ValueError('changed historical source while packaging')
     if hashes['migration/rv64-raise.json'] != queue['raise_bytes_sha256']:
         raise ValueError('changed raise_with bytes while packaging')
+    if hashes['migration/rv64-root.json'] != queue['root_bytes_sha256']:
+        raise ValueError('changed vm_root bytes while packaging')
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')
@@ -143,13 +147,13 @@ def packet(name, rows, queue, manifest, output):
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
 
 
-def wave(directory, rows, queue, manifest):
+def wave(directory, rows, queue, manifest, prefix=''):
     """Export up to one wave of ready packets. Write the index last."""
     workers = queue['workers']
     size = workers['wave_size']
     if type(size) is not int or not 1 <= size <= 10:
         raise ValueError('invalid wave size')
-    ready = [r['id'] for r in rows if r['ready_for_statement']][:size]
+    ready = [r['id'] for r in rows if r['ready_for_statement'] and r['id'].startswith(prefix)][:size]
     if not ready or any(not name.replace('-', '').isalnum() for name in ready):
         raise ValueError('empty wave or invalid packet ID')
     directory = Path(directory)
@@ -171,11 +175,14 @@ def main():
     export = parser.add_mutually_exclusive_group()
     export.add_argument('--wave', metavar='NEW_DIR', help='package the next ready wave with worker settings')
     export.add_argument('--packet', nargs=2, metavar=('ID', 'NEW_ZIP'))
+    parser.add_argument('--prefix', help='limit a wave to ready IDs beginning with this prefix')
     args = parser.parse_args()
+    if args.prefix is not None and not args.wave:
+        parser.error('--prefix requires --wave')
     queue, manifest = inventory()
     rows = list(assignments(queue, manifest))
     if args.wave:
-        wave(args.wave, rows, queue, manifest)
+        wave(args.wave, rows, queue, manifest, args.prefix or "")
         return
     if args.packet:
         name, output = args.packet

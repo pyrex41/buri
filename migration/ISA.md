@@ -827,3 +827,41 @@ Both results assume the specified instruction bytes and masked bare
 execution. Joining the two paths requires the handler branch and
 preservation of its code across the prologue. Joining the preceding
 overflow theorem also requires a compatible incoming stack and VM layout.
+
+## Handler installation
+
+`L3RaiseInstallPacket021.locked_projection_slices` identifies 20, 20 and
+12 bytes at offsets 0, 20 and 40 of the 278-byte raise_with extent.
+The checker reconstructs equality of the entire HOL4 byte list with the
+locked projection. A one-bit mutation of the last byte failed this check.
+`locked_install_implies_components` requires all 278 bytes present and
+executable. A concrete memory map satisfies this premise. A separate
+counterexample installs 278 zero bytes and fails the code predicates.
+Neither memory map establishes loader reachability.
+
+From 0x1c514, the empty branch takes one step without reading the array.
+For a nonzero count the eight-step theorem assumes readable bytes at
+VM+96 and at the last handler, with the stated arithmetic bounds and
+separation. Bit zero of the byte selects 0x1c606 when set and 0x1c528
+otherwise. A witness permits all 256 byte values. The model does not
+derive allocation bounds or prove this handler is live.
+
+`L3RaiseEmptyCall021.raise_empty_call` joins the ten frame steps, empty
+branch and four call steps. It proves the code survives all five stores
+and preserves memory from step ten through step fifteen. The joint witness
+uses a saved argument of 0x1234. It is independent of the overflow call,
+whose argument is 26. The universal statement leaves that argument free.
+
+## Root registration packets
+
+`python3 scripts/rv64-raise.py LOCKED_ELF --symbol vm_root` extracts
+symbol 117144 at 0x110c0 (148 bytes). Compare `src/runtime/heap.c`
+function vm_root and `src/runtime/vm.h` lines 183–184 at the locked commit.
+The array stores addresses of live C slots. The checked call passes the
+address of the saved value. Its lifetime across collection remains open.
+
+Use `python3 scripts/l3-work.py --wave NEW_DIR --prefix vm-root-` for
+up to ten ready packets. This filter preserves dependency checks and
+keeps unrelated outstanding work in the queue. The fast path requires a
+valid buffer with spare capacity. The complete claim also needs growth,
+reallocation, failure handling and the collector invariant.
