@@ -195,6 +195,8 @@ case ${1:-Arithmetic} in
   StockDivision) name=StockDivision; count=12; manifest=migration/stock-division.sha256 ;;
   EqualityInductionRefinement) name=EqualityInductionRefinement; count=19; manifest=migration/equality-induction-refinement.sha256 ;;
   OrderCallPass) name=OrderCallPass; count=25; manifest=migration/order-call-pass.sha256 ;;
+  SchemePortMerge) name=SchemePortMerge; count=5; manifest=migration/scheme-port-merge.sha256 ;;
+  StockDivisionGeneral) name=StockDivisionGeneral; count=7; manifest=migration/stock-division-general.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
