@@ -814,5 +814,179 @@
     "kind": "proof-valued Definition",
     "correspondence": "Specialize KLambdaEvaluatorRefinement.call_prim with pure2 P and prims s. No definition table premise.",
     "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_Eq": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_Eq",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_Eq": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_Eq",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_Eq": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_Eq",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_Store": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_Store",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_Store": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_Store",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_Store": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_Store",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_Prim": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_Prim",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_Prim": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_Prim",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_Prim": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_Prim",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_DoFold": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_DoFold",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_DoFold": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_DoFold",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_DoFold": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_DoFold",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_Clo": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_Clo",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_Clo": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_Clo",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_Clo": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_Clo",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_App": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_App",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_App": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_App",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_App": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_App",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftC_Trap": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftC_Trap",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftT_Trap": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftT_Trap",
+    "status": "UNKNOWN"
+  },
+  "JitEmitCheck.JitEmitCheck.liftO_Trap": {
+    "source": "rocq/JitEmitCheck.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialized hook correctness implies lifting for liftO_Trap",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm0": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm1": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm2": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm3": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm4": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm5": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
+  },
+  "BuriArm.Probe.Unnamed_thm6": {
+    "source": "spikes/jit-in-model-aarch64/coq/Probe.v",
+    "kind": "anonymous Goal",
+    "correspondence": "Existence of a decoder result for the fixed word at every PC",
+    "status": "UNKNOWN"
   }
 }

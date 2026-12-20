@@ -1,0 +1,54 @@
+[
+  {
+    "path": "/lps/runtime",
+    "sha256": "de349ea06fc770e1dcf735f416a1713c93715aa7371528001918bdd635dcbd38",
+    "pin": "spikes/gc-rate/mkimage.py",
+    "sources": [
+      "spikes/gc-rate/coq/GcAudit.v",
+      "spikes/gc-rate/coq/GcMem.v",
+      "spikes/gc-rate/coq/GcTac.v",
+      "spikes/gc-rate/coq/Rung1ObjWords.v",
+      "spikes/gc-rate/coq/Rung2Frame.v",
+      "spikes/gc-rate/coq/Rung2ObjSize.v",
+      "spikes/gc-rate/coq/Rung2Paths.v",
+      "spikes/gc-rate/coq/Rung2Pointer.v",
+      "spikes/gc-rate/coq/Rung2Spine.v",
+      "spikes/gc-rate/coq/Rung3Scan.v",
+      "spikes/gc-rate/coq/Rung4Graph.v",
+      "spikes/gc-rate/coq/Rung4Witness.v"
+    ]
+  },
+  {
+    "path": "/lps/s7/out/check/runtime",
+    "sha256": "4a6666d7fec18851a9665be3159b6bc49840a6d1e2530c96ba94edc284fe8dff",
+    "pin": "spikes/emitter/check-build.sha256",
+    "sources": [
+      "spikes/emitter/coq-a/EmitKind.v",
+      "spikes/emitter/coq-a/EmitPush.v",
+      "spikes/emitter/coq-a/GcMem.v",
+      "spikes/emitter/coq/GcTac.v",
+      "spikes/emitter/coq/MoveAudit.v",
+      "spikes/emitter/coq/MoveCompare.v",
+      "spikes/emitter/coq/MoveContract.v",
+      "spikes/emitter/coq/MoveStep.v"
+    ]
+  },
+  {
+    "path": "/tmp/s9/frozen/check-runtime",
+    "sha256": "99300f3221ec53511d023f408e11ee6bd3b89f375ce36253d48a38a5a842955e",
+    "pin": "spikes/emitter-phase3/bin-gen.py",
+    "sources": [
+      "spikes/emitter-phase3/coq-bin/BinAudit.v",
+      "spikes/emitter-phase3/coq-bin/BinGcMem.v",
+      "spikes/emitter-phase3/coq-bin/BinGcTac.v",
+      "spikes/emitter-phase3/coq-bin/BinMem.v",
+      "spikes/emitter-phase3/coq-bin/BinMoveStep.v",
+      "spikes/emitter-phase3/coq-bin/BinRun.v",
+      "spikes/emitter-phase3/coq-bin/DecContract.v",
+      "spikes/emitter-phase3/coq-bin/DecModel.v",
+      "spikes/emitter-phase3/coq-bin/DecPost.v",
+      "spikes/emitter-phase3/coq-bin/RbContract.v",
+      "spikes/emitter-phase3/coq-bin/wip/DecContract32.v"
+    ]
+  }
+]

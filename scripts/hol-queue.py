@@ -44,6 +44,9 @@ def rows():
     # objects. Keep observations indexed by source path throughout.
     for lane, filename, prefix, namespace in (
             ('islaris819', 'islaris-819.jsonl', 'ports/arm/islaris/', 'isla.'),
+            ('spike819', 'spike-819.jsonl', 'spikes/jit-in-model-aarch64/coq/', 'BuriArm.'),
+            ('probe819', 'probe-819.jsonl', 'ports/arm/coq/', 'BuriArm.'),
+            ('image818', 'image-818.jsonl', 'spikes/image-decode/', 'Buri.'),
             ('lps930', 'lps-930.jsonl', 'spikes/', 'LinuxProcessSemantics.Examples.')):
         with (DATA/filename).open() as stream:
             for entry in map(json.loads, stream):

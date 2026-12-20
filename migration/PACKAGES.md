@@ -137,3 +137,25 @@ have the same source filename. Each job binds the source, glob, object
 and query hashes. The 41 recovered sources add 504 proof declarations.
 Another 31 depend on unavailable historical artifacts. The ledger covers
 the observed objects only. Proof status stays UNKNOWN.
+
+## Additional historical records
+
+The [AArch64 spike](../scripts/spike-capture/REPLAY.md) adds 22 named
+proofs and eight anonymous goals. The existence of a decoder result is
+weaker than successful decoding. Keep the printed assumptions attached.
+The [image and probe observations](IMAGE-PROBE.md) include an aborted
+decoder claim. Only the exported definition enters the probe inventory.
+The 21 specialized lifting definitions in JitEmitCheck are proof jobs.
+
+The recovery lane binds JitEmitCheck and JitFrontCopyFold to the actual
+8.18 objects queried. Both differ from their earlier object hashes in
+commit 814d4aa9. Source, glob and declaration lists matched. Neither
+query transcript is evidence about the earlier object bytes.
+
+For the 31 outstanding process-model sources use the
+[archive preflight](../scripts/lps-capture/README.md#missing-historical-inputs).
+One other source still lacks an object.
+Coq 8.18 cannot infer the unused existential binder in
+`spikes/emitter-phase3/PeerSplit.v` at line 87. Explicitly annotating
+the binder with `behavior Vs Xs` compiled in isolation. That candidate
+has a different source hash and remains outside the historical ledger.

@@ -13,7 +13,7 @@ define the scope of G0–G8.
 
 ## Baseline and evidence limits
 
-Inventory snapshot at `7043a3c1`.
+Inventory snapshot after the image and AArch64 spike captures.
 Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 `264d552e81bbd81e7005620435379cd84c62cadd`, Shen kernel 43.9 and the
 `riscv64-linux-musl-static-arena` artifacts.
@@ -21,7 +21,7 @@ Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 | Scope | Starting evidence | Still open |
 |---|---|---|
 | Historical JIT graph | 1,757 of 1,774 statements typed in 462 review packets across 64 modules | 17 translations in three partial modules, independent approval and proofs |
-| Full historical migration, including the JIT graph | 3,374 of 4,444 queued statements typed | 1,070 translations and independent parity review before proof dispatch |
+| Full historical migration, including the JIT graph | 3,801 of 5,007 queued statements typed | 1,206 translations and independent parity review before proof dispatch |
 | Production artifacts | 149 RV64 primitive records, 16,435 image slot units and a trace with 41,518 symbolic primitive calls checked | Relocation, execution and semantic correctness |
 | Dynamic dispatch | [81 observed adjacent transitions and five observed exits](dispatch.md) checked in HOL4 on fixed tables, plus 91 instruction samples and 16 load reads | Memory provenance, instruction retirement, reachable states and universal simulation |
 

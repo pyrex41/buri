@@ -20,3 +20,15 @@ Run these commands from this script directory with BURI, LPS and OUTPUT set. The
 inputs.sha256 binds the prepared Dune configuration, tools, LPS sources and generated snapshot sources and segment files. targets.tsv columns are source path, relative path under theories/Examples, then SHA-256 of source, glob, object, query request and raw output. recheck.txt records byte comparisons for the separate clean build against the first capture. All 41 object and 41 glob files matched. The original capture ran Check and Print Assumptions on 879 named declarations and Print All Dependencies on proof records. Query text is evidence only. If a digest differs, retain the logs for investigation.
 
 The build runs two jobs with a 690-second timeout. Each query has a 45-second timeout and a 32 MiB output cap. Replaying with different toolchain paths or versions can affect fingerprints.
+
+## Missing historical inputs
+
+Run `python3 scripts/lps-capture/archive.py ARCHIVE_ROOT` against a mirror
+of the original absolute paths. The three byte hashes in `archive.json`
+come from the historical generators and emitter build pin. The manifest
+lists all 31 waiting sources. A matching binary permits regeneration and
+replay of those inputs only. It grants no proof credit. The reconstructed
+GC binary differed from its pin and was excluded.
+
+A second clean portable build of the 41 available sources reproduced
+the complete JSONL inventory including query requests and raw outputs.
