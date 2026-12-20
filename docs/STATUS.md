@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 57 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 62 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -49,8 +49,10 @@ after 19. The [four publication stores](../migration/ISA.md#publication-stores)
 and [seven other instructions](../migration/ISA.md#publication-registers-and-transfer)
 from offset 216 through 250 have individual step proofs. The [30-step overflow theorem](../migration/ISA.md#composed-overflow-transfer)
 reaches 0x66196 from either arithmetic entry under the additional alignment,
-slot, installation and separation premises. Execution of the handler and
-the numeric path remain open.
+slot, installation and separation premises. With the stub installed
+and protected from the five writes, the [33-step call theorem](../migration/ISA.md#overflow-call-to-sj_primitive)
+reaches the locked ELF address of `sj_primitive` at 0x1da40. Execution
+of the C helper, the return path and numeric dispatch remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

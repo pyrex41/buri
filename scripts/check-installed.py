@@ -169,7 +169,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Transfer021', 'transfer/', ['Header','Contracts'],
                      ['preserve_inputs','primitive_transfer','transfer_witness']),
                     ('L3Overflow021', 'overflow/', ['Header','Contracts'],
-                     ['overflow_transfer','overflow_witness'])]
+                     ['overflow_transfer','overflow_witness']),
+                    ('L3Stub021', 'stub/', ['Header','Contracts'],
+                     ['stub_call','stub_witness']),
+                    ('L3Call021', 'call/', ['Header','Contracts'],
+                     ['overflow_heap','overflow_call','call_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -177,7 +181,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Installed arithmetic paths through conditional overflow publication under masked bare RV64'
+                or isa['scope'] != 'Installed arithmetic paths through conditional primitive call under masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -188,22 +192,26 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
                        f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                        source('hol4/production/Replay.sml').decode()]
-            if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/'):
+            if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/', 'stub/'):
                 pieces.append(l3('jal/Jump'))
-            if folder in ('guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/'):
+            if folder in ('guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/', 'stub/'):
                 pieces.extend(l3('guard/'+n) for n in
                               ('FetchFrame','Interrupts','Projections'))
             if folder == 'body/':
                 pieces.append(fragment('Fetch'))
                 proofs = ['Read','LD','Registers','Sim','Proof']
-            elif folder in ('reload/', 'retag/', 'store/', 'publish/'):
+            elif folder in ('reload/', 'retag/', 'store/', 'publish/', 'stub/'):
                 (work/'rv64-slow.tsv').write_bytes(source('migration/rv64-slow.tsv'))
                 pieces.append(l3('Continuation'))
                 if folder in ('reload/', 'publish/'):
                     pieces.extend(l3('body/'+n) for n in ('Read','LD'))
                 pieces.append(l3('body/Registers'))
                 if folder == 'store/':
-                    proofs = ['SD','Agree','Fetch','Samples','Steps']
+                    proofs = ['SD','Agree','Mem','Fetch','Samples','Steps']
+                elif folder == 'stub/':
+                    (work/'rv64-primitive.tsv').write_bytes(source('migration/rv64-primitive.tsv'))
+                    pieces.extend(l3('store/'+n) for n in ('SD','Agree','Mem'))
+                    proofs = ['Samples','Steps','Preserve','Compose','Witness']
                 elif folder == 'publish/':
                     proofs = ['Fetch','Samples','Load','Steps']
                 else:
@@ -212,7 +220,10 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 (work/'rv64-slow.tsv').write_bytes(source('migration/rv64-slow.tsv'))
                 pieces.append(l3('Continuation'))
                 proofs = ['Samples','Preserve','Compose','Witness']
-            elif folder == 'overflow/':
+            elif folder in ('overflow/', 'call/'):
+                pieces.append(l3('overflow/Path'))
+                if folder == 'call/':
+                    pieces.append(l3('stub/Preserve'))
                 proofs = ['Compose','Witness']
             elif folder == 'path/':
                 pieces += ['open buriRVArithmetic021Theory;',

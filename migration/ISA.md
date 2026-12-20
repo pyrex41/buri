@@ -506,3 +506,27 @@ These premises do not protect the return slot, other code or unrelated
 VM fields from overlap. They do not imply production reachability,
 write permission, valid heap state or execution of the target or
 return continuation. The 30-step result stops before fetching 0x66196.
+
+## Overflow call to sj_primitive
+
+The [capture procedure](../docs/shen-jit/dispatch.md#primitive-stub-capture)
+binds a ten-byte prefix to 38 empirical observations. The address of
+`sj_primitive` comes from the locked ELF symbol table. Only the jump and
+its preceding steps are proved here. The entry address alone does not
+establish that the callee bytes are loaded or executed.
+
+| Result | Scope |
+| --- | --- |
+| L3Stub021.stub_call | From 0x66196, copy x9 to x10, store x19 at x9 and jump to 0x1da40 with link 0x661a0 in x1. |
+| L3Stub021.stub_witness | The stub premises admit non-halted initial states with arbitrary x19, selector and x18 link. |
+| L3Call021.overflow_heap | The first 30 instructions preserve the original x19. |
+| L3Call021.overflow_call | The composed 33 steps establish PC, x1, x8, x9, x10, x11, x13, x18, x19, exact memory updates, a bare-state relation and selected host fields at the target. |
+| L3Call021.call_witness | For each operation and return word there exists a non-halted entry state satisfying the combined premises, with some overflowing operands. |
+
+The 33-step theorem assumes the 30-step entry conditions and ten installed
+stub bytes. It requires that the writes at x9 plus offsets 0, 16, 24, 56
+and 64 leave those bytes intact. It uses the same aligned, masked
+bare-mode L3 model. The fifth write may overlap the earlier code or
+frame. No theorem here guarantees a valid VM object, ABI, heap, OS
+mapping, return path or exception handling. The observed addresses are
+specific to these blocks and this executable.

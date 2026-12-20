@@ -40,7 +40,7 @@ def request(proc, command):
     return data.decode('ascii')
 
 
-def sample(proc, extended, slow=False):
+def sample(proc, extended, slow=False, primitive=False):
     def ask(command):
         return request(proc, command)
 
@@ -64,6 +64,7 @@ def sample(proc, extended, slow=False):
     result = ['pc\tbytes\taddress\tdata']
     blocks = ['entry\tstep\tpc\tbytes']
     continuations = ['entry\tstep\tpc\tx8\tx18\tframe\tcontinuation']
+    handlers = ['entry\tstep\tpc\tx9\tprogram\tjit\tprimitive\tstub\treturn_bytes']
     pointers = ['entry\tstep\tpc\tx9\tprogram\tjit\tarity\tstub']
     def pointer(a):
         return int.from_bytes(bytes.fromhex(read(f'{a:x}', 8)), 'little')
@@ -100,6 +101,11 @@ def sample(proc, extended, slow=False):
                     # Observe the bytes following the guard, including
                     # the slow dispatch transfer. No claim of execution.
                     tail = read(f'{int(start, 16) + 62:x}', 192)
+                    if primitive:
+                        target = pointer(jit + 0x20)
+                        handlers.append('\t'.join((start, str(i), pc, f'{vm:x}', f'{program:x}',
+                                                  f'{jit:x}', f'{target:x}', read(f'{target:x}', 22),
+                                                  read(f'{int(start, 16) + 254:x}', 8))))
                     fp = f'{reg(8):x}'
                     continuations.append('\t'.join((start, str(i), pc, fp,
                                                     f'{reg(18):x}', read(fp, 32), tail)))
@@ -121,7 +127,7 @@ def sample(proc, extended, slow=False):
                 stopped('s')
         steps = steps[count:]
     require(not steps and not exits and ask('c') == 'W00', 'incomplete guest execution')
-    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks, pointers, continuations)]
+    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks, pointers, continuations, handlers)]
 
 
 def directory_digest(directory):
@@ -158,8 +164,8 @@ def main(binary, lib, qemu, mode):
             with subprocess.Popen(['docker', 'exec', '-i', name, 'bash', '-ec', relay],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
                 try:
-                    data, blocks, pointers, continuations = sample(
-                        proc, mode != 'memory', mode == '--slow')
+                    data, blocks, pointers, continuations, handlers = sample(
+                        proc, mode != 'memory', mode in ('--slow', '--primitive'), mode == '--primitive')
                 finally:
                     proc.stdin.close()
             require(guest.wait(timeout=10) == 0, 'guest failed')
@@ -168,17 +174,19 @@ def main(binary, lib, qemu, mode):
                 subprocess.run(['docker', 'stop', '-t', '1', name], timeout=10,
                                stdout=subprocess.DEVNULL)
     require(hashlib.sha256(data).hexdigest() == trace['memory_sha256'], 'memory drift')
-    if mode == '--slow':
+    if mode == '--primitive':
+        require(continuations == (ROOT/'migration/rv64-slow.tsv').read_bytes(), 'continuation drift')
+    if mode in ('--slow', '--primitive'):
         require(pointers == (ROOT/'migration/rv64-arity.tsv').read_bytes(), 'arity drift')
-    if mode in ('--arity', '--slow'):
+    if mode in ('--arity', '--slow', '--primitive'):
         require(blocks == (ROOT/'migration/rv64-blocks.tsv').read_bytes(), 'block drift')
     sys.stdout.buffer.write({'memory': data, '--blocks': blocks, '--arity': pointers,
-                             '--slow': continuations}[mode])
+                             '--slow': continuations, '--primitive': handlers}[mode])
 
 
 if __name__ == '__main__':
-    mode = sys.argv[1] if sys.argv[1:2] in (['--blocks'], ['--arity'], ['--slow']) else 'memory'
+    mode = sys.argv[1] if sys.argv[1:2] in (['--blocks'], ['--arity'], ['--slow'], ['--primitive']) else 'memory'
     args = sys.argv[2:] if mode != 'memory' else sys.argv[1:]
     if len(args) != 3:
-        sys.exit('usage: capture-rv64-memory.py [--blocks|--arity|--slow] ELF LIB_DIRECTORY QEMU_DIRECTORY')
+        sys.exit('usage: capture-rv64-memory.py [--blocks|--arity|--slow|--primitive] ELF LIB_DIRECTORY QEMU_DIRECTORY')
     main(*(Path(arg).resolve(strict=True) for arg in args), mode=mode)

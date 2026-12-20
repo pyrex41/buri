@@ -27,10 +27,20 @@ def inventory():
                 raise ValueError('invalid source path '+name)
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
                 raise ValueError('changed replay input '+name)
-    if queue['source'] not in installed['inputs']:
+    if (queue['source'] != 'migration/rv64-slow.tsv'
+            or queue['primitive_source'] != 'migration/rv64-primitive.tsv'
+            or not {queue['source'], queue['primitive_source']} <= installed['inputs'].keys()):
         raise ValueError('unbound sample source')
     if not set(queue['prerequisites']) <= manifest['goals'].keys():
         raise ValueError('unknown prerequisite')
+    raw = (data / 'rv64-call-bytes.json').read_bytes()
+    artifact = json.loads(raw)
+    lock = json.loads((ROOT / 'ports/shen-jit/v021.lock.json').read_bytes())
+    if (hashlib.sha256(raw).hexdigest() != queue['elf_bytes_sha256']
+            or artifact['revision'] != queue['release']
+            or artifact['binary_sha256'] != lock['binary_sha256']
+            or artifact['kind'] != 'elf_bytes' or artifact['execution'] != 'UNKNOWN'):
+        raise ValueError('unbound ELF byte extraction')
     return queue, manifest
 
 
@@ -66,6 +76,8 @@ def packet(name, rows, queue, manifest, output):
         raise ValueError('not ready for statement drafting: '+name)
     installed = json.loads((ROOT/'migration/installed-021.json').read_bytes())
     paths = set(manifest['inputs']) | set(installed['inputs']) | {
+        'tests/shen-jit/entry-v021.shen',
+        'scripts/rv64-call-bytes.py', 'migration/rv64-call-bytes.json',
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
         'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
@@ -78,6 +90,11 @@ def packet(name, rows, queue, manifest, output):
     for group in (manifest, installed):
         if any(hashes[k] != v for k, v in group['inputs'].items()):
             raise ValueError('changed input while packaging')
+    if hashes['migration/rv64-call-bytes.json'] != queue['elf_bytes_sha256']:
+        raise ValueError('changed ELF extraction while packaging')
+    trace = json.loads(files['migration/rv64-entry.json'])
+    if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
+        raise ValueError('changed capture fixture while packaging')
     assignment = dict(task=task, release=queue['release'], evidence='statement_draft_only',
                       gate=queue['review_gate'], replay='make hol-l3-021',
                       prerequisites=queue['prerequisites'], inputs=hashes)

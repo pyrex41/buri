@@ -4,7 +4,9 @@
   "review_gate": "docs/shen-jit/scoped-proofs.md",
   "proof_authority": "HOL4",
   "source": "migration/rv64-slow.tsv",
+  "primitive_source": "migration/rv64-primitive.tsv",
   "source_kind": "empirical",
+  "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
   "tasks": [
     {
       "id": "frame-gap", "after": [], "state": "local_counterexample",
@@ -95,8 +97,30 @@
       "goal": "Prove 30 steps from tagged overflow at entry to 0x66196 under explicit installation, alignment, slot and separation requirements."
     },
     {
-      "id": "primitive-handler", "after": ["overflow-transfer"], "state": "UNKNOWN",
-      "goal": "Bind the primitive stub at 0x66196 to captured bytes. Prove the call to the locked sj_primitive entry, including heap pointer publication, argument registers, return address and memory separation. Retain the obligations to execute the helper, handle exceptions and resume."
+      "id": "primitive-stub", "after": [], "state": "local_conditional",
+      "theorem": "L3Stub021.stub_call", "replay": "make hol-l3-021",
+      "goal": "Publish x19 at x9 and transfer to 0x1da40 in three steps with the VM argument and return link."
+    },
+    {
+      "id": "primitive-call", "after": ["overflow-transfer", "primitive-stub"], "state": "local_conditional",
+      "theorem": "L3Call021.overflow_call", "replay": "make hol-l3-021",
+      "goal": "Prove 33 steps from tagged overflow to the locked sj_primitive address under the additional stub installation and separation premises."
+    },
+    {
+      "id": "primitive-prologue", "after": ["primitive-call"], "state": "UNKNOWN",
+      "goal": "From 0x1da40 prove the sj_primitive prologue, stack saves, arity-table access and nargs_active publication up to the call to run_primitive. Derive both selector paths, protect the stack, VM, table and future fetches from aliasing, and connect installed bytes to the ELF."
+    },
+    {
+      "id": "primitive-epilogue", "after": ["primitive-call"], "state": "UNKNOWN",
+      "goal": "Prove the sj_primitive epilogue after run_primitive returns. Include clearing nargs_active, stack restoration and return to the generated stub. Specify the required callee and stack invariants."
+    },
+    {
+      "id": "primitive-resume", "after": ["primitive-stub"], "state": "UNKNOWN",
+      "goal": "From 0x661a0 prove the heap reload, cleared-result branch and indirect return to entry + 254 under explicit helper postconditions. Include both captured return sites, distinguish unwinding and bind additional bytes as needed."
+    },
+    {
+      "id": "primitive-handler", "after": ["primitive-prologue", "primitive-epilogue", "primitive-resume"], "state": "UNKNOWN",
+      "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {
       "id": "numeric-dispatch", "after": ["retag"], "state": "UNKNOWN",

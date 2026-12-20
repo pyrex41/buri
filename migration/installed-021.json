@@ -79,10 +79,11 @@
     "migration/rv64-entry.tsv": "99ae733e7f114e986eca918ffa3127506789099ed08ece67a2f6edcc0db54770",
     "migration/rv64-exits.tsv": "9be097160c8f6df526e0675fcfa80483763d70538cbe6ffdb8daa7de4a5986d0",
     "migration/rv64-memory.tsv": "8031279c07bd6b865d9b1f82262846645d3133063805847682c1588849272335",
+    "migration/rv64-primitive.tsv": "d6a6cb74b030ff7902708d2ed5cde734d2be9a1c097c1641036f722e107d98b5",
     "migration/rv64-slow.tsv": "80ad297a21c8ac64e36978afbbe282102777cb809bfbd31b78cd803af00dd0e6",
     "ports/shen-jit/v021.lock.json": "db594b65aeafa5bc88dcd273a9001caf6cf0a2e156d77f8902d69efef43783ea",
-    "scripts/capture-rv64-memory.py": "7bd4b0ed8fbd8b914a81ebb0dbc72fefa1b858c1a6e81f7cf6146eb9b2e15ba5",
-    "scripts/check-installed.py": "7ba8d7c683226b201f745831474349e6bf33b2d1f7789a6fa1a690637bc1614d",
+    "scripts/capture-rv64-memory.py": "ae233069cab2d8e852d5555a0eefcd4cfa1b08657a25ffaa94745e3af0517b9e",
+    "scripts/check-installed.py": "c122445ef93b4e49283cc5d91bce4e66eb7383e9ed1a9aceb19115a7d1a6c112",
     "scripts/hol4": "ade0d0262e4c98b723f538a7552efa877d3ba99dde047a6619d50c7cb58a5a29"
   },
   "installation": "UNKNOWN",

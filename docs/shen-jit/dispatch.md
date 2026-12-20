@@ -427,3 +427,32 @@ at lines 187–189.
 The code permits stale cache values outside the relevant edges. A global
 invariant requiring x18 to equal slot 2 at every PC would even exclude
 the successful returns in the observed trace.
+
+### Primitive stub capture
+
+Reproduce the observations with the same locked guest, libraries and
+QEMU directory as the arithmetic trace.
+
+```sh
+python3 scripts/capture-rv64-memory.py --primitive "$RV64_ELF" "$SHEN_JIT_REPO/lib" "$QEMU_DIR" > _build/primitive.tsv
+cmp _build/primitive.tsv migration/rv64-primitive.tsv
+python3 scripts/rv64-call-bytes.py "$RV64_ELF" > _build/call-bytes.json
+cmp _build/call-bytes.json migration/rv64-call-bytes.json
+```
+
+Two independent guest launches reproduced the same 38 rows. The debugger
+follows x9 to the program and JIT as in the arity capture. The primitive
+pointer at JIT + 0x20 is 0x66196. Each row records 22 bytes there and
+eight bytes at arithmetic entry + 254. These are memory reads on the
+successful paths. The sampled 18-step paths did not take the overflow branch
+or execute the stub. The HOL4 projection uses only the first ten stub
+bytes with synthetic execute permission. The execution theorem separately
+requires installation and separation.
+
+The ELF extractor checks the locked binary digest and uses function
+symbols and file-backed executable load segments. It records 62 bytes at
+0x1da40 for `sj_primitive` and 8190 at 0x1da80 for `run_primitive`.
+These are inputs to the next proofs. `src/runtime/prims.c` at line 2268
+sets `nargs_active`, calls `run_primitive`, then clears the field before
+return. Formal correspondence, helper execution and resumption remain
+open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
