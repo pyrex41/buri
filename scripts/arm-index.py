@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
-import sys
+import argparse
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +68,17 @@ def capture(work, through):
 
 
 if __name__ == '__main__':
-    # Explicit prefixes allow resumption after a later module fails.
-    through = sys.argv[2] if len(sys.argv) == 3 else MODULES[-1]
-    for record in list(capture(Path(sys.argv[1]), through)):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('work', type=Path)
+    parser.add_argument('through', nargs='?', default=MODULES[-1], choices=MODULES)
+    parser.add_argument('--queries', type=Path)
+    parser.add_argument('--root', type=Path, default=ROOT)
+    args = parser.parse_args()
+    ROOT = args.root
+    records = list(capture(args.work, args.through))
+    if args.queries:
+        from arm_queries import snapshot
+        for record in records:
+            record['queries'] = [snapshot(record, args.queries)]
+    for record in records:
         print(json.dumps(record,sort_keys=True,separators=(',',':')))

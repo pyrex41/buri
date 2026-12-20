@@ -46,3 +46,35 @@ binds each report to the qualified name at its compiled reference span.
 An absent request is unknown. Empty `queries` still denotes missing
 general declaration-inspection transcripts. No coqchk or mutation verdict
 is inferred from the compiler logs.
+
+### Part B declaration queries
+
+The existing Part B build can be inspected without recompilation. Use the same
+amd64 image and `ARM819_ENV` that built its Coq 8.19.0 objects. Set `WORK` to
+the directory containing `buri/` and `instructions/`, and `IMAGE` to the
+local Docker image ID. Use a fresh output directory to retain earlier evidence.
+
+```sh
+python3 scripts/arm_queries.py "$WORK" _build/arm-queries migration/arm-819.jsonl \
+  --image "$IMAGE" --env "$ARM819_ENV" --jobs 2
+python3 scripts/arm-index.py "$WORK" --queries _build/arm-queries > _build/arm-819.candidate
+diff -u migration/arm-819.jsonl _build/arm-819.candidate
+```
+
+The capture runs a network-isolated, read-only container for each module.
+It mounts the objects and request read-only, and uses temporary storage for
+Coq outputs. Each process has a five-minute compiler timeout and a 7 GiB
+address-space limit. Pass `--only BuriArmDecode` to retry one module. Keep
+the raw logs local. The manifest's first three basenames refer to the
+module's original object directory and the last two to its query directory.
+
+Each request prints its module with full printing, checks the qualified names
+of definitions, proofs, schemes and axioms from the compiled glob, prints
+their assumptions and requests all dependencies for proofs. The index verifies
+the exact request and five file digests before recording the request and raw
+stdout fingerprints. The original source audit remains distinct from the
+new transcripts. These fingerprints report capture only. They do not certify
+closedness, external dependencies, mutation checks or HOL4 proof status.
+
+All 18 indexed modules now carry query fingerprints for 183 declarations,
+including dependency queries for 107 proofs. No HOL4 approval follows.

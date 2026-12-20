@@ -49,7 +49,7 @@ def snapshot():
                    'migration/rv64-primitives.json','scripts/rv64-primitives.py','scripts/check-rv64-hol.py','scripts/check-rv64-slots.py','scripts/primitive-hashes.c','migration/review-klbridge.md','migration/review-encoder-frontend.md','migration/review-native-sbcl.md'])
     inputs.extend(['scripts/proof-shards.py','migration/meta-resources.json','shen/typed-proof.shen',
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
-    inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
+    inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/arm_queries.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
                    'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     inputs.extend(['migration/RELEASE-TASK.md','scripts/combined-schemes.py','scripts/proof-package.py','scripts/package-runner.py','scripts/check-jit-entry-rv64.py','tests/shen-jit/entry-v021.shen','scripts/check-jit-entry.py','migration/entry-v021.json','migration/entry-v021-reviews.json','migration/rv64-entry.json','migration/rv64-entry.tsv','migration/rv64-exits.tsv','migration/rv64-memory.tsv','scripts/capture-rv64-memory.py','scripts/check-rv64-dispatch.py','docs/shen-jit/dispatch.md'])
     inputs.append('scripts/scheme-types.py')
