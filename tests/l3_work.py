@@ -11,6 +11,90 @@ api = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/l3-work.py
 
 
 class Wave(unittest.TestCase):
+    def test_draft_dependency_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fast_dir = root/'migration/l3-drafts/vm-root-fast'
+            handoff_dir = root/'migration/l3-drafts/overflow-root-handoff'
+            fast_dir.mkdir(parents=True)
+            handoff_dir.mkdir(parents=True)
+            fast_bytes = b'fast header reviewed draft\n'
+            handoff_bytes = b'handoff header\n'
+            (fast_dir/'Header.sml').write_bytes(fast_bytes)
+            (handoff_dir/'Header.sml').write_bytes(handoff_bytes)
+            fast_hash = hashlib.sha256(fast_bytes).hexdigest()
+            handoff_hash = hashlib.sha256(handoff_bytes).hexdigest()
+            fast = {'id': 'vm-root-fast', 'after': [], 'draft': {'Header.sml': fast_hash}}
+            handoff = {
+                'id': 'overflow-root-handoff', 'after': [],
+                'draft': {'Header.sml': handoff_hash},
+                'draft_dependencies': {
+                    'vm-root-fast': {
+                        'kind': 'reviewed_statement_draft_only',
+                        'files': {'Header.sml': fast_hash},
+                    },
+                },
+            }
+            api['validate_draft_dependencies']([fast, handoff], root)
+
+            (fast_dir/'Header.sml').unlink()
+            with self.assertRaisesRegex(ValueError, 'missing draft'):
+                api['validate_draft_dependencies']([fast, handoff], root)
+            outside = root.parent/(root.name+'-outside.sml')
+            outside.write_bytes(fast_bytes)
+            (fast_dir/'Header.sml').symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, 'draft path escapes repository'):
+                api['validate_draft_dependencies']([fast, handoff], root)
+            (fast_dir/'Header.sml').unlink()
+            outside.unlink()
+            (fast_dir/'Header.sml').write_bytes(b'tampered\n')
+            with self.assertRaisesRegex(ValueError, 'changed statement draft'):
+                api['validate_draft_dependencies']([fast, handoff], root)
+            (fast_dir/'Header.sml').write_bytes(fast_bytes)
+
+            handoff['draft_dependencies']['vm-root-fast']['files']['../escape.sml'] = fast_hash
+            with self.assertRaisesRegex(ValueError, 'invalid draft path'):
+                api['validate_draft_dependencies']([fast, handoff], root)
+            handoff['draft_dependencies']['vm-root-fast']['files'] = {'Header.sml': fast_hash}
+            fast['draft_dependencies'] = {
+                'overflow-root-handoff': {
+                    'kind': 'reviewed_statement_draft_only',
+                    'files': {'Header.sml': handoff_hash},
+                },
+            }
+            with self.assertRaisesRegex(ValueError, 'cyclic task or draft dependency'):
+                api['validate_draft_dependencies']([fast, handoff], root)
+
+    def test_handoff_packet_binds_reviewed_vm_root_fast_draft(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        handoff = next(row for row in rows if row['id'] == 'overflow-root-handoff')
+        if not handoff['ready_for_statement']:
+            self.skipTest('handoff statement draft is blocked by current queue')
+        self.assertNotIn('vm-root-fast', handoff['waiting_for'])
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp)/'handoff-a.zip'
+            second = Path(tmp)/'handoff-b.zip'
+            api['packet']('overflow-root-handoff', rows, queue, manifest, first)
+            api['packet']('overflow-root-handoff', rows, queue, manifest, second)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+            with ZipFile(first) as archive:
+                job = json.loads(archive.read('assignment.json'))
+                dep = job['draft_dependencies']['vm-root-fast']
+                self.assertEqual(dep['kind'], 'reviewed_statement_draft_only')
+                expected = {
+                    'migration/l3-drafts/vm-root-fast/Header.sml':
+                        '1caf5971299d12804aaca8234252a12e92427b12e92131cce3925142dd20aca1',
+                    'migration/l3-drafts/vm-root-fast/Contracts.sml':
+                        '495eae9439ff6d12fb1d4da368e700b33d99985098ecfa05d02815170041e899',
+                }
+                self.assertEqual(dep['files'], expected)
+                for path, digest in expected.items():
+                    contents = archive.read(path)
+                    self.assertEqual(hashlib.sha256(contents).hexdigest(), digest)
+                    self.assertEqual(job['inputs'][path], digest)
+                self.assertEqual(job['evidence'], 'statement_draft_only')
+
     def test_draft_hash(self):
         queue, manifest = api['inventory']()
         rows = list(api['assignments'](queue, manifest))
@@ -39,6 +123,8 @@ class Wave(unittest.TestCase):
 
     def test_assignments(self):
         queue, manifest = api['inventory']()
+        fast = next(task for task in queue['tasks'] if task['id'] == 'vm-root-fast')
+        self.assertIn('vm-root-image-all', fast['after'])
         rows = list(api['assignments'](queue, manifest))
         ready = [r['id'] for r in rows if r['ready_for_statement']]
         if not ready:
@@ -55,9 +141,11 @@ class Wave(unittest.TestCase):
             self.assertEqual(index['workers']['wave_size'], 10)
             self.assertEqual([p['id'] for p in index['packets']], ready[:10])
             self.assertEqual(index['workers']['first_pass'],
-                             dict(model='gpt-6-luna', reasoning_effort='high'))
-            self.assertEqual(index['workers']['review_and_escalation'],
-                             dict(model='gpt-6.3-astra', reasoning_effort='low'))
+                             dict(model='gpt-6-luna', reasoning_effort='high',
+                                  scope='code_and_repairs'))
+            self.assertEqual(index['workers']['review_and_advice'],
+                             dict(model='gpt-6.3-astra', reasoning_effort='low',
+                                  scope='review_and_advice_only'))
             self.assertTrue(index['workers']['independent_review'])
             for record in index['packets']:
                 path = dest/record['archive']

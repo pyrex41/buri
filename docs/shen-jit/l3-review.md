@@ -1,37 +1,48 @@
 # L3 review attribution
 
-`migration/l3-review.json` supplements the L3 goal inventory with per-theory
-review attribution. It binds each reviewed conclusion to its typed-term digest
-and to the exact local SML model closure. The checker reads only this checkout's
-manifest, `migration/l3-021.json`, and model files. It uses Python's standard
-library and does not consult Git history or sibling workspaces.
+`migration/l3-review.json` supplements the L3 goal inventory with reviewer
+attribution and byte bindings. It records review stage and exact goal/model
+sets. The checker uses this checkout's manifest, `migration/l3-021.json`, and
+model files. It uses Python's standard library and does not consult Git
+history or sibling workspaces.
 
 Run the checker and tests with:
 
 ```sh
 python3 scripts/l3-review.py
-python3 -m unittest tests/l3_review.py -v
+python3 tests/l3_review.py
 ```
 
-The records identify reviewers and review stage only:
+The original four packet records remain unchanged: three draft goals for
+`L3VMRootFast021` and the 19 inventory goals in the Resources, ImageAll, and
+OverflowRoot theories. The fast draft record stays separate from inventory
+attribution.
 
-- `L3VMRootFast021`: kt1, pre-replay review; its three goals remain in the
-  draft packet and are marked `draft-pending-inventory`.
-- `L3VmRootResources021`: qe61d, theory review.
-- `L3VmRootImageAll021`: qe61b, theory review.
-- `L3OverflowRoot021`: kt1, post-proof audit.
+Three independent post-proof semantic review batches by strategy63 are bound
+to the complete `migration/l3-021.json` at baseline `661a5e82` with SHA-256
+`cd2998a58c4467300bdb754eb82a1ee359d65fb51c79c9fa49cc7bcdfea686f7`. They
+cover 82, 43, and 98 goals by complete theory. Their goal-set digests bind the
+exact inventory goal IDs and conclusion hashes. Together they cover 223 goals
+from that 244-goal inventory, excluding the two historically attributed goals
+and the 19 goals in the original packet records. These records do not claim a
+fresh replay.
 
-For the three inventory-backed theories, each recorded typed-term digest must
-match both its exact conclusion digest in `l3-021.json` and the local model
-closure recorded in the sidecar. The fast draft goals are not claimed as
-inventory conclusions; their exact reviewed term digests and draft model files
-are bound while they await inventory integration.
+A separate strategy63 pre-proof review binds all 10 caller-bounds goals to
+review reference `46090680`. The batch records the exact goal-set digest and
+full SML input closure.
 
-The sidecar preserves the historical review attribution from `aab92be` only
-for its two original goals and ten model hashes. The checker verifies the
-canonical hash of the complete historical review object. It counts a
-historical goal as unchanged only when its current inventory digest matches
-the pinned historical digest. Attribution outside that historical scope and
-the four explicit records is `UNKNOWN`. This artifact records attribution
-and byte bindings. It does not validate proofs or make a theorem-validity
-judgment.
+The 398-file post-proof model closure is the full SML input set recorded by
+the pinned inventory, including imported dependencies. The caller-bounds
+record binds the current 401-file SML input closure, which adds its three
+source files. The checker verifies each local input hash and each closure
+count and digest, so omitted dependencies or source drift fail validation.
+
+The historical review attribution from `aab92be` remains limited to its two
+original goals and ten model hashes. The checker pins the canonical hash of
+the complete historical review object and counts a historical goal as
+unchanged only when the current inventory digest still matches. Mismatches
+remain unattributed. Other unspecified attribution is `UNKNOWN`.
+
+The artifact records attribution and byte bindings. It does not validate
+proofs or make a theorem-validity judgment. The checker reports
+`proof_validity=NOT_EVALUATED`.

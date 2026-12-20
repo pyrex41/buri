@@ -282,7 +282,13 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3VmRootResources021', 'vmrootresources/', ['Header', 'Contracts'],
                      ['vm_root_resource_iterations', 'vm_root_resource_finite_safe', 'vm_root_resource_iteration_bound', 'vm_root_resource_equal_capacity', 'vm_root_resource_zero_target', 'vm_root_resource_zero_capacity_positive_target', 'vm_root_resource_overflow_boundary', 'vm_root_resource_final_double_wrap_boundary', 'vm_root_resource_init', 'vm_root_resource_init_zero_witness', 'vm_root_resource_safe_loop_witness', 'vm_root_resource_fallback_safe_execution', 'vm_root_resource_final_double_wrap_execution']),
                     ('L3VmRootImageAll021', 'vmrootimageall/', ['Header', 'Contracts'],
-                     ['vm_root_image_shape_all', 'vm_root_install_implies_all', 'vm_root_image_witness_all', 'vm_root_joint_satisfiability'])]
+                     ['vm_root_image_shape_all', 'vm_root_install_implies_all', 'vm_root_image_witness_all', 'vm_root_joint_satisfiability']),
+                    ('L3VmRootCallerBounds021', 'vmrootcallerbounds/', ['Header','Contracts'],
+                     ['vm_root_caller_full_implies_equality','vm_root_caller_size_bound_gives_increment_no_wrap',
+                      'vm_root_caller_allocation_size_exact','vm_root_caller_allocation_size_boundary',
+                      'vm_root_caller_zero_fallback_loop','vm_root_caller_positive_full_loop',
+                      'vm_root_caller_positive_full_loop_boundary','vm_root_caller_size_and_loop_both_fail_boundary',
+                      'vm_root_caller_size_safe_implies_loop_no_wrap','vm_root_caller_input_bound_nonvacuity'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -444,6 +450,8 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             elif folder == 'vmrootresources/':
                 proofs = ['Operations','Witness','Arithmetic']
             elif folder == 'vmrootimageall/':
+                proofs = ['Proof']
+            elif folder == 'vmrootcallerbounds/':
                 proofs = ['Proof']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))

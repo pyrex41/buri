@@ -27,9 +27,14 @@ class L3ReviewTests(unittest.TestCase):
     def test_current_manifest(self):
         result = self.check()
         self.assertEqual(result['records'], 4)
-        self.assertEqual(result['inventory_reviewed'], 19)
+        self.assertEqual(result['batches'], 4)
+        self.assertEqual(result['inventory_reviewed'], 252)
+        self.assertEqual(result['post_proof_semantic_reviewed'], 223)
+        self.assertEqual(result['pre_proof_reviewed'], 10)
         self.assertEqual(result['draft_reviewed'], 3)
         self.assertEqual(result['historical_goals_unchanged'], 2)
+        self.assertEqual(result['historical_goals_mismatched'], 0)
+        self.assertEqual(result['unattributed_inventory_goals'], 0)
         self.assertEqual(result['proof_validity'], 'NOT_EVALUATED')
         self.assertEqual(result['unattributed_status'], 'UNKNOWN')
 
@@ -52,6 +57,48 @@ class L3ReviewTests(unittest.TestCase):
         inventory['goals']['L3Decode021.decode_blocks'] = '0' * 64
         result = self.check(inventory=inventory)
         self.assertEqual(result['historical_goals_unchanged'], 1)
+        self.assertEqual(result['historical_goals_mismatched'], 1)
+        self.assertEqual(result['unattributed_inventory_goals'], 1)
+
+    def test_batch_goal_set_and_model_closure_are_pinned(self):
+        batches = {batch['id']: batch for batch in self.doc['batches']}
+        self.assertEqual(batches['strategy63-post-proof-82']['goal_count'], 82)
+        self.assertEqual(batches['strategy63-post-proof-43']['goal_count'], 43)
+        self.assertEqual(batches['strategy63-post-proof-98']['goal_count'], 98)
+        self.assertEqual(batches['strategy63-caller-bounds-pre-proof']['review_reference'], '46090680')
+        self.assertEqual(batches['strategy63-post-proof-82']['model_closure']['closure']['file_count'], 398)
+        self.assertEqual(batches['strategy63-caller-bounds-pre-proof']['model_closure']['closure']['file_count'], 401)
+
+    def test_batch_omission_rejected(self):
+        doc = copy.deepcopy(self.doc)
+        doc['batches'].pop()
+        with self.assertRaisesRegex(ValueError, 'batch omission'):
+            self.check(doc)
+
+    def test_batch_reviewer_or_digest_drift_rejected(self):
+        doc = copy.deepcopy(self.doc)
+        batch = next(b for b in doc['batches'] if b['id'] == 'strategy63-post-proof-82')
+        batch['reviewer'] = 'Sol'
+        with self.assertRaisesRegex(ValueError, 'reviewer drift'):
+            self.check(doc)
+        batch['reviewer'] = 'strategy63'
+        batch['goal_set_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'goal_set_sha256 drift'):
+            self.check(doc)
+
+    def test_batch_inventory_goal_drift_rejected(self):
+        inventory = copy.deepcopy(self.inventory)
+        goal = next(k for k in inventory['goals'] if k.startswith('L3VMRootFrame021.'))
+        inventory['goals'][goal] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'goal set omission or digest drift'):
+            self.check(inventory=inventory)
+
+    def test_batch_model_closure_drift_rejected(self):
+        doc = copy.deepcopy(self.doc)
+        batch = next(b for b in doc['batches'] if b['id'] == 'strategy63-post-proof-43')
+        batch['model_closure']['closure']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'model closure binding drift'):
+            self.check(doc)
 
     def test_reviewer_substitution_rejected(self):
         doc = copy.deepcopy(self.doc)

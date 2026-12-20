@@ -2,11 +2,77 @@
 import argparse
 import hashlib
 import json
-from graphlib import TopologicalSorter
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+DRAFT_PARTS = {'Header.sml', 'Contracts.sml', 'Projection.sml'}
+
+
+def draft_path(task_id, part, root=ROOT):
+    if (not isinstance(task_id, str) or not task_id.replace('-', '').isalnum()
+            or not isinstance(part, str) or part not in DRAFT_PARTS
+            or '/' in part or '\\' in part):
+        raise ValueError('invalid draft path')
+    path = root / 'migration' / 'l3-drafts' / task_id / part
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise ValueError('draft path escapes repository: '+str(path))
+    return path
+
+
+def validate_draft_dependencies(task_rows, root=ROOT):
+    tasks = {task['id']: task for task in task_rows}
+    if len(tasks) != len(task_rows):
+        raise ValueError('duplicate task')
+    graph = TopologicalSorter()
+    for name, task in tasks.items():
+        if (not isinstance(name, str) or not name.replace('-', '').isalnum()
+                or not isinstance(task.get('after', []), list)):
+            raise ValueError('invalid task dependency path '+str(name))
+        own_draft = task.get('draft', {})
+        if not isinstance(own_draft, dict):
+            raise ValueError('invalid draft declaration for '+name)
+        for part, digest in own_draft.items():
+            if not isinstance(digest, str) or len(digest) != 64:
+                raise ValueError('invalid draft digest for '+name)
+            path = draft_path(name, part, root)
+            try:
+                actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError as exc:
+                raise ValueError('missing draft file '+str(path.relative_to(root))) from exc
+            if actual != digest:
+                raise ValueError('changed statement draft '+str(path.relative_to(root)))
+
+        dependencies = task.get('draft_dependencies', {})
+        if not isinstance(dependencies, dict):
+            raise ValueError('invalid draft dependencies for '+name)
+        for dep_id, declaration in dependencies.items():
+            if dep_id not in tasks or dep_id == name:
+                raise ValueError('unknown or self draft dependency '+str(dep_id))
+            if (not isinstance(declaration, dict)
+                    or declaration.get('kind') != 'reviewed_statement_draft_only'
+                    or not isinstance(declaration.get('files'), dict)):
+                raise ValueError('invalid draft dependency declaration '+dep_id)
+            files = declaration['files']
+            for part in files:
+                draft_path(dep_id, part, root)
+            source_draft = tasks[dep_id].get('draft', {})
+            if not files or set(files) != set(source_draft) or files != source_draft:
+                raise ValueError('incomplete or unbound draft dependency '+dep_id)
+            for part, digest in files.items():
+                path = draft_path(dep_id, part, root)
+                try:
+                    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+                except OSError as exc:
+                    raise ValueError('missing draft dependency '+str(path.relative_to(root))) from exc
+                if actual != digest:
+                    raise ValueError('changed draft dependency '+str(path.relative_to(root)))
+        graph.add(name, *task.get('after', []), *dependencies.keys())
+    try:
+        list(graph.static_order())
+    except CycleError as exc:
+        raise ValueError('cyclic task or draft dependency') from exc
 
 
 def inventory():
@@ -31,6 +97,7 @@ def inventory():
             or queue['primitive_source'] != 'migration/rv64-primitive.tsv'
             or not {queue['source'], queue['primitive_source']} <= installed['inputs'].keys()):
         raise ValueError('unbound sample source')
+    validate_draft_dependencies(queue['tasks'])
     if not set(queue['prerequisites']) <= manifest['goals'].keys():
         raise ValueError('unknown prerequisite')
     raw = (data / 'rv64-call-bytes.json').read_bytes()
@@ -65,13 +132,18 @@ def assignments(queue, manifest):
     tasks = {t['id']: t for t in queue['tasks']}
     if len(tasks) != len(queue['tasks']):
         raise ValueError('duplicate task')
+    validate_draft_dependencies(queue['tasks'])
     graph = TopologicalSorter()
     for name, task in tasks.items():
         if not set(task['after']) <= tasks.keys():
             raise ValueError('unknown dependency for '+name)
         graph.add(name, *task['after'])
     available = set()
-    for name in graph.static_order():
+    try:
+        order = graph.static_order()
+    except CycleError as exc:
+        raise ValueError('cyclic task or draft dependency') from exc
+    for name in order:
         task = tasks[name]
         waiting = sorted(set(task['after']) - available)
         if task['state'] in ('local_counterexample', 'local_conditional'):
@@ -88,6 +160,7 @@ def assignments(queue, manifest):
 
 def packet(name, rows, queue, manifest, output):
     """Export a deterministic source packet. No agent response is loaded here."""
+    validate_draft_dependencies(queue['tasks'])
     task = next((r for r in rows if r['id'] == name), None)
     if not task or not task['ready_for_statement']:
         raise ValueError('not ready for statement drafting: '+name)
@@ -104,9 +177,19 @@ def packet(name, rows, queue, manifest, output):
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
     for part, digest in task.get('draft', {}).items():
-        if part not in ('Header.sml', 'Projection.sml', 'Contracts.sml') or not name.replace('-', '').isalnum():
-            raise ValueError('invalid draft path')
+        draft_path(name, part)
         drafts['migration/l3-drafts/'+name+'/'+part] = digest
+    draft_dependencies = {}
+    for dep_id, declaration in task.get('draft_dependencies', {}).items():
+        recorded = {}
+        for part, digest in sorted(declaration['files'].items()):
+            path = draft_path(dep_id, part)
+            relative = path.relative_to(ROOT).as_posix()
+            drafts[relative] = digest
+            recorded[relative] = digest
+        draft_dependencies[dep_id] = {
+            'kind': declaration['kind'], 'files': recorded,
+        }
     paths.update(drafts)
     paths.add('migration/rv64-primitives.json')
     if name == 'run-arity-connection':
@@ -136,7 +219,8 @@ def packet(name, rows, queue, manifest, output):
         raise ValueError('changed capture fixture while packaging')
     assignment = dict(task=task, release=queue['release'], evidence='statement_draft_only',
                       workers=queue['workers'], gate=queue['review_gate'], replay='make hol-l3-021',
-                      prerequisites=queue['prerequisites'], inputs=hashes)
+                      prerequisites=queue['prerequisites'],
+                      draft_dependencies=draft_dependencies, inputs=hashes)
     files['assignment.json'] = (json.dumps(assignment, sort_keys=True, indent=2)+'\n').encode()
     with ZipFile(output, 'x', compression=ZIP_DEFLATED) as archive:
         for path, data in files.items():

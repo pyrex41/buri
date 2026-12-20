@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 244 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 254 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -86,9 +86,10 @@ the frame, VM reads, capacity decision, null checks, realloc call and register
 restoration. HOL4 also checks a twelve-step prefix and a separate five-step
 publication sequence under explicit layout assumptions. The resource-loop
 packet proves finite iteration and arithmetic non-wrap results only under its
-safe-input and transition premises. Caller reachability, allocation bounds,
-shared overflow-path handoff, saved-root slot lifetime and whole-call
-composition remain open; the queue keeps each as a separate UNKNOWN gate.
+safe-input and transition premises. Caller full-capacity arithmetic is local
+conditional under explicit natural-number premises; caller reachability,
+allocation bounds, shared overflow-path handoff, saved-root slot lifetime and
+whole-call composition remain open as separate gates.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

@@ -929,7 +929,13 @@ Both are prerequisites for the complete vm_root theorem.
 
 ### VM root resource loop evidence boundary
 
-The local conditional packet `L3VmRootResources021` contains 13 checked HOL4 goals about the resource loop, including finite safe iteration, the `1 <= n <= 64` bound under its explicit non-wrap premises, initialization, and zero-capacity/overflow boundary cases. Its three proof fragments build over `L3VmRootGrowth021`; conclusion bodies are pinned to the approved `buriL3VmRootResources021.terms` artifact (SHA-256 `ceb8e2349b0e08856cf6ed833ef36233badc634a747f4f538aeea3480ff01ca5`). These results do not establish that reachable callers satisfy the safe-input premise or that allocation byte sizes remain in range. Caller bounds and full VM root qualification remain UNKNOWN.
+The local conditional packet `L3VmRootResources021` contains 13 checked HOL4 goals about the resource loop, including finite safe iteration, the `1 <= n <= 64` bound under its explicit non-wrap premises, initialization, and zero-capacity/overflow boundary cases. Its three proof fragments build over `L3VmRootGrowth021`; conclusion bodies are pinned to the approved `buriL3VmRootResources021.terms` artifact (SHA-256 `ceb8e2349b0e08856cf6ed833ef36233badc634a747f4f538aeea3480ff01ca5`). These results do not establish that reachable callers satisfy the safe-input premise or that allocation byte sizes remain in range.
+
+### VM root caller arithmetic evidence boundary
+
+`L3VmRootCallerBounds021.vm_root_caller_full_implies_equality` is local conditional. Its exact registered statement is in `hol4/l3/vmrootcallerbounds/Contracts.sml` (SHA-256 `b5350ded1b8829f36ac11d26dad98dfa5dccaab02ab2f088239e9b3fd61def7e`) and its conclusion body is registered in `migration/l3-021.json` (SHA-256 `ae238b4aed34db141f79f3958644eb0371f6b36164ad09ff039e88d013e3c5dd`): for natural `count`, `cap` and `target`, assume `count <= cap`, `target = count + 1`, `target < 2^64` and `cap < target`; conclude `count = cap` and `target = cap + 1`. For example, `count = cap = 3` and `target = 4` satisfy the premises. This identifies the arithmetic case where the incremented count exceeds a full capacity.
+
+The same registered source proves `16 * cap < 2^64` exactly when `cap < 2^60`; its boundary goals show that `cap = 2^60 - 1` is below the limit while `cap = 2^60` reaches it. These are arithmetic facts about explicit premises, not evidence that reachable runtime state satisfies them or that the allocator receives this byte-size bound. Caller reachability, allocation-size justification and exhaustion behavior remain UNKNOWN under `vm-root-reachable-resource`; full vm_root qualification also remains open.
 
 
 ### VM root full-image local implication
@@ -938,7 +944,7 @@ The local conditional packet `L3VmRootResources021` contains 13 checked HOL4 goa
 
 The queue separates these local results from the remaining runtime obligations:
 
-- `vm-root-caller-bounds` is UNKNOWN and covers arithmetic implications from explicit caller premises.
+- `vm-root-caller-bounds` is local conditional for `L3VmRootCallerBounds021.vm_root_caller_full_implies_equality`, under the explicit arithmetic premises above.
 - `vm-root-reachable-resource` is UNKNOWN and must derive those premises from reachable VM state, including allocation byte-size bounds and exhaustion behavior.
 - `overflow-root-handoff` is UNKNOWN and must join both overflow paths to one compatible state and witness carrying the actual memory map, registers, stack layout, installed image and value argument 26.
 - `root-slot-lifetime` is UNKNOWN and must establish the actual aligned saved value pointer, preservation through growth and relocation, collector visibility, and unregistering before unwind.

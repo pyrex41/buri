@@ -49,6 +49,62 @@ EXPECTED = {
 }
 
 
+BATCHES = {
+    'strategy63-post-proof-82': {
+        'reviewer': 'strategy63', 'review_stage': 'post-proof-semantic-review',
+        'source_baseline': '661a5e82a355b17d797cc20d24e27000f7b43040',
+        'source_inventory_sha256': 'cd2998a58c4467300bdb754eb82a1ee359d65fb51c79c9fa49cc7bcdfea686f7',
+        'goal_count': 82,
+        'goal_set_sha256': 'bf9377909d2d60a5c2a3ea5c93db5ce59166692b19f010852eb08a38a3674894',
+        'model_file_count': 398,
+        'model_closure_sha256': 'c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609',
+        'theories': ('L3VMRootFrame021','L3VMRootFields021','L3RunVmRootCapacity021','L3VmRootNullDraft',
+                     'L3VmRootPublish021','L3VMRootReturn021','L3VMRootPrefix021','L3VmRootImage021',
+                     'L3VmRootGrowth021','LunaVMRootRealloc021','LunaVMRootResume021','L3VmRootFatalDraft',
+                     'L3RunOverflowExit021','L3RunExitSetup021','L3RunExitCall021','L3RunRaiseEntry021',
+                     'L3RaiseProtected021','L3RaiseInstallPacket021','L3RaiseFrame021','L3RaiseQuiet021',
+                     'L3RaiseRoot021','L3RaiseEmptyCall021'),
+        'exclude_caller_bounds': True,
+    },
+    'strategy63-post-proof-43': {
+        'reviewer': 'strategy63', 'review_stage': 'post-proof-semantic-review',
+        'source_baseline': '661a5e82a355b17d797cc20d24e27000f7b43040',
+        'source_inventory_sha256': 'cd2998a58c4467300bdb754eb82a1ee359d65fb51c79c9fa49cc7bcdfea686f7',
+        'goal_count': 43,
+        'goal_set_sha256': 'd9b0d820dc1051f6e6e0e2a0bfd77cdd4e2f9548e46ab37b339917587c31a959',
+        'model_file_count': 398,
+        'model_closure_sha256': 'c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609',
+        'theories': ('L3RunStack021','L3RunLive021','L3RunSelector021','L3RunTable021','L3RunTransfer021',
+                     'L3RunDispatch021','L3RunTags021','L3RunOpClass021','L3RunIntegerBranch021',
+                     'L3RunIntegerEntry021','L3RunUntag021','L3RunOpRoute021','L3RunOpCalc021',
+                     'L3RunRange021','L3RunValue021'),
+        'exclude_caller_bounds': True,
+    },
+    'strategy63-post-proof-98': {
+        'reviewer': 'strategy63', 'review_stage': 'post-proof-semantic-review',
+        'source_baseline': '661a5e82a355b17d797cc20d24e27000f7b43040',
+        'source_inventory_sha256': 'cd2998a58c4467300bdb754eb82a1ee359d65fb51c79c9fa49cc7bcdfea686f7',
+        'goal_count': 98,
+        'goal_set_sha256': '09d8f93a213d05987b2a8ef6f0102d9bc836e068e230e4cd7b43a8b086ea5abc',
+        'model_file_count': 398,
+        'model_closure_sha256': 'c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609',
+        'theories': ('L3Arity021','L3Body021','L3Bridge021','L3Call021','L3CallStack021','L3Enter021',
+                     'L3Epilogue021','L3Exit021','L3Finish021','L3JalNext021','L3Operands021','L3Overflow021',
+                     'L3Path021','L3Prologue021','L3Publish021','L3Rejoin021','L3Reload021','L3Resume021',
+                     'L3Retag021','L3Selector021','L3Stack021','L3Store021','L3Stub021','L3Transfer021'),
+        'exclude_caller_bounds': True,
+    },
+    'strategy63-caller-bounds-pre-proof': {
+        'reviewer': 'strategy63', 'review_stage': 'pre-proof-review',
+        'review_reference': '46090680', 'goal_count': 10,
+        'goal_set_sha256': '19664ed7cbd1c87d5641503c00298a4af23fb5b213b5214c8a78bb91447b377d',
+        'model_file_count': 401,
+        'model_closure_sha256': '33ebc2f96ef1b7e5560b5591586af41065bb6999ea1ba42185f45f6d0c37f548',
+        'theories': ('L3VmRootCallerBounds021',), 'exclude_caller_bounds': False,
+    },
+}
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -118,16 +174,80 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
                 draft_reviewed += 1
             all_recorded.add(goal)
 
-    historical_unchanged = sum(1 for goal, digest in old.get('goals', {}).items()
-                               if inventory.get('goals', {}).get(goal) == digest)
+    batches = doc.get('batches', [])
+    batch_by_id = {b.get('id'): b for b in batches}
+    if len(batch_by_id) != len(batches) or set(batch_by_id) != set(BATCHES):
+        errors.append('batch omission, duplication, or addition')
+    post_proof_reviewed = 0
+    pre_proof_reviewed = 0
+    closure_cache = {}
+    for batch_id, expected in BATCHES.items():
+        batch = batch_by_id.get(batch_id)
+        if not batch:
+            continue
+        expected_fields = ('reviewer', 'review_stage', 'goal_count', 'goal_set_sha256')
+        for field in expected_fields:
+            if batch.get(field) != expected[field]:
+                errors.append(batch_id + ': ' + field + ' drift')
+        if expected.get('source_baseline') and (batch.get('source_baseline') != expected['source_baseline']
+                or batch.get('source_inventory_sha256') != expected['source_inventory_sha256']):
+            errors.append(batch_id + ': source inventory binding drift')
+        if expected.get('review_reference') and batch.get('review_reference') != expected['review_reference']:
+            errors.append(batch_id + ': review reference drift')
+        if tuple(batch.get('theories', ())) != expected['theories']:
+            errors.append(batch_id + ': theory set drift')
+        selected = {key: digest for key, digest in inventory.get('goals', {}).items()
+                    if key.split('.', 1)[0] in expected['theories']}
+        selected_digest = hashlib.sha256(json.dumps(selected, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        if len(selected) != expected['goal_count'] or selected_digest != expected['goal_set_sha256']:
+            errors.append(batch_id + ': goal set omission or digest drift')
+        overlap = set(selected) & all_recorded
+        if overlap:
+            errors.append(batch_id + ': duplicate goal attribution')
+        all_recorded.update(selected)
+        closure = batch.get('model_closure', {})
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds module'
+                 if expected['exclude_caller_bounds'] else
+                 'all SML entries in current l3-021 input closure including caller-bounds')
+        if closure.get('scope') != scope or closure.get('closure') != {
+                'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
+            errors.append(batch_id + ': model closure binding drift')
+        closure_key = expected['exclude_caller_bounds']
+        if closure_key not in closure_cache:
+            model_inputs = {path: digest for path, digest in inventory.get('inputs', {}).items()
+                            if path.endswith('.sml') and (not closure_key
+                            or 'hol4/l3/vmrootcallerbounds/' not in path)}
+            model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+            closure_ok = (len(model_inputs) == expected['model_file_count']
+                          and model_digest == expected['model_closure_sha256'])
+            drifted = [path for path, digest in model_inputs.items()
+                       if not (ROOT / path).is_file() or sha(ROOT / path) != digest]
+            closure_cache[closure_key] = (closure_ok, drifted)
+        closure_ok, drifted = closure_cache[closure_key]
+        if not closure_ok:
+            errors.append(batch_id + ': model closure omission or digest drift')
+        for path in drifted:
+            errors.append(batch_id + ': imported model input drift ' + path)
+        if expected['review_stage'] == 'post-proof-semantic-review':
+            post_proof_reviewed += len(selected)
+        else:
+            pre_proof_reviewed += len(selected)
+
+    historical_unchanged_ids = {goal for goal, digest in old.get('goals', {}).items()
+                                if inventory.get('goals', {}).get(goal) == digest}
+    historical_unchanged = len(historical_unchanged_ids)
     for goal in old_goals & all_recorded:
         errors.append(goal + ': duplicate legacy and current attribution')
     if errors:
         raise ValueError('; '.join(errors))
-    return {'records': len(records), 'inventory_reviewed': inventory_reviewed,
+    return {'records': len(records), 'batches': len(batches),
+            'inventory_reviewed': inventory_reviewed + post_proof_reviewed + pre_proof_reviewed,
+            'post_proof_semantic_reviewed': post_proof_reviewed,
+            'pre_proof_reviewed': pre_proof_reviewed,
             'draft_reviewed': draft_reviewed,
             'historical_goals_unchanged': historical_unchanged,
-            'unattributed_inventory_goals': len(set(inventory.get('goals', {})) - old_goals - all_recorded),
+            'historical_goals_mismatched': len(old_goals) - historical_unchanged,
+            'unattributed_inventory_goals': len(set(inventory.get('goals', {})) - historical_unchanged_ids - all_recorded),
             'unattributed_status': 'UNKNOWN', 'proof_validity': 'NOT_EVALUATED'}
 
 
