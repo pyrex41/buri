@@ -26,13 +26,13 @@ class L3ReviewTests(unittest.TestCase):
 
     def test_current_manifest(self):
         result = self.check()
-        self.assertEqual(result['records'], 6)
+        self.assertEqual(result['records'], 10)
         self.assertEqual(result['batches'], 4)
-        self.assertEqual(result['inventory_reviewed'], 265)
-        self.assertEqual(result['explicit_record_inventory_reviewed'], 32)
+        self.assertEqual(result['inventory_reviewed'], 279)
+        self.assertEqual(result['explicit_record_inventory_reviewed'], 46)
         self.assertEqual(result['batch_inventory_reviewed'], 233)
         self.assertEqual(result['post_proof_semantic_reviewed'], 223)
-        self.assertEqual(result['pre_proof_reviewed'], 23)
+        self.assertEqual(result['pre_proof_reviewed'], 37)
         self.assertEqual(result['draft_reviewed'], 3)
         self.assertEqual(result['historical_goals_unchanged'], 2)
         self.assertEqual(result['historical_goals_mismatched'], 0)

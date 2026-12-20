@@ -46,6 +46,28 @@ EXPECTED = {
         'L3VmRootResourceDiscipline021.vm_root_resource_bounded_multi_pop_preserves_bounds',
         'L3VmRootResourceDiscipline021.vm_root_resource_callback_restore_preserves_bounds',
         'L3VmRootResourceDiscipline021.vm_root_resource_doubling_boundary_and_next_request_wrap'}),
+    'L3VmRootZeroInit021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                            'hol4/l3/vmrootzeroinit', {
+        'L3VmRootZeroInit021.vm_root_init_zero_bytes_imply_three_fields',
+        'L3VmRootZeroInit021.vm_root_init_zero_prefix_implies_three_fields',
+        'L3VmRootZeroInit021.vm_root_init_zero_bytes_satisfiable',
+        'L3VmRootZeroInit021.vm_root_init_nonwrap_satisfiable',
+        'L3VmRootZeroInit021.vm_root_init_zero_prefix_satisfiable',
+        'L3VmRootZeroInit021.vm_root_init_offsets_nonwrapping'}),
+    'L3VmRootReallocSuccess021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                                  'hol4/l3/vmrootreallocsuccess', {
+        'L3VmRootReallocSuccess021.vm_root_realloc_success_composed',
+        'L3VmRootReallocSuccess021.vm_root_realloc_success_joint_witness'}),
+    'L3ReallocFailureDraft': ('strategy63', 'pre-proof-review', 'l3-021-inventory',
+                                  'hol4/l3/vmrootreallocfailure', {
+        'L3ReallocFailureDraft.vm_root_null_to_fprintf_entry',
+        'L3ReallocFailureDraft.vm_root_null_fprintf_joint_witness'}),
+    'L3AllocatorEntryDraft': ('strategy63', 'pre-proof-review', 'l3-021-inventory',
+                              'hol4/l3/vmrootallocatorentry', {
+        'L3AllocatorEntryDraft.allocator_realloc_entry_projection',
+        'L3AllocatorEntryDraft.allocator_realloc_code_projection',
+        'L3AllocatorEntryDraft.allocator_realloc_two_step_forwarding',
+        'L3AllocatorEntryDraft.allocator_realloc_entry_nonhalted_witness'}),
     'L3VmRootGrowthArgs021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
                               'hol4/l3/vmrootgrowthargs', {
         'L3VmRootGrowthArgs021.vm_root_growth_args_full_count_capacity',
@@ -170,8 +192,10 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(theory + ': goal omission, duplication, or addition')
         model_path = ROOT / model_dir
         model_files = sorted(model_path.glob('*.sml'))
-        if theory in ('L3VmRootResourceDiscipline021', 'L3VmRootGrowthArgs021'):
+        if theory in ('L3VmRootResourceDiscipline021','L3VmRootGrowthArgs021','L3VmRootZeroInit021','L3VmRootReallocSuccess021','L3ReallocFailureDraft'):
             model_files = [p for p in model_files if p.name in ('Header.sml', 'Contracts.sml')]
+        elif theory == 'L3AllocatorEntryDraft':
+            model_files = [p for p in model_files if p.name in ('Header.sml','Projection.sml','Contracts.sml')]
         expected_models = {str(p.relative_to(ROOT)): sha(p) for p in model_files}
         if not expected_models or r.get('model_sha256') != expected_models:
             errors.append(theory + ': model closure omission or drift')
@@ -229,9 +253,9 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(batch_id + ': duplicate goal attribution')
         all_recorded.update(selected)
         closure = batch.get('model_closure', {})
-        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, and growth-args modules'
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules'
                  if expected['exclude_caller_bounds'] else
-                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline and growth-args modules')
+                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, and allocator-entry modules')
         if closure.get('scope') != scope or closure.get('closure') != {
                 'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
             errors.append(batch_id + ': model closure binding drift')
@@ -241,6 +265,10 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
                             if path.endswith('.sml')
                             and 'hol4/l3/vmrootresourcediscipline/' not in path
                             and 'hol4/l3/vmrootgrowthargs/' not in path
+                            and 'hol4/l3/vmrootzeroinit/' not in path
+                            and 'hol4/l3/vmrootreallocsuccess/' not in path
+                            and 'hol4/l3/vmrootreallocfailure/' not in path
+                            and 'hol4/l3/vmrootallocatorentry/' not in path
                             and (not closure_key or 'hol4/l3/vmrootcallerbounds/' not in path)}
             model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
             closure_ok = (len(model_inputs) == expected['model_file_count']

@@ -145,6 +145,47 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 raise SystemExit('L3 fragment drift '+path)
             return data.decode()
 
+        allocator_path = 'migration/rv64-allocator.json'
+        allocator_data = (ROOT/allocator_path).read_bytes()
+        if digest(allocator_data) != isa['inputs'][allocator_path]:
+            raise SystemExit('allocator artifact input drift')
+        allocator = json.loads(allocator_data)
+        allocator_symbols = {row['name']: row for row in allocator['symbols']}
+        if (len(allocator_symbols) != len(allocator['symbols'])
+                or not {'realloc', '__libc_realloc'} <= set(allocator_symbols)):
+            raise SystemExit('allocator symbol set drift')
+        realloc = allocator_symbols['realloc']
+        libc_realloc = allocator_symbols['__libc_realloc']
+        realloc_bytes = bytes.fromhex(realloc['data'])
+        libc_realloc_bytes = bytes.fromhex(libc_realloc['data'])
+        expected_projection = f'''(* Independent immutable projection value copied from the realloc entry in
+   migration/rv64-allocator.json. *)
+Definition lockedAllocatorReallocProjection021_def:
+ lockedAllocatorReallocProjection021 : word8 list =
+  [{';'.join('0x%02xw' % byte for byte in realloc_bytes)}]
+End
+
+(* Independent symbol address copied from the same locked artifact. *)
+Definition lockedAllocatorLibcReallocAddress021_def:
+ lockedAllocatorLibcReallocAddress021 : word64 = 0x{libc_realloc['address']:x}w
+End
+'''
+        projection = l3('vmrootallocatorentry/Projection')
+        if (allocator['kind'] != 'elf_symbol_bytes'
+                or allocator['execution'] != 'UNKNOWN' or allocator['release'] != lock['release']
+                or allocator['revision'] != lock['commit']
+                or allocator['binary_sha256'] != lock['binary_sha256']
+                or realloc['address'] != 0x4e1ee or realloc['size'] != 8
+                or realloc['data'] != '1703000067008300'
+                or realloc['data_sha256'] != '6904b729777635902da20058470733f1d3b99e4b97f64097cd6a094681fb980d'
+                or len(realloc_bytes) != 8
+                or digest(realloc_bytes) != realloc['data_sha256']
+                or libc_realloc['address'] != 0x4e1f6
+                or libc_realloc['data_sha256'] != 'd6d7522a9a32a750dd98da7ae90a6c3db26941994cc5c9a20b8cbc26d1316e40'
+                or digest(libc_realloc_bytes) != libc_realloc['data_sha256']
+                or projection != expected_projection):
+            raise SystemExit('allocator entry projection drift')
+
         theories = [('L3Decode021', '', ['Header','Project','Contracts'], ['decode_blocks']),
                     ('L3Jal021', 'jal/', ['Header','Contracts'], ['jal_execution']),
                     ('L3JalNext021', 'next/', ['Header','Contracts'],
@@ -298,7 +339,18 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3VmRootGrowthArgs021', 'vmrootgrowthargs/', ['Header','Contracts'],
                      ['vm_root_growth_args_full_count_capacity','vm_root_growth_args_zero_fallback',
                       'vm_root_growth_args_safe_input','vm_root_growth_args_fallback_witness',
-                      'vm_root_growth_args_positive_witness'])]
+                      'vm_root_growth_args_positive_witness']),
+                    ('L3VmRootZeroInit021', 'vmrootzeroinit/', ['Header','Contracts'],
+                     ['vm_root_init_zero_bytes_imply_three_fields','vm_root_init_zero_prefix_implies_three_fields',
+                      'vm_root_init_zero_bytes_satisfiable','vm_root_init_nonwrap_satisfiable',
+                      'vm_root_init_zero_prefix_satisfiable','vm_root_init_offsets_nonwrapping']),
+                    ('L3VmRootReallocSuccess021', 'vmrootreallocsuccess/', ['Header','Contracts'],
+                     ['vm_root_realloc_success_composed','vm_root_realloc_success_joint_witness']),
+                    ('L3ReallocFailureDraft', 'vmrootreallocfailure/', ['Header','Contracts'],
+                     ['vm_root_null_to_fprintf_entry','vm_root_null_fprintf_joint_witness']),
+                    ('L3AllocatorEntryDraft', 'vmrootallocatorentry/', ['Header','Projection','Contracts'],
+                     ['allocator_realloc_entry_projection','allocator_realloc_code_projection',
+                      'allocator_realloc_two_step_forwarding','allocator_realloc_entry_nonhalted_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -467,6 +519,15 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Proof']
             elif folder == 'vmrootgrowthargs/':
                 proofs = ['Proof','Witness']
+            elif folder == 'vmrootzeroinit/':
+                proofs = ['Proof']
+            elif folder == 'vmrootreallocsuccess/':
+                proofs = ['Proof']
+            elif folder == 'vmrootreallocfailure/':
+                proofs = ['Proof']
+            elif folder == 'vmrootallocatorentry/':
+                pieces.extend(l3(n) for n in ('guard/FetchFrame','guard/Interrupts','guard/Projections'))
+                proofs = ['Proof']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
                 proofs = ['Replay']

@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 267 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 281 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -94,7 +94,20 @@ Under the installed-code and register premises at 0x110e2, HOL4 checks
 both paths to allocator entry at 0x4e1ee. Starting with zero capacity takes
 eight steps and requests 512 bytes. Positive full capacity c below 2^60
 takes ten steps and requests 16c bytes. Both paths preserve the pointer
-in x10 and memory. Allocation and the subsequent return remain open.
+in x10 and memory. The [allocator wrapper](../migration/ISA.md#allocator-provenance-and-return-paths)
+takes two instructions from its own installed entry to 0x4e1f6,
+preserving the return link, argument registers and memory. No theorem yet
+connects the allocator body to a return.
+
+Starting separately at the return PC 0x110fc, a non-null result takes
+five steps to publication after reloading count and storing capacity.
+A null result takes ten steps to the diagnostic call under the specified
+stream reads. Each continuation has a nonhalted entry witness. Printing
+and termination remain open.
+
+A zeroed VM prefix covering offsets 312–335 gives zero values for the
+root pointer, count and capacity. Execution of the initialization code
+remains open.
 
 Eight [root-stack arithmetic results](../migration/ISA.md#from-a-full-root-array-to-the-allocator)
 cover pushes, bounded pops, callback restoration and the size boundary.

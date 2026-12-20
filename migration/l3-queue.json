@@ -455,7 +455,8 @@
       "goal": "Prove arithmetic preservation of floor <= count <= capacity < 2^60 across push, bounded pop and callback restoration. Make any allocator size premise explicit and check the full 2^59 boundary. Caller discipline and allocator guarantees require separate evidence."
     },
     {
-      "id": "vm-root-zero-init", "after": ["vm-root-fields"], "state": "UNKNOWN",
+      "id": "vm-root-zero-init", "after": ["vm-root-fields"], "state": "local_conditional",
+      "theorem": "L3VmRootZeroInit021.vm_root_init_zero_prefix_implies_three_fields", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "499c6fe6924664a87cacf32d17608a088b71bbe5f98d1042aa4822e70cb913f7", "Header.sml": "4f4fbc2a13c0ab68ff3e78006cdcd2dcbc286ca670c435d21121ce486ba52136"},
       "goal": "Derive zero croots, count and capacity from the specified zero bytes at VM offsets 312 through 335. Check nonwrapping addresses and satisfiability. Execution of memset and initialization of root_floor are separate obligations."
     },
@@ -464,17 +465,20 @@
       "goal": "Prove reachable VM count and capacity satisfy the safe growth-loop premise, and establish allocation byte-size bounds and explicit exhaustion behavior from the actual caller and allocator invariants."
     },
     {
-      "id": "vm-root-realloc-success", "after": ["vm-root-null", "vm-root-resume"], "state": "UNKNOWN",
+      "id": "vm-root-realloc-success", "after": ["vm-root-null", "vm-root-resume"], "state": "local_conditional",
+      "theorem": "L3VmRootReallocSuccess021.vm_root_realloc_success_composed", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "247bf155a7cc1c2a6e51ad9aea595110742941d242acee5169bfef77a1c49844", "Header.sml": "89010fd241909a9d064fc00124e2a80be3a52442f5c5aaef520fdd389b65d969"},
       "goal": "Compose the branch at 0x110fc on a non-null allocator return with the count reload and capacity update through 0x1110e. Establish a joint entry witness and exact memory and register effects."
     },
     {
-      "id": "vm-root-realloc-failure", "after": ["vm-root-null", "vm-root-fatal"], "state": "UNKNOWN",
+      "id": "vm-root-realloc-failure", "after": ["vm-root-null", "vm-root-fatal"], "state": "local_conditional",
+      "theorem": "L3ReallocFailureDraft.vm_root_null_to_fprintf_entry", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "307d9d535d50964d833ed7e95f1ee4fb60ec59bcfb6868f98dbb8b54ad652289", "Header.sml": "da1290995b2dd8a496ba86cb75432b58be0bb1538d88a298f60e6f648418240d"},
       "goal": "Compose the null return branch at 0x110fc with the diagnostic call through fprintf entry. Require compatible stream reads and a joint witness. Actual printing and termination remain open."
     },
     {
-      "id": "vm-root-allocator-entry", "after": ["vm-root-realloc"], "state": "UNKNOWN",
+      "id": "vm-root-allocator-entry", "after": ["vm-root-realloc"], "state": "local_conditional",
+      "theorem": "L3AllocatorEntryDraft.allocator_realloc_two_step_forwarding", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "47edad47016b365291b3947a9c77ccc5795684185fd398ad458276fa933b5aa9", "Header.sml": "d011bde7d84239352ea8affd248ec3fbba058ea0b8bb84d37db2f01a578ce1ee", "Projection.sml": "eca1ce029a977e4f96ba04326f04b9513293637dbdcba6c70a1f97403e02aceb"},
       "goal": "Bind the eight realloc entry bytes to the locked executable and prove two L3 steps from 0x4e1ee to __libc_realloc at 0x4e1f6, preserving arguments, return link, memory and host state. Include a nonhalted witness."
     },
