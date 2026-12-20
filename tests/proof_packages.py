@@ -44,6 +44,58 @@ class Packages(unittest.TestCase):
                 self.assertTrue(capture['queries'])
         self.assertTrue(names)
 
+    def test_production_gate_mutations(self):
+        wave = runpy.run_path(str(ROOT/'scripts/production-wave.py'))['wave']
+        jobs, files = wave()
+        self.assertEqual(len(jobs), 42)
+        self.assertTrue(all(state == 'replay' for state in jobs.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            wave.__globals__['DATA'] = data
+            for name in ('entry-v021', 'entry-v021-reviews', 'inline-model-review',
+                         'production-wave'):
+                src = ROOT/'migration'/(name+'.json')
+                (data/src.name).write_bytes(src.read_bytes())
+            self.assertEqual(wave(), (jobs, files))
+            for file, mutate in [
+                ('production-wave', lambda d: d['dispatch.sml'].append('sealed_stable')),
+                ('production-wave', lambda d: d['dispatch.sml'].append('unknown')),
+                ('entry-v021-reviews', lambda d: d['reviews']['Entry021.foreign'].update(verdict='issue')),
+                ('entry-v021-reviews', lambda d: d.update(manifest_sha256='0'*64)),
+                ('inline-model-review', lambda d: d.update(term_sha256='0'*64)),
+                ('inline-model-review', lambda d: d.update(implementation_gate='approved')),
+            ]:
+                with self.subTest(file=file):
+                    path = data/(file+'.json')
+                    raw = path.read_bytes()
+                    obj = json.loads(raw)
+                    mutate(obj)
+                    path.write_text(json.dumps(obj))
+                    with self.assertRaises(ValueError):
+                        wave()
+                    path.write_bytes(raw)
+
+    def test_production_kernel_rejections(self):
+        prefix = ('open HolKernel Parse boolLib bossLib;\n'
+                  'val _ = new_theory "negative";\n'
+                  'val goals = [("demo", ``!b:bool. b = b``)];\n')
+        driver = (ROOT/'hol4/production/Replay.sml').read_text()
+        for tactic, error in [
+            ('(fn (_,t) => ([],fn _ => ASSUME t))', 'uncertified production conclusion demo'),
+            ('(fn _ => ([],fn _ => TRUTH))', "alpha convert"),
+            ('(simp[]); val _ = solve "demo" (simp[])', 'uncertified production conclusion demo'),
+        ]:
+            with self.subTest(tactic=tactic), tempfile.TemporaryDirectory() as tmp:
+                src = Path(tmp)/'negativeScript.sml'
+                (Path(tmp)/'buriTerm.sml').write_bytes((ROOT/'hol4/buriTerm.sml').read_bytes())
+                src.write_text(prefix + driver + 'val _ = solve "demo" ' + tactic +
+                               ';\nval _ = export_theory();\n')
+                result = subprocess.run([ROOT/'scripts/hol4','-j1','negativeTheory.uo'],
+                                        cwd=tmp,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                                        text=True,timeout=60)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(error, result.stdout)
+
     def test_release_reviews(self):
         terms = json.loads((ROOT/'migration/entry-v021.json').read_text())['release_goals']
         ids = []

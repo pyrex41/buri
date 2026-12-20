@@ -34,7 +34,10 @@ command. Neither the scheduling file nor the review notes certify proofs.
 To add work, put a reviewed SML source under `hol4/production`, name
 its exact labels in `migration/production-wave.json` and call
 `solve "label" tactic` for each. Shared lemmas inside one file are
-local to that file. Refresh the campaign and run the full replay.
+local to that file. Use `python3 scripts/check-jit-entry.py ../shen-jit --record`
+to rebuild and atomically replace the snapshot after successful replay.
+Refresh the campaign with `python3 scripts/campaign.py --refresh` and
+run the normal replay in a separate clean workspace to compare results.
 Never load a returned proof script directly from a packet.
 
 The [separate inline review](../../migration/inline-model-review.json)

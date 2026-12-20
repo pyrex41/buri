@@ -2,7 +2,10 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact 42 registered model terms, and replays the captured data.
+reconstructs all 42 registered model proofs and replays the captured data.
+The [result ledger](../../migration/production-replay.json) records local
+HOL4 conclusions. The original release inventory remains the statement
+baseline and retains its pre-discharge UNKNOWN labels.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.

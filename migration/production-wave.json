@@ -58,5 +58,19 @@
   "closures.sml": [
     "closure_failure_and_frame",
     "closure_layout_and_captures"
+  ],
+  "layout.sml": [
+    "layout_copy_tags",
+    "layout_object_header"
+  ],
+  "functions.sml": [
+    "arith_add",
+    "arith_sub",
+    "function_add",
+    "function_sub"
+  ],
+  "registers.sml": [
+    "arity_exit",
+    "register_materialization"
   ]
 }

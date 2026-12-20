@@ -52,11 +52,21 @@ through its loader, primitive dispatch, call transitions and execution loop.
 The five registered statements concern the symbol codec. Their proofs and
 the correspondence of the imported definitions remain UNKNOWN.
 
+HOL4 replayed **42 of 42** registered v0.21 model obligations.
+The [replay manifest](../migration/production-replay.json) records the
+original term hashes, proof inputs and empty pending set. The count
+includes the existential ordinary-call witness and a universally quantified
+path-coverage statement with existential frames. It is not a count of
+universal compiler correctness theorems.
+
 `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` checks the pinned release
-blobs and checks 42 registered model statements. Five supplemental
-[allocation failure controls](../hol4/buriJitSweep021Script.sml) check
-which sites survive a supplied retirement list. Real GC reachability
-and implementation correctness remain UNKNOWN. The [production wave](shen-jit/scoped-proofs.md) tracks local model proofs. See the [source-bound replay snapshot](../migration/production-replay.json) for individual conclusions and pending goals. The original guard checks
+blobs and rebuilds the [proof wave](shen-jit/scoped-proofs.md). The function
+proofs cover add and subtract on fixed captured code with the stated frame
+premises. The five [allocation failure controls](../hol4/buriJitSweep021Script.sml)
+use a supplied retirement list. Actual GC reachability, compiler coverage,
+C correspondence and whole-system execution remain UNKNOWN.
+
+The original guard checks
 include seven ground HOL4 comparisons. At slot 2, a closure
 with arity 2 and no alternate entry jumps to label 7 in the constructed
 historical state. The v0.21 guard model falls through for count 2.

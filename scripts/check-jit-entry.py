@@ -1,4 +1,5 @@
-"""Pin the v0.21 guard sources and replay ground controls and check open HOL4 statements."""
+"""Replay source-bound HOL4 production model theorems and ground controls."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -9,12 +10,32 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument('repository')
+cli.add_argument('--record', action='store_true', help='replace the replay snapshot after success')
+args = cli.parse_args()
+snapshot = root/'migration/production-replay.json'
+
+
+def fingerprints():
+    files = [*sorted((root/'hol4/production').glob('*.sml'))]
+    files.extend(root/name for name in (
+        'scripts/check-jit-entry.py', 'scripts/production-wave.py', 'scripts/hol4',
+        'migration/production-wave.json', 'migration/entry-v021.json',
+        'migration/entry-v021-reviews.json', 'migration/inline-model-review.json',
+        'hol4/toolchain.lock.json', 'migration/jit-bytecode.sha256',
+        'hol4/buriJitSweep021Script.sml', 'migration/rv64-entry.json',
+        'ports/shen-jit/v021.lock.json'))
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+
+inputs = fingerprints()
 record = json.loads((root/'migration/entry-v021.json').read_text())
 lock = json.loads((root/'ports/shen-jit/v021.lock.json').read_text())
 if record['revision'] != lock['commit'] or lock['release'] != 'v0.21':
     sys.exit('v0.21 pin mismatch')
 for name, digest in record['sources'].items():
-    data = subprocess.check_output(['git', '-C', sys.argv[1], 'cat-file', 'blob',
+    data = subprocess.check_output(['git', '-C', args.repository, 'cat-file', 'blob',
                                     lock['commit'] + ':' + name], timeout=20)
     if hashlib.sha256(data).hexdigest() != digest:
         sys.exit('release source mismatch ' + name)
@@ -83,8 +104,18 @@ with tempfile.TemporaryDirectory(prefix='buri-entry-') as temp:
     cases = [line.split()[1] for line in sweep_log.splitlines() if line.startswith('BURI_SWEEP_GROUND ')]
     if cases != ['no_other_cell', 'not_tracked', 'no_retirement', 'shared_owner', 'projection_differs']:
         sys.exit('sweep comparisons changed')
+    if inputs != fingerprints():
+        sys.exit('replay inputs changed during build')
+    result = dict(revision=record['revision'], checked=checked, inputs=inputs,
+                  pending=sorted(goals.keys()-checked.keys()),
+                  scope='local HOL4 model replay', implementation='UNKNOWN')
+    if args.record:
+        with tempfile.NamedTemporaryFile(mode='w', dir=snapshot.parent, delete=False) as out:
+            json.dump(result, out, sort_keys=True, indent=2)
+            out.write('\n')
+        Path(out.name).replace(snapshot)
+    elif json.loads(snapshot.read_text()) != result:
+        sys.exit('replay snapshot differs from fresh HOL4 results')
     print(len(goals), 'typed release goals,', len(checked), 'local model proofs replayed')
-    print(json.dumps(dict(revision=record['revision'], checked=checked,
-                          pending=sorted(goals.keys()-checked.keys()),
-                          implementation='UNKNOWN'), sort_keys=True))
+    print(json.dumps(result, sort_keys=True))
 print('HOL4 ground comparisons passed. Reachability, C correspondence and RV64 execution UNKNOWN.')
