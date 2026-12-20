@@ -98,16 +98,19 @@ Proof
  EVAL_TAC
 QED
 
-val input = TextIO.openIn "rv64-entry.tsv";
+fun openRows path = let val input = TextIO.openIn path
 val _ = case TextIO.inputLine input of
     SOME "pc\tbytes\tx5\tx6\tx8\tx10\tx11\tx12\tx18\tx28\n" => ()
   | _ => raise Fail "trace header";
+in input end;
+val input = openRows "rv64-entry.tsv";
+val exits = openRows "rv64-exits.tsv";
 fun word n s =
   if size s > 0 andalso size s <= n div 4 andalso CharVector.all Char.isHexDigit s
   then Parse.Term [QUOTE ("(0x" ^ s ^ "w:word" ^ Int.toString n ^ ")")]
   else raise Fail "trace word";
 fun little s = if s = "" then "" else little (String.extract(s,2,NONE)) ^ String.substring(s,0,2);
-fun row _ =
+fun row input _ =
   case String.tokens Char.isSpace (valOf (TextIO.inputLine input)) of
     pc::bytes::regs =>
       if (size bytes = 4 orelse size bytes = 8) andalso length regs = 8
@@ -118,7 +121,7 @@ fun row _ =
       else raise Fail "trace shape"
   | _ => raise Fail "trace row";
 fun check i n =
-  let val rows = List.tabulate (n,row)
+  let val rows = List.tabulate (n,row input)
       (* Compare the arithmetic contract's entire ten-instruction
          input with the captured words and relative PCs. *)
       fun segment sub base =
@@ -138,9 +141,11 @@ fun check i n =
                      (List.take(rows,n-1),tl rows)
       val last = List.last rows
       val target = word 64 (List.nth (["13a73c","13a874","13a964","8b658","8b658"],i-1))
+      val observedExit = row exits i
       val finish = “exit_trace ^last ^target”
-  in store_thm ("dispatch_" ^ Int.toString i,list_mk_conj (edges @ [finish]),
+  in store_thm ("dispatch_" ^ Int.toString i,list_mk_conj (edges @ [finish, “adjacent ^last ^observedExit”]),
                 EVAL_TAC) end;
 val _ = ListPair.map (fn (i,n) => check i n) ([1,2,3,4,5],[19,22,9,18,18]);
 val _ = if TextIO.endOfStream input then TextIO.closeIn input else raise Fail "extra rows";
+val _ = if TextIO.endOfStream exits then TextIO.closeIn exits else raise Fail "extra exits";
 val _ = export_theory();

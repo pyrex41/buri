@@ -25,7 +25,7 @@ as entry.shen, and an empty writable /tmp. Use QEMU user mode 8.2.2.
 ```sh
 SHEN_JIT_PERF_MAP=1 qemu-riscv64 -R 0x100000000 -one-insn-per-tb \
   -d in_asm,exec,nochain,cpu \
-  -dfilter 0x13b110..0x13b169,0x13d830..0x13d86d,0x13df60..0x13df9d \
+  -dfilter 0x13b110..0x13b169,0x13d830..0x13d86d,0x13df60..0x13df9d,0x13a73c..0x13a73d,0x13a874..0x13a875,0x13a964..0x13a965,0x8b658..0x8b659 \
   -D events bin/shen-jit eval -m native -l entry.shen
 ```
 
@@ -58,7 +58,14 @@ address slots. A changed load result must still agree with the fixed table.
 At each final compressed JR, the model computes the target from x6 and
 checks that the eight projected registers are unchanged. In path order
 the predicted PCs are `13a73c`, `13a874`, `13a964`, `8b658` and `8b658`.
-The filtered log does not establish that execution reached these PCs.
+Two expanded runs observed these exact PCs as the next filtered dispatches.
+For each JR the log checker compares all 32 integer registers across the
+pair. It skips unrelated visits to those addresses outside the pairs.
+HOL4 compares the next PC and eight projected registers against
+`migration/rv64-exits.tsv`. The instruction at the destination is recorded
+only. Filtering can hide intervening instructions and a pre-dispatch event
+does not establish retirement. The original narrower logs lack this evidence.
+Use the expanded filter above to reproduce the current check.
 Ground controls reject a missing halfword, odd PC, incorrect load result
 and incorrect jump destination.
 

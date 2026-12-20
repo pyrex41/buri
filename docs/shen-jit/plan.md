@@ -23,7 +23,7 @@ Use the [release lock](../../ports/shen-jit/v021.lock.json) for Shen-JIT
 | Historical JIT graph | 1,757 of 1,774 statements typed in 462 review packets across 64 modules | 17 translations in three partial modules, independent approval and proofs |
 | Full historical migration, including the JIT graph | 2,659 of 4,443 queued statements typed | 1,784 translations and independent parity review before proof dispatch |
 | Production artifacts | 149 RV64 primitive records, 16,435 image slot units and a trace with 41,518 symbolic primitive calls checked | Relocation, execution and semantic correctness |
-| Dynamic dispatch | [81 observed adjacent transitions and five predicted exits](dispatch.md) checked in HOL4 on fixed tables | Memory provenance, executed destinations, reachable states and universal simulation |
+| Dynamic dispatch | [81 observed adjacent transitions and five observed exits](dispatch.md) checked in HOL4 on fixed tables | Memory provenance, instruction retirement, reachable states and universal simulation |
 
 The counts overlap. Never add the two inventories. The historical register
 machine follows Shen-JIT 0.6 at `934cfa5`. Keep its claims versioned. Every
@@ -58,7 +58,7 @@ module an explicit owner and a build check in the ledger.
    derivations, recursive evidence, side conditions and combined conclusions.
    Require a correspondence argument for any encoded proof objects. Index-only
    induction loses information here. Leave unmatched goals UNKNOWN.
-3. Assign two production owners to record executed destinations and establish
+3. Assign two production owners to record instruction retirement and establish
    where instruction and load bytes came from. Bind each capture to the locked
    ELF, image, command, input and tool versions. Have a separate reader mutate
    targets, loads and fetch addresses and check rejection.

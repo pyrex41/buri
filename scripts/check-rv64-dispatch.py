@@ -22,6 +22,9 @@ if sorted(starts) != [(0x13b110, 'buri.select'), (0x13d830, 'dyn-bin'), (0x13df6
 
 code = {}
 rows = ['pc\tbytes\tx5\tx6\tx8\tx10\tx11\tx12\tx18\tx28']
+destinations = {0x13a73c, 0x13a874, 0x13a964, 0x8b658}
+exits = [rows[0]]
+awaiting = None
 pending = None
 for line in events.read_text().splitlines():
     if line.startswith('0x'):
@@ -52,14 +55,32 @@ for line in events.read_text().splitlines():
             registers.append(int(value, 16))
         if len(registers) == 32:
             selected = [f'{registers[i]:x}' for i in (5, 6, 8, 10, 11, 12, 18, 28)]
-            rows.append('\t'.join([f'{pending:x}', code[pending], *selected]))
+            row = '\t'.join([f'{pending:x}', code[pending], *selected])
+            if awaiting is not None:
+                if pending != awaiting[6] & ~1 or registers != awaiting:
+                    sys.exit('jump destination or registers changed')
+                exits.append(row)
+                awaiting = None
+            elif pending in destinations:
+                if len(rows)-1 != sum(record['segments'][:len(exits)-1]):
+                    sys.exit('unexpected destination inside dispatch segment')
+            else:
+                rows.append(row)
+                if code[pending] == '0283':
+                    awaiting = registers
             pending = None
 
+observed = ('\n'.join(exits)+'\n').encode()
+if awaiting is not None or len(exits) != 6:
+    sys.exit('missing jump destinations')
+if observed != (root/'migration/rv64-exits.tsv').read_bytes() or (
+        hashlib.sha256(observed).hexdigest() != record['exits_sha256']):
+    sys.exit('changed jump observations')
 expected = (root/'migration/rv64-entry.tsv').read_bytes()
 if pending is not None or ('\n'.join(rows)+'\n').encode() != expected:
     sys.exit('dispatch observations changed')
 if hashlib.sha256(expected).hexdigest() != record['trace_sha256']:
     sys.exit('stale dispatch fixture')
-print(json.dumps(dict(kind='empirical', dispatches=len(rows)-1, proof='UNKNOWN',
+print(json.dumps(dict(kind='empirical', dispatches=len(rows)-1, destinations=len(exits)-1, proof='UNKNOWN',
                       events_sha256=hashlib.sha256(events.read_bytes()).hexdigest(),
                       map_sha256=hashlib.sha256(perf.read_bytes()).hexdigest())))

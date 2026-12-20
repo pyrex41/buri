@@ -33,5 +33,16 @@
     18
   ],
   "qemu": "8.2.2",
-  "environment": "linux/arm64 Docker, inherited Ubuntu packages, fresh Zig caches"
+  "environment": "linux/arm64 Docker, inherited Ubuntu packages, fresh Zig caches",
+  "exits_sha256": "9be097160c8f6df526e0675fcfa80483763d70538cbe6ffdb8daa7de4a5986d0",
+  "expanded_runs": [
+    {
+      "events_sha256": "2f9c46b5b92788f7b926448a573792a5d79c32fa81b631623a7d287620a74005",
+      "map_sha256": "1f08b688f73efcd3f445ddcadb557ffaed4781da63c04aa9b00e37c68a49c989"
+    },
+    {
+      "events_sha256": "83afb5e997630c65f225b4c3fdb22e18f989b597ffba3749e6e8247350e1e2e6",
+      "map_sha256": "1f08b688f73efcd3f445ddcadb557ffaed4781da63c04aa9b00e37c68a49c989"
+    }
+  ]
 }

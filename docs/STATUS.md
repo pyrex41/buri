@@ -6,8 +6,9 @@ Run `make report` for evidence from your own image and toolchain.
 ## Shen-JIT v0.21 on RV64GC
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
-and computes five final jump targets using fixed instruction and data
-tables reconstructed from the trace. The targets are predictions.
+and five jump transitions using fixed instruction and data tables
+reconstructed from the trace. Two expanded QEMU runs observed the five
+destinations with matching projected registers in the next filtered events.
 Independent memory and retirement evidence remains open. Eighteen v0.21 model
 statements elaborate in HOL4 and remain UNKNOWN. No universal production
 execution theorem has been established.
