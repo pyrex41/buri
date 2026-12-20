@@ -193,7 +193,12 @@ def candidate_inputs(records, tasks, read):
         required = {base+part: digest for part, digest in review['sources'].items()}
         required[terms] = review['terms_sha256']
         inputs = record['inputs']
-        if set(inputs) != set(required) | {proof} or any(
+        proofs = {proof}
+        if name in GUARD_PROJECTIONS:
+            proofs.add('hol4/allocator/StoreOrder.sml')
+        if name == 'vm-root-allocator-guard':
+            proofs.add('hol4/allocator/vm-root-allocator-guard/SavedOrder.sml')
+        if set(inputs) != set(required) | proofs or any(
                 inputs[path] != digest for path, digest in required.items()):
             raise ValueError('wrong allocator candidate inputs '+name)
         for path, digest in inputs.items():

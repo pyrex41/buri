@@ -58,6 +58,21 @@ class Wave(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         api['candidate_inputs'](changed, tasks, read)
 
+    def test_allocator_store_helper_pins(self):
+        root = api['ROOT']
+        tasks = json.loads((root/'migration/l3-queue.json').read_bytes())['tasks']
+        records = json.loads((root/'migration/allocator-candidates.json').read_bytes())
+        for path in ('hol4/allocator/StoreOrder.sml',
+                     'hol4/allocator/vm-root-allocator-guard/SavedOrder.sml'):
+            def read(name):
+                return (root/name).read_bytes() + (b' ' if path == name else b'')
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'changed allocator candidate'):
+                api['candidate_inputs'](records, tasks, read)
+        changed = copy.deepcopy(records)
+        del changed['vm-root-malloc-prefix']['inputs']['hol4/allocator/StoreOrder.sml']
+        with self.assertRaisesRegex(ValueError, 'wrong allocator candidate inputs'):
+            api['candidate_inputs'](changed, tasks, lambda name: (root/name).read_bytes())
+
     def test_reviewed_guard_packet(self):
         queue, manifest = api['inventory']()
         name = 'vm-root-allocator-guard'

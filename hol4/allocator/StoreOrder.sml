@@ -1,0 +1,84 @@
+(* Disjoint eight-byte writes commute for both memory representations. *)
+val allocatorGuard_update_commute021 = prove(
+ “!f a x b y. a <> b ==> (a =+ x) ((b =+ y) f) = (b =+ y) ((a =+ x) f)”,
+ rw [FUN_EQ_THM,combinTheory.UPDATE_def] >> metis_tac []);
+val allocatorGuard_add_zero021 = prove(
+ “!a:word64. a + 0w = a”, blastLib.BBLAST_TAC);
+val allocatorGuard_n2w_zero021 = prove(
+ “!a:word64. a + n2w 0 = a”,
+ simp [allocatorGuard_add_zero021,EVAL “n2w 0:word64”]);
+val allocatorGuard_neq_sym021 = prove(
+ “!a b. a <> b ==> b <> a”, metis_tac []);
+val allocatorGuard_storeLE_outside021 = prove(
+ “!put m (a:word64) (v:word64) (p:word64).
+    (!i. i < 8 ==> p <> a + n2w i) ==>
+    storeLE021 put m a v p = m p”,
+ rpt gen_tac >> strip_tac >>
+ `a <> p` by (first_x_assum (mp_tac o Q.SPEC `0`) >> simp [] >> metis_tac []) >>
+ let val outside = ASSUME “!i. i < 8 ==> p <> a + n2w i”
+     val nums = map (fn s => Parse.Term [QUOTE s])
+       ["0:num","1:num","2:num","3:num","4:num","5:num","6:num","7:num"]
+     fun bound n = prove (numSyntax.mk_less (n,numSyntax.term_of_int 8), DECIDE_TAC)
+     val n2ws = [EVAL “n2w 0:word64”,EVAL “n2w 1:word64”,EVAL “n2w 2:word64”,
+                 EVAL “n2w 3:word64”,EVAL “n2w 4:word64”,EVAL “n2w 5:word64”,
+                 EVAL “n2w 6:word64”,EVAL “n2w 7:word64”]
+     val rawfacts = map (fn i => MP (SPEC i outside) (bound i)) nums
+     val facts = map (fn th => SIMP_RULE (srw_ss())
+       ([allocatorGuard_add_zero021,allocatorGuard_n2w_zero021] @ n2ws) th) rawfacts
+     val allfacts = facts @ map (fn th => MATCH_MP allocatorGuard_neq_sym021 th) facts
+ in map_every assume_tac allfacts >>
+    ASM_SIMP_TAC (srw_ss())
+      ([storeLE021_def,combinTheory.UPDATE_def,allocatorGuard_add_zero021,
+        allocatorGuard_n2w_zero021] @ n2ws)
+ end);
+
+val allocatorGuard_storeLE_congruence021 = prove(
+ “!put m n (a:word64) (v:word64) (p:word64).
+    m p = n p ==> storeLE021 put m a v p = storeLE021 put n a v p”,
+ rpt gen_tac >> strip_tac >>
+ ASM_SIMP_TAC (srw_ss())
+   [storeLE021_def,combinTheory.UPDATE_def,EVAL “n2w 1:word64”,
+    EVAL “n2w 2:word64”,EVAL “n2w 3:word64”,EVAL “n2w 4:word64”,
+    EVAL “n2w 5:word64”,EVAL “n2w 6:word64”,EVAL “n2w 7:word64”]);
+
+val allocatorGuard_storeLE_commute_left_hit021 = prove(
+ “!put m (a:word64) (x:word64) (b:word64) (y:word64) (p:word64) i.
+    i < 8 /\ p = a + n2w i /\
+    (!i j. i < 8 /\ j < 8 ==> a + n2w i <> b + n2w j) ==>
+    storeLE021 put (storeLE021 put m a x) b y p =
+    storeLE021 put (storeLE021 put m b y) a x p”,
+ rpt gen_tac >> strip_tac >>
+ `!j. j < 8 ==> p <> b + n2w j` by metis_tac [] >>
+ metis_tac [allocatorGuard_storeLE_outside021,allocatorGuard_storeLE_congruence021]);
+
+val allocatorGuard_storeLE_commute_right_hit021 = prove(
+ “!put m (a:word64) (x:word64) (b:word64) (y:word64) (p:word64) j.
+    j < 8 /\ p = b + n2w j /\
+    (!i j. i < 8 /\ j < 8 ==> a + n2w i <> b + n2w j) ==>
+    storeLE021 put (storeLE021 put m a x) b y p =
+    storeLE021 put (storeLE021 put m b y) a x p”,
+ rpt gen_tac >> strip_tac >>
+ `!i. i < 8 ==> p <> a + n2w i` by metis_tac [] >>
+ metis_tac [allocatorGuard_storeLE_outside021,allocatorGuard_storeLE_congruence021]);
+
+val allocatorGuard_storeLE_commute021 = prove(
+ “!put m (a:word64) (x:word64) (b:word64) (y:word64) (p:word64).
+    (!i j. i < 8 /\ j < 8 ==> a + n2w i <> b + n2w j) ==>
+    storeLE021 put (storeLE021 put m a x) b y p =
+    storeLE021 put (storeLE021 put m b y) a x p”,
+ rpt gen_tac >> strip_tac >>
+ Cases_on `?i. i < 8 /\ p = a + n2w i` >-
+   (metis_tac [allocatorGuard_storeLE_commute_left_hit021]) >>
+ Cases_on `?j. j < 8 /\ p = b + n2w j` >-
+   (metis_tac [allocatorGuard_storeLE_commute_right_hit021]) >>
+ `!i. i < 8 ==> p <> a + n2w i` by metis_tac [] >>
+ `!j. j < 8 ==> p <> b + n2w j` by metis_tac [] >>
+ metis_tac [allocatorGuard_storeLE_outside021]);
+
+val allocatorGuard_storeLE_commute_function021 = prove(
+ “!put m (a:word64) (x:word64) (b:word64) (y:word64).
+    (!i j. i < 8 /\ j < 8 ==> a + n2w i <> b + n2w j) ==>
+    storeLE021 put (storeLE021 put m a x) b y =
+    storeLE021 put (storeLE021 put m b y) a x”,
+ rpt gen_tac >> strip_tac >> rw [FUN_EQ_THM] >>
+ metis_tac [allocatorGuard_storeLE_commute021]);

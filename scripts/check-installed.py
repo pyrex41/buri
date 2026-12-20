@@ -765,6 +765,9 @@ End
                 if task != 'vm-root-growth-guard':
                     parts += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
                                               'guard/Interrupts','body/Registers')]
+                    parts.append(pinned('hol4/allocator/StoreOrder.sml').decode())
+                if task == 'vm-root-allocator-guard':
+                    parts.append(pinned('hol4/allocator/vm-root-allocator-guard/SavedOrder.sml').decode())
                 parts += [pinned('hol4/allocator/'+task+'/Proof.sml').decode(),
                           'val _ = writeChecked ();', 'val _ = export_theory();']
                 (work/(base+'Script.sml')).write_text('\n'.join(parts))
