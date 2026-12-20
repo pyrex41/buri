@@ -171,6 +171,7 @@ val _ = List.app (fn (id,tm) =>
   else raise Fail id) obligations
 val goals = [
  ("unique_names_sound", ``!names. unique_names names ==> ALL_DISTINCT names``),
+ ("kexpr_eq_dec", “!a b. (kexpr_eq_dec a b ==> a = b) /\ (~kexpr_eq_dec a b ==> a <> b)”),
  ("agrees_sound", ``!names a b. agrees names a b ==> !env. meaning env a = meaning env b``),
  ("check_record_sound", ``!fuel raw e. check_record fuel raw = SOME e ==> entry_sound e``),
  ("check_records_exact", ``!fuel raw es. check_records fuel raw = SOME es ==>

@@ -22,5 +22,41 @@
     "kind": "proof-valued equality decision",
     "correspondence": "Boolean equality decision with positive and negative correctness implications",
     "status": "UNKNOWN"
+  },
+  "Equality.term_eq_dec": {
+    "source": "rocq/Equality.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "Normalize.Normalize.arithmetic_eq_dec": {
+    "source": "rocq/Normalize.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "NativeValidation.NativeValidation.kexpr_eq_dec": {
+    "source": "rocq/NativeValidation.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "ChezNpCore.cexpr_eq_dec": {
+    "source": "rocq/ChezNpCore.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "ChezNpReader.sexp_eq_dec": {
+    "source": "rocq/ChezNpReader.v",
+    "kind": "proof-valued equality decision",
+    "correspondence": "Boolean equality decision with positive and negative correctness implications",
+    "status": "UNKNOWN"
+  },
+  "EqualityInductionOracle.EqualityInductionOracle.expr_rect'": {
+    "source": "rocq/EqualityInductionOracle.v",
+    "kind": "proof-valued induction principle",
+    "correspondence": "Nested induction over Native expressions and every call argument",
+    "status": "UNKNOWN"
   }
 }

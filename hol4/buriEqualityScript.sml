@@ -61,6 +61,8 @@ val _ = if type_of decision_spec = bool andalso null (free_vars decision_spec)
         then print "BURI_OBLIGATION Equality.term_eq_dec UNKNOWN\n"
         else raise Fail "term_eq_dec"
 val goals = [
+ ("term_eq_dec", decision_spec),
+
  ("substitution_correct",
   ``!(cs:num -> 'a) (ap:'a -> 'a -> 'a) t sigma rho.
       denote cs ap rho (substitute sigma t) =
@@ -72,7 +74,7 @@ val goals = [
 ]
 val _ = List.app (fn (id,tm) =>
   if type_of tm = bool andalso null (free_vars tm) andalso
-     length (type_vars_in_term tm) = 1
+     length (type_vars_in_term tm) = (if id = "term_eq_dec" then 0 else 1)
   then print ("BURI_GOAL Equality." ^ id ^ " UNKNOWN\n")
   else raise Fail id) goals
 val _ = buriTerm.emit "Equality." goals;

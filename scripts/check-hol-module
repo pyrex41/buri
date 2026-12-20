@@ -9,7 +9,7 @@ case ${1:-Arithmetic} in
   EncoderFrontend) name=EncoderFrontend; count=12; manifest=migration/encoder-frontend.sha256 ;;
   EncoderFrontendTests) name=EncoderFrontendTests; count=16; manifest=migration/encoder-frontend-tests.sha256 ;;
   CaptureTag) name=CaptureTag; count=6; manifest=migration/capture-tag.sha256 ;;
-  NativeValidation) name=NativeValidation; count=10; manifest=migration/native-validation.sha256 ;;
+  NativeValidation) name=NativeValidation; count=11; manifest=migration/native-validation.sha256 ;;
   WireTests) name=WireTests; count=25; manifest=migration/wire-tests.sha256 ;;
   JitBytecode) name=JitBytecode; count=5; manifest=migration/jit-bytecode.sha256 ;;
   EncoderTests) name=EncoderTests; count=10; manifest=migration/encoder-tests.sha256 ;;
@@ -26,14 +26,14 @@ case ${1:-Arithmetic} in
   CLPortCapture) name=CLPortCapture; count=2; manifest=migration/cl-port-capture.sha256 ;;
   CLPortGuard) name=CLPortGuard; count=5; manifest=migration/cl-port-guard.sha256 ;;
   BindingVersions) name=BindingVersions; count=3; manifest=migration/binding-versions.sha256 ;;
-  Normalize) name=Normalize; count=3; manifest=migration/normalize.sha256 ;;
+  Normalize) name=Normalize; count=4; manifest=migration/normalize.sha256 ;;
   Wire) name=Wire; count=13; manifest=migration/wire.sha256 ;;
   Resolve) name=Resolve; count=6; manifest=migration/resolve.sha256 ;;
   NativeArithmetic) name=NativeArithmetic; count=1; manifest=migration/native-arithmetic.sha256 ;;
   Lambda) name=Lambda; count=8; manifest=migration/lambda.sha256 ;;
   EquationBridge) name=EquationBridge; count=20; manifest=migration/bridge.sha256 ;;
   NativeOutput) name=NativeOutput; count=12; manifest=migration/native-output.sha256 ;;
-  Equality) name=Equality; count=2; manifest=migration/equality.sha256 ;;
+  Equality) name=Equality; count=3; manifest=migration/equality.sha256 ;;
   PrimitiveSources) name=PrimitiveSources; count=0; manifest=migration/primitive-sources.sha256 ;;
   Prims2Sources) name=Prims2Sources; count=0; manifest=migration/prims2-sources.sha256 ;;
   StockDivisionInput) name=StockDivisionInput; count=0; manifest=migration/stock-division-input.sha256 ;;
@@ -46,7 +46,7 @@ case ${1:-Arithmetic} in
   SbclA64) name=SbclA64; count=17; manifest=migration/sbcl-a64.sha256 ;;
   NativeRuntime) name=NativeRuntime; count=6; manifest=migration/native-runtime.sha256 ;;
   ObservedEncoder) name=ObservedEncoder; count=9; manifest=migration/observed-encoder.sha256 ;;
-  ChezNpReader) name=ChezNpReader; count=1; manifest=migration/chez-np-reader.sha256 ;;
+  ChezNpReader) name=ChezNpReader; count=2; manifest=migration/chez-np-reader.sha256 ;;
   SbclTypeTests) name=SbclTypeTests; count=0; manifest=migration/sbcl-type-tests.sha256 ;;
   KLMetatheory) name=KLMetatheory; count=27; manifest=migration/kl-metatheory.sha256 ;;
   JitFloat) name=JitFloat; count=0; manifest=migration/jit-float.sha256 ;;
@@ -83,7 +83,17 @@ case ${1:-Arithmetic} in
   KLTail) name=KLTail; count=16; manifest=migration/kl-tail.sha256 ;;
   Sealed) name=Sealed; count=8; manifest=migration/sealed.sha256 ;;
   ChezNpGrammar) name=ChezNpGrammar; count=0; manifest=migration/chez-np-grammar.sha256 ;;
-  ChezNpCore) name=ChezNpCore; count=3; manifest=migration/chez-np-core.sha256 ;;
+  ChezNpCore) name=ChezNpCore; count=4; manifest=migration/chez-np-core.sha256 ;;
+  ChezPrimBlocks) name=ChezPrimBlocks; count=3; manifest=migration/chez-prim-blocks.sha256 ;;
+  DecodeFacts) name=DecodeFacts; count=12; manifest=migration/decode-facts.sha256 ;;
+  EffectContract) name=EffectContract; count=10; manifest=migration/effect-contract.sha256 ;;
+  NativeComposition) name=NativeComposition; count=12; manifest=migration/native-composition.sha256 ;;
+  ChezNpReloc) name=ChezNpReloc; count=1; manifest=migration/chez-np-reloc.sha256 ;;
+  ObservedCapture) name=ObservedCapture; count=2; manifest=migration/observed-capture.sha256 ;;
+  NativeHelpers) name=NativeHelpers; count=27; manifest=migration/native-helpers.sha256 ;;
+  EqualityInductionOracle) name=EqualityInductionOracle; count=17; manifest=migration/equality-induction-oracle.sha256 ;;
+  EqualityInductionKernel) name=EqualityInductionKernel; count=17; manifest=migration/equality-induction-kernel.sha256 ;;
+  SbclTests) name=SbclTests; count=28; manifest=migration/sbcl-tests.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
@@ -110,7 +120,7 @@ if not re.fullmatch(r'"[01]+"(?:;\s*"[01]+")*', chunks) or ''.join(re.findall('[
     raise SystemExit(name+' literal mismatch')
 CHECK_BITS
 fi
-if [ "$name" = SourceReader ] || [ "$name" = EncoderSource ] || [ "$name" = EncoderKLambda ]; then
+if grep -q '  shen/wire[.]shen$' "$manifest"; then
   cp shen/wire.shen "$work/"
   python3 scripts/package-encoder.py "$work/wire.shen" "$work/EncoderSource.v"
   cmp rocq/EncoderSource.v "$work/EncoderSource.v"

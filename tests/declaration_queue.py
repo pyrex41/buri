@@ -20,6 +20,23 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(any(r['qualified']=='Buri.CLPortCapture.captured_guard_correct' for r in typed))
         self.assertTrue(any('recovery' in r.get('glob', {}) for r in result))
 
+    def test_proof_definitions_are_work_items(self):
+        data = ROOT/'migration'
+        definitions = json.loads((data/'proof-definitions.json').read_text())
+        tasks = json.loads((data/'queue.json').read_text())['tasks']
+        typed = {t['source'] for t in tasks if t.get('state') == 'typed' and 'source' in t}
+        found = set()
+        for row in rows():
+            key = row.get('qualified', '').removeprefix('Buri.')
+            if key in definitions:
+                self.assertEqual(definitions[key]['source'], row['path'])
+                self.assertIn(row['action'], ('translate_goal', 'review_statement'))
+                found.add(key)
+            if row['path'] in typed and key.endswith(('_eq_dec', "_rect'")):
+                self.assertIn(key, definitions)
+                self.assertTrue(row.get('goal'))
+        self.assertEqual(found, set(definitions))
+
     def test_arm_objects_remain_separate(self):
         arm = [r for r in rows() if 'arm819' in r.get('glob', {})]
         self.assertTrue(any(r['qualified'] == 'BuriArm.BuriArmAdds.chez_0014_execute'

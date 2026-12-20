@@ -199,3 +199,17 @@ local statements and definitions. The byte review compared 32 definitions
 across all seven literal packages. Keep the equality deciders, polymorphic
 codomains and nested option results visible during semantic review.
 At 624 typed statements, the proof gate remains closed.
+
+### Wave 23 handoff
+
+Ten modules contributed 128 typed statements. Independent readers compared
+each script with the historical sources, including relocation bounds,
+observer traces, the 43,741-bit encoder capture, and oracle premises.
+
+Six proof-valued definitions previously absent from the packet inventory
+now have separate typed goals. The five equality decisions require both
+positive and negative branch correctness. The expression induction principle
+requires a proof for every predicate, including its nested argument premise.
+These additions bring the historical work inventory to 4,327, with 758
+typed statements. Earlier review notes remain bound to their original IDs
+and source revisions. Regenerate packets before assigning current work.

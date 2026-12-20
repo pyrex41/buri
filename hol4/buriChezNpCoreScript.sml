@@ -224,6 +224,8 @@ End
 
 (* Expand Rocq's parsing-only check_recognize_mrvs notation in the goal. *)
 val goals = [
+ ("cexpr_eq_dec", “!a b. (cexpr_eq_dec a b ==> a = b) /\ (~cexpr_eq_dec a b ==> a <> b)”),
+
  ("same_denotation",
   ``!oa ob. same_some oa ob = T ==> ?c. oa = SOME c /\ ob = SOME c``),
  ("check_recognize_mrvs_sound",
@@ -239,7 +241,7 @@ val goals = [
 ];
 val _ = List.app (fn (id,tm) =>
  if type_of tm = bool andalso null (free_vars tm) andalso
-    length (type_vars_in_term tm) = (if id = "same_denotation" then 0 else 1)
+    length (type_vars_in_term tm) = (if id = "same_denotation" orelse id = "cexpr_eq_dec" then 0 else 1)
  then print ("BURI_GOAL ChezNpCore." ^ id ^ " UNKNOWN\n")
  else raise Fail id) goals;
 val _ = buriTerm.emit "ChezNpCore." goals;

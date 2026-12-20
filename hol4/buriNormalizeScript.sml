@@ -39,6 +39,7 @@ val goals = [
     (!i. denote valuation (symbolic_env i) = concrete_env i) ==>
     denote valuation (symbolic symbolic_env e) = keval concrete_env e``),
  ("normalize_preserves", ``!e rho. denote rho (normalize e) = keval rho e``),
+ ("arithmetic_eq_dec", decision_spec),
  ("normal_equal_sound", ``!a b. normalize a = normalize b ==>
     !rho. keval rho a = keval rho b``)]
 val _ = List.app (fn (id,tm) =>

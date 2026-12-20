@@ -178,7 +178,9 @@ End
 Definition expand_graph_def:
  expand_graph x = unshare 64 (defs x) x
 End
-val goals = [("sexp_eqb_true", ``!x y. sexp_eqb x y = T ==> x = y``)];
+val goals = [
+ ("sexp_eq_dec", “!a b. (sexp_eq_dec a b ==> a = b) /\ (~sexp_eq_dec a b ==> a <> b)”),
+("sexp_eqb_true", ``!x y. sexp_eqb x y = T ==> x = y``)];
 val _ = List.app (fn (id,tm) =>
  if type_of tm = bool andalso null (free_vars tm) andalso null (type_vars_in_term tm)
  then print ("BURI_GOAL ChezNpReader." ^ id ^ " UNKNOWN\n")
