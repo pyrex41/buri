@@ -278,3 +278,18 @@ then checks the HOL4 conclusions against the expected subset. Inspect
 both `checked` and `pending` in each packet result. A successful command
 can still have pending goals. Reaching malloc with a 512-byte request
 leaves allocation, return and the eventual root push open.
+
+### Root fast path
+
+Run `make hol-fast-candidates` in a fast-path or overflow handoff packet
+with HOL4 provisioned. The replay builds the L3 dependencies from source,
+checks the emitted statement set against `typed.tsv`, and compares the
+checked branch and witness terms individually. The witness establishes
+existence of a compatible initial state. The pending 24-step theorem
+must establish publication and return. The handoff packet includes
+the fast-path sources as a dependency and retains its own two open goals.
+
+In exported L3 packets, `assignment.json` keeps the baseline command in
+`replay`. When present, `candidate_replay` checks the additional proofs for
+the entries in `candidate_tasks`. An overflow handoff packet can replay
+its fast-path dependency even while the handoff goals remain open.

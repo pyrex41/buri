@@ -224,6 +224,10 @@ class Wave(unittest.TestCase):
             self.assertEqual(first.read_bytes(), second.read_bytes())
             with ZipFile(first) as archive:
                 job = json.loads(archive.read('assignment.json'))
+                record = json.loads(archive.read('migration/fast-candidates.json'))
+                self.assertEqual(record['pending'], ['vm_root_fast_24'])
+                for path, pin in record['inputs'].items():
+                    self.assertEqual(hashlib.sha256(archive.read(path)).hexdigest(), pin)
                 dep = job['draft_dependencies']['vm-root-fast']
                 self.assertEqual(dep['kind'], 'reviewed_statement_draft_only')
                 expected = {
@@ -232,12 +236,60 @@ class Wave(unittest.TestCase):
                     'migration/l3-drafts/vm-root-fast/Contracts.sml':
                         '495eae9439ff6d12fb1d4da368e700b33d99985098ecfa05d02815170041e899',
                 }
+                expected['migration/l3-drafts/vm-root-fast/typed.tsv'] = (
+                    '04ad57b9ba16e29e43b05462e79e1fd50604091634c9ba6de4f90e79a3e7c67c')
+                typed = archive.read('migration/l3-drafts/overflow-root-handoff/typed.tsv')
+                self.assertEqual(hashlib.sha256(typed).hexdigest(),
+                    '06eff7c553b5feabe8149c8d2241991dc306bd1effdf632211afc8591cb73503')
                 self.assertEqual(dep['files'], expected)
                 for path, digest in expected.items():
                     contents = archive.read(path)
                     self.assertEqual(hashlib.sha256(contents).hexdigest(), digest)
                     self.assertEqual(job['inputs'][path], digest)
                 self.assertEqual(job['evidence'], 'statement_draft_only')
+
+    def test_candidate_commands(self):
+        queue, manifest = api['inventory']()
+        snapshot = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, target, tasks in [
+                ('vm-root-fast', 'fast', ['vm-root-fast']),
+                ('overflow-root-handoff', 'fast', ['vm-root-fast']),
+                ('vm-root-malloc-prefix', 'allocator', sorted(api['GUARD_PROJECTIONS'])),
+                ('vm-root-allocator-guard', 'allocator', sorted(api['GUARD_PROJECTIONS'])),
+                ('vm-root-growth-guard', 'growth', sorted(api['CANDIDATE_TASKS'])),
+            ]:
+                task = next(t for t in queue['tasks'] if t['id'] == name)
+                rows = [dict(task, ready_for_statement=True)]
+                packet = Path(tmp)/(name+'.zip')
+                api['packet'](name, rows, queue, manifest, packet, snapshot=snapshot)
+                with ZipFile(packet) as archive:
+                    job = json.loads(archive.read('assignment.json'))
+                    self.assertEqual(job['replay'], 'make hol-l3-021')
+                    self.assertEqual(job['candidate_replay'], 'make hol-'+target+'-candidates')
+                    self.assertEqual(job['candidate_tasks'], tasks)
+                    self.assertIn('hol-'+target+'-candidates:', archive.read('Makefile').decode())
+                    self.assertIn(job['candidate_replay'], archive.read('docs/BUILD.md').decode())
+
+    def test_fast_candidate_snapshot(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in ('hol4/fast/Branch.sml', 'hol4/fast/Witness.sml',
+                         'migration/fast-candidates.json'):
+                snapshot = {path: (b'changed', False)}
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'fast candidate'):
+                    api['packet']('vm-root-fast', rows, queue, manifest,
+                                  Path(tmp)/'packet.zip', snapshot=snapshot)
+
+    def test_typed_snapshots(self):
+        tasks = json.loads((api['ROOT']/'migration/l3-queue.json').read_bytes())['tasks']
+        for name in ('vm-root-fast', 'overflow-root-handoff'):
+            for key, value in [('sources', {}), ('terms_sha256', '0'*64), ('labels', []), ('reviewer', ''), ('stage', 'post_proof')]:
+                changed = copy.deepcopy(tasks)
+                next(t for t in changed if t['id'] == name)['typed_snapshot'][key] = value
+                with self.subTest(name=name, key=key), self.assertRaisesRegex(ValueError, 'typed snapshot'):
+                    api['validate_draft_dependencies'](changed)
 
     def test_draft_hash(self):
         queue, manifest = api['inventory']()

@@ -421,6 +421,7 @@
     },
     {
       "id": "vm-root-fast", "after": ["vm-root-prefix", "vm-root-image", "vm-root-null", "vm-root-publish", "vm-root-return", "vm-root-image-all"], "state": "UNKNOWN",
+      "typed_snapshot": {"sources": {"Contracts.sml": "495eae9439ff6d12fb1d4da368e700b33d99985098ecfa05d02815170041e899", "Header.sml": "1caf5971299d12804aaca8234252a12e92427b12e92131cce3925142dd20aca1"}, "terms_sha256": "04ad57b9ba16e29e43b05462e79e1fd50604091634c9ba6de4f90e79a3e7c67c", "labels": ["L3VMRootFast021.vm_root_fast_branch", "L3VMRootFast021.vm_root_fast_24", "L3VMRootFast021.vm_root_fast_full_witness"], "stage": "pre_proof", "reviewer": "kt1"},
       "draft": {"Contracts.sml": "495eae9439ff6d12fb1d4da368e700b33d99985098ecfa05d02815170041e899", "Header.sml": "1caf5971299d12804aaca8234252a12e92427b12e92131cce3925142dd20aca1"},
       "goal": "Compose the no-growth C root push under a satisfiable capacity and storage invariant, preserving prior slots and caller frame."
     },
@@ -532,6 +533,7 @@
     },
     {
       "id": "overflow-root-handoff", "after": ["overflow-root-entry", "vm-root-prefix", "vm-root-image-all"], "state": "UNKNOWN",
+      "typed_snapshot": {"sources": {"Contracts.sml": "e281c80f25a661e27dfea7a3e4010423b28772d8c8e1787b4e47184dbec687a6", "Header.sml": "68ec26c52a7fd4473c91f4950a64cf530732f2c4a3f3814981b3866c886d9875"}, "terms_sha256": "06eff7c553b5feabe8149c8d2241991dc306bd1effdf632211afc8591cb73503", "labels": ["L3OverflowRootHandoff021.overflow_root_handoff", "L3OverflowRootHandoff021.overflow_root_handoff_witness"], "stage": "pre_proof", "reviewer": "strategy63"},
       "draft": {"Contracts.sml": "e281c80f25a661e27dfea7a3e4010423b28772d8c8e1787b4e47184dbec687a6", "Header.sml": "68ec26c52a7fd4473c91f4950a64cf530732f2c4a3f3814981b3866c886d9875"},
       "draft_dependencies": {
         "vm-root-fast": {

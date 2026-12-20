@@ -1041,3 +1041,7 @@ hol-allocator-candidates:
 .PHONY: hol-growth-candidates
 hol-growth-candidates:
 	python3 scripts/check-installed.py --growth-candidates
+
+.PHONY: hol-fast-candidates
+hol-fast-candidates:
+	python3 scripts/check-installed.py --fast-candidates

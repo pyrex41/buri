@@ -1,0 +1,16 @@
+{
+  "expected": [
+    "vm_root_fast_branch",
+    "vm_root_fast_full_witness"
+  ],
+  "inputs": {
+    "hol4/fast/Branch.sml": "c14ec0d8da9a50bf25d5286691d31b8f1c39425cf8ce3ba4cda001f641b13d14",
+    "hol4/fast/Witness.sml": "23aefe6992f67f8a1ca6528caa126d5689685c53e0d1042498c0af334d75e1f9",
+    "migration/l3-drafts/vm-root-fast/Contracts.sml": "495eae9439ff6d12fb1d4da368e700b33d99985098ecfa05d02815170041e899",
+    "migration/l3-drafts/vm-root-fast/Header.sml": "1caf5971299d12804aaca8234252a12e92427b12e92131cce3925142dd20aca1",
+    "migration/l3-drafts/vm-root-fast/typed.tsv": "04ad57b9ba16e29e43b05462e79e1fd50604091634c9ba6de4f90e79a3e7c67c"
+  },
+  "pending": [
+    "vm_root_fast_24"
+  ]
+}

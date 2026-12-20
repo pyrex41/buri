@@ -40,6 +40,7 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--l3", action="store_true")
 mode.add_argument("--allocator-candidates", action="store_true")
 mode.add_argument("--growth-candidates", action="store_true")
+mode.add_argument("--fast-candidates", action="store_true")
 args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,7 +136,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
         raise SystemExit('installed controls mismatch')
     print(json.dumps(dict(checked=registered, installation='UNKNOWN',
                           controls=record['controls']),sort_keys=True))
-    if args.l3 or args.allocator_candidates or args.growth_candidates:
+    if args.l3 or args.allocator_candidates or args.growth_candidates or args.fast_candidates:
         isa = json.loads((DATA/'l3-021.json').read_bytes())
         for path in ['migration/installed-021.json', 'migration/l3-sources.json']:
             if digest((ROOT/path).read_bytes()) != isa['inputs'][path]:
@@ -668,6 +669,47 @@ End
             if typed != expected or proved != {'Entry021.'+g: expected[theory+'.'+g] for g in goals}:
                 raise SystemExit('L3 theorem mismatch '+theory)
             results.update(typed)
+        if args.fast_candidates:
+            if results != isa['goals']:
+                raise SystemExit('L3 coverage drift before fast replay')
+            index = 'migration/fast-candidates.json'
+            raw = (ROOT/index).read_bytes()
+            if digest(raw) != isa['inputs'][index]:
+                raise SystemExit('fast index drift')
+            packet = json.loads(raw)
+            def fast_input(path):
+                data = (ROOT/path).read_bytes()
+                if digest(data) != packet['inputs'][path]:
+                    raise SystemExit('fast source drift '+path)
+                return data
+            draft = 'migration/l3-drafts/vm-root-fast/'
+            base = 'buriL3VMRootFast021'
+            terms = fast_input(draft+'typed.tsv')
+            parts = [fast_input(draft+n+'.sml').decode() for n in ('Header','Contracts')]
+            parts += ['val _ = buriTerm.emit "L3VMRootFast021." goals;',
+                      f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
+                      source('hol4/production/Replay.sml').decode()]
+            parts += [l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                      'guard/Projections','body/Registers','store/SD',
+                                      'store/Agree','store/Mem')]
+            parts += [fast_input('hol4/fast/'+n+'.sml').decode() for n in ('Branch','Witness')]
+            parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
+            (work/(base+'Script.sml')).write_text('\n'.join(parts))
+            subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                            '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+            typed_path = work/(base+'.typed')
+            if typed_path.read_bytes() != terms:
+                raise SystemExit('fast typed statement drift')
+            typed = conclusions(typed_path)
+            proved = conclusions(work/(base+'.terms'))
+            expected = {'Entry021.'+n: typed['L3VMRootFast021.'+n] for n in packet['expected']}
+            names = packet['expected'] + packet['pending']
+            if (not expected or proved != expected or len(names) != len(typed)
+                    or {'L3VMRootFast021.'+n for n in names} != set(typed)):
+                raise SystemExit('fast candidate mismatch')
+            print(json.dumps(dict(packet='vm-root-fast', checked=proved, pending=packet['pending'],
+                                  full_step_refinement='UNKNOWN'), sort_keys=True))
+            raise SystemExit(0)
         if args.allocator_candidates or args.growth_candidates:
             index = 'migration/allocator-candidates.json'
             raw = (ROOT/index).read_bytes()

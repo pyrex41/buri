@@ -44,6 +44,20 @@ def validate_draft_dependencies(task_rows, root=ROOT):
             if actual != digest:
                 raise ValueError('changed statement draft '+str(path.relative_to(root)))
 
+        if 'typed_snapshot' in task:
+            snapshot = task['typed_snapshot']
+            if (not own_draft or snapshot.get('sources') != own_draft
+                    or snapshot.get('stage') != 'pre_proof' or not snapshot.get('reviewer')):
+                raise ValueError('stale typed snapshot for '+name)
+            path = draft_path(name, 'Contracts.sml', root).with_name('typed.tsv')
+            if path.is_symlink() or not path.is_file():
+                raise ValueError('missing typed snapshot for '+name)
+            terms = path.read_bytes()
+            labels = [line.split(b'\t', 1)[0].decode() for line in terms.splitlines()]
+            if (not labels or labels != snapshot.get('labels') or len(labels) != len(set(labels))
+                    or hashlib.sha256(terms).hexdigest() != snapshot.get('terms_sha256')):
+                raise ValueError('changed typed snapshot for '+name)
+
         if 'statement_review' in task:
             review = task['statement_review']
             if (not isinstance(review, dict) or review.get('stage') != 'pre_proof'
@@ -322,8 +336,24 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
         'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
-        'docs/shen-jit/dispatch.md', queue['review_gate'], 'AGENTS.md',
+        'docs/shen-jit/dispatch.md', 'docs/BUILD.md', queue['review_gate'], 'AGENTS.md',
     }
+    if name in ('vm-root-fast', 'overflow-root-handoff'):
+        index = 'migration/fast-candidates.json'
+        raw = source(index)[0]
+        if hashlib.sha256(raw).hexdigest() != manifest['inputs'].get(index):
+            raise ValueError('changed fast candidate index')
+        packet = json.loads(raw)
+        fast = next(t for t in queue['tasks'] if t['id'] == 'vm-root-fast')
+        pins = {'migration/l3-drafts/vm-root-fast/'+k: v for k,v in fast['draft'].items()}
+        pins['migration/l3-drafts/vm-root-fast/typed.tsv'] = fast['typed_snapshot']['terms_sha256']
+        for path in ('hol4/fast/Branch.sml','hol4/fast/Witness.sml'):
+            pins[path] = hashlib.sha256(source(path)[0]).hexdigest()
+        names = packet['expected'] + packet['pending']
+        if (packet['inputs'] != pins or sorted('L3VMRootFast021.'+n for n in names)
+                != sorted(fast['typed_snapshot']['labels'])):
+            raise ValueError('changed fast candidate inputs or goals')
+        paths.update(pins)
     candidates = {}
     if name in CANDIDATE_TASKS:
         index = 'migration/allocator-candidates.json'
@@ -339,6 +369,8 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         drafts['migration/l3-drafts/'+name+'/'+part] = digest
     if 'statement_review' in task:
         drafts['migration/l3-drafts/'+name+'/reviewed.tsv'] = task['statement_review']['terms_sha256']
+    if 'typed_snapshot' in task:
+        drafts['migration/l3-drafts/'+name+'/typed.tsv'] = task['typed_snapshot']['terms_sha256']
     draft_dependencies = {}
     for dep_id, declaration in task.get('draft_dependencies', {}).items():
         recorded = {}
@@ -347,6 +379,10 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
             relative = path.relative_to(ROOT).as_posix()
             drafts[relative] = digest
             recorded[relative] = digest
+        dependency = next(t for t in queue['tasks'] if t['id'] == dep_id)
+        if 'typed_snapshot' in dependency:
+            relative = 'migration/l3-drafts/'+dep_id+'/typed.tsv'
+            drafts[relative] = recorded[relative] = dependency['typed_snapshot']['terms_sha256']
         draft_dependencies[dep_id] = {
             'kind': declaration['kind'], 'files': recorded,
         }
@@ -386,6 +422,14 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
                       workers=queue['workers'], gate=queue['review_gate'], replay='make hol-l3-021',
                       prerequisites=queue['prerequisites'],
                       draft_dependencies=draft_dependencies, inputs=hashes)
+    if name in ('vm-root-fast', 'overflow-root-handoff'):
+        assignment['candidate_replay'] = 'make hol-fast-candidates'
+        assignment['candidate_tasks'] = ['vm-root-fast']
+    elif name in CANDIDATE_TASKS:
+        growth = name == 'vm-root-growth-guard'
+        assignment['candidate_replay'] = ('make hol-growth-candidates' if growth
+                                          else 'make hol-allocator-candidates')
+        assignment['candidate_tasks'] = sorted(CANDIDATE_TASKS if growth else GUARD_PROJECTIONS)
     files['assignment.json'] = (json.dumps(assignment, sort_keys=True, indent=2)+'\n').encode()
     with ZipFile(output, 'x', compression=ZIP_DEFLATED) as archive:
         for path, data in files.items():
