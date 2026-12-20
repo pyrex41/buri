@@ -445,8 +445,9 @@ follows x9 to the program and JIT as in the arity capture. The primitive
 pointer at JIT + 0x20 is 0x66196. Each row records 22 bytes there and
 eight bytes at arithmetic entry + 254. These are memory reads on the
 successful paths. The sampled 18-step paths did not take the overflow branch
-or execute the stub. The HOL4 projection uses only the first ten stub
-bytes with synthetic execute permission. The execution theorem separately
+or execute the stub. The HOL4 projections check the first ten stub bytes for the
+call and the remaining twelve for the return, with synthetic execute
+permission. The execution theorem separately
 requires installation and separation.
 
 The ELF extractor checks the locked binary digest and uses function
@@ -454,5 +455,7 @@ symbols and file-backed executable load segments. It records 62 bytes at
 0x1da40 for `sj_primitive` and 8190 at 0x1da80 for `run_primitive`.
 These are inputs to the next proofs. `src/runtime/prims.c` at line 2268
 sets `nargs_active`, calls `run_primitive`, then clears the field before
-return. Formal correspondence, helper execution and resumption remain
-open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
+return. A [conditional return proof](../../migration/ISA.md#conditional-helper-return)
+covers the last twelve ELF bytes of `sj_primitive` and the return stub.
+The earlier helper instructions, execution of `run_primitive` and both
+continuations remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).

@@ -173,7 +173,13 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Stub021', 'stub/', ['Header','Contracts'],
                      ['stub_call','stub_witness']),
                     ('L3Call021', 'call/', ['Header','Contracts'],
-                     ['overflow_heap','overflow_call','call_witness'])]
+                     ['overflow_heap','overflow_call','call_witness']),
+                    ('L3Epilogue021', 'epilogue/', ['Header','Contracts'],
+                     ['clear_count','restore_frame','primitive_return','return_witness']),
+                    ('L3Resume021', 'resume/', ['Header','Contracts'],
+                     ['resume_stub','resume_witness']),
+                    ('L3Rejoin021', 'rejoin/', ['Header','Contracts'],
+                     ['return_dispatch','dispatch_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -181,7 +187,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Installed arithmetic paths through conditional primitive call under masked bare RV64'
+                or isa['scope'] != 'Installed arithmetic paths through conditional primitive call and separate helper return under masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -192,12 +198,34 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
                        f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                        source('hol4/production/Replay.sml').decode()]
-            if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/', 'stub/'):
+            if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/', 'retag/',
+                          'store/', 'publish/', 'stub/', 'epilogue/', 'resume/'):
                 pieces.append(l3('jal/Jump'))
-            if folder in ('guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/', 'stub/'):
+            if folder in ('guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/',
+                          'stub/', 'epilogue/', 'resume/'):
                 pieces.extend(l3('guard/'+n) for n in
                               ('FetchFrame','Interrupts','Projections'))
-            if folder == 'body/':
+            if folder in ('stub/', 'resume/'):
+                pieces.append(l3('StubBytes'))
+                (work/'rv64-primitive.tsv').write_bytes(source('migration/rv64-primitive.tsv'))
+            if folder in ('epilogue/', 'resume/'):
+                pieces.extend(l3('body/'+n) for n in ('Read','LD','Registers'))
+                if folder == 'epilogue/':
+                    artifact = json.loads(source('migration/rv64-call-bytes.json'))
+                    helper = artifact['functions']['sj_primitive']
+                    if (artifact['revision'] != lock['commit'] or artifact['kind'] != 'elf_bytes'
+                            or artifact['binary_sha256'] != lock['binary_sha256']
+                            or artifact['execution'] != 'UNKNOWN' or helper['address'] != '0x1da40'
+                            or helper['size'] != 62):
+                        raise SystemExit('unexpected helper byte source')
+                    (work/'sj_primitive.bin').write_bytes(bytes.fromhex(helper['data']))
+                    pieces.append(l3('store/Mem'))
+                    proofs = ['Samples','Fetch','SW','Clear','Restore','Compose','Witness']
+                else:
+                    proofs = ['Samples','Fetch','Steps','Compose','Witness']
+            elif folder == 'rejoin/':
+                proofs = ['Compose','Witness']
+            elif folder == 'body/':
                 pieces.append(fragment('Fetch'))
                 proofs = ['Read','LD','Registers','Sim','Proof']
             elif folder in ('reload/', 'retag/', 'store/', 'publish/', 'stub/'):
@@ -209,7 +237,6 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 if folder == 'store/':
                     proofs = ['SD','Agree','Mem','Fetch','Samples','Steps']
                 elif folder == 'stub/':
-                    (work/'rv64-primitive.tsv').write_bytes(source('migration/rv64-primitive.tsv'))
                     pieces.extend(l3('store/'+n) for n in ('SD','Agree','Mem'))
                     proofs = ['Samples','Steps','Preserve','Compose','Witness']
                 elif folder == 'publish/':

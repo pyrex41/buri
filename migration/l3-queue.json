@@ -111,15 +111,30 @@
       "goal": "From 0x1da40 prove the sj_primitive prologue, stack saves, arity-table access and nargs_active publication up to the call to run_primitive. Derive both selector paths, protect the stack, VM, table and future fetches from aliasing, and connect installed bytes to the ELF."
     },
     {
-      "id": "primitive-epilogue", "after": ["primitive-call"], "state": "UNKNOWN",
-      "goal": "Prove the sj_primitive epilogue after run_primitive returns. Include clearing nargs_active, stack restoration and return to the generated stub. Specify the required callee and stack invariants."
+      "id": "primitive-epilogue", "after": ["primitive-call"], "state": "local_conditional",
+      "theorem": "L3Epilogue021.primitive_return", "replay": "make hol-l3-021",
+      "goal": "From 0x1da72 clear nargs_active, restore saved registers and stack pointer, and return to the masked saved address under explicit frame premises."
     },
     {
-      "id": "primitive-resume", "after": ["primitive-stub"], "state": "UNKNOWN",
-      "goal": "From 0x661a0 prove the heap reload, cleared-result branch and indirect return to entry + 254 under explicit helper postconditions. Include both captured return sites, distinguish unwinding and bind additional bytes as needed."
+      "id": "resume-stub", "after": ["primitive-stub"], "state": "local_conditional",
+      "theorem": "L3Resume021.resume_stub", "replay": "make hol-l3-021",
+      "goal": "Reload the heap pointer at 0x661a0 and select the unwind branch or indirect return according to the result."
     },
     {
-      "id": "primitive-handler", "after": ["primitive-prologue", "primitive-epilogue", "primitive-resume"], "state": "UNKNOWN",
+      "id": "return-dispatch", "after": ["primitive-epilogue", "resume-stub"], "state": "local_conditional",
+      "theorem": "L3Rejoin021.return_dispatch", "replay": "make hol-l3-021",
+      "goal": "Compose the helper epilogue and stub under explicit helper return premises for both operation links and both result classes."
+    },
+    {
+      "id": "primitive-resume", "after": ["return-dispatch"], "state": "UNKNOWN",
+      "goal": "Prove the ordinary continuation at entry + 254 through the caller return for both blocks. Establish the required code and slot protections across the helper, including collection and the result store."
+    },
+    {
+      "id": "primitive-unwind", "after": ["return-dispatch"], "state": "UNKNOWN",
+      "goal": "Capture the unwind destination at 0x66182 and prove the cleared-result path through actual exception handling, including frame and stack restoration."
+    },
+    {
+      "id": "primitive-handler", "after": ["primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

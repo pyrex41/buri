@@ -530,3 +530,33 @@ bare-mode L3 model. The fifth write may overlap the earlier code or
 frame. No theorem here guarantees a valid VM object, ABI, heap, OS
 mapping, return path or exception handling. The observed addresses are
 specific to these blocks and this executable.
+
+## Conditional helper return
+
+The return proof starts **after** the unproved call to `run_primitive`.
+It does not connect the earlier 33-step theorem to a returned result.
+The ELF projection checks bytes at 0x1da72 through 0x1da7d against
+the pinned 62-byte `sj_primitive` extraction. The generated-code
+projection checks the last twelve bytes of the stub observed at 0x66196.
+Both projection checks use synthetic execute permission. The theorems
+require installed bytes and the same masked, bare-mode L3 conditions.
+
+| Result | Scope |
+| --- | --- |
+| L3Epilogue021.clear_count | SW clears exactly four bytes at x8 + 968. Both memory maps preserve all other bytes, including the upper four of the containing doubleword. |
+| L3Epilogue021.restore_frame | Four steps restore x1 and x8 from sp + 8 and sp, advance sp by 16 and clear bit zero of the saved return address on transfer. |
+| L3Epilogue021.primitive_return | All five instructions preserve x10, saved slots and epilogue code while applying the four-byte update. |
+| L3Epilogue021.return_witness | Arbitrary saved x8, return word and result admit a non-halted starting state. |
+| L3Resume021.resume_stub | From 0x661a0, load x19 from x9, set x6 to 26 and branch to 0x66182 on equality with x10. Otherwise the fourth instruction jumps through x18 with bit zero cleared. |
+| L3Resume021.resume_witness | Arbitrary heap pointer, result and link admit a non-halted starting state. |
+| L3Rejoin021.return_dispatch | From 0x1da72 the cleared case reaches 0x66182 in eight steps. All other results reach the selected arithmetic entry + 254 in nine. |
+| L3Rejoin021.dispatch_witness | Both entries admit these premises for arbitrary saved x8, heap pointer and result, including the cleared sentinel. |
+
+The composed statement assumes x8 and x9 hold the same aligned VM
+address, an eight-byte aligned stack, saved link 0x661a0, a saved x8,
+a readable heap pointer and x18 equal to the selected entry + 254.
+The clear must miss the saved slots and both instruction ranges. The
+eight-byte alignment on the VM field is stronger than the four-byte
+store alone needs. The proof does not establish platform ABI compliance,
+VM validity, helper reachability, collection correctness, instruction
+fetch at the branch destinations or the semantics of unwinding.
