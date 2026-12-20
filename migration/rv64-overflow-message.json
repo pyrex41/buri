@@ -1,0 +1,10 @@
+{
+  "address": "0x5940a",
+  "binary_sha256": "7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b",
+  "data": "696e7465676572206f766572666c6f7700",
+  "execution": "UNKNOWN",
+  "file_offset": 300042,
+  "kind": "elf_overflow_message_bytes",
+  "revision": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "size": 17
+}

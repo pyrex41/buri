@@ -14,6 +14,7 @@
   "source_kind": "empirical",
   "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
   "primitive_table_sha256": "d5875d61caf6c429d098255b3e5d64f9b6e33089bf32f871d307e453894e857b",
+  "raise_bytes_sha256": "9af9a831b5882bbadaf4ebf71c3112db991a75577467cecd886aef62ca252876",
   "tasks": [
     {
       "id": "frame-gap", "after": [], "state": "local_counterexample",
@@ -306,25 +307,46 @@
       "goal": "Compose the tagged overflow path to 0x1f752 from the locked function, including exact arithmetic, branch exclusion and a joint witness."
     },
     {
-      "id": "run-exit-setup", "after": ["run-overflow-exit"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "976b6e44c114762cce90b8a336bd5467f782f4d56d62b5afe1aaef79b39bc217", "Header.sml": "5cb0fb9863929541e38625d7f791236c0e79704eba503d54acbc70ae7e44d10e"},
+      "id": "run-exit-setup", "after": ["run-overflow-exit"], "state": "local_conditional",
+      "theorem": "L3RunExitSetup021.exit_setup_composed", "replay": "make hol-l3-021",
       "goal": "Execute the five instructions starting at 0x1f752 to set the error arguments with exact register updates. Prove both local steps and composition."
     },
     {
-      "id": "run-exit-call", "after": ["run-overflow-exit"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "f9f7b5e172b5cb795acf7b57a15703ba1f1abc49ff9c434ec2a073f38d510f06", "Header.sml": "1d8db927e8aac29a33c6cb0cd385c2874e9755ef261e9e5fb56e789bda4ac0a4"},
+      "id": "run-exit-call", "after": ["run-overflow-exit"], "state": "local_conditional",
+      "theorem": "L3RunExitCall021.run_exit_call", "replay": "make hol-l3-021",
       "goal": "Execute the AUIPC and JALR at 0x1f760 with exact link and target, before fetching raise_with."
     },
     {
-      "id": "run-error-message", "after": ["run-overflow-exit"], "state": "UNKNOWN",
+      "id": "run-error-message", "after": ["run-overflow-exit"], "state": "local_conditional",
+      "theorem": "L3RunRaiseEntry021.raise_message", "replay": "make hol-l3-021",
       "goal": "Bind the 17 bytes of the NUL-terminated integer overflow message at 0x5940a to the locked ELF and source, prove their preservation across stores with a joint layout witness."
     },
     {
-      "id": "run-raise-entry", "after": ["run-exit-setup", "run-exit-call", "run-error-message"], "state": "UNKNOWN",
+      "id": "run-raise-entry", "after": ["run-exit-setup", "run-exit-call", "run-error-message"], "state": "local_conditional",
+      "theorem": "L3RunRaiseEntry021.overflow_raise", "replay": "make hol-l3-021",
       "goal": "Derive raise_with entry from both arithmetic overflow paths including the exact error bytes, argument registers, link and common witness."
     },
     {
-      "id": "primitive-handler", "after": ["run-raise-entry", "run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
+      "id": "raise-frame", "after": ["run-raise-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "1c9a96a3e6ace8351ae723dd942f394135ac10e465d95aafc8d85e05d1e7cf1a", "Header.sml": "5f5146a79767b9dc74b4a3f1cb2f1da20a407b9d747146dfef62005348f0e8a1"},
+      "goal": "Bind the locked raise_with function. Prove the prologue up to 0x1c514 including all stack writes, live registers and VM handler count read. Supply a joint layout witness."
+    },
+    {
+      "id": "raise-quiet", "after": ["run-raise-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "27eae79630f860718ee9a0ba7e9f8522d2d8d5a4a5a1e2aeb2384b5b653cbbcb", "Header.sml": "2669e62820bae3c6886a28a02597a40b63e2cfb01cd04bbdf9daecbde36c884f"},
+      "goal": "Model 0x1c514 through both quiet_handler outcomes. Derive the last handler address under count, array bounds and non-wrap constraints. Cover the empty stack without any handler-array load."
+    },
+    {
+      "id": "raise-root", "after": ["run-raise-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "fdd295cc1621824b2534b763e6f027585d5bc2a2027d3e2a9d8573f977b64c50", "Header.sml": "f06bf816c1499a060c44a2ae827f0975263f98ebfed2c474b87851df8c86f958"},
+      "goal": "Execute the non-quiet call sequence from 0x1c528 to vm_root entry and prove the argument is the address of the saved value argument. Keep root registration and collector behavior open."
+    },
+    {
+      "id": "raise-effects", "after": ["raise-frame", "raise-quiet", "raise-root"], "state": "UNKNOWN",
+      "goal": "Prove quiet clearing and ordinary exception construction, roots, trace capture, message lifetime, allocation failure, VM exception publication and return for raise_with."
+    },
+    {
+      "id": "primitive-handler", "after": ["raise-effects", "run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

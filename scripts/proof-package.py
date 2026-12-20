@@ -290,6 +290,7 @@ def selected_packages(jit=False, release=False):
 
 def bundle(directory, jit=False, release=False):
     directory.mkdir(parents=True,exist_ok=False)
+    workers=json.loads((ROOT/'migration/l3-queue.json').read_bytes())['workers']
     index=[]
     for spec in selected_packages(jit, release):
         name,stage,items=spec
@@ -298,7 +299,7 @@ def bundle(directory, jit=False, release=False):
         with zipfile.ZipFile(archive,'x') as z:
             for path,raw in sorted(data.items()):
                 z.writestr(zipfile.ZipInfo(name+'/'+path),raw,compress_type=zipfile.ZIP_DEFLATED)
-        index.append(dict(package=name,stage=stage,sha256=sha(archive.read_bytes()),
+        index.append(dict(package=name,stage=stage,workers=workers,sha256=sha(archive.read_bytes()),
                           ids=list(json.loads(data['package.json'])['terms']),
                           deferred=[j['id'] for j in items if j['state']=='deferred']))
     (directory/'index.json').write_bytes(serialize(index))

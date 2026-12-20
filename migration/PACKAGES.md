@@ -22,6 +22,12 @@ a full migration export. Run `make jit-queue` before dispatch. The archive
 includes waiting tasks for inventory completeness and does not establish
 release correspondence.
 
+Use the workers field of each index.json entry to schedule up to ten
+independent packets. Assign first passes to Luna high and independent
+review and escalations to Astra low. A repairer cannot approve their own
+changes. Scheduling information stays outside the historical archive
+and its return binding.
+
 Use index.json to assign distinct archives. The digest identifies the ZIP
 and the binding in each return identifies the exact task. A filename alone
 does not identify a revision. Do not give a deferred item a proof budget

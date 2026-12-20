@@ -95,6 +95,9 @@ G8. Require G2–G7 and four distinct universal HOL4 results.
    termination and divergence correspondence.
 
 Organize work for independent agent runtimes throughout the campaign.
+Use Luna high for the first pass on each packet and Astra low for repairs
+and independent review. Keep reviewers separate from authors and repairers.
+Assign up to ten independent packets per wave. Skip Sol.
 Use isolated jj workspaces, explicit owners, disjoint write sets and separate
 reviewers. From a clean fixed revision generate a fresh directory with
 python3 scripts/proof-package.py bundle --jit _build/packages-RUN_ID

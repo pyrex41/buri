@@ -760,12 +760,49 @@ mutation experiment. This tests the checker and adds no execution claim.
 
 ### Error argument boundary
 
-The next packet starts at 0x1f752. In the locked ELF, address 0x5940a
+L3RunExitSetup021 starts at 0x1f752. In the locked ELF, address 0x5940a
 maps to file offset 0x4940a and contains the 16 ASCII bytes of
 `integer overflow` followed by NUL. The value 26 is the cleared-value
 sentinel passed in x12. Treating 26 as a byte count would include part
 of the adjacent string. See the locked source in `src/runtime/value.h`
 and `src/runtime/prims.c` (raise_with, sj_raise_value, sj_raise and the
-integer arithmetic branch). This is static correspondence. Proving the
-string survives the model writes and proving execution of raise_with
-are separate pending obligations.
+integer arithmetic branch). Run the static extraction with
+`python3 scripts/rv64-call-bytes.py --overflow-message LOCKED_ELF`
+and compare the result with `migration/rv64-overflow-message.json`.
+
+L3RunExitSetup021 proves the five individual instructions and their
+composition. The standalone ADDI subtracts 840 from the incoming x11.
+Only after AUIPC supplies 0x59752 does this yield 0x5940a.
+L3RunExitCall021 proves the two-instruction call reaches 0x1c500
+with x1 = 0x1f768.
+
+L3RunRaiseEntry021.overflow_raise reaches this address after 97 steps
+for subtraction or 98 for addition. It gives the VM pointer in x10,
+the message pointer in x11, the cleared sentinel in x12 and true in
+x13. The scaled signed result in x8 and the protected message bytes
+survive. Its entry predicate requires the bytes to belong to the model's
+protected set ex. This is stronger than requiring the message to be
+readable. A joint witness installs the message alongside the runtime
+image and dispatch table for both operations and arbitrary return words.
+The separate literal check compares the HOL4 message definition with
+the bytes extracted from the pinned executable.
+
+The proof ends before fetching the first instruction of raise_with.
+It leaves the handler stack, quiet branch, root registration, collection,
+trace capture, exception construction, return and unwinding open.
+
+### Handler inputs
+
+The next three packets include the 278 bytes of raise_with, starting
+at 0x1c500. Reproduce the static projection with
+`python3 scripts/rv64-raise.py LOCKED_ELF`. The address and extent
+come from ELF symbol 18652. The extractor checks the complete binary
+digest before mapping the extent through its executable load segment.
+
+The pinned executable's DWARF gives VM.handlers at byte 96 and
+VM.nhandlers at byte 104. Handler occupies 16 bytes with fp_offset
+at offset zero. Compare `src/runtime/vm.h` lines 145–146 and 255–261
+and `quiet_handler` in `src/runtime/prims.c` at the locked revision.
+The low bit of the last frame offset is the quiet flag. This layout
+information guides statement review. It does not establish any
+runtime values or that the last handler can safely be read.

@@ -26,6 +26,9 @@ local
         val fresh = genvar (type_of sub)
     in validate name expected (GEN fresh (SPECL [fresh,code,table] th)) end
 in
+  fun check_runtime_bytes (label,file,count,constant) =
+    let val expected = mk_eq(constant,bytes file count)
+    in validate label expected (EQT_ELIM (EVAL expected)) end
   fun check_runtime_instances_with evaluate (entry,proof) (witness,existence) label =
   let val _ = specialize entry proof
       val instance = specialize witness existence

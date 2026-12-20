@@ -48,6 +48,14 @@ def inventory():
             or table['executable'] != lock['binary_sha256']
             or table['kind'] != 'static_ELF_observation' or table['proof'] != 'UNKNOWN'):
         raise ValueError('unbound primitive table')
+    raw = (data / 'rv64-raise.json').read_bytes()
+    handler = json.loads(raw)
+    if (hashlib.sha256(raw).hexdigest() != queue['raise_bytes_sha256']
+            or handler['revision'] != queue['release'] or handler['binary_sha256'] != lock['binary_sha256']
+            or handler['kind'] != 'elf_bytes' or handler['execution'] != 'UNKNOWN'
+            or handler['symbol'] != 'raise_with' or handler['address'] != '0x1c500'
+            or handler['size'] != 278 or len(bytes.fromhex(handler['data'])) != 278):
+        raise ValueError('unbound raise_with projection')
     return queue, manifest
 
 
@@ -84,6 +92,7 @@ def packet(name, rows, queue, manifest, output):
     installed = json.loads((ROOT/'migration/installed-021.json').read_bytes())
     paths = set(manifest['inputs']) | set(installed['inputs']) | {
         'tests/shen-jit/entry-v021.shen',
+        'scripts/rv64-raise.py', 'migration/rv64-raise.json',
         'scripts/rv64-call-bytes.py', 'migration/rv64-call-bytes.json',
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
@@ -116,6 +125,8 @@ def packet(name, rows, queue, manifest, output):
         raise ValueError('changed primitive table while packaging')
     if name == 'run-arity-connection' and hashes['rocq/JitBytecode.v'] != json.loads(files[table])['historical_source']:
         raise ValueError('changed historical source while packaging')
+    if hashes['migration/rv64-raise.json'] != queue['raise_bytes_sha256']:
+        raise ValueError('changed raise_with bytes while packaging')
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')
@@ -132,13 +143,40 @@ def packet(name, rows, queue, manifest, output):
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
 
 
+def wave(directory, rows, queue, manifest):
+    """Export up to one wave of ready packets. Write the index last."""
+    workers = queue['workers']
+    size = workers['wave_size']
+    if type(size) is not int or not 1 <= size <= 10:
+        raise ValueError('invalid wave size')
+    ready = [r['id'] for r in rows if r['ready_for_statement']][:size]
+    if not ready or any(not name.replace('-', '').isalnum() for name in ready):
+        raise ValueError('empty wave or invalid packet ID')
+    directory = Path(directory)
+    directory.mkdir()
+    packets = []
+    for name in ready:
+        path = directory / (name + '.zip')
+        packet(name, rows, queue, manifest, path)
+        packets.append(dict(id=name, archive=path.name,
+                            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    index = dict(release=queue['release'], workers=workers, packets=packets,
+                 evidence='statement_draft_only', gate=queue['review_gate'])
+    (directory/'index.json').write_text(json.dumps(index, sort_keys=True, indent=2)+'\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ready', action='store_true', help='limit to unblocked statement drafts')
-    parser.add_argument('--packet', nargs=2, metavar=('ID', 'NEW_ZIP'))
+    export = parser.add_mutually_exclusive_group()
+    export.add_argument('--wave', metavar='NEW_DIR', help='package the next ready wave with worker settings')
+    export.add_argument('--packet', nargs=2, metavar=('ID', 'NEW_ZIP'))
     args = parser.parse_args()
     queue, manifest = inventory()
     rows = list(assignments(queue, manifest))
+    if args.wave:
+        wave(args.wave, rows, queue, manifest)
+        return
     if args.packet:
         name, output = args.packet
         packet(name, rows, queue, manifest, output)

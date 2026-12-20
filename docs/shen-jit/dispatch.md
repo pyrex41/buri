@@ -478,3 +478,8 @@ byte conditions. The tagged overflow path reaches 0x1f146 at step 77.
 The [runtime arithmetic proof](../../migration/ISA.md#runtime-range-check)
 continues to 0x1f752. This covers the overflow branch decision. Raising
 an exception, unwinding and the caller's observation remain open.
+
+The [exception call](../../migration/ISA.md#error-argument-boundary)
+reaches raise_with at 0x1c500 with the locked NUL-terminated message.
+The next steps depend on the VM handler count and the last handler's
+frame offset. The call alone establishes no exception state.

@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 147 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 160 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -70,7 +70,8 @@ load for in-range selectors. The [69-step composition](../migration/ISA.md#arith
 reaches 0x1dc34 on tagged overflow with the original operands in x12 and x21.
 The [first eight handler instructions](../migration/ISA.md#integer-path) reach
 0x1f146. The [runtime range check](../migration/ISA.md#runtime-range-check)
-reaches 0x1f752 on both tagged overflow paths. The exception path,
+reaches 0x1f752 on both tagged overflow paths. The [error call](../migration/ISA.md#error-argument-boundary)
+reaches raise_with at 0x1c500 with the integer overflow message. Callee execution,
 initial loading, unwinding and caller fetch remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.

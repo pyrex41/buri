@@ -62,7 +62,7 @@ by `make check-work check-packages`.
 
 ### Sending one assignment to a worker
 
-For example, `python3 scripts/l3-work.py --packet run-exit-setup run-exit-setup.zip`
+For example, `python3 scripts/l3-work.py --packet raise-frame raise-frame.zip`
 writes a new source archive. Extract it in an empty directory and read
 `assignment.json` for the bounded goal, release and input hashes. Use
 `scripts/bootstrap-hol4` with Nix or supply the pinned `HOL4_ROOT`.
@@ -77,6 +77,11 @@ For the static arity table comparison, run
 in the extracted run-arity-connection packet. Its historical source is a data input.
 
 ### Worker assignment
+
+Run `python3 scripts/l3-work.py --wave _build/next-wave` with a fresh
+directory name. The resulting index.json records each assignment ZIP
+and its SHA-256. The command packages ready work only. It neither
+launches workers nor marks a packet complete.
 
 Use Luna high for the first pass on each ready packet. Assign up to
 ten independent packets per wave as slots permit. Use Astra low for

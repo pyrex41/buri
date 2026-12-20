@@ -230,7 +230,14 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3RunRange021', 'runrange/', ['Header','Contracts'],
                      ['run_range','run_range_witness']),
                     ('L3RunOverflowExit021', 'runoverflowexit/', ['Header','Contracts'],
-                     ['exit_code','integer_result','overflow_exit','exit_witness'])]
+                     ['exit_code','integer_result','overflow_exit','exit_witness']),
+                    ('L3RunExitSetup021', 'runexitsetup/', ['Header','Contracts'],
+                     ['exit_setup_0','exit_setup_1','exit_setup_2','exit_setup_3','exit_setup_4',
+                      'exit_setup_composed','exit_setup_witness']),
+                    ('L3RunExitCall021', 'runexitcall/', ['Header','Contracts'],
+                     ['run_exit_call','run_exit_call_witness']),
+                    ('L3RunRaiseEntry021', 'runraiseentry/', ['Header','Contracts'],
+                     ['raise_code','raise_message','overflow_raise','raise_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -331,7 +338,9 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 (work/'run-table.bin').write_bytes(data)
                 pieces.extend(l3(n) for n in ('stack/Preserve','bridge/Image','RuntimePrefix',
                                                'bridge/Outside','enter/Outside','bridge/Layout','RuntimeInstances'))
-                proofs = ['Prefix','Table','Compose','Layout','Witness','Literal']
+                pieces.extend(l3(folder+n) for n in ('Prefix','Table','Compose','Layout'))
+                pieces.append(l3('RuntimeModel'))
+                proofs = ['Witness','Literal']
             elif folder == 'runtable/':
                 proofs = ['Lookup','Arithmetic']
             elif folder == 'runtransfer/':
@@ -342,7 +351,8 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 pieces.extend(l3(n) for n in ('RuntimePrefix','RuntimeInstances'))
                 proofs = ['Prefix','Dispatch','Compose','Witness','Literal']
             elif folder in ('runtags/', 'runopclass/', 'runintegerbranch/',
-                             'rununtag/', 'runoproute/', 'runopcalc/', 'runrange/'):
+                             'rununtag/', 'runoproute/', 'runopcalc/', 'runrange/',
+                             'runexitsetup/', 'runexitcall/'):
                 pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts','guard/Projections'))
                 if folder == 'runintegerbranch/':
                     proofs = ['Steps','Witness']
@@ -355,6 +365,18 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Code','Compose','Witness','Literal']
                 if folder == 'runoverflowexit/':
                     proofs.insert(1, 'Result')
+            elif folder == 'runraiseentry/':
+                msg = json.loads(source('migration/rv64-overflow-message.json'))
+                message = bytes.fromhex(msg['data'])
+                if (msg['execution'] != 'UNKNOWN' or msg['kind'] != 'elf_overflow_message_bytes'
+                        or msg['revision'] != lock['commit'] or msg['binary_sha256'] != lock['binary_sha256']
+                        or msg['address'] != '0x5940a' or msg['file_offset'] != 0x4940a
+                        or msg['size'] != 17 or len(message) != 17):
+                    raise SystemExit('changed runtime message projection')
+                (work/'overflow-message.bin').write_bytes(message)
+                pieces.extend(l3(n) for n in ('bridge/Layout','runlive/Layout','RuntimeModel',
+                                               'RuntimeSites','RuntimeInstances'))
+                proofs = ['Code','Message','Compose','Witness','Literal']
             elif folder == 'runvalue/':
                 pieces.append(source('hol4/production/Arithmetic.sml').decode())
                 proofs = ['Proof']
