@@ -1013,3 +1013,7 @@ cost-wave:
 	python3 scripts/check-cost-wave.py
 cost-wave-offline:
 	python3 scripts/check-cost-wave.py --offline
+
+.PHONY: hol-l3-021
+hol-l3-021:
+	python3 scripts/check-installed.py --l3

@@ -5,6 +5,12 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
+HOL4 checks [L3 decoding](../migration/ISA.md) at all 38 sites in the
+two installed arithmetic blocks under the full-block premise. The proof
+covers arbitrary memories satisfying that premise. HOL4 also checks that
+the L3 arity jump schedules 0x661c2 and preserves all other state. Full step
+correspondence and installation by the production runtime remain open.
+
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
 and five jump transitions using fixed instruction and data tables
 reconstructed from the trace. Two expanded QEMU runs observed the five

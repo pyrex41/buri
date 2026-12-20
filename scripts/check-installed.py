@@ -1,9 +1,43 @@
 """Replay the conditional arithmetic theorems over captured instruction bytes."""
+import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
+
+def stage(root, work):
+    """Return flat Holmake -I arguments. Keep work alive while using the theory."""
+    root = Path(root).resolve()
+    work = Path(work).resolve()
+    hol = Path(os.environ.get('HOL4_ROOT', root / '.tools/hol4-k14')).resolve(strict=True)
+    pins = json.loads((root / 'migration/l3-sources.json').read_text())
+    base = 'src/hol-kananaskis-14/examples/l3-machine-code/'
+    sources = ('common/Import.sig', 'common/Import.sml', 'riscv/model/riscvScript.sml')
+    if set(pins) != {base + name for name in sources}:
+        raise ValueError('unexpected L3 source set')
+    work.mkdir(parents=True, exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix='l3-', dir=work))
+    # Holdep requires only Import and the generated script outside HOL4 sigobj.
+    # Co-locating them avoids building unrelated examples in the Nix store.
+    for name in sources:
+        rel = base + name
+        data = (hol / rel).read_bytes()
+        if hashlib.sha256(data).hexdigest() != pins[rel]:
+            raise ValueError('L3 source mismatch: ' + rel)
+        (dest / Path(name).name).write_bytes(data)
+    subprocess.run([str(hol / 'bin/Holmake'), '--no_hmakefile', '-j2',
+                    'riscvTheory.uo'], cwd=dest, check=True, timeout=600)
+    for name in ('Import.ui', 'Import.uo', 'riscvTheory.dat', 'riscvTheory.uo'):
+        if not (dest / name).stat().st_size:
+            raise ValueError('empty L3 build output: ' + name)
+    return ['-I', str(dest)]
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--l3", action="store_true")
+args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT/'migration'
@@ -98,3 +132,49 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
         raise SystemExit('installed controls mismatch')
     print(json.dumps(dict(checked=registered, installation='UNKNOWN',
                           controls=record['controls']),sort_keys=True))
+    if args.l3:
+        isa = json.loads((DATA/'l3-021.json').read_bytes())
+        for path in ['migration/installed-021.json', 'migration/l3-sources.json']:
+            if digest((ROOT/path).read_bytes()) != isa['inputs'][path]:
+                raise SystemExit('L3 dependency drift '+path)
+
+        def l3(name):
+            path = 'hol4/l3/'+name+'.sml'
+            data = (ROOT/path).read_bytes()
+            if digest(data) != isa['inputs'][path]:
+                raise SystemExit('L3 fragment drift '+path)
+            return data.decode()
+
+        theories = [('L3Decode021', '', ['Header','Project','Contracts'], 'decode_blocks'),
+                    ('L3Jal021', 'jal/', ['Header','Contracts'], 'jal_execution')]
+        models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
+                  for _,folder,names,_ in theories for name in names}
+        models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
+        models.update({path: review['models'][path] for path in
+                       ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
+        if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
+                                 models=models, goals=isa['goals'])
+                or isa['scope'] != 'Linear decoding and JAL x0 scheduling under fullBlock021'
+                or isa['full_step_refinement'] != 'UNKNOWN'):
+            raise SystemExit('L3 scope or review drift')
+        includes = stage(ROOT,work)
+        results = {}
+        for theory,folder,names,goal in theories:
+            base = 'buri'+theory
+            pieces = [l3(folder+n) for n in names]
+            pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
+                       f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
+                       source('hol4/production/Replay.sml').decode(),
+                       l3(folder+'Proof'), 'val _ = writeChecked ();', 'val _ = export_theory();']
+            (work/(base+'Script.sml')).write_text('\n'.join(pieces))
+            subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                            '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+            typed = conclusions(work/(base+'.typed'))
+            proved = conclusions(work/(base+'.terms'))
+            key = theory+'.'+goal
+            if typed != {key: isa['goals'][key]} or proved != {'Entry021.'+goal: typed[key]}:
+                raise SystemExit('L3 theorem mismatch '+key)
+            results.update(typed)
+        if results != isa['goals']:
+            raise SystemExit('L3 coverage drift')
+        print(json.dumps(dict(checked=results,full_step_refinement='UNKNOWN')))

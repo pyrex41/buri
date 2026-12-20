@@ -214,3 +214,35 @@ This is a sequence of ground checks. It does not construct the relocated
 values, establish that pointers refer to live objects, or verify the C
 implementation of read_slots. It does not prove that slot validation
 suffices for safe execution.
+
+## HOL4 L3 decoding of installed arithmetic blocks
+
+Run `make hol-l3-021` to rebuild the installed model and K14's generated
+RISC-V theory from the three source files pinned in `l3-sources.json`.
+The build trusts the selected HOL4 distribution and standard theories.
+It does not regenerate the 2020 model from L3 or resolve its unspecified
+values. Sail comparison and instruction-step refinement remain open.
+
+For either fixed entry address and every memory and execute mask satisfying
+`fullBlock021`, the HOL4 theorem `checked_decode_blocks` walks exactly
+19 instructions and lands at byte 62. The low two bits select the decoder
+and advance the cursor. The projection checks register operands, immediate
+values and instruction kind after compressed expansion. JAL x0 is compared
+by destination. Each block includes the four-byte arity jump at offset 6.
+The walk traverses both sides of branches in address order. It establishes
+neither reachability nor a trace of one execution.
+
+The statement digest and review scope are in `l3-021.json`. Independent
+review covered the adapter and both partitions. Negative controls reverse
+the SLTU operands and shift the jump destination by two bytes.
+
+## Executing the arity jump
+
+The same replay builds `checked_jal_execution`. Given either installed block
+and any L3 state at offset 6, the bytes fetched by Búri decode to JAL x0.
+L3's `dfn'JAL` schedules a branch to 0x661c2 in the current processor's
+NextFetch slot. Equality of the entire resulting state fixes all other
+fields, including PC and registers. The premise does not connect Búri
+memory to the L3 memory system. Establishing that connection, executing
+the preceding count check, committing the new PC and executing the stub
+are separate obligations.

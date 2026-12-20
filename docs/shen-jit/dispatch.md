@@ -333,3 +333,16 @@ projection. The original 42 terms and their review dispositions remain
 unchanged. Production refinement still requires deriving retirement from
 actual forwarding and liveness, relating relocated identities and showing
 that the modeled states are reachable.
+
+### Independent instruction decoding
+
+`make hol-l3-021` replays the five installed-byte results and then builds
+the [HOL4 L3 decoder comparison](../../migration/ISA.md). It covers all
+38 instruction sites across the two arithmetic blocks under the existing
+installation premise. Agreement concerns decoding. Execution still uses
+Búri's step model.
+
+The same replay also executes the arity jump at offset 6 in L3. For
+either block, the L3 instruction function changes only the current
+processor's pending fetch, scheduling 0x661c2. This step uses Búri's
+byte fetch and assumes the processor is already at the jump.
