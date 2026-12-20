@@ -216,6 +216,7 @@ case ${1:-Arithmetic} in
   ChezPrimExpand) name=ChezPrimExpand; count=7; manifest=migration/chez-prim-expand.sha256 ;;
   CLStrings) name=CLStrings; count=39; manifest=migration/cl-strings.sha256 ;;
   CLLoweringPatchCapture) name=CLLoweringPatchCapture; count=3; manifest=migration/cl-lowering-patch-capture.sha256 ;;
+  ChezPrimValidate) name=ChezPrimValidate; count=12; manifest=migration/chez-prim-validate.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
