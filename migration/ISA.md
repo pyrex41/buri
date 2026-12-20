@@ -891,3 +891,30 @@ The queue separates the twelve-step prefix, joint code image, actual
 publication, fast path and complete call. A successful call must preserve
 earlier live slots even when growth moves the buffer. The abort and
 fprintf segments require their own environmental contracts.
+
+### Composing root registration
+
+The 33 further results include witnesses. They have different starting
+states and cannot be counted as one execution.
+
+* The protected-memory lemmas carry selected known bytes to the overflow
+  callee. A compatible initial state for the complete call still needs a
+  joint witness.
+* The installed 148-byte vm_root image implies the six region predicates
+  above. The prefix takes twelve steps to the capacity decision, with
+  witnesses for spare capacity and equality. Further regions still require
+  their own code predicates until the full image lemma is available.
+* Starting at 0x110e8, the growth theorem reaches 0x110f0 after 3n steps.
+  The caller must supply a positive n such that the first sufficient
+  capacity is cap × 2^(n−1) and all doublings through n fit in a word.
+  Deriving these conditions and safe allocation sizes remains open.
+* The four-step resume result begins after the external call. The two
+  fatal-path segments reach fprintf and abort separately. None establishes
+  the external effects or the memory returned by realloc.
+* Starting at 0x1110e, five instructions publish the buffer, count and
+  new slot. Under the live layout premises every other slot retains its
+  prior bytes. This does not yet connect the published address to a live
+  caller variable or prove that a collector visits it.
+
+The queue tracks full image coverage and resource bounds separately.
+Both are prerequisites for the complete vm_root theorem.

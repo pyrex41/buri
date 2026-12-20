@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 192 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 225 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -81,7 +81,10 @@ the incoming overflow call, root registration, loading and unwinding remain open
 The [local vm_root proofs](../migration/ISA.md#local-root-instructions)
 cover six separate instruction regions including the frame, VM reads,
 capacity decision, null checks, realloc call and register restoration.
-They leave array publication, allocator effects and composition open.
+HOL4 also checks a twelve-step prefix and a separate five-step publication
+sequence that preserves other slots under explicit layout assumptions.
+The growth loop requires a supplied iteration count and no wraparound.
+Caller reachability, allocator effects and whole-call composition remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

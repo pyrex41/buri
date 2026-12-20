@@ -262,7 +262,21 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3VMRootReturn021', 'vmrootreturn/', ['Header','Contracts'],
                      ['vm_root_return', 'vm_root_return_witness']),
                     ('L3VmRootNullDraft', 'vmrootnull/', ['Header','Contracts'],
-                     ['vm_root_branch_a', 'vm_root_branch_b', 'vm_root_branch_a_witness_taken', 'vm_root_branch_a_witness_fallthrough', 'vm_root_branch_b_witness_taken', 'vm_root_branch_b_witness_fallthrough'])]
+                     ['vm_root_branch_a', 'vm_root_branch_b', 'vm_root_branch_a_witness_taken', 'vm_root_branch_a_witness_fallthrough', 'vm_root_branch_b_witness_taken', 'vm_root_branch_b_witness_fallthrough']),
+                    ('L3VmRootPublish021', 'vmrootpublish/', ['Header', 'Contracts'],
+                     ['vm_root_publish_first', 'vm_root_publish_second', 'vm_root_publish_slli', 'vm_root_publish_add', 'vm_root_publish_final_store', 'vm_root_publish_composed', 'vm_root_publish_witness', 'vm_root_publish_live', 'vm_root_publish_live_witness']),
+                    ('L3VMRootPrefix021', 'vmrootprefix/', ['Header', 'Contracts'],
+                     ['vm_root_prefix', 'vm_root_prefix_count_lt_capacity_witness', 'vm_root_prefix_count_eq_capacity_witness']),
+                    ('L3VmRootGrowth021', 'vmrootgrowth/', ['Header', 'Contracts'],
+                     ['vm_root_growth_init', 'vm_root_growth_step', 'vm_root_growth_bounded', 'vm_root_growth_witness', 'vm_root_growth_bounded_witness']),
+                    ('L3RaiseProtected021', 'raiseprotected/', ['Header', 'Contracts'],
+                     ['raise_protected_bytes', 'raise_protected_callee']),
+                    ('L3VmRootImage021', 'vmrootimage/', ['Header', 'Contracts'],
+                     ['vm_root_image_shape', 'vm_root_install_implies_six', 'vm_root_image_witness']),
+                    ('LunaVMRootResume021', 'vmrootresume/', ['Header', 'Projection', 'Contracts'],
+                     ['vm_root_resume_projection_slice', 'vm_root_resume_count_reload', 'vm_root_resume_capacity_store', 'vm_root_resume_modulo_increment', 'vm_root_resume_jump', 'vm_root_resume_composed', 'vm_root_resume_general_witness']),
+                    ('L3VmRootFatalDraft', 'vmrootfatal/', ['Header', 'Contracts'],
+                     ['vm_root_fprintf_segment', 'vm_root_abort_segment', 'vm_root_fprintf_witness', 'vm_root_abort_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -390,6 +404,35 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Code','Compose','Witness','Literal']
                 if folder == 'runoverflowexit/':
                     proofs.insert(1, 'Result')
+            elif folder in ('vmrootpublish/', 'vmrootprefix/'):
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers','store/SD','store/Agree','store/Mem'))
+                proofs = (['Preserve','Compose','Witness'] if folder == 'vmrootprefix/' else
+                          ['Fetch','Steps','Stores','Compose','Read','Order','Finish','Layout','Witness','Live'])
+            elif folder == 'vmrootgrowth/':
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers'))
+                proofs = ['Init','Steps','Compose','Bound','Witness']
+            elif folder == 'raiseprotected/':
+                proofs = ['Proof']
+            elif folder == 'vmrootimage/':
+                image = json.loads(source('migration/rv64-root.json'))
+                raw = bytes.fromhex(image['data'])
+                if (image['binary_sha256'] != lock['binary_sha256'] or image['revision'] != lock['commit']
+                        or image['address'] != '0x110c0' or image['file_offset'] != 0x10c0
+                        or image['size'] != 148 or len(raw) != 148 or image['symbol'] != 'vm_root'):
+                    raise SystemExit('changed vm_root projection')
+                (work/'root.bin').write_bytes(raw)
+                pieces.append(l3('RuntimeInstances'))
+                proofs = ['Proof','Literal']
+            elif folder in ('vmrootresume/', 'vmrootfatal/'):
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers'))
+                if folder == 'vmrootresume/':
+                    pieces.extend(l3(n) for n in ('body/Read','body/LD','store/Mem','store/Agree','store/SD'))
+                    proofs = ['Proof']
+                else:
+                    proofs = ['Abort','Read','Print','Replay']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
                 proofs = ['Replay']
