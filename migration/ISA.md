@@ -367,3 +367,20 @@ and GPR selectors at literal step counts 7, 14 and 18. Its conclusion
 does not call the step-count selector or the byte interpreter. This
 additional check matters because two paths can have the same final PC.
 No first-visit property is asserted.
+
+### Frame counterexample
+
+`checked_frame_gap` strengthens the witness for every operand pair,
+operation and return word. It constructs a non-halted bare state and a
+partial byte map where the byte and eight-byte read at x8 + 16 are
+both absent, despite satisfying every arithmetic entry premise.
+The [continuation observations](../docs/shen-jit/dispatch.md#continuation-observations)
+show why that slot matters. This counterexample concerns the sufficiency
+of the model premises. It establishes neither an L3 fault nor a production
+defect. L3 MEM8 remains total. The observed production frames had the
+expected slot contents.
+
+The CI job `hol4-arithmetic` restores the locked Nix input on Ubuntu
+and runs `make hol-l3-021` without proof search. Its log and manifests
+identify the platform and proof inputs. The workflow definition alone
+does not establish a passing hosted run.

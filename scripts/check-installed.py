@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                       'carry_or_sub','xor_result','shift','overflow','fit_guard','save',
                       'move_out','return_address','return']),
                     ('L3Path021', 'path/', ['Header','Contracts'],
-                     ['body_covered','arithmetic_path','path_witness','register_outcome'])]
+                     ['body_covered','arithmetic_path','path_witness','register_outcome','frame_gap'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']

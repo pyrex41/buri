@@ -43,3 +43,19 @@ Never load a returned proof script directly from a packet.
 The [separate inline review](../../migration/inline-model-review.json)
 permits only the projected allocation-failure statement. Retirement of
 native owners during collection remains an implementation gap.
+
+## Arithmetic continuation packets
+
+Run `python3 scripts/l3-work.py --ready` for independent statement drafts.
+Omit `--ready` to include every dependency and blocked packet. The script
+checks the pinned source files, manifest references and task order. It
+does not replay HOL4. Run `make hol-l3-021` for kernel reconstruction.
+
+Each agent owns one task ID and its theory fragments in an isolated
+workspace. Start with the named empirical source and the exact prerequisite
+statements. Check the whole premise set and obtain independent review of
+typed goals before discharge. Include a witness or an explicit reason the
+domain is empty. Keep counterexamples scoped to their model. Record the
+reviewed statements and replayed conclusions separately. The integrator
+updates the queue and runs `python3 scripts/campaign.py --refresh` followed
+by `make check-work check-packages`.

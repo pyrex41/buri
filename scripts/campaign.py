@@ -52,7 +52,7 @@ def snapshot():
     inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/arm_queries.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
                    'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     inputs.extend(['migration/RELEASE-TASK.md','scripts/combined-schemes.py','scripts/proof-package.py','scripts/package-runner.py','scripts/check-jit-entry-rv64.py','tests/shen-jit/entry-v021.shen','scripts/check-jit-entry.py','hol4/buriJitSweep021Script.sml','migration/entry-v021.json','migration/entry-v021-reviews.json','migration/rv64-entry.json','migration/rv64-entry.tsv','migration/rv64-exits.tsv','migration/rv64-memory.tsv','scripts/capture-rv64-memory.py','scripts/check-rv64-dispatch.py','docs/shen-jit/dispatch.md'])
-    inputs.append('scripts/scheme-types.py')
+    inputs.extend(['scripts/scheme-types.py', 'scripts/l3-work.py'])
     for pattern in ('hol4/l3/**/*.sml','migration/l3-*.json','scripts/check-rv64-overlay.py','migration/rv64-overlay.json','hol4/installed/*.sml','scripts/check-installed.py','migration/installed-021.json','scripts/production-wave.py','hol4/production/*.sml','migration/production-wave.json','migration/production-replay.json','migration/inline-model-review.json','docs/shen-jit/scoped-proofs.md','scripts/islaris-capture/*','scripts/lps-capture/*','scripts/spike-capture/*','scripts/spike-observations.py','migration/IMAGE-PROBE.md','migration/scheme-types/*','migration/*.sha256','hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []
@@ -61,7 +61,10 @@ def snapshot():
             tasks.append(dict(id=gate+'.'+name,owner=owner,reviewer=None,
                 after=edges[gate],state='open',next_action=name,evidence_kind='UNKNOWN',
                 replay=None,blocker=None,assumptions=None,artifacts=[]))
-    return dict(schema=1,inputs={p:digest(ROOT/p) for p in inputs},tasks=tasks,
+    l3 = runpy.run_path(str(ROOT/'scripts/l3-work.py'))
+    queue, manifest = l3['inventory']()
+    return dict(l3_assignments=list(l3['assignments'](queue, manifest)),
+                schema=1,inputs={p:digest(ROOT/p) for p in inputs},tasks=tasks,
                 production_model_jobs=runpy.run_path(str(ROOT/'scripts/production-wave.py'))['wave']()[0],
                 sources=rows,proof_authority='HOL4',proof_work='blocked_pending_G1')
 
@@ -86,7 +89,7 @@ def main():
     elif sys.argv[1:]:
         sys.exit('usage: campaign.py [--init|--refresh]')
     saved = json.loads(path.read_text())
-    for key in ('inputs','schema','sources','proof_authority','proof_work','production_model_jobs'):
+    for key in ('inputs','schema','sources','proof_authority','proof_work','production_model_jobs','l3_assignments'):
         if saved[key] != data[key]:
             sys.exit('stale campaign '+key+'; inspect changes then run --refresh')
     if len(saved['tasks']) != len(data['tasks']):

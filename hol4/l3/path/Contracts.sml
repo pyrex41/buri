@@ -50,3 +50,10 @@ val goals = goals @ [
       signed021 (GPR 18w final) = z /\ GPR 18w final && 3w = 0w /\
       hostFrameL3021 st final”)
 ];
+
+val goals = goals @ [
+ ("frame_gap", “!sub x y ret. ?m ex regs st.
+    fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\ regs 18 = x /\
+    bareStateL3021 m regs (entry_pc021 sub) st /\ ~st.done /\
+    m (regs 8 + 16w) = NONE /\ readLE021 8 m (regs 8 + 16w) = NONE”)
+];

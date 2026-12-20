@@ -7,7 +7,8 @@
   "source_kind": "empirical",
   "tasks": [
     {
-      "id": "frame-gap", "after": [], "state": "UNKNOWN",
+      "id": "frame-gap", "after": [], "state": "local_counterexample",
+      "theorem": "L3Path021.frame_gap", "replay": "make hol-l3-021",
       "goal": "Construct a witness satisfying the existing path premises with no byte at x8+16. State the extra slot relation separately."
     },
     {

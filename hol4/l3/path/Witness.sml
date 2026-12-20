@@ -1,6 +1,7 @@
-val _ = solve "path_witness"
+val gap = solve "frame_gap"
  (rpt gen_tac >>
-  `?m ex regs. fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\ regs 18 = x`
+  `?m ex regs. fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\ regs 18 = x /\
+     m (regs 8 + 16w) = NONE /\ readLE021 8 m (regs 8 + 16w) = NONE`
     by (
    map_every qexists_tac [
     `λa:word64. if w2n a < 8 then SOME (w2w (ret >>> (8 * w2n a)):word8)
@@ -24,3 +25,8 @@ val _ = solve "path_witness"
           MEM8 := (λa. case m a of SOME b => b | NONE => 0w) |>`] >>
   simp [bareStateL3021_def,maskedL3021_def,PC_def,MCSR_def,
         NextFetch_def,GPR_def,gpr_def] >> rw [] >> simp []);
+
+val _ = solve "path_witness"
+ (rpt gen_tac >>
+  strip_assume_tac (Q.SPECL [`sub`,`x`,`y`,`ret`] gap) >>
+  map_every qexists_tac [`m`,`ex`,`regs`,`st`] >> simp []);
