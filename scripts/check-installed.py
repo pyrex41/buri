@@ -294,7 +294,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                       'vm_root_caller_allocation_size_exact','vm_root_caller_allocation_size_boundary',
                       'vm_root_caller_zero_fallback_loop','vm_root_caller_positive_full_loop',
                       'vm_root_caller_positive_full_loop_boundary','vm_root_caller_size_and_loop_both_fail_boundary',
-                      'vm_root_caller_size_safe_implies_loop_no_wrap','vm_root_caller_input_bound_nonvacuity'])]
+                      'vm_root_caller_size_safe_implies_loop_no_wrap','vm_root_caller_input_bound_nonvacuity']),
+                    ('L3VmRootGrowthArgs021', 'vmrootgrowthargs/', ['Header','Contracts'],
+                     ['vm_root_growth_args_full_count_capacity','vm_root_growth_args_zero_fallback',
+                      'vm_root_growth_args_safe_input','vm_root_growth_args_fallback_witness',
+                      'vm_root_growth_args_positive_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -461,6 +465,8 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Proof']
             elif folder == 'vmrootcallerbounds/':
                 proofs = ['Proof']
+            elif folder == 'vmrootgrowthargs/':
+                proofs = ['Proof','Witness']
             elif folder == 'vmrootnull/':
                 pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
                 proofs = ['Replay']

@@ -13,12 +13,12 @@ python3 scripts/l3-review.py
 python3 tests/l3_review.py
 ```
 
-The five explicit packet records cover three draft goals for
-`L3VMRootFast021` and 27 inventory goals: the 19 Resources, ImageAll, and
-OverflowRoot goals plus eight ResourceDiscipline goals. Astra's
-`image_advice63` record binds the ResourceDiscipline Header and Contracts
-models and all eight exact conclusions at the pre-proof review stage. The
-fast draft record stays separate from inventory attribution.
+Six explicit records cover three draft goals for `L3VMRootFast021` and
+32 inventory goals. The latter include 19 Resources, ImageAll and
+OverflowRoot goals, eight ResourceDiscipline goals and five GrowthArgs
+goals. The `image_advice63` pre-proof reviews bind the ResourceDiscipline
+and GrowthArgs definitions and all 13 exact conclusions. The fast-path
+draft remains separate from inventory attribution.
 
 Three independent post-proof semantic review batches by strategy63 are bound
 to the complete `migration/l3-021.json` at baseline `661a5e82` with SHA-256
@@ -36,7 +36,7 @@ full SML input closure.
 The 398-file post-proof model closure is the full SML input set recorded by
 the pinned inventory, including imported dependencies. The caller-bounds
 record binds the current 401-file SML input closure, which adds its three
-source files. Later ResourceDiscipline sources are excluded from both
+source files. Later ResourceDiscipline and GrowthArgs sources are excluded from both
 baseline closure claims. The checker verifies each local input hash and each
 closure count and digest, so omitted dependencies or source drift fail
 validation.

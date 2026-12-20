@@ -953,8 +953,8 @@ The queue separates these local results from the remaining runtime obligations:
 
 ### From a full root array to the allocator
 
-Two independently reviewed packets cover different obligations. The growth
-call is open. The discipline results are conditional arithmetic theorems. The reference is Shen-JIT `264d552e81bbd81e7005620435379cd84c62cadd`,
+The growth-call results cover execution through allocator entry. The
+discipline results are conditional arithmetic theorems. The reference is Shen-JIT `264d552e81bbd81e7005620435379cd84c62cadd`,
 `src/runtime/heap.c` lines 619–625 and `src/runtime/vm.h` lines 19–35.
 
 | Packet | HOL4 term set SHA-256 | Scope |
@@ -963,7 +963,7 @@ call is open. The discipline results are conditional arithmetic theorems. The re
 | `vm-root-resource-discipline` | `3e8f7bafd59e2c0606c2a02dcc55b0f862e53e571007634adc5a0ae554510bab` | Eight arithmetic obligations for pushes, pops, callback restoration and boundary cases |
 
 The execution goals require both code regions installed. For a positive full
-capacity c below 2^60, the ten-step path should pass 16c bytes in x11.
+capacity c below 2^60, the ten-step path passes 16c bytes in x11.
 The selected capacity is 2c in x9. The loop has already doubled x14 again
 to 4c. Starting from zero instead takes eight steps with x9 = 64, x14 = 128
 and x11 = 512. Each path ends at allocator entry.

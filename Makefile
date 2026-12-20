@@ -933,6 +933,7 @@ hol-kl-value:
 check-work: check-audits
 	python3 scripts/l3-review.py
 	python3 tests/l3_review.py
+	python3 tests/l3_preflight.py
 	python3 scripts/model-coverage.py
 	python3 scripts/scheme-types.py
 	python3 scripts/campaign.py
@@ -1020,4 +1021,5 @@ cost-wave-offline:
 
 .PHONY: hol-l3-021
 hol-l3-021:
+	python3 tests/l3_preflight.py
 	python3 scripts/check-installed.py --l3

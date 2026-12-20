@@ -442,7 +442,8 @@
       "goal": "From the explicit arithmetic premises count <= cap, target = count + 1, target < 2^64 and cap < target, derive count = cap and target = cap + 1. Caller reachability and allocation byte-size bounds remain separate obligations."
     },
     {
-      "id": "vm-root-growth-args", "after": ["vm-root-resources", "vm-root-realloc", "vm-root-caller-bounds"], "state": "UNKNOWN",
+      "id": "vm-root-growth-args", "after": ["vm-root-resources", "vm-root-realloc", "vm-root-caller-bounds"], "state": "local_conditional",
+      "theorem": "L3VmRootGrowthArgs021.vm_root_growth_args_full_count_capacity", "replay": "make hol-l3-021",
       "draft": {"Contracts.sml": "862bfb5d6bdb015f424e80ad7c6ca16f11474d6639ddf65a4ff47415bbd6d89c", "Header.sml": "42f14e90e6ac59d06791d4c79d6f0af486b0185beb1cc8b984eb2a7d4ba7ec93"},
       "goal": "For full capacity below 2^60, compose the installed growth loop and call through entry to realloc. Establish both branch lengths, argument bytes, registers, memory, host frame and joint entry witnesses. Allocator behavior remains open."
     },
@@ -453,11 +454,28 @@
       "goal": "Prove arithmetic preservation of floor <= count <= capacity < 2^60 across push, bounded pop and callback restoration. Make any allocator size premise explicit and check the full 2^59 boundary. Caller discipline and allocator guarantees require separate evidence."
     },
     {
-      "id": "vm-root-reachable-resource", "after": ["vm-root-growth-args", "vm-root-resource-discipline", "vm-root-resources", "vm-root-caller-bounds", "vm-root-image-all", "vm-root-fast"], "state": "UNKNOWN",
+      "id": "vm-root-zero-init", "after": ["vm-root-fields"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "499c6fe6924664a87cacf32d17608a088b71bbe5f98d1042aa4822e70cb913f7", "Header.sml": "4f4fbc2a13c0ab68ff3e78006cdcd2dcbc286ca670c435d21121ce486ba52136"},
+      "goal": "Derive zero croots, count and capacity from the specified zero bytes at VM offsets 312 through 335. Check nonwrapping addresses and satisfiability. Execution of memset and initialization of root_floor are separate obligations."
+    },
+    {
+      "id": "vm-root-reachable-resource", "after": ["vm-root-zero-init", "vm-root-growth-args", "vm-root-resource-discipline", "vm-root-resources", "vm-root-caller-bounds", "vm-root-image-all", "vm-root-fast"], "state": "UNKNOWN",
       "goal": "Prove reachable VM count and capacity satisfy the safe growth-loop premise, and establish allocation byte-size bounds and explicit exhaustion behavior from the actual caller and allocator invariants."
     },
     {
-      "id": "vm-root-all", "after": ["vm-root-caller-bounds", "vm-root-reachable-resource", "vm-root-resources", "vm-root-image-all", "vm-root-fast", "vm-root-growth", "vm-root-realloc", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
+      "id": "vm-root-realloc-success", "after": ["vm-root-null", "vm-root-resume"], "state": "UNKNOWN",
+      "goal": "Compose the branch at 0x110fc on a non-null allocator return with the count reload and capacity update through 0x1110e. Establish a joint entry witness and exact memory and register effects."
+    },
+    {
+      "id": "vm-root-realloc-failure", "after": ["vm-root-null", "vm-root-fatal"], "state": "UNKNOWN",
+      "goal": "Compose the null return branch at 0x110fc with the diagnostic call through fprintf entry. Require compatible stream reads and a joint witness. Actual printing and termination remain open."
+    },
+    {
+      "id": "vm-root-allocator-effects", "after": ["vm-root-growth-args", "vm-root-realloc-success", "vm-root-realloc-failure"], "state": "UNKNOWN",
+      "goal": "Relate the locked allocator at 0x4e1ee to every permitted return or exhaustion outcome. Account for callee-saved state, size limits, alignment, ownership, in-place or moving growth, preservation of existing roots, unchanged backing on failure and the surrounding memory frame."
+    },
+    {
+      "id": "vm-root-all", "after": ["vm-root-allocator-effects", "vm-root-caller-bounds", "vm-root-reachable-resource", "vm-root-resources", "vm-root-image-all", "vm-root-fast", "vm-root-growth", "vm-root-realloc", "vm-root-resume", "vm-root-fatal"], "state": "UNKNOWN",
       "goal": "Prove all vm_root executions including realloc preservation, allocation failure and fatal effects under explicit resource and foreign-call assumptions. Connect to collector roots."
     },
     {

@@ -46,6 +46,13 @@ EXPECTED = {
         'L3VmRootResourceDiscipline021.vm_root_resource_bounded_multi_pop_preserves_bounds',
         'L3VmRootResourceDiscipline021.vm_root_resource_callback_restore_preserves_bounds',
         'L3VmRootResourceDiscipline021.vm_root_resource_doubling_boundary_and_next_request_wrap'}),
+    'L3VmRootGrowthArgs021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                              'hol4/l3/vmrootgrowthargs', {
+        'L3VmRootGrowthArgs021.vm_root_growth_args_full_count_capacity',
+        'L3VmRootGrowthArgs021.vm_root_growth_args_zero_fallback',
+        'L3VmRootGrowthArgs021.vm_root_growth_args_safe_input',
+        'L3VmRootGrowthArgs021.vm_root_growth_args_fallback_witness',
+        'L3VmRootGrowthArgs021.vm_root_growth_args_positive_witness'}),
     'L3VmRootImageAll021': ('qe61b', 'theory-review', 'l3-021-inventory',
                              'hol4/l3/vmrootimageall', {
         'L3VmRootImageAll021.vm_root_image_shape_all',
@@ -163,7 +170,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(theory + ': goal omission, duplication, or addition')
         model_path = ROOT / model_dir
         model_files = sorted(model_path.glob('*.sml'))
-        if theory == 'L3VmRootResourceDiscipline021':
+        if theory in ('L3VmRootResourceDiscipline021', 'L3VmRootGrowthArgs021'):
             model_files = [p for p in model_files if p.name in ('Header.sml', 'Contracts.sml')]
         expected_models = {str(p.relative_to(ROOT)): sha(p) for p in model_files}
         if not expected_models or r.get('model_sha256') != expected_models:
@@ -222,9 +229,9 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(batch_id + ': duplicate goal attribution')
         all_recorded.update(selected)
         closure = batch.get('model_closure', {})
-        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules'
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, and growth-args modules'
                  if expected['exclude_caller_bounds'] else
-                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline module')
+                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline and growth-args modules')
         if closure.get('scope') != scope or closure.get('closure') != {
                 'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
             errors.append(batch_id + ': model closure binding drift')
@@ -233,6 +240,7 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             model_inputs = {path: digest for path, digest in inventory.get('inputs', {}).items()
                             if path.endswith('.sml')
                             and 'hol4/l3/vmrootresourcediscipline/' not in path
+                            and 'hol4/l3/vmrootgrowthargs/' not in path
                             and (not closure_key or 'hol4/l3/vmrootcallerbounds/' not in path)}
             model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
             closure_ok = (len(model_inputs) == expected['model_file_count']

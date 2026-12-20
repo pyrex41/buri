@@ -9,7 +9,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, and growth-args modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -49,7 +49,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, and growth-args modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -82,7 +82,7 @@
           "file_count": 401,
           "sha256": "33ebc2f96ef1b7e5560b5591586af41065bb6999ea1ba42185f45f6d0c37f548"
         },
-        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline module"
+        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline and growth-args modules"
       },
       "review_reference": "46090680",
       "review_stage": "pre-proof-review",
@@ -100,7 +100,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds and resource-discipline modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, and growth-args modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -218,6 +218,43 @@
       "review_stage": "pre-replay-review",
       "reviewer": "kt1",
       "theory": "L3VMRootFast021"
+    },
+    {
+      "binding_scope": "l3-021-inventory",
+      "goals": [
+        {
+          "conclusion_sha256": "993ea44bce818d7207763a80fd77c077a7747e43d1bbc88eb3b69a76342eb8e7",
+          "id": "L3VmRootGrowthArgs021.vm_root_growth_args_fallback_witness",
+          "typed_term_sha256": "993ea44bce818d7207763a80fd77c077a7747e43d1bbc88eb3b69a76342eb8e7"
+        },
+        {
+          "conclusion_sha256": "f34ec044b35920788a14d98a42a7d8294b8fcdba962ab09846c0f8ab6d0aef6b",
+          "id": "L3VmRootGrowthArgs021.vm_root_growth_args_full_count_capacity",
+          "typed_term_sha256": "f34ec044b35920788a14d98a42a7d8294b8fcdba962ab09846c0f8ab6d0aef6b"
+        },
+        {
+          "conclusion_sha256": "ec0155d11ca3de374e75bdbe0c8565dd14c4ff4e9ec76011c7053d6688782893",
+          "id": "L3VmRootGrowthArgs021.vm_root_growth_args_positive_witness",
+          "typed_term_sha256": "ec0155d11ca3de374e75bdbe0c8565dd14c4ff4e9ec76011c7053d6688782893"
+        },
+        {
+          "conclusion_sha256": "f9c8b73dd74a0841b2485377bdde944265a5e937ceb3df128dcc3fac4a6d3549",
+          "id": "L3VmRootGrowthArgs021.vm_root_growth_args_safe_input",
+          "typed_term_sha256": "f9c8b73dd74a0841b2485377bdde944265a5e937ceb3df128dcc3fac4a6d3549"
+        },
+        {
+          "conclusion_sha256": "4b70afbf7bc3bf264a02d7bb1844c02f9adfacd6cf8ec88e98805167c58139cf",
+          "id": "L3VmRootGrowthArgs021.vm_root_growth_args_zero_fallback",
+          "typed_term_sha256": "4b70afbf7bc3bf264a02d7bb1844c02f9adfacd6cf8ec88e98805167c58139cf"
+        }
+      ],
+      "model_sha256": {
+        "hol4/l3/vmrootgrowthargs/Contracts.sml": "862bfb5d6bdb015f424e80ad7c6ca16f11474d6639ddf65a4ff47415bbd6d89c",
+        "hol4/l3/vmrootgrowthargs/Header.sml": "42f14e90e6ac59d06791d4c79d6f0af486b0185beb1cc8b984eb2a7d4ba7ec93"
+      },
+      "review_stage": "pre-proof-review",
+      "reviewer": "image_advice63",
+      "theory": "L3VmRootGrowthArgs021"
     },
     {
       "binding_scope": "l3-021-inventory",
