@@ -250,7 +250,19 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                       'arbitrary_projection_counterexample','locked_install_implies_components',
                       'locked_projection_nonvacuity']),
                     ('L3RaiseEmptyCall021','raiseempty/', ['Header','Contracts'],
-                     ['raise_empty_call','raise_empty_call_witness'])]
+                     ['raise_empty_call','raise_empty_call_witness']),
+                    ('L3VMRootFields021', 'vmrootfields/', ['Header','Contracts'],
+                     ['vm_root_fields', 'vm_root_fields_witness']),
+                    ('LunaVMRootRealloc021', 'vmrootrealloc/', ['Header','Contracts'],
+                     ['vm_root_realloc_call', 'vm_root_realloc_call_witness']),
+                    ('L3VMRootFrame021', 'vmrootframe/', ['Header','Contracts'],
+                     ['vm_root_frame', 'vm_root_frame_witness']),
+                    ('L3RunVmRootCapacity021', 'vmrootcapacity/', ['Header','Contracts'],
+                     ['vm_root_capacity', 'vm_root_capacity_witness', 'vm_root_capacity_unsigned_witness']),
+                    ('L3VMRootReturn021', 'vmrootreturn/', ['Header','Contracts'],
+                     ['vm_root_return', 'vm_root_return_witness']),
+                    ('L3VmRootNullDraft', 'vmrootnull/', ['Header','Contracts'],
+                     ['vm_root_branch_a', 'vm_root_branch_b', 'vm_root_branch_a_witness_taken', 'vm_root_branch_a_witness_fallthrough', 'vm_root_branch_b_witness_taken', 'vm_root_branch_b_witness_fallthrough'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -378,6 +390,27 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                 proofs = ['Code','Compose','Witness','Literal']
                 if folder == 'runoverflowexit/':
                     proofs.insert(1, 'Result')
+            elif folder == 'vmrootnull/':
+                pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Projections','Interrupts'))
+                proofs = ['Replay']
+            elif folder in ('vmrootframe/', 'vmrootreturn/', 'vmrootcapacity/',
+                             'vmrootfields/', 'vmrootrealloc/'):
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                               'guard/Projections','body/Registers'))
+                if folder == 'vmrootframe/':
+                    pieces.extend(l3('store/'+n) for n in ('SD','Agree','Mem'))
+                    proofs = ['Fetch','Steps','Preserve','Stores','Readbacks','Compose','Witness']
+                elif folder == 'vmrootfields/':
+                    pieces.extend(l3('body/'+n) for n in ('Read','LD'))
+                    proofs = ['Steps','Compose','Witness']
+                elif folder == 'vmrootrealloc/':
+                    pieces.extend(l3('body/'+n) for n in ('Read','LD'))
+                    proofs = ['Fetch','Proof','Compose','Witness']
+                elif folder == 'vmrootreturn/':
+                    pieces.extend(l3('body/'+n) for n in ('Read','LD'))
+                    proofs = ['Fetch','Steps','Compose','Witness']
+                else:
+                    proofs = ['Steps','Compose','Witness']
             elif folder == 'raiseempty/':
                 proofs = ['Proof','Witness']
             elif folder == 'raiseinstall/':

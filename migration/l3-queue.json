@@ -353,53 +353,67 @@
       "goal": "Compose the 15 steps from raise_with entry to vm_root for an empty handler stack. Retain all five stores, saved argument address, metadata and a joint witness."
     },
     {
-      "id": "vm-root-frame", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "46adf44d3f9617189bac0c0c26b41f00353307d13bdc29210a9a9a34e89e8563", "Header.sml": "f6315962eee47f4935f6ef953b4760a9fcabe1ecda0fe8ca41fed68cd0dccfe1"},
+      "id": "vm-root-frame", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "L3VMRootFrame021.vm_root_frame", "replay": "make hol-l3-021",
       "goal": "Prove the stack adjustment, four saves and VM register move from 0x110c0 to 0x110cc, with exact memory footprint."
     },
     {
-      "id": "vm-root-fields", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "8dbf4ed21f73ad54f4b1a8fae680b04a4194f97d174e8233fe6d8a13a85fa410", "Header.sml": "5be6e9bb8f28e6a4eda4d418d263b1bb7a88a3a2326ce21892e1b20b089c293b"},
+      "id": "vm-root-fields", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "L3VMRootFields021.vm_root_fields", "replay": "make hol-l3-021",
       "goal": "Load ncroots, croots_cap and croots from VM offsets 320, 328 and 312 through 0x110d8. Exhibit a joint layout."
     },
     {
-      "id": "vm-root-capacity", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "9ff8662cfaa956b9b047388f3828bc866e9f65b72cf97aa5414b9a99089bdad8", "Header.sml": "c12722103e2051a71d7a67a9810fd0ca17df536bfe3225c8827286d8d930088c"},
+      "id": "vm-root-capacity", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "L3RunVmRootCapacity021.vm_root_capacity", "replay": "make hol-l3-021",
       "goal": "Prove the 0x110d8 count increment, saved slot and unsigned capacity branch including word wrap."
     },
     {
-      "id": "vm-root-null", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "2542c556aa460fa0e9ec97fbb91d2527e78d6c34ce2ef6493b45736b46e4145f", "Header.sml": "7a7f7d2b81b983c03c1662a135ac627d9ff485e1f0f9351d0aecfaae8e05c269"},
+      "id": "vm-root-null", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "L3VmRootNullDraft.vm_root_branch_a", "replay": "make hol-l3-021",
       "goal": "Check both null-result branches at 0x1110c and 0x110fc against success and fatal destinations."
     },
     {
       "id": "vm-root-publish", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "5ad5037d6d2be4d40cf2176a985a442a3ed59665d7f44f89355030c057c87d83", "Header.sml": "037fafe9173c0a04520548c33e2da0e96148f834a691a8f75593ad64334aaee6"},
       "goal": "Prove the three stores from 0x1110e through 0x1111a, posting the slot address at the old count and preserving live roots."
     },
     {
-      "id": "vm-root-return", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "583fadc6d0b63742079b74358ccd7854cf32818387191a9c98dfc9f20fff1c8e", "Header.sml": "1f09084ff19c01eab222d3b580f03e2346b9e2e0524cd20fa02c3b12ac2e8742"},
+      "id": "vm-root-return", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "L3VMRootReturn021.vm_root_return", "replay": "make hol-l3-021",
       "goal": "Restore saved registers, pop 32 bytes and return via the saved link from 0x1111e."
     },
     {
       "id": "vm-root-growth", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "43989c770e1b4f513fee4f5a3502b106c11e4be4bf2193e24ccdf9e1cd9fb0cc", "Header.sml": "c59226ef3797c6ba47a32a9abf88b66273832f5d8f7418b7fe3dc25f711d55b3"},
       "goal": "Verify initial capacity, doubling loop and exit to 0x110f0. Establish progress under explicit size bounds and account for arithmetic wrap."
     },
     {
-      "id": "vm-root-realloc", "after": ["raise-root"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "ec1aa52a6a74fea0b80da12f7645ae4b0cecbc0d436f765084d7d3992650e3d7", "Header.sml": "2cf9fea651b3c4270f6afee3ec2895ea69c1d72b9d538b749e19682857425b44"},
+      "id": "vm-root-realloc", "after": ["raise-root"], "state": "local_conditional",
+      "theorem": "LunaVMRootRealloc021.vm_root_realloc_call", "replay": "make hol-l3-021",
       "goal": "Prove realloc arguments and continuation from 0x110f0 to callee entry. Keep allocator effects separate."
     },
     {
       "id": "vm-root-resume", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "f5b911bf1ca92187fe9e563d8563bff58b956c7c2fd146bb8242fffe47e57458", "Header.sml": "0825c1c346236fc7f2d29e9aac2311c056f6e8bff8785feb20d4104f3b92c013", "Projection.sml": "7ca594a76a64b500dc4a3a60889a818666fa3065a60abc4425a07d626ceb584d"},
       "goal": "From non-null realloc return, prove count reload, capacity update and jump to publication at 0x1110e."
     },
     {
       "id": "vm-root-fatal", "after": ["raise-root"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "861ee6caeef98541449772dd0d72f76d5d304ab2e91e24a0ddb930bc2b7136ee", "Header.sml": "9f4702138b08e4c739f1619cf671ca84a1a4407f253026bd98d44f80bb437c43"},
       "goal": "Bind error bytes, stream load, fprintf and abort calls from 0x1112a with explicit external contracts."
     },
     {
-      "id": "vm-root-fast", "after": ["vm-root-frame", "vm-root-fields", "vm-root-capacity", "vm-root-null", "vm-root-publish", "vm-root-return"], "state": "UNKNOWN",
+      "id": "vm-root-prefix", "after": ["vm-root-frame", "vm-root-fields", "vm-root-capacity"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "d960e1f6c4df3df6eaf92b2b55b7f68f2ed5b57e6dce6967da87285112b78ee9", "Header.sml": "9721504d5a99d3f73ac3344f2fe116f123e40048ff92299e131ec69917f6eb3b"},
+      "goal": "Compose twelve steps from the initial root frame through both capacity outcomes under a single satisfiable VM and stack layout."
+    },
+    {
+      "id": "vm-root-image", "after": ["vm-root-frame", "vm-root-fields", "vm-root-capacity", "vm-root-null", "vm-root-return", "vm-root-realloc"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "2e77f9a986a68fc7fd293e69478c5fad582cbdf80235dd43ce53ac233a821815", "Header.sml": "9af097a7b97215eeb94a6556a7f31359fe6c805b96cd0c09cffcdab353c945b2"},
+      "goal": "Derive all six local code predicates from a single installed image of the 148 production vm_root bytes and supply a joint map witness."
+    },
+    {
+      "id": "vm-root-fast", "after": ["vm-root-prefix", "vm-root-image", "vm-root-null", "vm-root-publish", "vm-root-return"], "state": "UNKNOWN",
       "goal": "Compose the no-growth C root push under a satisfiable capacity and storage invariant, preserving prior slots and caller frame."
     },
     {
@@ -407,7 +421,16 @@
       "goal": "Prove all vm_root executions including realloc preservation, allocation failure and fatal effects under explicit resource and foreign-call assumptions. Connect to collector roots."
     },
     {
-      "id": "raise-effects", "after": ["raise-install", "raise-empty-call", "vm-root-all"], "state": "UNKNOWN",
+      "id": "raise-protected", "after": ["run-raise-entry"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "e02aaa41769c379ecf71d4f632b386e0e63c5add4f841b5afb7fbb723d36903a", "Header.sml": "4d53b78d90bdbd6a8feff99abc04f8beebea9f75292506005cbd99a14c8e63e8"},
+      "goal": "Prove that arbitrary protected known bytes and a corresponding partial memory map survive to the actual overflow callee. Cover the handler image and the handler count field."
+    },
+    {
+      "id": "overflow-root-entry", "after": ["raise-protected", "raise-install", "raise-empty-call"], "state": "UNKNOWN",
+      "goal": "Join both overflow paths to vm_root with compatible memory and stack layouts. Require a joint initial witness and the real value argument 26."
+    },
+    {
+      "id": "raise-effects", "after": ["overflow-root-entry", "vm-root-all"], "state": "UNKNOWN",
       "goal": "Prove quiet clearing and ordinary exception construction, roots, trace capture, message lifetime, allocation failure, VM exception publication and return for raise_with."
     },
     {

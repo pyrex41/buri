@@ -865,3 +865,29 @@ up to ten ready packets. This filter preserves dependency checks and
 keeps unrelated outstanding work in the queue. The fast path requires a
 valid buffer with spare capacity. The complete claim also needs growth,
 reallocation, failure handling and the collector invariant.
+
+## Local root instructions
+
+The 17 additional results include instruction theorems and witnesses.
+Each region starts at its own masked bare state with the named code bytes
+installed. The ranges below exclude the last address.
+
+| RV64 range | Local conclusion |
+| --- | --- |
+| 0x110c0–0x110cc | Six steps allocate 32 stack bytes and save x1, x8, x9 and x18. The theorem identifies both memory maps and reads back all four words. |
+| 0x110cc–0x110d8 | Three aligned reads recover count, capacity and buffer from VM+320, VM+328 and VM+312. Their values are otherwise arbitrary. |
+| 0x110d8–0x110e2 | Three steps increment the count modulo 2⁶⁴, save the slot address and branch on unsigned capacity. |
+| 0x110f0–0x110fc | Three steps pass the buffer and eight times x9 modulo 2⁶⁴ to realloc at 0x4e1ee, with link 0x110fc. |
+| 0x110fc and 0x1110c | Each compressed branch checks x10 for zero. Both null outcomes select 0x1112a. Nonzero selects 0x110fe and 0x1110e respectively. |
+| 0x1111e–0x1112a | Four independent saved words restore registers, sp advances 32 bytes and the jump clears bit zero of the saved link. |
+
+Count zero with capacity 2⁶³ distinguishes the unsigned branch from
+signed comparison. This is a local machine-state witness. A reachable
+buffer requires separate allocation and size bounds. In particular,
+the word-level count increment alone cannot justify a capacity check
+in natural-number arithmetic.
+
+The queue separates the twelve-step prefix, joint code image, actual
+publication, fast path and complete call. A successful call must preserve
+earlier live slots even when growth moves the buffer. The abort and
+fprintf segments require their own environmental contracts.

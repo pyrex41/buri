@@ -104,7 +104,7 @@ def packet(name, rows, queue, manifest, output):
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
     for part, digest in task.get('draft', {}).items():
-        if part not in ('Header.sml', 'Contracts.sml') or not name.replace('-', '').isalnum():
+        if part not in ('Header.sml', 'Projection.sml', 'Contracts.sml') or not name.replace('-', '').isalnum():
             raise ValueError('invalid draft path')
         drafts['migration/l3-drafts/'+name+'/'+part] = digest
     paths.update(drafts)
