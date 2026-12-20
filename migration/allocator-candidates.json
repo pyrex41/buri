@@ -29,7 +29,7 @@
       "root_growth_zero_witness"
     ],
     "inputs": {
-      "hol4/allocator/vm-root-growth-guard/Proof.sml": "c1e428cc293c9025be5d09b632b472a713c77f0b5a04910f70e6894653a00848",
+      "hol4/allocator/vm-root-growth-guard/Proof.sml": "5db7530e407eef7dabcb5f01f807ed5f1bc306a4816643885cb6f36ea54b939f",
       "migration/l3-drafts/vm-root-growth-guard/Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6",
       "migration/l3-drafts/vm-root-growth-guard/Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87",
       "migration/l3-drafts/vm-root-growth-guard/reviewed.tsv": "0a8540602fbb35ec02218969fa1f78039d49398df845728a55bbc63e0f9a236f"

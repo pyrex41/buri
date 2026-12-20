@@ -121,3 +121,12 @@ reports checked and pending names separately. The expected lists in
 `migration/allocator-candidates.json` are regression expectations only.
 A passing run leaves both packets open while any goals are pending.
 Use `make hol-l3-021` separately for the full registered inventory.
+
+Run `make hol-growth-candidates` to include the growth packet. The
+local theorem `root_growth_nonnull_conditional` derives the 27-step
+growth goal from `allocator_nonnull_prefix_to_size_guard`. Its conclusion
+includes the resource invariant on the accepted branch. The checker
+keeps the implication outside the three checked growth goals. To close
+the fourth, supply the kernel theorem for the exact prefix and use
+modus ponens, then replay the resulting conclusion against the reviewed
+growth statement.

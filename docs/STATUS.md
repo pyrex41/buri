@@ -5,6 +5,13 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
+In the [allocator packets](shen-jit/scoped-proofs.md), HOL4 proves that
+the specified nine stack saves preserve both guard instruction lists
+under the stack bounds and separation premises. The 27-step nonnull
+growth argument is conditional on the full 14-step allocator prefix.
+The prefix remains open, so the growth goal also stays pending. Neither
+result establishes allocation success or general runtime correctness.
+
 HOL4 proves [conditional execution of both captured arithmetic blocks](../migration/ISA.md#arithmetic-paths).
 With a matching two-argument frame in the masked bare RV64 model, every
 64-bit operand pair takes 7 steps to the tag-miss exit, 14 steps to the
