@@ -212,6 +212,8 @@ case ${1:-Arithmetic} in
   CLContracts) name=CLContracts; count=42; manifest=migration/cl-contracts.sha256 ;;
   CLLoweringPatch) name=CLLoweringPatch; count=16; manifest=migration/cl-lowering-patch.sha256 ;;
   CLMultiplyPatched) name=CLMultiplyPatched; count=11; manifest=migration/cl-multiply-patched.sha256 ;;
+  SchemePatched) name=SchemePatched; count=23; manifest=migration/scheme-patched.sha256 ;;
+  ChezPrimExpand) name=ChezPrimExpand; count=7; manifest=migration/chez-prim-expand.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
