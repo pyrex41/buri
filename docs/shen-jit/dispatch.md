@@ -228,3 +228,13 @@ unlink its patches (heap.c 983–984 and jit.c 4782–4815). The original
 model equality must stay intact. Production correspondence needs a
 separate account of which sites survive collection. An actual reachable
 execution exhibiting this combination remains unconfirmed.
+
+The [supplemental sweep model](../../hol4/buriJitSweep021Script.sml)
+projects sites by native owner. It assumes stable distinct owner ids and
+takes the exact retirement list as input. Five ground checks cover both
+paths without allocation, failure without retirement, colliding linked and
+detached sites with a shared owner, and the difference from the original
+projection. The original 42 terms and their review dispositions remain
+unchanged. Production refinement still requires deriving retirement from
+actual forwarding and liveness, relating relocated identities and showing
+that the modeled states are reachable.

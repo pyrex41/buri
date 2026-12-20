@@ -51,6 +51,10 @@ with tempfile.TemporaryDirectory(prefix='buri-entry-') as temp:
             sys.exit('release model drift ' + model)
         shutil.copyfile(src, work/src.name)
         targets.append(model+'Theory.uo')
+    # Supplemental ground controls stay separate from the 42 release goals.
+    sweep = root/'hol4/buriJitSweep021Script.sml'
+    shutil.copyfile(sweep, work/sweep.name)
+    targets.append('buriJitSweep021Theory.uo')
     subprocess.run([root/'scripts/hol4', '-j2', *targets], cwd=work,
                    check=True, timeout=300)
     goals = {}
