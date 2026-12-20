@@ -110,3 +110,14 @@ unexpected names and changed term bytes fail either way. This comparison
 checks only serialized statements. A worker can copy them without proving
 anything. Replay the proof sources independently in HOL4 before crediting
 any theorem.
+
+## Replaying partial allocator work
+
+Run `make hol-allocator-candidates` from a trusted checkout or a verified
+allocator packet. It builds the installed model and L3 prerequisites through
+Store in a fresh directory. It compares each full typed statement set with
+the reviewed bytes, then checks the pinned proof sources using HOL4 and
+reports checked and pending names separately. The expected lists in
+`migration/allocator-candidates.json` are regression expectations only.
+A passing run leaves both packets open while any goals are pending.
+Use `make hol-l3-021` separately for the full registered inventory.

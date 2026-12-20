@@ -276,6 +276,18 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
         'docs/shen-jit/dispatch.md', queue['review_gate'], 'AGENTS.md',
     }
+    candidates = {}
+    if name in GUARD_PROJECTIONS:
+        index = 'migration/allocator-candidates.json'
+        raw = source(index)[0]
+        if hashlib.sha256(raw).hexdigest() != manifest['inputs'][index]:
+            raise ValueError('changed candidate index')
+        for record in json.loads(raw).values():
+            for path, pin in record['inputs'].items():
+                if not path.startswith(('migration/l3-drafts/', 'hol4/allocator/')) or '..' in Path(path).parts:
+                    raise ValueError('invalid allocator candidate path')
+                candidates[path] = pin
+        paths.update(candidates)
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
     for part, digest in task.get('draft', {}).items():
@@ -305,6 +317,8 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
     for group in (manifest, installed):
         if any(hashes[k] != v for k, v in group['inputs'].items()):
             raise ValueError('changed input while packaging')
+    if any(hashes[path] != pin for path, pin in candidates.items()):
+        raise ValueError('changed allocator candidate while packaging')
     if any(hashes[path] != digest for path, digest in drafts.items()):
         raise ValueError('changed statement draft while packaging')
     if hashes['migration/rv64-call-bytes.json'] != queue['elf_bytes_sha256']:

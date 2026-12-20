@@ -716,7 +716,8 @@
     "hol4/l3/vmrootzeroinit/Contracts.sml": "499c6fe6924664a87cacf32d17608a088b71bbe5f98d1042aa4822e70cb913f7",
     "hol4/l3/vmrootzeroinit/Header.sml": "4f4fbc2a13c0ab68ff3e78006cdcd2dcbc286ca670c435d21121ce486ba52136",
     "hol4/l3/vmrootzeroinit/Proof.sml": "daf9e7187f5a4de38a87b861029237452a1b8076f48940682c82ebe4fffa00aa",
-    "migration/installed-021.json": "0d008a38cd925a2fc7f3ca9bca81ee4da6c359df8a446aa97e01b4f0aee0b7f3",
+    "migration/allocator-candidates.json": "f59fc70ca0c5183cf374412e15c20e8997a18e7f384657ff0225a1716d6fa9f4",
+    "migration/installed-021.json": "879cd79cff2188796bc2a75dbd4f7721cb8208c83b2bdc8106408582b5f613ef",
     "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3",
     "migration/rv64-allocator.json": "85aa6f58c8862a5c14deb2113618416d96cfa23e7eeac8827937424f999fdf51"
   },

@@ -36,7 +36,9 @@ def stage(root, work):
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--l3", action="store_true")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--l3", action="store_true")
+mode.add_argument("--allocator-candidates", action="store_true")
 args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,7 +134,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
         raise SystemExit('installed controls mismatch')
     print(json.dumps(dict(checked=registered, installation='UNKNOWN',
                           controls=record['controls']),sort_keys=True))
-    if args.l3:
+    if args.l3 or args.allocator_candidates:
         isa = json.loads((DATA/'l3-021.json').read_bytes())
         for path in ['migration/installed-021.json', 'migration/l3-sources.json']:
             if digest((ROOT/path).read_bytes()) != isa['inputs'][path]:
@@ -369,7 +371,13 @@ End
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
         results = {}
-        for theory,folder,names,goals in theories:
+        if args.allocator_candidates:
+            # Build prerequisites through Store. Only --l3 can report full coverage.
+            stop = next(i for i, row in enumerate(theories) if row[0] == 'L3Store021')
+            selected = theories[:stop+1]
+        else:
+            selected = theories
+        for theory,folder,names,goals in selected:
             base = 'buri'+theory
             pieces = [l3(folder+n) for n in names]
             pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
@@ -659,6 +667,47 @@ End
             if typed != expected or proved != {'Entry021.'+g: expected[theory+'.'+g] for g in goals}:
                 raise SystemExit('L3 theorem mismatch '+theory)
             results.update(typed)
+        if args.allocator_candidates:
+            index = 'migration/allocator-candidates.json'
+            raw = (ROOT/index).read_bytes()
+            if digest(raw) != isa['inputs'][index]:
+                raise SystemExit('allocator candidate index drift')
+            packets = json.loads(raw)
+            for task, base, prefix in (
+                    ('vm-root-allocator-guard', 'buriL3AllocatorGuard021', 'AllocatorGuard021'),
+                    ('vm-root-malloc-prefix', 'buriL3MallocPrefix021', 'AllocatorMallocPrefix021')):
+                packet = packets[task]
+                def pinned(path):
+                    data = (ROOT/path).read_bytes()
+                    if digest(data) != packet['inputs'][path]:
+                        raise SystemExit('allocator source drift '+path)
+                    return data
+                draft = 'migration/l3-drafts/'+task+'/'
+                reviewed = pinned(draft+'reviewed.tsv')
+                parts = [pinned(draft+n+'.sml').decode() for n in ('Header','Contracts')]
+                parts += [f'val _ = buriTerm.emit "{prefix}." goals;',
+                          f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
+                          source('hol4/production/Replay.sml').decode()]
+                parts += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
+                                          'guard/Interrupts','body/Registers')]
+                parts += [pinned('hol4/allocator/'+task+'/Proof.sml').decode(),
+                          'val _ = writeChecked ();', 'val _ = export_theory();']
+                (work/(base+'Script.sml')).write_text('\n'.join(parts))
+                subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                                '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+                typed_path = work/(base+'.typed')
+                if typed_path.read_bytes() != reviewed:
+                    raise SystemExit('allocator statement drift '+task)
+                typed = conclusions(typed_path)
+                proved = conclusions(work/(base+'.terms'))
+                expected = {'Entry021.'+n: typed[prefix+'.'+n] for n in packet['expected']}
+                names = packet['expected'] + packet['pending']
+                if (not expected or proved != expected or len(names) != len(typed)
+                        or {prefix+'.'+n for n in names} != set(typed)):
+                    raise SystemExit('allocator candidate mismatch '+task)
+                print(json.dumps(dict(packet=task, checked=proved, pending=packet['pending'],
+                                      full_step_refinement='UNKNOWN'), sort_keys=True))
+            raise SystemExit(0)
         if results != isa['goals']:
             raise SystemExit('L3 coverage drift')
         print(json.dumps(dict(checked=results,full_step_refinement='UNKNOWN')))

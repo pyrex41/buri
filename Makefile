@@ -1032,3 +1032,8 @@ check-rv64-allocator:
 .PHONY: cost-request
 cost-request:
 	./scripts/check-cost-request
+
+.PHONY: hol-allocator-candidates
+hol-allocator-candidates:
+	python3 tests/l3_preflight.py
+	python3 scripts/check-installed.py --allocator-candidates
