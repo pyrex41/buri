@@ -133,6 +133,7 @@ def files(spec):
         trace = json.loads(data['source/migration/rv64-entry.json'])
         pins = {'hol4/'+model+'Script.sml': digest for model, digest in record['models'].items()}
         pins['hol4/buriJitEntry021Script.sml'] = record['model_sha256']
+        pins['migration/rv64-memory.tsv'] = trace['memory_sha256']
         pins['migration/rv64-exits.tsv'] = trace['exits_sha256']
         pins['migration/rv64-entry.tsv'] = trace['trace_sha256']
         for line in data['source/migration/jit-bytecode.sha256'].decode().splitlines():

@@ -86,3 +86,33 @@ stops on a PC mismatch. It is specific to these straight-line segments.
 Six ground controls include tag misses and overflow. The captured paths
 exercise only 7 + 2 and 7 − 2. The contracts exclude the preceding loads,
 fallback handlers and installation of dynamic code.
+
+## Direct guest memory samples
+
+Use the pinned linux/arm64 Ubuntu image and a directory containing just
+QEMU 8.2.2 and libglib-2.0.so.0 from the capture environment. The ELF,
+fixture, lib tree, tool directory and container identity are bound by
+the release lock and `migration/rv64-entry.json`.
+
+```sh
+docker pull ubuntu@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+python3 scripts/capture-rv64-memory.py "$RV64_ELF" "$SHEN_JIT_REPO/lib" "$QEMU_DIR" > _build/memory.tsv
+cmp _build/memory.tsv migration/rv64-memory.tsv
+```
+
+Two fresh runs produced identical TSVs and guest exit status zero. Each
+run used QEMU's debugger inside a container without external networking.
+After each entry breakpoint the client stepped one instruction at a time,
+including the final JR, and read guest bytes before execution. It checked
+the eight projected registers and PC against the dispatch observations.
+The 91 samples include five destination instructions, with no outgoing
+step claimed for those five. There are 16 eight-byte reads at 14 addresses.
+
+HOL4 replays the stored bytes without Docker. Each guest_memory theorem
+checks a path's PCs and instruction words against the separate dispatch
+trace. For each decoded load it recomputes the effective address from the
+snapshot and checks the sampled little-endian value against read_trace.
+Non-loads must have no data sample. This supplies direct observations for
+the fixed tables. Both experiments depend on QEMU. Debugger access does
+not establish guest permissions, cache synchronization, hardware behavior
+or a universal invariant over the runtime heap.

@@ -120,6 +120,39 @@ fun row input _ =
                                      pairSyntax.list_mk_pair (map (word 64) regs)]
       else raise Fail "trace shape"
   | _ => raise Fail "trace row";
+(* Only the five final destination instructions lack an outgoing step. *)
+Definition sampled_memory_def:
+ sampled_memory (pc,ins,rs) (addr:word64,code:word32,datum) <=>
+   pc = addr /\ ins = code /\
+   case rv_decode ins of
+     NONE => F
+   | SOME (_,RVLoad rd base off) =>
+       (case datum of NONE => F
+        | SOME (a,v) => a = snapshot rs base + off /\ read_trace a = SOME v)
+   | SOME _ => datum = NONE
+End
+
+val memInput = TextIO.openIn "rv64-memory.tsv";
+val _ = case TextIO.inputLine memInput of
+    SOME "pc\tbytes\taddress\tdata\n" => ()
+  | _ => raise Fail "memory header";
+fun sample snapshotRow =
+  case String.tokens Char.isSpace (valOf (TextIO.inputLine memInput)) of
+    [pc,bytes,a,v] =>
+      let val addr = word 64 pc
+          val _ = if (size bytes = 4 orelse size bytes = 8) andalso
+                         ((size bytes = 8) =
+                           String.isSubstring (String.str (String.sub(bytes,1))) "37bBfF")
+                      then ()
+                  else raise Fail "sample instruction size"
+          val ins = word 32 (little bytes)
+          val datum = if a = "-" andalso v = "-" then “NONE : (word64 # word64) option”
+                      else if size v = 16 then
+                        let val x = word 64 a and y = word 64 (little v)
+                        in “SOME (^x,^y)” end
+                      else raise Fail "sample read size"
+      in “sampled_memory ^snapshotRow (^addr,^ins,^datum)” end
+  | _ => raise Fail "memory row";
 fun check i n =
   let val rows = List.tabulate (n,row input)
       (* Compare the arithmetic contract's entire ten-instruction
@@ -142,10 +175,14 @@ fun check i n =
       val last = List.last rows
       val target = word 64 (List.nth (["13a73c","13a874","13a964","8b658","8b658"],i-1))
       val observedExit = row exits i
+      val samples = map sample (rows @ [observedExit])
+      val _ = store_thm ("guest_memory_" ^ Int.toString i,
+                         list_mk_conj samples, EVAL_TAC)
       val finish = “exit_trace ^last ^target”
   in store_thm ("dispatch_" ^ Int.toString i,list_mk_conj (edges @ [finish, “adjacent ^last ^observedExit”]),
                 EVAL_TAC) end;
 val _ = ListPair.map (fn (i,n) => check i n) ([1,2,3,4,5],[19,22,9,18,18]);
 val _ = if TextIO.endOfStream input then TextIO.closeIn input else raise Fail "extra rows";
 val _ = if TextIO.endOfStream exits then TextIO.closeIn exits else raise Fail "extra exits";
+val _ = if TextIO.endOfStream memInput then TextIO.closeIn memInput else raise Fail "extra samples";
 val _ = export_theory();

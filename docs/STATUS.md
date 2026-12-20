@@ -9,7 +9,9 @@ Run `make report` for evidence from your own image and toolchain.
 and five jump transitions using fixed instruction and data tables
 reconstructed from the trace. Two expanded QEMU runs observed the five
 destinations with matching projected registers in the next filtered events.
-Independent memory and retirement evidence remains open. Eighteen v0.21 model
+Two separate QEMU debugger runs matched 91 instruction samples and 16
+load reads. HOL4 checked the sampled addresses and values. Memory safety,
+hardware retirement and runtime invariants remain open. Eighteen v0.21 model
 statements elaborate in HOL4 and remain UNKNOWN. No universal production
 execution theorem has been established.
 

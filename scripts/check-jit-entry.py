@@ -37,11 +37,13 @@ with tempfile.TemporaryDirectory(prefix='buri-entry-') as temp:
             or trace['segments'] != [19, 22, 9, 18, 18]):
         sys.exit('dispatch scope changed')
     for key, path in [('fixture', 'tests/shen-jit/entry-v021.shen'),
+                      ('memory', 'migration/rv64-memory.tsv'),
                       ('exits', 'migration/rv64-exits.tsv'), ('trace', 'migration/rv64-entry.tsv')]:
         if hashlib.sha256((root/path).read_bytes()).hexdigest() != trace[key+'_sha256']:
             sys.exit('dispatch input drift ' + path)
     shutil.copyfile(root/'migration/rv64-entry.tsv', work/'rv64-entry.tsv')
     shutil.copyfile(root/'migration/rv64-exits.tsv', work/'rv64-exits.tsv')
+    shutil.copyfile(root/'migration/rv64-memory.tsv', work/'rv64-memory.tsv')
     targets = []
     for model, digest in record['models'].items():
         src = root/'hol4'/(model+'Script.sml')
