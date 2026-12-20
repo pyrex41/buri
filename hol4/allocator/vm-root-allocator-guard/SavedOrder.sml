@@ -100,3 +100,47 @@ val allocatorGuard_saved_total_mem_order021 = prove(
     ASM_REWRITE_TAC [allocatorGuardSavedTotalMem021_def] >>
     ASM_REWRITE_TAC swaps
  end);
+fun mk_lane_disjoint (outer,inner) =
+  let
+    fun t s = Parse.Term [QUOTE s]
+    val q = t ("!base:word64 i j. i < 8 /\\ j < 8 ==> " ^
+      "(base - " ^ outer ^ ") + n2w i <> (base - " ^ inner ^ ") + n2w j")
+  in prove (q,
+       rpt gen_tac >> strip_tac >>
+       `i = 0 \/ i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6 \/ i = 7` by DECIDE_TAC >>
+       `j = 0 \/ j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5 \/ j = 6 \/ j = 7` by DECIDE_TAC >>
+       fs [] >> blastLib.BBLAST_TAC)
+  end;
+
+val allocatorGuard_lane_disjoint_40_48 = mk_lane_disjoint ("0x40w","0x48w");
+val allocatorGuard_lane_disjoint_38_48 = mk_lane_disjoint ("0x38w","0x48w");
+val allocatorGuard_lane_disjoint_30_48 = mk_lane_disjoint ("0x30w","0x48w");
+val allocatorGuard_lane_disjoint_28_48 = mk_lane_disjoint ("0x28w","0x48w");
+val allocatorGuard_lane_disjoint_20_48 = mk_lane_disjoint ("0x20w","0x48w");
+val allocatorGuard_lane_disjoint_18_48 = mk_lane_disjoint ("0x18w","0x48w");
+val allocatorGuard_lane_disjoint_10_48 = mk_lane_disjoint ("0x10w","0x48w");
+val allocatorGuard_lane_disjoint_08_48 = mk_lane_disjoint ("0x08w","0x48w");
+
+val allocatorGuard_saved_order_disjoint021 = prove(
+ “!r:num->word64. ^allocatorGuard_saved_order_premise021”,
+ rpt gen_tac >> rpt conj_tac >>
+ metis_tac [allocatorGuard_lane_disjoint_40_48,
+           allocatorGuard_lane_disjoint_38_48,
+           allocatorGuard_lane_disjoint_30_48,
+           allocatorGuard_lane_disjoint_28_48,
+           allocatorGuard_lane_disjoint_20_48,
+           allocatorGuard_lane_disjoint_18_48,
+           allocatorGuard_lane_disjoint_10_48,
+           allocatorGuard_lane_disjoint_08_48]);
+
+(* Discharge the lane premise for each memory representation. *)
+fun saved_order_without_premise th =
+ let val (args,_) = strip_forall (concl th)
+     val regs = List.last args
+     val separated = SPEC regs allocatorGuard_saved_order_disjoint021
+ in GENL args (MP (SPECL args th) separated) end;
+
+val allocatorGuard_saved_mem_order_unconditional021 =
+  saved_order_without_premise allocatorGuard_saved_mem_order021;
+val allocatorGuard_saved_total_mem_order_unconditional021 =
+  saved_order_without_premise allocatorGuard_saved_total_mem_order021;
