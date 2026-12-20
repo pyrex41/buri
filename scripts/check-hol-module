@@ -172,6 +172,7 @@ case ${1:-Arithmetic} in
   EqualityInductionSamples) name=EqualityInductionSamples; count=8; manifest=migration/equality-induction-samples.sha256 ;;
   CallRefinement) name=CallRefinement; count=8; manifest=migration/call-refinement.sha256 ;;
   EqualityAdmission) name=EqualityAdmission; count=14; manifest=migration/equality-admission.sha256 ;;
+  KLambdaEvaluatorForward) name=KLambdaEvaluatorForward; count=20; manifest=migration/k-lambda-evaluator-forward.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
