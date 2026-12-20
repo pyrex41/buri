@@ -206,6 +206,9 @@ case ${1:-Arithmetic} in
   SchemeBranches) name=SchemeBranches; count=45; manifest=migration/scheme-branches.sha256 ;;
   SchemeWrappers) name=SchemeWrappers; count=28; manifest=migration/scheme-wrappers.sha256 ;;
   CLWrappers) name=CLWrappers; count=50; manifest=migration/cl-wrappers.sha256 ;;
+  SchemeCompose) name=SchemeCompose; count=16; manifest=migration/scheme-compose.sha256 ;;
+  SchemeIntern) name=SchemeIntern; count=15; manifest=migration/scheme-intern.sha256 ;;
+  ChezPrimRaw) name=ChezPrimRaw; count=13; manifest=migration/chez-prim-raw.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
