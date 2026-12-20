@@ -457,5 +457,7 @@ These are inputs to the next proofs. `src/runtime/prims.c` at line 2268
 sets `nargs_active`, calls `run_primitive`, then clears the field before
 return. A [conditional return proof](../../migration/ISA.md#conditional-helper-return)
 covers the last twelve ELF bytes of `sj_primitive` and the return stub.
-The earlier helper instructions, execution of `run_primitive` and both
-continuations remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
+The [ordinary continuation](../../migration/ISA.md#ordinary-caller-return)
+also reaches the masked caller address under explicit premises.
+The earlier helper instructions, execution of `run_primitive`, unwinding
+and caller fetch remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).

@@ -41,6 +41,13 @@ def inventory():
             or artifact['binary_sha256'] != lock['binary_sha256']
             or artifact['kind'] != 'elf_bytes' or artifact['execution'] != 'UNKNOWN'):
         raise ValueError('unbound ELF byte extraction')
+    raw = (data / 'rv64-primitives.json').read_bytes()
+    table = json.loads(raw)
+    if (hashlib.sha256(raw).hexdigest() != queue['primitive_table_sha256']
+            or table['revision'] != queue['release']
+            or table['executable'] != lock['binary_sha256']
+            or table['kind'] != 'static_ELF_observation' or table['proof'] != 'UNKNOWN'):
+        raise ValueError('unbound primitive table')
     return queue, manifest
 
 
@@ -83,6 +90,18 @@ def packet(name, rows, queue, manifest, output):
         'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
         'docs/shen-jit/dispatch.md', queue['review_gate'], 'AGENTS.md',
     }
+    # Include source drafts for review only. They never enter the replay manifest.
+    drafts = {}
+    for row in rows:
+        if row['id'] == name or (name == 'call-stack' and row['id'] == 'primitive-stack'):
+            for part, digest in row.get('draft', {}).items():
+                if part not in ('Header.sml', 'Contracts.sml') or not row['id'].replace('-', '').isalnum():
+                    raise ValueError('invalid draft path')
+                drafts['migration/l3-drafts/'+row['id']+'/'+part] = digest
+    paths.update(drafts)
+    paths.add('migration/rv64-primitives.json')
+    if name == 'primitive-arity':
+        paths.update({'scripts/rv64-primitives.py', 'rocq/JitBytecode.v'})
     files = {path: (ROOT/path).read_bytes() for path in sorted(paths)}
     if sum(map(len, files.values())) > 16 * 1024 * 1024:
         raise ValueError('oversized packet')
@@ -90,8 +109,15 @@ def packet(name, rows, queue, manifest, output):
     for group in (manifest, installed):
         if any(hashes[k] != v for k, v in group['inputs'].items()):
             raise ValueError('changed input while packaging')
+    if any(hashes[path] != digest for path, digest in drafts.items()):
+        raise ValueError('changed statement draft while packaging')
     if hashes['migration/rv64-call-bytes.json'] != queue['elf_bytes_sha256']:
         raise ValueError('changed ELF extraction while packaging')
+    table = 'migration/rv64-primitives.json'
+    if hashes[table] != queue['primitive_table_sha256']:
+        raise ValueError('changed primitive table while packaging')
+    if name == 'primitive-arity' and hashes['rocq/JitBytecode.v'] != json.loads(files[table])['historical_source']:
+        raise ValueError('changed historical source while packaging')
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')

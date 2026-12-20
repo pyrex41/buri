@@ -13,8 +13,8 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 70 L3 results.
-The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
+Run `make hol-l3-021` for the five installed-byte and 76 L3 results.
+Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
 and final PC 0x661c2 under bare translation and memory agreement, with
@@ -54,8 +54,10 @@ and protected from the five writes, the [33-step call theorem](../migration/ISA.
 reaches the locked ELF address of `sj_primitive` at 0x1da40. A [separate return theorem](../migration/ISA.md#conditional-helper-return)
 starts at the helper epilogue, 0x1da72. Under explicit post-call
 premises it reaches 0x66182 for a cleared result or entry + 254 for
-an ordinary result. The prologue, execution of `run_primitive`, both
-continuations and numeric dispatch remain open.
+an ordinary result. With additional frame and code premises, the
+[ordinary return](../migration/ISA.md#ordinary-caller-return) reaches the
+masked caller address in 15 steps from 0x1da72. The prologue, execution
+of `run_primitive`, unwinding, caller fetch and numeric dispatch remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

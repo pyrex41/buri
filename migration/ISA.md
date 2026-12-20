@@ -560,3 +560,27 @@ eight-byte alignment on the VM field is stronger than the four-byte
 store alone needs. The proof does not establish platform ABI compliance,
 VM validity, helper reachability, collection correctness, instruction
 fetch at the branch destinations or the semantics of unwinding.
+
+## Ordinary caller return
+
+For either arithmetic block, L3Exit021.save_result and exit_steps split
+the six instructions of L3Exit021.caller_return. At entry + 254 the code
+stores x10 at fp + 32 and reloads it into x18. The jump at +260 goes
+back to +54, which copies x18 to x10. The final load reads x6 from fp
+and the indirect jump clears bit zero of that word.
+
+L3Finish021.ordinary_return starts at 0x1da72 with x10 distinct from 26.
+After 15 steps the PC is the masked caller address, x2 has advanced by
+16, x8 holds fp, x9 is unchanged, x10 and x18 hold the result and x19
+holds the reloaded heap pointer. Both memory maps reflect the four-byte
+clear followed by the eight-byte result store.
+
+In addition to the dispatch premises, the theorem requires installed
+exit instructions, an aligned frame with a readable return word, and
+separation of the clear from the exit instructions and return word.
+The result store must miss the exit instructions. This permits aliasing
+with previously consumed data, so the final memory equation alone gives
+no persistent VM invariant. The exit_witness and ordinary_witness results
+show satisfiability. They do not show reachability from the 33-step call.
+Execution from 0x1da40 through the helper body, write permissions,
+unwinding and fetching the caller's next instruction remain open.

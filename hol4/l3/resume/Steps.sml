@@ -47,4 +47,3 @@ val jr_link = prove(
  simp ([Next_def,LET_THM,clean_fields,EVAL “DecodeRVC 0x8902w”,Run_def,dfn'JALR_def,
         branchTo_def,in32BitMode_def,curArch_def,architecture_def,
         write'GPR_def,quiet,changed,return_aligned,timer_fields] @ updates));
-

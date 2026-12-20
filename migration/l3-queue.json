@@ -7,6 +7,7 @@
   "primitive_source": "migration/rv64-primitive.tsv",
   "source_kind": "empirical",
   "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
+  "primitive_table_sha256": "d5875d61caf6c429d098255b3e5d64f9b6e33089bf32f871d307e453894e857b",
   "tasks": [
     {
       "id": "frame-gap", "after": [], "state": "local_counterexample",
@@ -107,13 +108,33 @@
       "goal": "Prove 33 steps from tagged overflow to the locked sj_primitive address under the additional stub installation and separation premises."
     },
     {
-      "id": "primitive-prologue", "after": ["primitive-call"], "state": "UNKNOWN",
+      "id": "call-stack", "after": ["primitive-call"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "7bcff7e8649e5e77b9f2ac61669ac09ddbb82135f3522cc896cb112d1a78e68c", "Contracts.sml": "4c928f8450e5a9436b6794363318c36d90d799365573d1f9983543d52fb042ad"},
+      "goal": "Prove x2 is unchanged over all 33 steps under callEntry021 for both blocks. Preserve the existing overflow_call conclusion and establish the stack layout at 0x1da40 from explicit initial separation and alignment premises."
+    },
+    {
+      "id": "primitive-stack", "after": ["primitive-call"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "29d25495fa2764f0b7446c1296900ea7d0fcc702b6305f291c5c0f7bae756404", "Contracts.sml": "fcb3e8a2a6982f7e4240efde8603c3bcc6d618e733c96fccd020a1d10479cd9b"},
+      "goal": "From sj_primitive entry prove the stack adjustment and register saves. Specify alignment, modular separation from live VM data, table and later fetches, and exact memory updates."
+    },
+    {
+      "id": "primitive-arity", "after": ["primitive-call"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "838164558669d3bedf25bd18c22939f3869daaf7664e606f1be3bf232df26d7e", "Contracts.sml": "95db4d98bd808f4e208284c2f8d707ac3722a5f6c2d1f2f50d80f80e71a37593"},
+      "goal": "Isolate the selector dispatch and arity lookup in sj_primitive. Cover both arithmetic selectors and every bounds case. Relate loaded data to actual ELF table bytes and state explicit installation premises."
+    },
+    {
+      "id": "primitive-enter", "after": ["primitive-call"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "c1b2263cd8bcbf7c97c81fae1b3b7fe6171028a322dc289c3c43a3cc2fbd7831", "Contracts.sml": "6d4809a778760fb67b43cd9b8bfbbde081d4d314f1dcefad43a7c16969be898f"},
+      "goal": "From publication of nargs_active prove the four-byte update and transfer to run_primitive with exact argument registers and return link. Protect code and live data from the write."
+    },
+    {
+      "id": "primitive-prologue", "after": ["call-stack", "primitive-stack", "primitive-arity", "primitive-enter"], "state": "UNKNOWN",
       "goal": "From 0x1da40 prove the sj_primitive prologue, stack saves, arity-table access and nargs_active publication up to the call to run_primitive. Derive both selector paths, protect the stack, VM, table and future fetches from aliasing, and connect installed bytes to the ELF."
     },
     {
       "id": "primitive-epilogue", "after": ["primitive-call"], "state": "local_conditional",
       "theorem": "L3Epilogue021.primitive_return", "replay": "make hol-l3-021",
-      "goal": "From 0x1da72 clear nargs_active, restore saved registers and stack pointer, and return to the masked saved address under explicit frame premises."
+      "goal": "From 0x1da72 clear four bytes at x8 + 968 (nargs_active for a valid VM pointer), restore saved registers and stack pointer, and return to the masked saved address under explicit frame premises."
     },
     {
       "id": "resume-stub", "after": ["primitive-stub"], "state": "local_conditional",
@@ -126,8 +147,18 @@
       "goal": "Compose the helper epilogue and stub under explicit helper return premises for both operation links and both result classes."
     },
     {
-      "id": "primitive-resume", "after": ["return-dispatch"], "state": "UNKNOWN",
-      "goal": "Prove the ordinary continuation at entry + 254 through the caller return for both blocks. Establish the required code and slot protections across the helper, including collection and the result store."
+      "id": "caller-return", "after": ["return-dispatch"], "state": "local_conditional",
+      "theorem": "L3Exit021.caller_return", "replay": "make hol-l3-021",
+      "goal": "From entry + 254 prove the result store, reload and return through the saved address in six steps for both blocks."
+    },
+    {
+      "id": "ordinary-return", "after": ["return-dispatch", "caller-return"], "state": "local_conditional",
+      "theorem": "L3Finish021.ordinary_return", "replay": "make hol-l3-021",
+      "goal": "Compose the ordinary path from the helper epilogue through the masked caller transfer in fifteen steps."
+    },
+    {
+      "id": "primitive-resume", "after": ["ordinary-return"], "state": "UNKNOWN",
+      "goal": "Derive ordinaryEntry021 for both blocks across actual run_primitive and possible collection. Establish saved frame and link, heap pointer, VM and stack invariants, installed code and separation including the result store."
     },
     {
       "id": "primitive-unwind", "after": ["return-dispatch"], "state": "UNKNOWN",

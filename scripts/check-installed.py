@@ -179,7 +179,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Resume021', 'resume/', ['Header','Contracts'],
                      ['resume_stub','resume_witness']),
                     ('L3Rejoin021', 'rejoin/', ['Header','Contracts'],
-                     ['return_dispatch','dispatch_witness'])]
+                     ['return_dispatch','dispatch_witness']),
+                    ('L3Exit021', 'exit/', ['Header','Contracts'],
+                     ['save_result','exit_steps','caller_return','exit_witness']),
+                    ('L3Finish021', 'finish/', ['Header','Contracts'],
+                     ['ordinary_return','ordinary_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -199,16 +203,16 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                        source('hol4/production/Replay.sml').decode()]
             if folder in ('jal/', 'next/', 'guard/', 'body/', 'reload/', 'retag/',
-                          'store/', 'publish/', 'stub/', 'epilogue/', 'resume/'):
+                          'store/', 'publish/', 'stub/', 'epilogue/', 'resume/', 'exit/'):
                 pieces.append(l3('jal/Jump'))
             if folder in ('guard/', 'body/', 'reload/', 'retag/', 'store/', 'publish/',
-                          'stub/', 'epilogue/', 'resume/'):
+                          'stub/', 'epilogue/', 'resume/', 'exit/'):
                 pieces.extend(l3('guard/'+n) for n in
                               ('FetchFrame','Interrupts','Projections'))
-            if folder in ('stub/', 'resume/'):
+            if folder in ('stub/', 'resume/', 'exit/'):
                 pieces.append(l3('StubBytes'))
                 (work/'rv64-primitive.tsv').write_bytes(source('migration/rv64-primitive.tsv'))
-            if folder in ('epilogue/', 'resume/'):
+            if folder in ('epilogue/', 'resume/', 'exit/'):
                 pieces.extend(l3('body/'+n) for n in ('Read','LD','Registers'))
                 if folder == 'epilogue/':
                     artifact = json.loads(source('migration/rv64-call-bytes.json'))
@@ -221,9 +225,12 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     (work/'sj_primitive.bin').write_bytes(bytes.fromhex(helper['data']))
                     pieces.append(l3('store/Mem'))
                     proofs = ['Samples','Fetch','SW','Clear','Restore','Compose','Witness']
+                elif folder == 'exit/':
+                    pieces.extend(l3('store/'+n) for n in ('Mem','SD','Agree'))
+                    proofs = ['Samples','Fetch','Save','Steps','Compose','Witness']
                 else:
                     proofs = ['Samples','Fetch','Steps','Compose','Witness']
-            elif folder == 'rejoin/':
+            elif folder in ('rejoin/', 'finish/'):
                 proofs = ['Compose','Witness']
             elif folder == 'body/':
                 pieces.append(fragment('Fetch'))

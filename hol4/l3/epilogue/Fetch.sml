@@ -11,4 +11,3 @@ fun epiFetch pc raw len = prove(
  qpat_x_assum `!a b. _` (fn th => imp_res_tac th) >>
  simp [Fetch_def,translateAddr_def,vmType_def,LET_THM,rawReadInst_def,
        boolify8_n2w,clean_fields,delta_frame]);
-
