@@ -264,3 +264,17 @@ ARM work is kept separately under `nix/arm/`.
 A new lane adds its own `.list` file, its own `Audit_<lane>.v` and its own
 `.count` file. It does not edit `scripts/prove`, `rocq/Audit.v` or the report's
 theorem total.
+
+### Replaying the RV64 allocator proof packets
+
+From the repository or an exported allocator guard packet with HOL4
+provisioned, run `make hol-allocator-candidates` for the guard and malloc
+prefix. Run `make hol-growth-candidates` to rebuild the full L3 dependency
+chain and replay those packets together with the root growth proofs.
+
+Each packet emits its complete typed statement set before loading proof
+scripts. The checker compares it byte for byte with the reviewed terms,
+then checks the HOL4 conclusions against the expected subset. Inspect
+both `checked` and `pending` in each packet result. A successful command
+can still have pending goals. Reaching malloc with a 512-byte request
+leaves allocation, return and the eventual root push open.

@@ -39,6 +39,7 @@ parser = argparse.ArgumentParser()
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--l3", action="store_true")
 mode.add_argument("--allocator-candidates", action="store_true")
+mode.add_argument("--growth-candidates", action="store_true")
 args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
         raise SystemExit('installed controls mismatch')
     print(json.dumps(dict(checked=registered, installation='UNKNOWN',
                           controls=record['controls']),sort_keys=True))
-    if args.l3 or args.allocator_candidates:
+    if args.l3 or args.allocator_candidates or args.growth_candidates:
         isa = json.loads((DATA/'l3-021.json').read_bytes())
         for path in ['migration/installed-021.json', 'migration/l3-sources.json']:
             if digest((ROOT/path).read_bytes()) != isa['inputs'][path]:
@@ -667,15 +668,21 @@ End
             if typed != expected or proved != {'Entry021.'+g: expected[theory+'.'+g] for g in goals}:
                 raise SystemExit('L3 theorem mismatch '+theory)
             results.update(typed)
-        if args.allocator_candidates:
+        if args.allocator_candidates or args.growth_candidates:
             index = 'migration/allocator-candidates.json'
             raw = (ROOT/index).read_bytes()
             if digest(raw) != isa['inputs'][index]:
                 raise SystemExit('allocator candidate index drift')
             packets = json.loads(raw)
-            for task, base, prefix in (
+            candidates = [
                     ('vm-root-allocator-guard', 'buriL3AllocatorGuard021', 'AllocatorGuard021'),
-                    ('vm-root-malloc-prefix', 'buriL3MallocPrefix021', 'AllocatorMallocPrefix021')):
+                    ('vm-root-malloc-prefix', 'buriL3MallocPrefix021', 'AllocatorMallocPrefix021')]
+            if args.growth_candidates:
+                if results != isa['goals']:
+                    raise SystemExit('L3 coverage drift before growth replay')
+                candidates.append(('vm-root-growth-guard', 'buriL3RootGrowthGuard021',
+                                   'RootGrowthGuard021'))
+            for task, base, prefix in candidates:
                 packet = packets[task]
                 def pinned(path):
                     data = (ROOT/path).read_bytes()
@@ -688,8 +695,9 @@ End
                 parts += [f'val _ = buriTerm.emit "{prefix}." goals;',
                           f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                           source('hol4/production/Replay.sml').decode()]
-                parts += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
-                                          'guard/Interrupts','body/Registers')]
+                if task != 'vm-root-growth-guard':
+                    parts += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
+                                              'guard/Interrupts','body/Registers')]
                 parts += [pinned('hol4/allocator/'+task+'/Proof.sml').decode(),
                           'val _ = writeChecked ();', 'val _ = export_theory();']
                 (work/(base+'Script.sml')).write_text('\n'.join(parts))

@@ -158,9 +158,12 @@ def validate_allocator_artifact(raw, expected_digest, lock, release):
     return artifact
 
 
+CANDIDATE_TASKS = set(GUARD_PROJECTIONS) | {'vm-root-growth-guard'}
+
+
 def candidate_inputs(records, tasks, read):
     """Check packaging provenance and coverage only. HOL4 checks conclusions."""
-    if set(records) != set(GUARD_PROJECTIONS):
+    if set(records) != CANDIDATE_TASKS:
         raise ValueError('wrong allocator candidate set')
     reviews = {t['id']: t.get('statement_review') for t in tasks}
     pins = {}
@@ -171,6 +174,8 @@ def candidate_inputs(records, tasks, read):
         base = 'migration/l3-drafts/'+name+'/'
         terms = base+'reviewed.tsv'
         proof = 'hol4/allocator/'+name+'/Proof.sml'
+        if set(review['sources']) != {'Header.sml', 'Contracts.sml'}:
+            raise ValueError('wrong allocator review sources '+name)
         required = {base+part: digest for part, digest in review['sources'].items()}
         required[terms] = review['terms_sha256']
         inputs = record['inputs']
@@ -198,6 +203,8 @@ def inventory():
             or queue["proof_authority"] != "HOL4"
             or queue["review_gate"] != "docs/shen-jit/scoped-proofs.md" or not (ROOT / queue['review_gate']).is_file()):
         raise ValueError('release, review or evidence boundary drift')
+    if 'migration/allocator-candidates.json' not in manifest['inputs']:
+        raise ValueError('missing allocator candidate index pin')
     for group in (manifest, installed):
         for name, expected in group['inputs'].items():
             path = Path(name)
@@ -297,6 +304,14 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
             snapshot[path] = (file.read_bytes(), bool(file.stat().st_mode & 0o111))
         return snapshot[path]
 
+    if json.loads(source('migration/l3-queue.json')[0]) != queue:
+        raise ValueError('queue changed during packaging')
+    if json.loads(source('migration/l3-021.json')[0]) != manifest:
+        raise ValueError('manifest changed during packaging')
+    original = next((t for t in queue['tasks'] if t['id'] == name), None)
+    if not original or any(task.get(k) != v for k, v in original.items()) or (
+            task.get('statement_review') != original.get('statement_review')):
+        raise ValueError('stale assignment '+name)
     installed = json.loads(source('migration/installed-021.json')[0])
     paths = set(manifest['inputs']) | set(installed['inputs']) | {
         'tests/shen-jit/entry-v021.shen',
@@ -310,10 +325,10 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         'docs/shen-jit/dispatch.md', queue['review_gate'], 'AGENTS.md',
     }
     candidates = {}
-    if name in GUARD_PROJECTIONS:
+    if name in CANDIDATE_TASKS:
         index = 'migration/allocator-candidates.json'
         raw = source(index)[0]
-        if hashlib.sha256(raw).hexdigest() != manifest['inputs'][index]:
+        if hashlib.sha256(raw).hexdigest() != manifest['inputs'].get(index):
             raise ValueError('changed candidate index')
         candidates = candidate_inputs(json.loads(raw), queue['tasks'], lambda path: source(path)[0])
         paths.update(candidates)

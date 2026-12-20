@@ -29,29 +29,34 @@ class Wave(unittest.TestCase):
         root = api['ROOT']
         tasks = json.loads((root/'migration/l3-queue.json').read_bytes())['tasks']
         records = json.loads((root/'migration/allocator-candidates.json').read_bytes())
-        name = 'vm-root-malloc-prefix'
-        for mutation in ('reviewer', 'missing', 'duplicate', 'extra', 'proof', 'terms'):
-            with self.subTest(mutation=mutation):
-                changed = copy.deepcopy(records)
-                row = changed[name]
-                if mutation == 'reviewer':
-                    row['reviewer'] = 'stale'
-                elif mutation == 'missing':
-                    row['pending'].pop()
-                elif mutation == 'duplicate':
-                    row['pending'].extend(row['expected'])
-                elif mutation == 'extra':
-                    row['inputs']['hol4/allocator/extra.sml'] = '0'*64
+        for name in records:
+            changed_tasks = copy.deepcopy(tasks)
+            review = next(t['statement_review'] for t in changed_tasks if t['id'] == name)
+            del review['sources']['Header.sml']
+            with self.assertRaisesRegex(ValueError, 'review sources'):
+                api['candidate_inputs'](records, changed_tasks, lambda path: (root/path).read_bytes())
+            for mutation in ('reviewer', 'missing', 'duplicate', 'extra', 'proof', 'terms'):
+                with self.subTest(task=name, mutation=mutation):
+                    changed = copy.deepcopy(records)
+                    row = changed[name]
+                    if mutation == 'reviewer':
+                        row['reviewer'] = 'stale'
+                    elif mutation == 'missing':
+                        row['pending'].pop()
+                    elif mutation == 'duplicate':
+                        row['pending'].extend(row['expected'])
+                    elif mutation == 'extra':
+                        row['inputs']['hol4/allocator/extra.sml'] = '0'*64
 
-                def read(path):
-                    data = (root/path).read_bytes()
-                    if ((mutation == 'proof' and path.endswith('/Proof.sml')) or
-                            (mutation == 'terms' and path.endswith('/reviewed.tsv'))):
-                        return data + b' '
-                    return data
+                    def read(path):
+                        data = (root/path).read_bytes()
+                        if '/'+name+'/' in path and ((mutation == 'proof' and path.endswith('/Proof.sml')) or
+                                (mutation == 'terms' and path.endswith('/reviewed.tsv'))):
+                            return data + b' '
+                        return data
 
-                with self.assertRaises(ValueError):
-                    api['candidate_inputs'](changed, tasks, read)
+                    with self.assertRaises(ValueError):
+                        api['candidate_inputs'](changed, tasks, read)
 
     def test_reviewed_guard_packet(self):
         queue, manifest = api['inventory']()
@@ -62,6 +67,20 @@ class Wave(unittest.TestCase):
         rows = [dict(task, ready_for_statement=True)]
         with tempfile.TemporaryDirectory() as tmp:
             packet = Path(tmp)/'guard.zip'
+            stale = copy.deepcopy(queue)
+            next(t for t in stale['tasks'] if t['id'] == name)['statement_review']['reviewer'] = 'stale'
+            snapshot = {'migration/l3-queue.json': (json.dumps(stale).encode(), False)}
+            with self.assertRaisesRegex(ValueError, 'queue changed'):
+                api['packet'](name, rows, queue, manifest, packet, snapshot=snapshot)
+            changed = copy.deepcopy(rows)
+            changed[0]['statement_review']['reviewer'] = 'stale'
+            with self.assertRaisesRegex(ValueError, 'stale assignment'):
+                api['packet'](name, changed, queue, manifest, packet)
+            missing = copy.deepcopy(manifest)
+            del missing['inputs']['migration/allocator-candidates.json']
+            snapshot = {'migration/l3-021.json': (json.dumps(missing).encode(), False)}
+            with self.assertRaisesRegex(ValueError, 'changed candidate index'):
+                api['packet'](name, rows, queue, missing, packet, snapshot=snapshot)
             api['packet'](name, rows, queue, manifest, packet)
             with ZipFile(packet) as archive:
                 terms = archive.read('migration/l3-drafts/'+name+'/reviewed.tsv')

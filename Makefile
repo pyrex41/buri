@@ -1037,3 +1037,7 @@ cost-request:
 hol-allocator-candidates:
 	python3 tests/l3_preflight.py
 	python3 scripts/check-installed.py --allocator-candidates
+
+.PHONY: hol-growth-candidates
+hol-growth-candidates:
+	python3 scripts/check-installed.py --growth-candidates
