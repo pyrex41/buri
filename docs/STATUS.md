@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 117 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 130 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -68,7 +68,9 @@ the 8,190-byte function image. The five VM readbacks hold at that point.
 cover frame setup and the selector branch, including the signed table
 load for in-range selectors. The [69-step composition](../migration/ISA.md#arithmetic-handler-entry)
 reaches 0x1dc34 on tagged overflow with the original operands in x12 and x21.
-Handler execution, initial loading, unwinding and caller fetch remain open.
+The [first eight handler instructions](../migration/ISA.md#integer-path) reach
+0x1f146. Arithmetic inside the handler, initial loading, unwinding and caller
+fetch remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

@@ -62,7 +62,7 @@ by `make check-work check-packages`.
 
 ### Sending one assignment to a worker
 
-For example, `python3 scripts/l3-work.py --packet run-tags run-tags.zip`
+For example, `python3 scripts/l3-work.py --packet run-untag run-untag.zip`
 writes a new source archive. Extract it in an empty directory and read
 `assignment.json` for the bounded goal, release and input hashes. Use
 `scripts/bootstrap-hol4` with Nix or supply the pinned `HOL4_ROOT`.

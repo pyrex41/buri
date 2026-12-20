@@ -470,3 +470,7 @@ The [handler entry proof](../../migration/ISA.md#arithmetic-handler-entry)
 now composes the conditional overflow path to step 69. It binds both
 arithmetic slots to 0x1dc34. The count of distinct destinations remains
 a static observation. The proof stops before fetching the handler.
+
+The [integer path](../../migration/ISA.md#integer-path) continues through
+the first eight instructions of this handler under additional installed
+byte conditions. The tagged overflow path reaches 0x1f146 at step 77.

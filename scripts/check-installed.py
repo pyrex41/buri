@@ -210,7 +210,15 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3RunTransfer021', 'runtransfer/', ['Header','Contracts'],
                      ['run_transfer','run_transfer_witness']),
                     ('L3RunDispatch021', 'rundispatch/', ['Header','Contracts'],
-                     ['dispatch_slot','dispatch_table','overflow_dispatch','dispatch_witness'])]
+                     ['dispatch_slot','dispatch_table','overflow_dispatch','dispatch_witness']),
+                    ('L3RunTags021', 'runtags/', ['Header','Contracts'],
+                     ['run_tag_first','run_tag_second','run_tags','run_tags_witness']),
+                    ('L3RunOpClass021', 'runopclass/', ['Header','Contracts'],
+                     ['op_sext','op_class','op_arithmetic','op_class_witness']),
+                    ('L3RunIntegerBranch021', 'runintegerbranch/', ['Header','Contracts'],
+                     ['run_integer_branch','run_integer_branch_witness']),
+                    ('L3RunIntegerEntry021', 'runintegerentry/', ['Header','Contracts'],
+                     ['integer_code','overflow_integer','integer_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -321,6 +329,16 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             elif folder == 'rundispatch/':
                 pieces.extend(l3(n) for n in ('RuntimePrefix','RuntimeInstances'))
                 proofs = ['Prefix','Dispatch','Compose','Witness','Literal']
+            elif folder in ('runtags/', 'runopclass/', 'runintegerbranch/'):
+                pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts','guard/Projections'))
+                if folder == 'runintegerbranch/':
+                    proofs = ['Steps','Witness']
+                else:
+                    pieces.append(l3('body/Registers'))
+                    proofs = ['Steps','Compose','Witness']
+            elif folder == 'runintegerentry/':
+                pieces.append(l3('RuntimeInstances'))
+                proofs = ['Code','Compose','Witness','Literal']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))

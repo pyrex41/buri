@@ -714,3 +714,20 @@ evaluates the witness premises on those literals, establishing existence
 for each operation and return word. This does not establish that the
 production loader creates such a state or that every operand pair
 overflows. The binary extraction remains a separate evidence boundary.
+
+## Integer path
+
+L3RunTags021 checks the two low bits of x12 and x21. A first miss
+reaches 0x1dc3a after two instructions. A second miss reaches 0x1dc5e
+after four. For two tagged integers the fourth instruction reaches
+0x1eb56. L3RunOpClass021 sign-extends the low 32 bits of x11 into x14
+and compares with 3. Both arithmetic selectors reach 0x1edd2, where
+L3RunIntegerBranch021 tests x13.
+
+L3RunIntegerEntry021.overflow_integer derives these branch choices from
+the original overflow premises. It uses 28 more bytes in the same
+installed function and reaches 0x1f146 at step 77. The VM operands,
+saved outer frame, dispatch table and function image survive. The
+witness requires the specified bytes, lengths and prefixes, and covers
+either selector and any caller return word. The theorem ends before
+untagging or computing the runtime result.
