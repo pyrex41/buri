@@ -189,6 +189,7 @@ case ${1:-Arithmetic} in
   ObserverTotal) name=ObserverTotal; count=4; manifest=migration/observer-total.sha256 ;;
   NativeReverse) name=NativeReverse; count=16; manifest=migration/native-reverse.sha256 ;;
   EqualitySealCorrect) name=EqualitySealCorrect; count=19; manifest=migration/equality-seal-correct.sha256 ;;
+  EqualityInductionDrivers) name=EqualityInductionDrivers; count=29; manifest=migration/equality-induction-drivers.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
