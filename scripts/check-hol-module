@@ -152,6 +152,12 @@ case ${1:-Arithmetic} in
   JitFrontD) name=JitFrontD; count=68; manifest=migration/jit-front-d.sha256 ;;
   JitKRefPrim) name=JitKRefPrim; count=61; manifest=migration/jit-k-ref-prim.sha256 ;;
   JitKTermPrim) name=JitKTermPrim; count=61; manifest=migration/jit-k-term-prim.sha256 ;;
+  JitKRefCompatCtl) name=JitKRefCompatCtl; count=39; manifest=migration/jit-k-ref-compat-ctl.sha256 ;;
+  JitKTermCompatCtl) name=JitKTermCompatCtl; count=39; manifest=migration/jit-k-term-compat-ctl.sha256 ;;
+  JitKRefCompatCall) name=JitKRefCompatCall; count=12; manifest=migration/jit-k-ref-compat-call.sha256 ;;
+  JitKTermCompatCall) name=JitKTermCompatCall; count=12; manifest=migration/jit-k-term-compat-call.sha256 ;;
+  JitKRefFund) name=JitKRefFund; count=17; manifest=migration/jit-k-ref-fund.sha256 ;;
+  JitKTermFund) name=JitKTermFund; count=16; manifest=migration/jit-k-term-fund.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
