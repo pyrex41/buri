@@ -178,6 +178,8 @@ case ${1:-Arithmetic} in
   KLambdaEvaluatorExtended) name=KLambdaEvaluatorExtended; count=69; manifest=migration/k-lambda-evaluator-extended.sha256 ;;
   NativeApplications) name=NativeApplications; count=4; manifest=migration/native-applications.sha256 ;;
   KLambdaEvaluatorComplete) name=KLambdaEvaluatorComplete; count=19; manifest=migration/k-lambda-evaluator-complete.sha256 ;;
+  NativeCodec) name=NativeCodec; count=18; manifest=migration/native-codec.sha256 ;;
+  PureEffectBridge) name=PureEffectBridge; count=4; manifest=migration/pure-effect-bridge.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
