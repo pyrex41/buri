@@ -196,7 +196,13 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Prologue021', 'prologue/', ['Header','Contracts'],
                      ['primitive_prologue','prologue_witness']),
                     ('L3Bridge021', 'bridge/', ['Header','Contracts'],
-                     ['helper_install','overflow_run','bridge_witness'])]
+                     ['helper_install','overflow_run','bridge_witness']),
+                    ('L3RunStack021', 'runstack/', ['Header','Contracts'],
+                     ['run_stack','run_limit','run_stack_witness']),
+                    ('L3Operands021', 'operands/', ['Header','Contracts'],
+                     ['bridge_operands','operands_stable','run_operands','operands_witness']),
+                    ('L3RunSelector021', 'runselector/', ['Header','Contracts'],
+                     ['run_reject','run_lookup','run_selector_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -273,6 +279,18 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     raise SystemExit('unexpected run_primitive projection')
                 (work/'run_primitive.bin').write_bytes(code)
                 proofs = ['Image','Install','Compose','Layout','Witness','Literal']
+            elif folder == 'operands/':
+                pieces.extend(l3('stack/'+n) for n in ('Preserve','Keep'))
+                proofs = ['Stable','Read','Compose']
+            elif folder in ('runstack/', 'runselector/'):
+                pieces.append(l3('jal/Jump'))
+                pieces.extend(l3('guard/'+n) for n in ('FetchFrame','Interrupts','Projections'))
+                pieces.append(l3('body/Registers'))
+                if folder == 'runstack/':
+                    pieces.extend(l3('store/'+n) for n in ('Mem','SD','Agree'))
+                    proofs = ['Samples','Preserve','Read','Steps','Compose','Witness']
+                else:
+                    proofs = ['Samples','Load','Steps','LW','Compose','Witness']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))

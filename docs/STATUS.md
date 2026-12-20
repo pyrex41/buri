@@ -13,7 +13,7 @@ signed tagged result. Each operation, input pair and return word has a
 non-halted model witness. Production installation, virtual memory, caller
 and handler execution remain open.
 
-Run `make hol-l3-021` for the five installed-byte and 96 L3 results.
+Run `make hol-l3-021` for the five installed-byte and 106 L3 results.
 Five L3 results cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
@@ -63,9 +63,11 @@ reaches 0x1da80 for every selector given its own entry premises.
 The [49-step theorem](../migration/ISA.md#overflow-to-the-runtime-body)
 connects the tagged overflow path through that prologue for both blocks.
 It assumes initial installation, alignment and separation, and preserves
-the 8,190-byte function image. Execution inside `run_primitive`, initial
-installation by the loader, unwinding, caller fetch and numeric dispatch
-remain open.
+the 8,190-byte function image. The five VM readbacks hold at that point.
+[Local runtime results](../migration/ISA.md#runtime-frame-and-selector)
+cover frame setup and the selector branch, including the signed table
+load for in-range selectors. Combining those results, dispatch to the
+selected implementation, initial loading, unwinding and caller fetch remain open.
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.
 

@@ -138,15 +138,35 @@
       "goal": "From either captured arithmetic block on tagged overflow, reach 0x1da80 in 49 steps. Preserve the installed body, saved frame, arity fields, live bytes and exact memory updates under explicit layout premises."
     },
     {
-      "id": "run-operands", "after": ["overflow-run"], "state": "UNKNOWN",
+      "id": "run-readback", "after": ["overflow-run"], "state": "local_conditional",
+      "theorem": "L3Operands021.run_operands", "replay": "make hol-l3-021",
+      "goal": "At step 49 read all five published fields in the partial and total maps, in particular the two original tagged operands in source order."
+    },
+    {
+      "id": "run-operands", "after": ["run-readback", "run-stack"], "state": "UNKNOWN",
       "goal": "Derive the exact arithmetic operands in VM + 56 and + 64 from bridgeEntry021 and modular bounds. Preserve both through the inner frame stores and demonstrate the premises jointly."
     },
     {
-      "id": "run-selector", "after": ["overflow-run"], "state": "UNKNOWN",
+      "id": "run-lookup", "after": ["overflow-run"], "state": "local_conditional",
+      "theorem": "L3RunSelector021.run_lookup", "replay": "make hol-l3-021",
+      "goal": "For unsigned selectors below 149 and an installed field, load the signed displacement from either half of the containing doubleword."
+    },
+    {
+      "id": "run-reject", "after": ["overflow-run"], "state": "local_conditional",
+      "theorem": "L3RunSelector021.run_reject", "replay": "make hol-l3-021",
+      "goal": "For unsigned selectors at least 149 reach 0x1eb1a without a table read."
+    },
+    {
+      "id": "run-transfer", "after": ["run-lookup"], "state": "UNKNOWN",
+      "draft": {"Header.sml": "5ef7a5648ec41816c233cec9aa73ea44164fc4c8bfd66e34f039f8368269806b", "Contracts.sml": "0d878272dd62cadf0ea4e784f1e12f9e794f05ab872d4a924ed36e50c68bbd1f"},
+      "goal": "Load both VM operands and jump via the signed table offset, covering arbitrary inputs and clearing bit zero. End before the destination fetch."
+    },
+    {
+      "id": "run-selector", "after": ["run-lookup", "run-reject"], "state": "UNKNOWN",
       "goal": "From 0x1da94 prove the unsigned selector branch, invalid-selector transfer, table address calculation and signed word read from the 596-byte projection. Stop before the argument loads."
     },
     {
-      "id": "run-dispatch", "after": ["run-operands", "run-selector", "run-table-live", "run-stack"], "state": "UNKNOWN",
+      "id": "run-dispatch", "after": ["run-frame", "run-operands", "run-selector", "run-transfer", "run-table-live", "run-stack"], "state": "UNKNOWN",
       "goal": "Capture and bind the signed dispatch offsets to the actual ELF. From 0x1da94 derive the selector range check, out-of-range path and all in-range jump destinations. Preserve the distinction between destination and execution."
     },
     {
@@ -154,8 +174,17 @@
       "goal": "Prove jump table preservation through the five VM stores, two stack saves and arity store from explicit disjointness. Include the stronger callee stack separation and a common witness."
     },
     {
-      "id": "run-stack", "after": ["primitive-stack"], "state": "UNKNOWN",
-      "draft": {"Header.sml": "57fa05fa7a59ca3a71132cbf4246c558c07e5e8fd924d52884cc64c6586b5fec", "Contracts.sml": "171e4270d4a025c81b63edfda9449c1152fff1085a80e49b27d931d82231391b"},
+      "id": "run-stack", "after": ["primitive-stack"], "state": "local_conditional",
+      "theorem": "L3RunStack021.run_stack", "replay": "make hol-l3-021",
+      "goal": "Execute the eight frame setup instructions at 0x1da80 including all seven callee saves, frame and live data preservation."
+    },
+    {
+      "id": "run-limit", "after": ["run-stack"], "state": "local_conditional",
+      "theorem": "L3RunStack021.run_limit", "replay": "make hol-l3-021",
+      "goal": "Set x12 to 148 in one instruction at 0x1da90."
+    },
+    {
+      "id": "run-frame", "after": ["run-limit", "run-table-live"], "state": "UNKNOWN",
       "goal": "From run_primitive at 0x1da80 prove the stack adjustment and all callee saves up to the selector bounds check. State the actual register-to-slot map, exact writes, stack alignment and separation including the outer saved pair. Include an entry witness."
     },
     {

@@ -462,5 +462,6 @@ also reaches the masked caller address under explicit premises.
 The [prologue](../../migration/ISA.md#primitive-prologue) separately
 reaches 0x1da80. The [49-step composition](../../migration/ISA.md#overflow-to-the-runtime-body)
 carries installation from the initial arithmetic entry through the eight
-stores on tagged overflow. Execution of `run_primitive`, unwinding
+stores on tagged overflow. Separate [frame and selector results](../../migration/ISA.md#runtime-frame-and-selector)
+cover the start of `run_primitive`. The actual arithmetic handler, unwinding
 and caller fetch remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).

@@ -663,3 +663,26 @@ static projection. Reading them as 149 signed little-endian offsets
 from that address gives 92 distinct destinations. Slots zero and one
 both point to 0x1dc34. Table preservation, the actual loads and control
 transfer still require proofs.
+
+## Runtime frame and selector
+
+L3Operands021.run_operands reads the heap pointer, guest frame, frame
+end and both tagged operands at VM offsets 0, 16, 24, 56 and 64 after
+49 steps. This holds for the partial model memory and the actual L3 byte
+map. The stability lemma requires later memory to agree on the defined
+bytes in the first 72 bytes of the VM, with modular address arithmetic.
+
+L3RunStack021.run_stack covers eight instructions from 0x1da80. The
+stack pointer decreases by 176 and keeps its low four bits. The model
+requires eight-byte alignment and separation from the live ranges.
+Seven saves put x1, x8, x9, x18, x19, x20 and x21 at offsets 168, 160,
+152, 144, 136, 128 and 120 from the new base. The outer pair survives.
+The separate run_limit step at 0x1da90 sets x12 to 148.
+
+L3RunSelector021 starts at 0x1da94 with x12 = 148. For unsigned x11
+at least 149, run_reject reaches 0x1eb1a in two steps. Otherwise
+run_lookup takes six steps to 0x1daac and puts the sign-extended 32-bit
+word from 0x5d5a0 + 4 × x11 in x14. It works for both positions in an
+aligned doubleword and requires only the selected field. These statements
+do not supply the field value, prove the argument loads or execute a
+handler. Each of the three local models has a witness.
