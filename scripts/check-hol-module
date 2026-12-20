@@ -164,6 +164,8 @@ case ${1:-Arithmetic} in
   JitFrontSugar) name=JitFrontSugar; count=54; manifest=migration/jit-front-sugar.sha256 ;;
   JitFrontProlog) name=JitFrontProlog; count=69; manifest=migration/jit-front-prolog.sha256 ;;
   JitKRefCallNoTableCex) name=JitKRefCallNoTableCex; count=6; manifest=migration/jit-k-ref-call-no-table-cex.sha256 ;;
+  CompilerBindings) name=CompilerBindings; count=10; manifest=migration/compiler-bindings.sha256 ;;
+  KLambdaEvaluatorEquations) name=KLambdaEvaluatorEquations; count=24; manifest=migration/k-lambda-evaluator-equations.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
