@@ -173,6 +173,7 @@ case ${1:-Arithmetic} in
   CallRefinement) name=CallRefinement; count=8; manifest=migration/call-refinement.sha256 ;;
   EqualityAdmission) name=EqualityAdmission; count=14; manifest=migration/equality-admission.sha256 ;;
   KLambdaEvaluatorForward) name=KLambdaEvaluatorForward; count=20; manifest=migration/k-lambda-evaluator-forward.sha256 ;;
+  KLambdaEvaluatorRefinement) name=KLambdaEvaluatorRefinement; count=63; manifest=migration/k-lambda-evaluator-refinement.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
