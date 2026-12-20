@@ -14,6 +14,7 @@
   "source_kind": "empirical",
   "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
   "primitive_table_sha256": "d5875d61caf6c429d098255b3e5d64f9b6e33089bf32f871d307e453894e857b",
+  "allocator_bytes_sha256": "85aa6f58c8862a5c14deb2113618416d96cfa23e7eeac8827937424f999fdf51",
   "root_bytes_sha256": "25b69f499b8605bd0e4e591059e8367ffa20570abf101a44efd3550b388e11e4",
   "raise_bytes_sha256": "9af9a831b5882bbadaf4ebf71c3112db991a75577467cecd886aef62ca252876",
   "tasks": [
@@ -464,14 +465,25 @@
     },
     {
       "id": "vm-root-realloc-success", "after": ["vm-root-null", "vm-root-resume"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "247bf155a7cc1c2a6e51ad9aea595110742941d242acee5169bfef77a1c49844", "Header.sml": "89010fd241909a9d064fc00124e2a80be3a52442f5c5aaef520fdd389b65d969"},
       "goal": "Compose the branch at 0x110fc on a non-null allocator return with the count reload and capacity update through 0x1110e. Establish a joint entry witness and exact memory and register effects."
     },
     {
       "id": "vm-root-realloc-failure", "after": ["vm-root-null", "vm-root-fatal"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "307d9d535d50964d833ed7e95f1ee4fb60ec59bcfb6868f98dbb8b54ad652289", "Header.sml": "da1290995b2dd8a496ba86cb75432b58be0bb1538d88a298f60e6f648418240d"},
       "goal": "Compose the null return branch at 0x110fc with the diagnostic call through fprintf entry. Require compatible stream reads and a joint witness. Actual printing and termination remain open."
     },
     {
-      "id": "vm-root-allocator-effects", "after": ["vm-root-growth-args", "vm-root-realloc-success", "vm-root-realloc-failure"], "state": "UNKNOWN",
+      "id": "vm-root-allocator-entry", "after": ["vm-root-realloc"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "47edad47016b365291b3947a9c77ccc5795684185fd398ad458276fa933b5aa9", "Header.sml": "d011bde7d84239352ea8affd248ec3fbba058ea0b8bb84d37db2f01a578ce1ee", "Projection.sml": "eca1ce029a977e4f96ba04326f04b9513293637dbdcba6c70a1f97403e02aceb"},
+      "goal": "Bind the eight realloc entry bytes to the locked executable and prove two L3 steps from 0x4e1ee to __libc_realloc at 0x4e1f6, preserving arguments, return link, memory and host state. Include a nonhalted witness."
+    },
+    {
+      "id": "vm-root-allocator-size", "after": ["vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
+      "goal": "Establish the actual size limit on successful requests for both existing and null backing, including the delegated malloc path. Distinguish the received RV64 word from the mathematical request before encoding."
+    },
+    {
+      "id": "vm-root-allocator-effects", "after": ["vm-root-allocator-entry", "vm-root-allocator-size", "vm-root-growth-args", "vm-root-realloc-success", "vm-root-realloc-failure"], "state": "UNKNOWN",
       "goal": "Relate the locked allocator at 0x4e1ee to every permitted return or exhaustion outcome. Account for callee-saved state, size limits, alignment, ownership, in-place or moving growth, preservation of existing roots, unchanged backing on failure and the surrounding memory frame."
     },
     {

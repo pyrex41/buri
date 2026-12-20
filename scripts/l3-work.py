@@ -75,6 +75,49 @@ def validate_draft_dependencies(task_rows, root=ROOT):
         raise ValueError('cyclic task or draft dependency') from exc
 
 
+def validate_allocator_artifact(raw, expected_digest, lock, release):
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise ValueError('changed allocator bytes')
+    artifact = json.loads(raw)
+    expected = {
+        'realloc': (0x4e1ee, 8),
+        '__libc_realloc': (0x4e1f6, 896),
+        '__libc_malloc_impl': (0x4d64e, 734),
+    }
+    if (artifact.get('kind') != 'elf_symbol_bytes'
+            or artifact.get('execution') != 'UNKNOWN'
+            or artifact.get('release') != 'v0.21'
+            or artifact.get('revision') != release
+            or release != lock['commit']
+            or artifact.get('binary_sha256') != lock['binary_sha256']):
+        raise ValueError('unbound allocator symbol bytes')
+    rows = artifact.get('symbols')
+    if not isinstance(rows, list) or [row.get('name') for row in rows if isinstance(row, dict)] != list(expected):
+        raise ValueError('allocator symbol set or order drift')
+    for row in rows:
+        name = row['name']
+        address, size = expected[name]
+        try:
+            data = bytes.fromhex(row['data'])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError('invalid allocator symbol bytes '+name) from exc
+        mapping = row.get('load_mapping')
+        numeric_mapping = ('offset', 'vaddr', 'filesz', 'memsz', 'flags')
+        if (type(row.get('address')) is not int or row['address'] != address
+                or type(row.get('size')) is not int or row['size'] != size
+                or type(row.get('file_offset')) is not int or row['file_offset'] < 0
+                or len(data) != size
+                or hashlib.sha256(data).hexdigest() != row.get('data_sha256')
+                or not isinstance(mapping, dict)
+                or any(type(mapping.get(key)) is not int for key in numeric_mapping)
+                or mapping.get('offset') != 0 or mapping.get('vaddr') != 0x10000
+                or mapping.get('filesz') != 337648 or mapping.get('memsz') != 67461120
+                or mapping.get('flags') != 7
+                or row['file_offset'] != mapping['offset'] + address - mapping['vaddr']):
+            raise ValueError('allocator symbol metadata or load mapping drift '+name)
+    return artifact
+
+
 def inventory():
     data = ROOT / 'migration'
     queue = json.loads((data / 'l3-queue.json').read_bytes())
@@ -115,6 +158,9 @@ def inventory():
             or table['executable'] != lock['binary_sha256']
             or table['kind'] != 'static_ELF_observation' or table['proof'] != 'UNKNOWN'):
         raise ValueError('unbound primitive table')
+    allocator_raw = (data/'rv64-allocator.json').read_bytes()
+    validate_allocator_artifact(allocator_raw, queue['allocator_bytes_sha256'],
+                                lock, queue['release'])
     for name, symbol, address, size in (('raise', 'raise_with', 0x1c500, 278),
                                         ('root', 'vm_root', 0x110c0, 148)):
         raw = (data / f'rv64-{name}.json').read_bytes()
@@ -169,6 +215,8 @@ def packet(name, rows, queue, manifest, output):
         'tests/shen-jit/entry-v021.shen',
         'scripts/rv64-raise.py', 'migration/rv64-raise.json', 'migration/rv64-root.json',
         'scripts/rv64-call-bytes.py', 'migration/rv64-call-bytes.json',
+        'scripts/rv64-allocator.py', 'tests/rv64_allocator.py',
+        'migration/rv64-allocator.json', 'tests/l3_preflight.py',
         'scripts/bootstrap-hol4', 'scripts/bootstrap', 'flake.lock', 'flake.nix',
         'toolchain.lock.json', 'rocq-packages.lock', 'Makefile', 'scripts/l3-work.py',
         'migration/l3-021.json', 'migration/l3-queue.json', 'migration/ISA.md',
@@ -214,6 +262,9 @@ def packet(name, rows, queue, manifest, output):
         raise ValueError('changed raise_with bytes while packaging')
     if hashes['migration/rv64-root.json'] != queue['root_bytes_sha256']:
         raise ValueError('changed vm_root bytes while packaging')
+    validate_allocator_artifact(files['migration/rv64-allocator.json'],
+                                queue['allocator_bytes_sha256'],
+                                json.loads(files['ports/shen-jit/v021.lock.json']), queue['release'])
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')

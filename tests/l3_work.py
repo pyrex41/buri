@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +12,47 @@ api = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/l3-work.py
 
 
 class Wave(unittest.TestCase):
+    def test_allocator_artifact_mutations_rejected(self):
+        root = Path(__file__).resolve().parents[1]
+        queue = json.loads((root/'migration/l3-queue.json').read_bytes())
+        lock = json.loads((root/'ports/shen-jit/v021.lock.json').read_bytes())
+        raw = (root/'migration/rv64-allocator.json').read_bytes()
+        artifact = json.loads(raw)
+        validate = api['validate_allocator_artifact']
+        validate(raw, queue['allocator_bytes_sha256'], lock, queue['release'])
+        mutations = []
+        changed = copy.deepcopy(artifact); changed['execution'] = 'OBSERVED'; mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['release'] = 'v0.22'; mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['symbols'].pop(); mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['symbols'][0]['size'] += 1; mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['symbols'][1]['address'] += 4; mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['symbols'][2]['load_mapping']['vaddr'] += 1; mutations.append(changed)
+        changed = copy.deepcopy(artifact); changed['symbols'][0]['load_mapping']['offset'] = False; mutations.append(changed)
+        for changed in mutations:
+            encoded = json.dumps(changed, sort_keys=True).encode()
+            with self.subTest(change=changed.get('execution', changed.get('release', 'symbol metadata'))):
+                with self.assertRaises(ValueError):
+                    validate(encoded, hashlib.sha256(encoded).hexdigest(), lock, queue['release'])
+
+    def test_packet_contains_reproducible_allocator_inputs(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        ready = next((row for row in rows if row['ready_for_statement']), None)
+        if ready is None:
+            self.skipTest('no ready packet')
+        required = {'scripts/rv64-allocator.py', 'tests/rv64_allocator.py',
+                    'migration/rv64-allocator.json', 'tests/l3_preflight.py'}
+        with tempfile.TemporaryDirectory() as tmp:
+            archive_path = Path(tmp)/'packet.zip'
+            api['packet'](ready['id'], rows, queue, manifest, archive_path)
+            with ZipFile(archive_path) as archive:
+                names = set(archive.namelist())
+                self.assertTrue(required <= names)
+                for name in required:
+                    data = archive.read(name)
+                    self.assertEqual(hashlib.sha256(data).hexdigest(),
+                                     json.loads(archive.read('assignment.json'))['inputs'][name])
+
     def test_draft_dependency_guards(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

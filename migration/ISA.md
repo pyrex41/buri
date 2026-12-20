@@ -983,3 +983,35 @@ foreign callback and the VM then restores the saved floor and count. The
 arithmetic restoration goal assumes the current capacity has not decreased.
 The foreign call contract must justify that assumption and preservation of
 the live slots.
+
+### Allocator provenance and return paths
+
+The [RV64 builder](../ports/shen-jit/v021/build-rv64.sh) uses Zig 0.13.0
+as a C cross-compiler targeting `riscv64-linux-musl`. It builds a patched
+Shen-JIT v0.21 runtime, then appends the image produced under QEMU. The
+upstream revision alone does not identify this executable. The builder
+checks the Zig archive digest on download. If Zig already exists under
+`/opt`, that step is skipped.
+
+Run `make check-rv64-allocator RV64_ELF=/path/to/shen-jit` to compare the
+[allocator symbol record](rv64-allocator.json) with the retained ELF.
+Its SHA-256 is `7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b`.
+The record binds complete symbol bytes and executable load mappings.
+
+| Symbol | Virtual address | File offset | Bytes |
+| --- | --- | --- | ---: |
+| `realloc` | 0x4e1ee | 0x3e1ee | 8 |
+| `__libc_realloc` | 0x4e1f6 | 0x3e1f6 | 896 |
+| `__libc_malloc_impl` | 0x4d64e | 0x3d64e | 734 |
+
+Static correspondence leaves execution `UNKNOWN`. The proof needs both
+the null-input allocation path and growth of an existing allocation. A
+bound on the request received by the allocator can only support the caller
+invariant after proving that the byte calculation did not wrap. Separately
+establish preservation of the root slots, the caller frame and callee-saved
+registers for all permitted returns, including in-place and moving growth.
+
+The two continuation packets begin at 0x110fc. The non-null path reloads
+the count and stores the capacity before publication. The null path reaches
+the diagnostic call. Neither continuation establishes that the allocator
+returns, that the stream is valid or that the failure path terminates.

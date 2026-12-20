@@ -1023,3 +1023,8 @@ cost-wave-offline:
 hol-l3-021:
 	python3 tests/l3_preflight.py
 	python3 scripts/check-installed.py --l3
+
+.PHONY: check-rv64-allocator
+check-rv64-allocator:
+	python3 scripts/rv64-allocator.py "$(RV64_ELF)" --check migration/rv64-allocator.json
+	RV64_ELF="$(RV64_ELF)" python3 tests/rv64_allocator.py
