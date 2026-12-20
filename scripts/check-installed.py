@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                'val _ = OS.FileSys.rename {old="buriInstalled021.terms",new="registered.terms"};',
                source('hol4/production/Replay.sml').decode(), fragment('Controls'), fragment('Blocks'),
                source('hol4/production/Arithmetic.sml').decode(),
-               fragment('Fetch'), fragment('Execution'), fragment('Witness'), fragment('Transfer'),
+               fragment('Fetch'), fragment('Steps'), fragment('Execution'), fragment('Witness'), fragment('Transfer'),
                'val _ = writeChecked ();', 'val _ = export_theory();']
     (work/'buriInstalled021Script.sml').write_text('\n'.join(pieces))
     subprocess.run([ROOT/'scripts/hol4','-j2','buriInstalled021Theory.uo'],
@@ -154,7 +154,9 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Body021', 'body/', ['Header','Contracts'],
                      ['move_in','operand','tags','mask','tag_guard','xor_args','add_or_borrow',
                       'carry_or_sub','xor_result','shift','overflow','fit_guard','save',
-                      'move_out','return_address','return'])]
+                      'move_out','return_address','return']),
+                    ('L3Path021', 'path/', ['Header','Contracts'],
+                     ['body_covered','arithmetic_path','path_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -162,7 +164,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                        ('hol4/installed/'+n+'.sml' for n in ('Bytes','Image','Contracts','Jump'))})
         if (isa['review'] != dict(verdict='approved_local_model', reviewers=['kt2','qe61a'],
                                  models=models, goals=isa['goals'])
-                or isa['scope'] != 'Linear decoding, arity and successful body steps in masked bare RV64'
+                or isa['scope'] != 'Installed arithmetic paths through return or slow exit under masked bare RV64'
                 or isa['full_step_refinement'] != 'UNKNOWN'):
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
@@ -173,7 +175,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             pieces += [f'val _ = buriTerm.emit "{theory}." goals;',
                        f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                        source('hol4/production/Replay.sml').decode()]
-            if folder:
+            if folder in ('jal/', 'next/', 'guard/', 'body/'):
                 pieces.append(l3('jal/Jump'))
             if folder in ('guard/', 'body/'):
                 pieces.extend(l3('guard/'+n) for n in
@@ -181,6 +183,11 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             if folder == 'body/':
                 pieces.append(fragment('Fetch'))
                 proofs = ['Read','LD','Sim','Proof']
+            elif folder == 'path/':
+                pieces += ['open buriRVArithmetic021Theory;',
+                           source('hol4/production/Arithmetic.sml').decode(),
+                           fragment('Fetch'),fragment('Steps')]
+                proofs = ['Coverage','Compose','Witness','Finish']
             elif folder == 'guard/':
                 proofs = ['Fetch','Step','Witness']
             else:

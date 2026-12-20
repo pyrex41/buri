@@ -2,8 +2,9 @@
 
 This is an evidence note for G4 in
 [`docs/SHEN-MACHINE-CODE.md`](../docs/SHEN-MACHINE-CODE.md). It records
-reusable material and its boundaries. It does not claim that Búri has a
-machine-code proof.
+reusable material and its boundaries. The [arithmetic path proof](#arithmetic-paths)
+is conditional on two installed blocks and a bare RV64 state. General
+production execution remains open.
 
 ## Target inventory
 
@@ -314,6 +315,47 @@ read unaligned data. No fault or reverse simulation claim follows.
 The final jump clears bit zero of x6. It makes no claim about the fetch
 at the resulting address.
 
-These local implications need a separate path argument establishing that
-the byte model succeeds and visits only covered sites for the required
-number of steps. The checker retains UNKNOWN for full ISA refinement.
+The following path argument shows that the byte model succeeds and visits
+only covered sites for the required number of steps. The checker retains UNKNOWN for full ISA refinement.
+
+## Arithmetic paths
+
+`make hol-l3-021` rebuilds the installed model, K14 L3 theory and all
+five Búri L3 theories. The [manifest](l3-021.json) binds statements,
+reviewed definitions and proof sources. It records a local review decision,
+without external signatures. The replay checks each serialized conclusion
+and rejects open assumptions and unexpected theorem tags.
+
+`checked_arithmetic_path` quantifies over both functions, matching
+memories, executable masks, register assignments, operand and return
+words, and L3 states. In addition to the arity guard premises it requires
+x12 equal to 2 and x8 aligned to eight bytes. The byte map must supply
+the second operand at x8 + 24 and return word at x8. The first operand
+is x18. Addresses and operands here are 64-bit words.
+
+| Condition in evaluation order | L3 Next steps from entry | Proven exit |
+|---|---:|---|
+| Either operand has a nonzero low two-bit tag | 7 | PC at entry + 62, x18 and x11 hold the operands |
+| Both tags zero and signed sum or difference outside signed 64-bit range | 14 | Same slow exit and operand registers |
+| Both tags zero and result fits | 18 | x10 and x18 hold the exact signed result with zero tag, PC equals the return word with bit 0 cleared |
+
+The arithmetic uses signed interpretations of the **tagged words**.
+`checked_body_covered` establishes that the 5, 12 or 16 remaining steps
+after the guard all succeed at covered sites. Induction transfers each
+step to L3. The path theorem relates the final state to the deterministic
+byte run used by `byteFunction021`, including its preserved registers.
+The host frame preserves processor ID, memory, done flag, exit-code map
+and host mailbox. It permits bookkeeping changes such as cycle advances.
+
+`checked_path_witness` constructs a non-halted initial state for either
+operation, any two input words and any return word. This synthetic frame
+has x8 equal to zero. No caller fetch is required. For example, with
+both operands zero a return word of entry + 63 produces the same final
+PC as the slow exit. Distinguish the paths by their input conditions
+and step counts.
+
+The proof ends before execution at either destination. The byte snapshots
+come from the locked build. No theorem yet shows that the production JIT
+always emits, installs or reaches those bytes, or that its runtime satisfies
+the required frame and memory relation. General virtual memory, hardware
+and bootstrap qualification remain open.

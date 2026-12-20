@@ -365,3 +365,11 @@ For all other counts a third step reaches 0x661c2. The witness permits
 every input register assignment with architectural x0 fixed to zero.
 The theorem applies to the Next function even if the done flag is set.
 Execution at the destination and reachability from startup remain open.
+
+### Arithmetic paths from entry
+
+The [composed L3 proof](../../migration/ISA.md#arithmetic-paths) covers
+both installed functions from entry to the slow boundary or the return
+transfer. The two-argument frame supplies an aligned x8, an operand and
+a return word. This adds three results covering path membership, complete
+execution within the block, and witnesses for all input and return words.

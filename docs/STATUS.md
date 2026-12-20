@@ -5,7 +5,15 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
-Twenty-six [L3 results](../migration/ISA.md) replay with `make hol-l3-021`.
+HOL4 proves [conditional execution of both captured arithmetic blocks](../migration/ISA.md#arithmetic-paths).
+With a matching two-argument frame in the masked bare RV64 model, every
+64-bit operand pair takes 7 steps to the tag-miss exit, 14 steps to the
+overflow exit, or 18 steps to the masked return address with the exact
+signed tagged result. Each operation, input pair and return word has a
+non-halted model witness. Production installation, virtual memory, caller
+and handler execution remain open.
+
+Run `make hol-l3-021` for the five installed-byte and 29 L3 results.
 The first ten cover decoding at all 38 sites in the installed arithmetic blocks,
 scheduling the arity branch, and one full L3 step at either jump site.
 Both step results require a zero host mailbox. HOL4 derives the fetch
