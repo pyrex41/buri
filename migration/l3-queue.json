@@ -1,0 +1,50 @@
+{
+  "release": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "prerequisites": ["L3Path021.register_outcome", "L3Arity021.arity_wrong"],
+  "review_gate": "docs/shen-jit/scoped-proofs.md",
+  "proof_authority": "HOL4",
+  "source": "migration/rv64-slow.tsv",
+  "source_kind": "empirical",
+  "tasks": [
+    {
+      "id": "frame-gap", "after": [], "state": "UNKNOWN",
+      "goal": "Construct a witness satisfying the existing path premises with no byte at x8+16. State the extra slot relation separately."
+    },
+    {
+      "id": "entry-cache", "after": ["frame-gap"], "state": "UNKNOWN",
+      "goal": "Prove the first-argument cache agrees with slot 2 on each relevant production entry edge. Include compiled calls, re-entry after collection and tail calls."
+    },
+    {
+      "id": "reload", "after": ["frame-gap"], "state": "UNKNOWN",
+      "goal": "Given matching slot 2 and installed continuation bytes, prove both L3 loads at offsets 62 and 64 recover the operands."
+    },
+    {
+      "id": "retag", "after": ["reload"], "state": "UNKNOWN",
+      "goal": "Prove offsets 68, 72 and 76 select offset 216 for two fixnums and offset 80 otherwise. Compose with the path theorem under the explicit slot relation."
+    },
+    {
+      "id": "arity-publish", "after": [], "state": "UNKNOWN",
+      "goal": "Model the stores and alias constraints in the captured arity stub through the call at 0x661d6. Preserve the published frame and prove actual argument registers."
+    },
+    {
+      "id": "primitive-publish", "after": ["retag"], "state": "UNKNOWN",
+      "goal": "Prove the publication stores, argument copies, return link and primitive selection through the transfer at offset 250 for both blocks."
+    },
+    {
+      "id": "numeric-dispatch", "after": ["retag"], "state": "UNKNOWN",
+      "goal": "Cover object tests, numeric conversions, floating operations, allocation and rejection paths starting at offset 80. Bind further captures as required."
+    },
+    {
+      "id": "runtime-exits", "after": ["arity-publish", "primitive-publish", "numeric-dispatch"], "state": "UNKNOWN",
+      "goal": "Prove helper execution, exceptions, collection, unwinding and resumption from actual runtime bytes. Include the caller fetch and ABI contract."
+    },
+    {
+      "id": "translation", "after": [], "state": "UNKNOWN",
+      "goal": "Relate real virtual addresses, permissions, memory and instruction fetch to installed bytes. Cover failed accesses and prove cache visibility after installation."
+    },
+    {
+      "id": "production-reachability", "after": ["translation", "entry-cache", "runtime-exits"], "state": "UNKNOWN",
+      "goal": "Derive the production entry invariant from the locked executable. Discharge or replace bare translation and interrupt assumptions and account for code lifetime."
+    }
+  ]
+}

@@ -373,3 +373,29 @@ both installed functions from entry to the slow boundary or the return
 transfer. The two-argument frame supplies an aligned x8, an operand and
 a return word. This adds three results covering path membership, complete
 execution within the block, and witnesses for all input and return words.
+
+### Continuation observations
+
+Run the existing memory capture command with `--slow` to reproduce
+[the continuation samples](../../migration/rv64-slow.tsv). Two runs
+matched byte for byte. Each covers 19 stops per function on the successful
+arithmetic path. At each stop the probe reads the 32-byte frame at x8
+and the 192 bytes starting at function offset 62. It also compares the
+original instruction and memory trace, the 62-byte blocks and the arity
+pointer observations with their pins. No slow-path instruction was
+executed by these runs.
+
+Both sampled frames have x8 equal to 0x5dd71188 and contain return word
+0x8b658, first operand 0x1c at offset 16 and second operand 8 at offset
+24. At entry x18 agrees with the first operand. At return x18 holds
+0x24 for addition and 0x14 for subtraction. The frame bytes remain
+unchanged in those samples.
+
+The first instruction at the slow boundary, 08 68 in memory order,
+reloads x10 from x8 + 16. The earlier two-argument `frame021` predicate
+only requires reads at x8 and x8 + 24. Extending the arithmetic proof
+through this reload requires a further relation between the frame and
+the original x18, with a justification from the production calling
+convention. Preserve the existing weaker premises for the prefix theorem.
+The continuation samples are evidence for selecting the next obligations.
+They establish no production frame invariant.

@@ -18,3 +18,32 @@ jobs:
         with:
           name: buri-evidence
           path: _build/
+
+  hol4-arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@2126ae7fc54c9df00dd18f7f18754393182c73cd # v31.9.1
+      - name: Restore HOL4 from the locked Nix input
+        run: scripts/bootstrap-hol4
+      - name: Rebuild installed-byte and L3 arithmetic theories
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _build
+          readlink -f .tools/hol4-k14 > _build/hol4-store.txt
+          make hol-l3-021 2>&1 | tee _build/l3-replay.log
+      - name: Preserve arithmetic proof inputs and replay log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hol4-arithmetic
+          path: |
+            _build/hol4-store.txt
+            _build/l3-replay.log
+            migration/installed-021.json
+            migration/l3-021.json
+            migration/l3-sources.json
+            ports/shen-jit/v021.lock.json
+            flake.lock

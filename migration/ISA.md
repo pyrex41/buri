@@ -359,3 +359,11 @@ come from the locked build. No theorem yet shows that the production JIT
 always emits, installs or reaches those bytes, or that its runtime satisfies
 the required frame and memory relation. General virtual memory, hardware
 and bootstrap qualification remain open.
+
+### Direct architectural outcome
+
+`checked_register_outcome` spells out the three cases using the L3 PC
+and GPR selectors at literal step counts 7, 14 and 18. Its conclusion
+does not call the step-count selector or the byte interpreter. This
+additional check matters because two paths can have the same final PC.
+No first-visit property is asserted.

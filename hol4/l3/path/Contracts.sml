@@ -35,3 +35,18 @@ val goals = [
     fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\ regs 18 = x /\
     bareStateL3021 m regs (entry_pc021 sub) st /\ ~st.done”)
 ];
+val goals = goals @ [
+ ("register_outcome", “!sub m ex regs y ret st.
+    fullBlock021 sub m ex /\ frame021 (readLE021 8 m) regs y ret /\
+    bareStateL3021 m regs (entry_pc021 sub) st ==>
+    let x = regs 18; z = value021 sub (regs 18) y in
+    let slow = (λfinal. PC final = entry_pc021 sub + 62w /\
+                        GPR 18w final = x /\ GPR 11w final = y /\
+                        hostFrameL3021 st final) in
+    if x && 3w <> 0w \/ y && 3w <> 0w then slow (FUNPOW Next 7 st)
+    else if ~fit021 z then slow (FUNPOW Next 14 st)
+    else let final = FUNPOW Next 18 st in
+      PC final = (ret && ~~~1w) /\ GPR 10w final = GPR 18w final /\
+      signed021 (GPR 18w final) = z /\ GPR 18w final && 3w = 0w /\
+      hostFrameL3021 st final”)
+];

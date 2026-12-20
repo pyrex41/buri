@@ -40,7 +40,7 @@ def request(proc, command):
     return data.decode('ascii')
 
 
-def sample(proc, extended):
+def sample(proc, extended, slow=False):
     def ask(command):
         return request(proc, command)
 
@@ -63,6 +63,7 @@ def sample(proc, extended):
         require(ask('Z0,' + pc + ',2') == 'OK', 'breakpoint failed')
     result = ['pc\tbytes\taddress\tdata']
     blocks = ['entry\tstep\tpc\tbytes']
+    continuations = ['entry\tstep\tpc\tx8\tx18\tframe\tcontinuation']
     pointers = ['entry\tstep\tpc\tx9\tprogram\tjit\tarity\tstub']
     def pointer(a):
         return int.from_bytes(bytes.fromhex(read(f'{a:x}', 8)), 'little')
@@ -95,6 +96,13 @@ def sample(proc, extended):
                 pointers.append('\t'.join((start, str(i), pc, f'{vm:x}', f'{program:x}',
                                            f'{jit:x}', f'{arity:x}', stub)))
                 block = read(start, 62)
+                if slow:
+                    # Observe the bytes following the guard, including
+                    # the slow dispatch transfer. No claim of execution.
+                    tail = read(f'{int(start, 16) + 62:x}', 192)
+                    fp = f'{reg(8):x}'
+                    continuations.append('\t'.join((start, str(i), pc, fp,
+                                                    f'{reg(18):x}', read(fp, 32), tail)))
                 if first is None:
                     first = block
                 require(first == block, 'arithmetic block changed at ' + pc)
@@ -113,7 +121,7 @@ def sample(proc, extended):
                 stopped('s')
         steps = steps[count:]
     require(not steps and not exits and ask('c') == 'W00', 'incomplete guest execution')
-    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks, pointers)]
+    return [('\n'.join(lines) + '\n').encode() for lines in (result, blocks, pointers, continuations)]
 
 
 def directory_digest(directory):
@@ -150,7 +158,8 @@ def main(binary, lib, qemu, mode):
             with subprocess.Popen(['docker', 'exec', '-i', name, 'bash', '-ec', relay],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
                 try:
-                    data, blocks, pointers = sample(proc, mode != 'memory')
+                    data, blocks, pointers, continuations = sample(
+                        proc, mode != 'memory', mode == '--slow')
                 finally:
                     proc.stdin.close()
             require(guest.wait(timeout=10) == 0, 'guest failed')
@@ -159,14 +168,17 @@ def main(binary, lib, qemu, mode):
                 subprocess.run(['docker', 'stop', '-t', '1', name], timeout=10,
                                stdout=subprocess.DEVNULL)
     require(hashlib.sha256(data).hexdigest() == trace['memory_sha256'], 'memory drift')
-    if mode == '--arity':
+    if mode == '--slow':
+        require(pointers == (ROOT/'migration/rv64-arity.tsv').read_bytes(), 'arity drift')
+    if mode in ('--arity', '--slow'):
         require(blocks == (ROOT/'migration/rv64-blocks.tsv').read_bytes(), 'block drift')
-    sys.stdout.buffer.write({'memory': data, '--blocks': blocks, '--arity': pointers}[mode])
+    sys.stdout.buffer.write({'memory': data, '--blocks': blocks, '--arity': pointers,
+                             '--slow': continuations}[mode])
 
 
 if __name__ == '__main__':
-    mode = sys.argv[1] if sys.argv[1:2] in (['--blocks'], ['--arity']) else 'memory'
+    mode = sys.argv[1] if sys.argv[1:2] in (['--blocks'], ['--arity'], ['--slow']) else 'memory'
     args = sys.argv[2:] if mode != 'memory' else sys.argv[1:]
     if len(args) != 3:
-        sys.exit('usage: capture-rv64-memory.py [--blocks|--arity] ELF LIB_DIRECTORY QEMU_DIRECTORY')
+        sys.exit('usage: capture-rv64-memory.py [--blocks|--arity|--slow] ELF LIB_DIRECTORY QEMU_DIRECTORY')
     main(*(Path(arg).resolve(strict=True) for arg in args), mode=mode)
