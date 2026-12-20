@@ -599,25 +599,29 @@
     "source": "rocq/JitEmitKont.v",
     "kind": "Scheme",
     "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitEmitKont.JitEmitKont.TK'_m": {
     "source": "rocq/JitEmitKont.v",
     "kind": "Scheme",
     "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitEmitKont.JitEmitKont.KC'_m": {
     "source": "rocq/JitEmitKont.v",
     "kind": "Scheme",
     "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitEmitKont.JitEmitKont.RK'_m": {
     "source": "rocq/JitEmitKont.v",
     "kind": "Scheme",
     "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitEmitKont.JitEmitKont.K'_mut": {
     "source": "rocq/JitEmitKont.v",
@@ -629,7 +633,8 @@
       "TK'_m",
       "KC'_m",
       "RK'_m"
-    ]
+    ],
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.Comp_m": {
     "source": "rocq/JitFrontD.v",

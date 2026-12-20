@@ -125,6 +125,9 @@ case ${1:-Arithmetic} in
   JitNorm) name=JitNorm; count=15; manifest=migration/jit-norm.sha256 ;;
   JitEmitRel) name=JitEmitRel; count=36; manifest=migration/jit-emit-rel.sha256 ;;
   JitEmitNestTest) name=JitEmitNestTest; count=12; manifest=migration/jit-emit-nest-test.sha256 ;;
+  JitNormStage0) name=JitNormStage0; count=3; manifest=migration/jit-norm-stage0.sha256 ;;
+  JitEmitKont) name=JitEmitKont; count=3; manifest=migration/jit-emit-kont.sha256 ;;
+  JitLowerStep) name=JitLowerStep; count=84; manifest=migration/jit-lower-step.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"

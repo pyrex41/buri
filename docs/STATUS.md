@@ -18,11 +18,18 @@ instructions implement an expression. The HOL4 proofs remain UNKNOWN.
 
 The declaration queue supplements the five Combined Scheme names absent
 from the historical glob captures using their source spans and ordered
-members. JitLowerKont and ContractLogic are partial. Their nine newly
+members. JitLowerKont, JitEmitKont and ContractLogic are partial. Their 14 newly
 identified induction obligations remain untyped. A HOL4 induction rule
 over indices alone would drop the Rocq motive's derivation argument.
 An exact translation needs an explicit derivation representation or a
 checked correspondence that justifies erasure.
+
+The 84 JitLowerStep statements include simulation and the strict decrease
+of the source measure on stuttering steps. The measure and the normalization
+model's folded-constant count use natural numbers. The JitNormStage0 and
+JitEmitKont statements add six more typed obligations. These are historical
+models. Their statements, even when checked against the old object files,
+do not assert that a v0.21 executable refines Shen.
 
 Run `make jit-queue` for the historical JIT dependencies. Keep other port
 packages in the repository-wide inventory for migration parity. Chez is

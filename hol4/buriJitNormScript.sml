@@ -97,7 +97,7 @@ Definition port_prims_def:
  (port_prims_list (a::l) = port_prims a ++ port_prims_list l)
 End
 Definition folded_def:
- (folded (NConst v) = case v of VCons _ _ => 1 | _ => 0) /\
+ (folded (NConst v) = case v of VCons _ _ => (1:num) | _ => 0) /\
  (folded (NVar _) = 0) /\
  (folded (NIf c a b) = folded c + folded a + folded b) /\
  (folded (NAnd a b) = folded a + folded b) /\
