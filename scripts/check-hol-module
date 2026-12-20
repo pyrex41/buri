@@ -219,6 +219,7 @@ case ${1:-Arithmetic} in
   ChezPrimValidate) name=ChezPrimValidate; count=12; manifest=migration/chez-prim-validate.sha256 ;;
   OrderCallProgress) name=OrderCallProgress; count=18; manifest=migration/order-call-progress.sha256 ;;
   EqualityInductionTrace) name=EqualityInductionTrace; count=26; manifest=migration/equality-induction-trace.sha256 ;;
+  SbclValues) name=SbclValues; count=29; manifest=migration/sbcl-values.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
