@@ -134,5 +134,7 @@ HOL4 applies the prefix theorem to derive both exit witnesses and
 at the threshold falls through. The witness pointer is synthetic. The
 27-step growth result instead quantifies over the states satisfying
 `rootGrowthFull021`. Neither result establishes a valid allocation or
-a return to the caller. The malloc prefix and its entry witnesses remain
-pending.
+a return to the caller. The malloc packet now checks its 11-step prefix,
+the comparison step and both 12-step witnesses. The address and
+execution assumptions apply separately at each packet entry. A proof
+that the caller establishes those assumptions remains necessary.

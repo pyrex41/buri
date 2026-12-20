@@ -1026,8 +1026,10 @@ The guard packet now proves execution from 0x4e1f6 to 0x4e212 in
 ten argument steps, two forwarding steps, the prefix and the comparison.
 For positive capacity under the resource invariant the request fits in
 64 bits. The accepted branch implies the prospective push invariant.
-The null-input path reaches malloc. The malloc comparison step is checked
-separately and its entry prefix remains open. Future work must
+The null-input path reaches malloc. A separate malloc packet checks
+the 11-step entry prefix and comparison under its own entry conditions.
+It proves the exact seven saves for both partial and total memory and
+includes 512-byte and threshold-equality witnesses. Future work must
 establish preservation of the root slots, the caller frame and callee-saved
 registers for all permitted returns, including in-place and moving growth.
 

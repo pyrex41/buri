@@ -6,7 +6,7 @@ Run `make report` for evidence from your own image and toolchain.
 ## Shen-JIT v0.21 on RV64GC
 
 Focused HOL4 replay checks all eight [allocator guard statements](shen-jit/scoped-proofs.md)
-and all four growth statements. With installed instruction bytes, the
+and all four growth statements, plus all four malloc statements. With installed instruction bytes, the
 specified bare state, nonnull input and a separated aligned stack, 14
 steps save nine registers and reach the unsigned comparison at 0x4e212.
 For the full positive-capacity growth case, 27 steps from 0x110e2 reach
@@ -14,6 +14,14 @@ For the full positive-capacity growth case, 27 steps from 0x110e2 reach
 the resource invariant for a prospective push. The proof does not execute
 that push or establish allocation success. These packet results are
 separate from the registered L3 inventory.
+
+The malloc proof starts at 0x4d64e with the installed prefix, a bare
+state and an eight-byte-aligned stack pointer of at least 64 whose
+frame misses the instruction bytes. After 11 steps the stack pointer
+has decreased by 64, seven registers have been saved, and x11 contains
+2^63 − 4097. Two nonhalted witnesses take the next unsigned branch
+to 0x4d688 for a request of 512 and to 0x4d668 for equality. These
+local witnesses do not establish reachability from a Shen program.
 
 HOL4 proves [conditional execution of both captured arithmetic blocks](../migration/ISA.md#arithmetic-paths).
 With a matching two-argument frame in the masked bare RV64 model, every
