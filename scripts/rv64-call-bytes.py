@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def extract(path):
+def extract(path, *, dispatch=False):
     lock = json.loads((ROOT / 'ports/shen-jit/v021.lock.json').read_bytes())
     with path.open('rb') as stream:
         raw = stream.read(16 * 1024 * 1024 + 1)
@@ -51,11 +51,26 @@ def extract(path):
                                   data=raw[offset:offset + size].hex())
     if 'sj_primitive' not in functions:
         raise ValueError('missing sj_primitive')
+    if dispatch:
+        # AUIPC at 0x1daa0 followed by ADDI -0x500 selects this base.
+        # Record raw words only. The RV64 model must establish their meaning.
+        addr = 0x5d5a0
+        size = 149 * 4
+        matches = [offset + addr - va for tag, flags, offset, va, _, n, _, _ in segments
+                   if tag == 1 and flags & 4 and va <= addr and addr + size <= va + n
+                   and offset + n <= len(raw)]
+        if len(matches) != 1:
+            raise ValueError('ambiguous or missing file-backed jump table')
+        offset = matches[0]
+        return dict(kind='elf_jump_table_bytes', revision=lock['commit'], binary_sha256=digest,
+                    execution='UNKNOWN', address=hex(addr), file_offset=offset, size=size,
+                    data=raw[offset:offset + size].hex())
     return dict(kind='elf_bytes', revision=lock['commit'], binary_sha256=digest,
                 execution='UNKNOWN', functions=functions)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit('usage: rv64-call-bytes.py ELF')
-    print(json.dumps(extract(Path(sys.argv[1])), indent=2, sort_keys=True))
+    dispatch = sys.argv[1:2] == ['--dispatch-table']
+    if len(sys.argv) != (3 if dispatch else 2):
+        sys.exit('usage: rv64-call-bytes.py [--dispatch-table] ELF')
+    print(json.dumps(extract(Path(sys.argv[-1]), dispatch=dispatch), indent=2, sort_keys=True))

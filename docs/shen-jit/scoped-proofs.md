@@ -77,4 +77,4 @@ The run-stack packet includes a typechecked HOL4 statement draft in
 manifest. Its status remains UNKNOWN until replay. For the static arity
 table comparison, run
 `python3 scripts/rv64-primitives.py SHEN_JIT_CHECKOUT LOCKED_ELF --check`
-in the extracted helper-install packet. Its historical source is a data input.
+in the extracted run-table-live packet. Its historical source is a data input.

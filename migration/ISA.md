@@ -630,3 +630,36 @@ move and transfer. The prologue theorem records the exact two saves
 followed by this store. Its witness permits every selector and link.
 This result assumes installed instructions and separation of live data.
 The 33-step call theorem alone does not imply those assumptions.
+
+## Overflow to the runtime body
+
+L3Bridge021.helper_install carries the assumed code and arity table
+through the five VM stores in the 33-step call. L3Bridge021.overflow_run
+adds the 16 steps of the in-range prologue. Starting at either captured
+arithmetic entry on tagged overflow, the post-state has PC 0x1da80,
+x1 = 0x1da72, x2 decreased by 16, x8 = x9 = x10 equal to the original
+VM pointer, x11 equal to zero for addition or one for subtraction and
+x18 pointing to the chosen block + 254. The two saved words contain
+the original guest frame pointer and the link 0x661a0. The last store
+publishes count two. The theorem gives both memory maps after all eight
+writes and preserves marked executable bytes, the guest frame prefix,
+table region and helper ranges under the explicit separation premises.
+
+The installation predicate covers the 50 prologue bytes, the 12 epilogue
+bytes, all 149 arity fields and a parameterized 8,190-byte function body.
+The witness admits either operation, every caller return word and every
+image of that length. The separate Literal.sml controls instantiate the
+execution theorem and witness with the locked bytes at file offset 0xda80,
+re-generalize the operation and check the exact conclusions and assumptions.
+These two instances add no independent theorem count. No instruction at
+0x1da80 has executed at this boundary. The theorem assumes initial
+installation and does not establish permissions, a valid ABI stack or
+the stronger layout needed for the next 176-byte frame.
+
+Recreate the next data input with
+`python3 scripts/rv64-call-bytes.py --dispatch-table ELF` and compare
+with `migration/rv64-run-table.json`. The 596 bytes at 0x5d5a0 are a
+static projection. Reading them as 149 signed little-endian offsets
+from that address gives 92 distinct destinations. Slots zero and one
+both point to 0x1dc34. Table preservation, the actual loads and control
+transfer still require proofs.

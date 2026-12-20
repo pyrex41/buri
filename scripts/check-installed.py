@@ -194,7 +194,9 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3Enter021', 'enter/', ['Header','Contracts'],
                      ['publish_count','enter_steps','primitive_enter','enter_witness']),
                     ('L3Prologue021', 'prologue/', ['Header','Contracts'],
-                     ['primitive_prologue','prologue_witness'])]
+                     ['primitive_prologue','prologue_witness']),
+                    ('L3Bridge021', 'bridge/', ['Header','Contracts'],
+                     ['helper_install','overflow_run','bridge_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -262,6 +264,15 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     proofs = ['Samples','Steps','SW','Publish','Compose','Witness']
             elif folder == 'prologue/':
                 proofs = ['Keep','Prefix','Compose','Witness']
+            elif folder == 'bridge/':
+                body = json.loads(source('migration/rv64-call-bytes.json'))['functions']['run_primitive']
+                code = bytes.fromhex(body['data'])
+                if (body['address'] != '0x1da80' or body['file_offset'] != 0xda80
+                        or body['size'] != 8190 or len(code) != 8190
+                        or digest(code) != '2b541325ed188a08310e8c02aae072fe121636abb8c71a97b1f5694b57004c41'):
+                    raise SystemExit('unexpected run_primitive projection')
+                (work/'run_primitive.bin').write_bytes(code)
+                proofs = ['Image','Install','Compose','Layout','Witness','Literal']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))

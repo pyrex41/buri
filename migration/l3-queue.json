@@ -128,15 +128,29 @@
       "goal": "From publication of nargs_active prove the four-byte update and transfer to run_primitive with exact argument registers and return link. Protect code and live data from the write."
     },
     {
-      "id": "helper-install", "after": ["call-stack", "primitive-prologue"], "state": "UNKNOWN",
+      "id": "helper-install", "after": ["call-stack", "primitive-prologue"], "state": "local_conditional",
+      "theorem": "L3Bridge021.helper_install", "replay": "make hol-l3-021",
       "goal": "Carry installed sj_primitive and run_primitive code and all 149 arity fields through the five VM writes of the 33-step overflow call. Require explicit initial installation and modular non-aliasing. Prove joint satisfiability for both selectors."
     },
     {
-      "id": "run-dispatch", "after": ["primitive-prologue"], "state": "UNKNOWN",
+      "id": "overflow-run", "after": ["helper-install"], "state": "local_conditional",
+      "theorem": "L3Bridge021.overflow_run", "replay": "make hol-l3-021",
+      "goal": "From either captured arithmetic block on tagged overflow, reach 0x1da80 in 49 steps. Preserve the installed body, saved frame, arity fields, live bytes and exact memory updates under explicit layout premises."
+    },
+    {
+      "id": "run-operands", "after": ["overflow-run"], "state": "UNKNOWN",
+      "goal": "Derive the exact arithmetic operands in VM + 56 and + 64 from bridgeEntry021 and modular bounds. Preserve both through the inner frame stores and demonstrate the premises jointly."
+    },
+    {
+      "id": "run-selector", "after": ["overflow-run"], "state": "UNKNOWN",
+      "goal": "From 0x1da94 prove the unsigned selector branch, invalid-selector transfer, table address calculation and signed word read from the 596-byte projection. Stop before the argument loads."
+    },
+    {
+      "id": "run-dispatch", "after": ["run-operands", "run-selector", "run-table-live", "run-stack"], "state": "UNKNOWN",
       "goal": "Capture and bind the signed dispatch offsets to the actual ELF. From 0x1da94 derive the selector range check, out-of-range path and all in-range jump destinations. Preserve the distinction between destination and execution."
     },
     {
-      "id": "run-table-live", "after": ["primitive-prologue"], "state": "UNKNOWN",
+      "id": "run-table-live", "after": ["overflow-run"], "state": "UNKNOWN",
       "goal": "Prove jump table preservation through the five VM stores, two stack saves and arity store from explicit disjointness. Include the stronger callee stack separation and a common witness."
     },
     {

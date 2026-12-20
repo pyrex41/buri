@@ -460,5 +460,7 @@ covers the last twelve ELF bytes of `sj_primitive` and the return stub.
 The [ordinary continuation](../../migration/ISA.md#ordinary-caller-return)
 also reaches the masked caller address under explicit premises.
 The [prologue](../../migration/ISA.md#primitive-prologue) separately
-reaches 0x1da80. Execution of `run_primitive`, unwinding
+reaches 0x1da80. The [49-step composition](../../migration/ISA.md#overflow-to-the-runtime-body)
+carries installation from the initial arithmetic entry through the eight
+stores on tagged overflow. Execution of `run_primitive`, unwinding
 and caller fetch remain open. See the [call boundary](../../migration/ISA.md#overflow-call-to-sj_primitive).
