@@ -39,7 +39,7 @@ def snapshot():
             raise ValueError('stale source ' + r['source'])
     inputs = ['migration/'+name for name in (
         'sources.json','terms.json','proof-definitions.json','queue.json','core-818.jsonl','jit-818.jsonl',
-        'arm-819.jsonl','audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
+        'arm-819.jsonl','islaris-819.jsonl','lps-930.jsonl','audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
         'hol4/toolchain.lock.json','ports/shen-jit/v021.lock.json','rocq-packages.lock',
         'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
         'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
@@ -53,7 +53,7 @@ def snapshot():
                    'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
     inputs.extend(['migration/RELEASE-TASK.md','scripts/combined-schemes.py','scripts/proof-package.py','scripts/package-runner.py','scripts/check-jit-entry-rv64.py','tests/shen-jit/entry-v021.shen','scripts/check-jit-entry.py','migration/entry-v021.json','migration/entry-v021-reviews.json','migration/rv64-entry.json','migration/rv64-entry.tsv','migration/rv64-exits.tsv','migration/rv64-memory.tsv','scripts/capture-rv64-memory.py','scripts/check-rv64-dispatch.py','docs/shen-jit/dispatch.md'])
     inputs.append('scripts/scheme-types.py')
-    for pattern in ('migration/scheme-types/*','migration/*.sha256','hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
+    for pattern in ('scripts/islaris-capture/*','scripts/lps-capture/*','migration/scheme-types/*','migration/*.sha256','hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []
     for gate,(owner,names) in zip(edges,tracks,strict=True):

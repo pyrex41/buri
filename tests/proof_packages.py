@@ -29,6 +29,21 @@ class Packages(unittest.TestCase):
                 self.assertIn('theory/buriTerm.sml',data)
         self.assertCountEqual(ids,api['QUEUE']['inventory']().keys())
 
+    def test_lps_packet_identity(self):
+        names = set()
+        for name, stage, items in self.specs:
+            if not name.startswith('LinuxProcessSemantics.'):
+                continue
+            self.assertNotIn(name, names)
+            names.add(name)
+            self.assertEqual(len({j['source']['path'] for j in items}), 1)
+            for item in items:
+                capture = item['capture']['lps930']
+                self.assertTrue(name.startswith(capture['module'] + '-'))
+                self.assertEqual(len(capture['object']), 64)
+                self.assertTrue(capture['queries'])
+        self.assertTrue(names)
+
     def test_release_reviews(self):
         terms = json.loads((ROOT/'migration/entry-v021.json').read_text())['release_goals']
         ids = []

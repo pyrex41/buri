@@ -62,6 +62,9 @@ def packages():
     for job in jobs.values():
         module = Path(job['source']['path']).stem
         stage = 'review' if job['term_sha256'] else 'translate'
+        if 'lps930' in job.get('capture', {}):
+            # Multiple Linux process examples use CfDefs, CfRun, etc.
+            module = job['capture']['lps930']['module']
         groups[module,stage].append(job)
     for (module,stage),items in sorted(groups.items()):
         for offset in range(0,len(items),COUNT):

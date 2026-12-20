@@ -16,8 +16,9 @@ def rows():
     proof_defs = json.loads((DATA/'proof-definitions.json').read_text())
     supplement = runpy.run_path(str(ROOT/'scripts/combined-schemes.py'))['supplemented']
     candidates = collections.defaultdict(dict)
-    for lane in ('core','jit','audits','harness','recovery','arm819'):
-        snapshot = DATA/('arm-819.jsonl' if lane == 'arm819' else lane+'-818.jsonl')
+    extra = {'arm819':'arm-819.jsonl', 'islaris819':'islaris-819.jsonl', 'lps930':'lps-930.jsonl'}
+    for lane in ('core','jit','audits','harness','recovery',*extra):
+        snapshot = DATA/extra.get(lane, lane+'-818.jsonl')
         with snapshot.open() as stream:
             for entry in map(json.loads,stream):
                 path = entry['path']
@@ -62,6 +63,9 @@ def rows():
                 if key in terms:
                     mapped[key]+=1
                     action = 'review_statement'
+            if lanes.keys() & {'lps930','islaris819'}:
+                header['capture'] = {k: {field:obj[field] for field in ('module','object','queries')}
+                                     for k,obj in lanes.items()}
             yield dict(header,action=action,qualified=qualified,kind=kind,
                        span=span,lexical_kind='Combined Scheme' if synthetic else cmd['kind'] if cmd else None,
                        provenance='source' if synthetic else 'glob',

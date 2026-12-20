@@ -65,11 +65,20 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(all(r['path'].startswith('ports/arm/') and
                             set(r['glob']) == {'arm819'} for r in arm))
 
+    def test_islaris_variants_stay_distinct(self):
+        key = 'isla.instructions.buri_chez_add.a1c.a1c'
+        variants = [r for r in rows() if r.get('qualified') == key]
+        self.assertEqual(len({r['path'] for r in variants}), 2)
+        for r in variants:
+            self.assertEqual(set(r['capture']), {'islaris819'})
+            self.assertEqual(r['proof'], 'UNKNOWN')
+            self.assertTrue(r['capture']['islaris819']['queries'])
+
     def test_orphan_goal(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work)
             (path/'proof-definitions.json').symlink_to(ROOT/'migration/proof-definitions.json')
-            for snapshot in (ROOT/'migration').glob('*-81[89].jsonl'):
+            for snapshot in (ROOT/'migration').glob('*.jsonl'):
                 (path/snapshot.name).symlink_to(snapshot)
             (path/'terms.json').write_text('{"NoSuchModule.phantom":"invalid"}')
             original = rows.__globals__['DATA']

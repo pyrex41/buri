@@ -46,6 +46,8 @@ def inventory():
                    line=1+cache[path].count(b'\n',0,int(r['span'].split(':')[0])))
         identity = dict(id=name, source=src, term_sha256=r.get('goal'),
                         declaration=r['lexical_kind'], glob=r['glob'])
+        if 'capture' in r:
+            identity['capture'] = r['capture']
         stage = stages.get(path,{})
         theory = 'hol4/buri'+Path(path).stem+'Script.sml'
         if r.get('goal'):

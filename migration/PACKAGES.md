@@ -122,3 +122,18 @@ Run `python3 scripts/scheme-types.py` to check the stored inventory. With
 the pinned Linux Rocq 8.18 build objects in `_build/rocq`, add `--replay`
 to compare fresh output byte for byte. Reserve `--write` for explicit
 recapture and review all changes to the index and raw types together.
+
+## Historical variant identities
+
+The two [Islaris captures](../scripts/islaris-capture/README.md) reuse
+logical instruction names. Bind their observations by source path and
+object digest. In particular, identical query transcripts cannot identify
+the build. The default examples and alternate trace instructions remain
+distinct. The original eight Part B observations retain their own lane.
+
+The [Linux process model capture](../scripts/lps-capture/README.md)
+uses fully qualified module names for packets because several examples
+have the same source filename. Each job binds the source, glob, object
+and query hashes. The 41 recovered sources add 504 proof declarations.
+Another 31 depend on unavailable historical artifacts. The ledger covers
+the observed objects only. Proof status stays UNKNOWN.

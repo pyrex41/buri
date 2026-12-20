@@ -10,9 +10,10 @@ import subprocess
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
-def request(row):
+def request(row, *, islaris=False):
     module = row['module']
-    if not re.fullmatch(r'(BuriArm|isla\.instructions\.buri_chez_add)\.[A-Za-z0-9_]+', module):
+    namespaces = r'isla\.examples' if islaris else 'BuriArm'
+    if not re.fullmatch('(' + namespaces + r'|isla\.instructions\.buri_chez_add)\.[A-Za-z0-9_]+', module):
         raise ValueError(module)
     lines = [f'Require Import {module}.', 'Set Printing All.', f'Print Module {module}.']
     seen = set()
@@ -31,12 +32,12 @@ def request(row):
         raise ValueError(module)
     return ('\n'.join(lines)+'\n').encode()
 
-def snapshot(row, directory):
+def snapshot(row, directory, *, islaris=False):
     """Verify a complete local query manifest against an arm-index observation."""
     name = row['module'].split('.')[-1]
     out = directory / name
     req, raw = out/'Inspect.v', out/'raw.log'
-    if req.read_bytes() != request(row) or not raw.stat().st_size:
+    if req.read_bytes() != request(row, islaris=islaris) or not raw.stat().st_size:
         raise ValueError('invalid query for '+name)
     hashes = [(row[key], name + suffix) for key,suffix in
               [('glob','.glob'),('source','.v'),('object','.vo')]]
@@ -49,7 +50,11 @@ def snapshot(row, directory):
 def capture(row):
     mod = row['module']
     name = mod.split('.')[-1]
-    base = args.work / ('buri' if mod.startswith('BuriArm.') else 'instructions/buri_chez_add') / name
+    req_bytes = request(row, islaris=args.islaris)
+    subdir = 'examples' if args.islaris else 'buri'
+    if mod.startswith('isla.instructions.'):
+        subdir = 'instructions/buri_chez_add'
+    base = args.work / subdir / name
     inputs = [base.with_suffix(s) for s in ('.glob','.v','.vo')]
     hashes = [row[k] for k in ('glob','source','object')]
     if list(map(digest,inputs)) != hashes:
@@ -60,7 +65,7 @@ def capture(row):
     raw = out/'raw.log'
     manifest = out/'SHA256SUMS'
     manifest.unlink(missing_ok=True)
-    req.write_bytes(request(row))
+    req.write_bytes(req_bytes)
     command = ['docker','run','--rm','--platform','linux/amd64','--network','none','--read-only',
                '--tmpfs','/tmp:size=128m','--memory=7g','--cpus=2',
                '-v',f'{args.work.resolve()}:/b:ro','-v',f'{req.resolve()}:/Inspect.v:ro',
@@ -70,14 +75,20 @@ cd /tmp
 cp /Inspect.v .
 ulimit -v 7340032
 ulimit -f 524288
-exec timeout 300 "$ARM819_ENV/bin/coqc" -Q "$COQPATH/SailStdpp" SailStdpp -R "$COQPATH/SailArm" SailArm -Q /b/instructions isla.instructions -Q /b/buri BuriArm Inspect.v
-''']
+exec timeout 300 "$ARM819_ENV/bin/coqc" "$@" Inspect.v
+''','sh']
+    if args.islaris:
+        command += ['-Q','/b/instructions','isla.instructions','-Q','/b/examples','isla.examples','-Q','/b/repr','Buri']
+    else:
+        contrib = args.env + '/lib/coq/8.19/user-contrib'
+        command += ['-Q',contrib+'/SailStdpp','SailStdpp','-R',contrib+'/SailArm','SailArm',
+                    '-Q','/b/instructions','isla.instructions','-Q','/b/buri','BuriArm']
     with raw.open('wb') as stdout, (out/'stderr.log').open('wb') as stderr:
         rc = subprocess.run(command, stdout=stdout, stderr=stderr,timeout=330).returncode
     if rc or not raw.stat().st_size:
         print('FAILED',mod,rc,flush=True)
         return False
-    if list(map(digest,inputs)) != hashes or req.read_bytes() != request(row):
+    if list(map(digest,inputs)) != hashes or req.read_bytes() != req_bytes:
         raise ValueError(mod)
     manifest.write_text(''.join(f'{digest(p)}  {p.name}\n' for p in inputs+[req,raw]))
     print('Captured',mod,raw.stat().st_size,flush=True)
@@ -90,6 +101,7 @@ if __name__ == '__main__':
     ap.add_argument('--env',required=True)
     ap.add_argument('--image',required=True)
     ap.add_argument('--jobs',type=int,default=2)
+    ap.add_argument('--islaris',action='store_true')
     ap.add_argument('--only',nargs='+')
     args = ap.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)

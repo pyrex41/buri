@@ -40,6 +40,19 @@ def rows():
                     or path in snapshots or not entry.get('object')):
                 sys.exit(f'invalid ARM observation: {path}')
             snapshots[path] = {'arm819':entry}
+    # The two Islaris builds reuse logical names for different trace
+    # objects. Keep observations indexed by source path throughout.
+    for lane, filename, prefix, namespace in (
+            ('islaris819', 'islaris-819.jsonl', 'ports/arm/islaris/', 'isla.'),
+            ('lps930', 'lps-930.jsonl', 'spikes/', 'LinuxProcessSemantics.Examples.')):
+        with (DATA/filename).open() as stream:
+            for entry in map(json.loads, stream):
+                path = entry['path']
+                if (not path.startswith(prefix) or not entry['module'].startswith(namespace)
+                        or bindings.get(path) != entry['source'] or path in snapshots
+                        or not entry.get('object') or not entry.get('glob') or not entry.get('queries')):
+                    sys.exit(f'invalid {lane} observation: {path}')
+                snapshots[path] = {lane:entry}
     with (DATA/'audits-818.jsonl').open() as stream:
         for entry in map(json.loads, stream):
             path = entry['path']
@@ -59,7 +72,7 @@ def rows():
         task = tasks.get(path, {})
         seen = {s['module'] for s in lanes.values()}
         local = {ref for s in lanes.values() for ref in s['referenced_modules']
-                 if ref.startswith(('Buri.', 'BuriArm.', 'isla.instructions.buri_chez_add.'))} - seen
+                 if ref.startswith(('Buri.', 'BuriArm.', 'isla.instructions.buri_chez_add.', 'LinuxProcessSemantics.Examples.'))} - seen
         remaining = sorted(local - typed)
         queries = sorted(lane for lane,s in lanes.items() if s['queries'])
         if not lanes:
