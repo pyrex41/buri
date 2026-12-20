@@ -14,6 +14,7 @@ def rows():
     paths = {f['path']:f['sha256'] for f in sources}
     terms = json.loads((DATA/'terms.json').read_text())
     proof_defs = json.loads((DATA/'proof-definitions.json').read_text())
+    supplement = runpy.run_path(str(ROOT/'scripts/combined-schemes.py'))['supplemented']
     candidates = collections.defaultdict(dict)
     for lane in ('core','jit','audits','harness','recovery','arm819'):
         snapshot = DATA/('arm-819.jsonl' if lane == 'arm819' else lane+'-818.jsonl')
@@ -44,7 +45,7 @@ def rows():
         spans = {row['byte_start']:row for row in lex}
         from bisect import bisect_right
         starts = sorted(spans)
-        for record in records:
+        for record, synthetic in supplement(module.removeprefix('Buri.'), records, raw, proof_defs):
             kind,span,scope,name = record.split(maxsplit=3)
             lo,hi = map(int,span.split(':'))
             if not 0 <= lo <= hi < len(raw):
@@ -62,7 +63,8 @@ def rows():
                     mapped[key]+=1
                     action = 'review_statement'
             yield dict(header,action=action,qualified=qualified,kind=kind,
-                       span=span,lexical_kind=cmd['kind'] if cmd else None,
+                       span=span,lexical_kind='Combined Scheme' if synthetic else cmd['kind'] if cmd else None,
+                       provenance='source' if synthetic else 'glob',
                        name_matches_bytes=raw[lo:hi+1]==name.encode(),
                        glob=observed,goal=terms.get(key) if action=='review_statement' else None)
     if set(terms) != set(mapped) or any(n!=1 for n in mapped.values()):

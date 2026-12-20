@@ -120,6 +120,11 @@ case ${1:-Arithmetic} in
   JitLowerKont) name=JitLowerKont; count=3; manifest=migration/jit-lower-kont.sha256 ;;
   JitLowerCheck) name=JitLowerCheck; count=22; manifest=migration/jit-lower-check.sha256 ;;
   JitLowerPrim) name=JitLowerPrim; count=20; manifest=migration/jit-lower-prim.sha256 ;;
+  JitLowerStable) name=JitLowerStable; count=10; manifest=migration/jit-lower-stable.sha256 ;;
+  JitLowerStage0) name=JitLowerStage0; count=0; manifest=migration/jit-lower-stage0.sha256 ;;
+  JitNorm) name=JitNorm; count=15; manifest=migration/jit-norm.sha256 ;;
+  JitEmitRel) name=JitEmitRel; count=36; manifest=migration/jit-emit-rel.sha256 ;;
+  JitEmitNestTest) name=JitEmitNestTest; count=12; manifest=migration/jit-emit-nest-test.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
@@ -192,12 +197,25 @@ if module is None:
 examples = {r[3] for r in source['commands'] if r[2] == 'Example'}
 proof_defs = json.loads(Path('migration/proof-definitions.json').read_text())
 expected = []
-for record in module['declarations']:
+tasks = json.loads(Path('migration/queue.json').read_text())['tasks']
+partial = any(t.get('source') == source['path'] and t['state'] == 'partial' for t in tasks)
+pinned = json.loads(Path('migration/terms.json').read_text())
+import runpy
+supplement = runpy.run_path('scripts/combined-schemes.py')['supplemented']
+for record, _ in supplement(name, module['declarations'], Path(source['path']).read_bytes(), proof_defs):
     if not record.startswith(('prf ', 'def ')):
         continue
     _, span, scope, label = record.split()
     prefix = name if scope == '<>' else f'{name}.{scope}'
     key = f'{prefix}.{label}'
+    meta = proof_defs.get(key, {})
+    if meta.get('pending_translation'):
+        if (not partial or key in pinned or meta['source'] != source['path']
+                or meta['kind'] not in ('Scheme', 'Combined Scheme')
+                or not record.startswith('def ') or label in examples):
+            sys.exit('inconsistent pending scheme '+key)
+        print('PENDING dependent induction statement', key)
+        continue
     if (record.startswith('prf ') or label in examples or
         proof_defs.get(key,{}).get('source') == source['path']):
         expected.append(f'BURI_GOAL {key} UNKNOWN')
@@ -205,7 +223,6 @@ actual = [line for line in Path(sys.argv[1]).read_text().splitlines()
           if line.startswith('BURI_GOAL ')]
 if len(expected) != int(count) or actual != expected:
     sys.exit(f'{name} goal names or count changed')
-pinned = json.loads(Path('migration/terms.json').read_text())
 path = Path(sys.argv[1]).parents[1] / f'buri{name}.terms'
 seen = []
 for line in (path.read_bytes().splitlines() if expected or path.exists() else []):

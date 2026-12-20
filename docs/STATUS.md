@@ -6,7 +6,7 @@ Run `make report` for evidence from your own image and toolchain.
 ## Shen-JIT v0.21 on RV64GC
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
-in five captured paths under explicit read witnesses. Six v0.21 guard
+in five captured paths under explicit read witnesses. Eighteen v0.21 model
 statements elaborate in HOL4 and remain UNKNOWN. No universal production
 execution theorem has been established.
 
@@ -15,6 +15,14 @@ contribute 45 statements. The seven JitEmitRule families contribute
 42 further proof-valued definitions. Each family has three empty
 inductives. Its map and all statements cannot establish that any real
 instructions implement an expression. The HOL4 proofs remain UNKNOWN.
+
+The declaration queue supplements the five Combined Scheme names absent
+from the historical glob captures using their source spans and ordered
+members. JitLowerKont and ContractLogic are partial. Their nine newly
+identified induction obligations remain untyped. A HOL4 induction rule
+over indices alone would drop the Rocq motive's derivation argument.
+An exact translation needs an explicit derivation representation or a
+checked correspondence that justifies erasure.
 
 Run `make jit-queue` for the historical JIT dependencies. Keep other port
 packages in the repository-wide inventory for migration parity. Chez is

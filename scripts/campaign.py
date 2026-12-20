@@ -51,7 +51,7 @@ def snapshot():
                    'scripts/check-typed-proof','tests/typed-proof.shen'])
     inputs.extend(['migration/ARM-REPLAY.md','scripts/arm-index.py','scripts/check-arm.sh','nix/arm/sail-model.nix','nix/arm/islaris.nix',
                    'scripts/audit-inventory.py','migration/assumptions-818.jsonl','scripts/recover-index.py','scripts/package-rocq-index.py','scripts/check-cost','scripts/check-cost-wave.py','scripts/package-hol-strings.py','migration/wave20.json','migration/wave19.json','tests/cost-negative.shen','tests/cost-invalid-branch.shen'])
-    inputs.extend(['scripts/proof-package.py','scripts/package-runner.py','scripts/check-jit-entry-rv64.py','tests/shen-jit/entry-v021.shen','scripts/check-jit-entry.py','migration/entry-v021.json','migration/rv64-entry.json','migration/rv64-entry.tsv','scripts/check-rv64-dispatch.py','docs/shen-jit/dispatch.md'])
+    inputs.extend(['scripts/combined-schemes.py','scripts/proof-package.py','scripts/package-runner.py','scripts/check-jit-entry-rv64.py','tests/shen-jit/entry-v021.shen','scripts/check-jit-entry.py','migration/entry-v021.json','migration/rv64-entry.json','migration/rv64-entry.tsv','scripts/check-rv64-dispatch.py','docs/shen-jit/dispatch.md'])
     for pattern in ('migration/*.sha256','hol4/cost/*.sml','hol4/cost/*.plan','shen/cost-*.shen'):
         inputs.extend(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)))
     tasks = []

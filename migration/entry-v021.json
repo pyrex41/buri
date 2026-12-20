@@ -34,8 +34,9 @@
     "buriJitSealed021": "b529b9f8bf2cf49a1b90eef6b984ec67bb2d5b205d466653efda46cbafe05ab0",
     "buriJitInline021": "e133026db75d37ce1b9fe8dff2e62e97b1319b120a147b960fc27bb138a9d749",
     "buriRVEntryStep": "0c7963450e9476904e60bc70c1ccc9b6b3894daba04f2d7cd50a25624b24c1d5",
-    "buriRVDispatch": "28c64a0a046e336c349d2a3ec771b1c57a5c844eff8d716f30800500e85924b3",
-    "buriJitEntryObligations": "5754bd2f6d32e478828c3d7922d32ebf09a72377702e6b30ce650c72cb203a7c"
+    "buriRVDispatch": "3570afe14d4f6cba4b172ff8a63b36c95faf5436129d270f01fa9bcc4f76e003",
+    "buriRVArithmetic021": "f558b4891fb779fe811da8abf2c1e113244f101fd4b6440224a85bf405a4dd05",
+    "buriJitEntryObligations": "c3821bd25fccdd4da8e39cb84567cb90edf68deb556925afea5dec21706c9661"
   },
   "release_goals": {
     "Entry021.ordinary": "24cf39f4a452177b6193b1dd74eb91a6d46d7e36eb2fc2776838ca7f6d5b65a4",
@@ -43,6 +44,18 @@
     "Entry021.zero_count": "6175d283b958b0183d0aa44ec47dc01dde950656365126eeada576e688463204",
     "Entry021.foreign": "3546521252d1dc5f65225f84f3435a74a2910ccb5f68311fffa113b2b6ad6c5e",
     "Entry021.other_tag": "689a7258169cb7f70d58b9392b73a2530428f29d1c854df61382834353b208a3",
+    "Entry021.other_header": "fb5b3f39414a9a835fab1ea50afc279d4a001566b02c49b4e72db9e93db066ac",
+    "Entry021.arith_add": "942c725d15026cd3043d5245bf4e93c666935316b27fbb0d1ec6c5a6957d3bd5",
+    "Entry021.arith_sub": "4d1fbbaaf2efda092b5ae86c30aa1af8d86117d3bf14647056521c4ab9f00828",
+    "Entry021.format8_injective": "361509a100aa89d58648f5a46c2473e9e18c562fe0df211f494974f9d1134ac4",
+    "Entry021.format8_bytes": "473c3168aa87ea95bdf08614f4e19af9ecf80e357d5ac6217dd88c773891bee1",
+    "Entry021.sealed_stable": "9a42ac3d90cd98467449495a6d75e287245df6345ec9697145e79d4c19ea3191",
+    "Entry021.sealed_late_bind": "8034dc029ac83c928429e55f0f766b018cdc7892d785632dd63ec43c35b64c33",
+    "Entry021.sealed_missing": "d2308761a37b1328d39ed4b7d65106609df8b8475a5916bc7eaea0e8d6eb75e2",
+    "Entry021.mutable_current": "1f6edf3e123f7d7e884d719ac181a9ada23c40d5b1c2b362d9add7d4a243956e",
+    "Entry021.inline_other_cell": "23484bf9aa9611652c9009e1e72467807f5036e2f5098176928f9c6c49da6b16",
+    "Entry021.inline_restore_twice": "1545d697c2622147747eb797277417fab7af600042a7d5a4a471794af1b8d34d",
+    "Entry021.inline_alloc_failure": "f2b7e2146fe0de955ed3540022827400b12d8339523a1862333922b1ef76a4a3",
     "Entry021.ordinary_witness": "ef02fdb1f2e2bb12b9d371503da283d0972d89e0efd1ff66c9962fe524e1655f"
   },
   "release_goal_status": "UNKNOWN"

@@ -310,5 +310,467 @@
     "kind": "proof-valued Definition",
     "correspondence": "Pointwise conjunction under an empty emission rule",
     "status": "UNKNOWN"
+  },
+  "JitLowerStable.JitLowerStable.KD_stable": {
+    "source": "rocq/JitLowerStable.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitLowerStable.JitLowerStable.TK_stable": {
+    "source": "rocq/JitLowerStable.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitLowerStable.JitLowerStable.KC_stable": {
+    "source": "rocq/JitLowerStable.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitLowerStable.JitLowerStable.RK_stable": {
+    "source": "rocq/JitLowerStable.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.Comp_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.CompT_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.CompOp_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.CompOps_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.CompW_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.CompTA_ind'": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_Eq": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_Eq": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_Eq": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_Store": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_Store": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_Store": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_Prim": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_Prim": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_Prim": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_DoFold": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_DoFold": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_DoFold": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_Clo": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_Clo": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_Clo": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_App": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_App": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_App": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_C_Trap": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_T_Trap": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.inj_O_Trap": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.Rule_Dummy_map": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.Rule_Dummy_all": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.Comp_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.CompT_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.CompOp_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.CompOps_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.CompW_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitNestTest.JitEmitNestTest.JitEmitRelDummy.CompTA_ind'": {
+    "source": "rocq/JitEmitNestTest.v",
+    "kind": "proof-valued Definition or Fixpoint",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oComp_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oCompT_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oCompOp_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oCompOps_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oCompW_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oCompTA_m": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitRel.JitEmitRel.oComp_mut": {
+    "source": "rocq/JitEmitRel.v",
+    "kind": "Combined Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "members": [
+      "oComp_m",
+      "oCompT_m",
+      "oCompOp_m",
+      "oCompOps_m",
+      "oCompW_m",
+      "oCompTA_m"
+    ]
+  },
+  "JitEmitKont.JitEmitKont.KD'_m": {
+    "source": "rocq/JitEmitKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitKont.JitEmitKont.TK'_m": {
+    "source": "rocq/JitEmitKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitKont.JitEmitKont.KC'_m": {
+    "source": "rocq/JitEmitKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitKont.JitEmitKont.RK'_m": {
+    "source": "rocq/JitEmitKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitEmitKont.JitEmitKont.K'_mut": {
+    "source": "rocq/JitEmitKont.v",
+    "kind": "Combined Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "members": [
+      "KD'_m",
+      "TK'_m",
+      "KC'_m",
+      "RK'_m"
+    ]
+  },
+  "JitFrontD.JitFrontD.Comp_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.CompT_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.CompOp_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.CompOps_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.CompW_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.CompTA_m": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitFrontD.JitFrontD.Comp_mut": {
+    "source": "rocq/JitFrontD.v",
+    "kind": "Combined Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "members": [
+      "Comp_m",
+      "CompT_m",
+      "CompOp_m",
+      "CompOps_m",
+      "CompW_m",
+      "CompTA_m"
+    ]
+  },
+  "JitLowerKont.JitLowerKont.KD_m": {
+    "source": "rocq/JitLowerKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "JitLowerKont.JitLowerKont.TK_m": {
+    "source": "rocq/JitLowerKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "JitLowerKont.JitLowerKont.KC_m": {
+    "source": "rocq/JitLowerKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "JitLowerKont.JitLowerKont.RK_m": {
+    "source": "rocq/JitLowerKont.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "JitLowerKont.JitLowerKont.K_mut": {
+    "source": "rocq/JitLowerKont.v",
+    "kind": "Combined Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "members": [
+      "KD_m",
+      "TK_m",
+      "KC_m",
+      "RK_m"
+    ],
+    "pending_translation": true
+  },
+  "ContractLogic.ContractLogic.deriv_mut": {
+    "source": "rocq/ContractLogic.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "ContractLogic.ContractLogic.dargs_mut": {
+    "source": "rocq/ContractLogic.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "ContractLogic.ContractLogic.appj_mut": {
+    "source": "rocq/ContractLogic.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "pending_translation": true
+  },
+  "ContractLogic.ContractLogic.deriv_combined": {
+    "source": "rocq/ContractLogic.v",
+    "kind": "Combined Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN",
+    "members": [
+      "deriv_mut",
+      "dargs_mut",
+      "appj_mut"
+    ],
+    "pending_translation": true
+  },
+  "CLLowering.src_ind2": {
+    "source": "rocq/CLLowering.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "CLLowering.srcs_ind2": {
+    "source": "rocq/CLLowering.v",
+    "kind": "Scheme",
+    "correspondence": "Source-bound statement pending independent semantic approval",
+    "status": "UNKNOWN"
+  },
+  "JitNorm.JitNorm.nexpr_ind'": {
+    "source": "rocq/JitNorm.v",
+    "kind": "proof-valued Fixpoint",
+    "correspondence": "Nested expression induction over argument lists",
+    "status": "UNKNOWN"
   }
 }

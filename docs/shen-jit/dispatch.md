@@ -2,7 +2,7 @@
 
 Run `make hol-jit-entry021 SHEN_JIT_REPO=../shen-jit` with the locked
 Git object available. This checks source blobs, rebuilds local HOL4 models,
-checks the exact six open entry terms, and replays the captured data.
+checks the exact 18 open model terms, and replays the captured data.
 The historical model supplies types and comparison cases. The production
 guard, format 8 float vectors, sealed lookup and inline invalidation
 controls describe local operations. None establishes refinement of C.
@@ -54,3 +54,15 @@ as a separate read witness. Unlisted registers default to zero. There is
 no shared memory proof, independent fetch or retirement evidence, return
 target check, or connection across filtered gaps. The instruction subset
 still requires independent ISA refinement. Production correctness is UNKNOWN.
+
+## Arithmetic obligations
+
+HOL4 checks the two ten-instruction segments against the captured PCs
+and instruction words, starting at 13d83e and 13df6e. The two open
+contracts quantify over all incoming registers in this local model.
+They require exit at offset 48 for non-fixnums or signed overflow, and
+offset 38 with the exact signed tagged result otherwise. The interpreter
+stops on a PC mismatch. It is specific to these straight-line segments.
+Six ground controls include tag misses and overflow. The captured paths
+exercise only 7 + 2 and 7 − 2. The contracts exclude the preceding loads,
+fallback handlers and installation of dynamic code.

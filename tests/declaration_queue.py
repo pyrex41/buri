@@ -37,6 +37,16 @@ class QueueTests(unittest.TestCase):
                 self.assertTrue(row.get('goal'))
         self.assertEqual(found, set(definitions))
 
+    def test_combined_schemes(self):
+        jobs = [r for r in rows() if r.get('provenance') == 'source']
+        self.assertEqual({r['qualified'].split('.')[-1] for r in jobs},
+                         {"K'_mut", "K_mut", "oComp_mut", "Comp_mut", "deriv_combined"})
+        for row in jobs:
+            self.assertTrue(row['name_matches_bytes'])
+            self.assertEqual(row['lexical_kind'], 'Combined Scheme')
+            self.assertEqual(row['action'], 'review_statement' if row['path'] ==
+                             'rocq/JitEmitRel.v' else 'translate_goal')
+
     def test_jit_schedule(self):
         api = runpy.run_path(str(ROOT/'scripts/hol-queue.py'))
         selected = api['jit_rows']()
