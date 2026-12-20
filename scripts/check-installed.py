@@ -4,8 +4,27 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
+
+
+def run_holmake(command, *, cwd, timeout):
+    """Keep a timed-out theory builder from writing after its workdir closes."""
+    with subprocess.Popen(command, cwd=cwd, start_new_session=True) as job:
+        try:
+            code = job.wait(timeout=timeout)
+        except BaseException:
+            # Holmake starts buildheap. Killing just Holmake orphans the ML job.
+            try:
+                os.killpg(job.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            job.wait()
+            raise
+        if code:
+            raise subprocess.CalledProcessError(code, command)
+
 
 def stage(root, work):
     """Return flat Holmake -I arguments. Keep work alive while using the theory."""
@@ -27,8 +46,8 @@ def stage(root, work):
         if hashlib.sha256(data).hexdigest() != pins[rel]:
             raise ValueError('L3 source mismatch: ' + rel)
         (dest / Path(name).name).write_bytes(data)
-    subprocess.run([str(hol / 'bin/Holmake'), '--no_hmakefile', '-j2',
-                    'riscvTheory.uo'], cwd=dest, check=True, timeout=600)
+    run_holmake([str(hol / 'bin/Holmake'), '--no_hmakefile', '-j2',
+                    'riscvTheory.uo'], cwd=dest, timeout=600)
     for name in ('Import.ui', 'Import.uo', 'riscvTheory.dat', 'riscvTheory.uo'):
         if not (dest / name).stat().st_size:
             raise ValueError('empty L3 build output: ' + name)
@@ -122,8 +141,8 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                fragment('Fetch'), fragment('Steps'), fragment('Execution'), fragment('Witness'), fragment('Transfer'),
                'val _ = writeChecked ();', 'val _ = export_theory();']
     (work/'buriInstalled021Script.sml').write_text('\n'.join(pieces))
-    subprocess.run([ROOT/'scripts/hol4','-j2','buriInstalled021Theory.uo'],
-                   cwd=work, check=True, timeout=420)
+    run_holmake([ROOT/'scripts/hol4','-j2','buriInstalled021Theory.uo'],
+                   cwd=work, timeout=420)
     registered = conclusions(work/'registered.terms')
     checked = conclusions(work/'buriInstalled021.terms')
     # Replay.sml uses the original Entry021 serializer prefix.
@@ -661,8 +680,8 @@ End
             pieces.extend(l3(folder+n) for n in proofs)
             pieces += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(pieces))
-            subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
-                            '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+            run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                            '-j1',base+'Theory.uo'],cwd=work,timeout=420)
             typed = conclusions(work/(base+'.typed'))
             proved = conclusions(work/(base+'.terms'))
             expected = {theory+'.'+g: isa['goals'][theory+'.'+g] for g in goals}
@@ -695,8 +714,8 @@ End
             parts += [fast_input('hol4/fast/'+n+'.sml').decode() for n in ('Branch','Witness')]
             parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(parts))
-            subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
-                            '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+            run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                            '-j1',base+'Theory.uo'],cwd=work,timeout=420)
             typed_path = work/(base+'.typed')
             if typed_path.read_bytes() != terms:
                 raise SystemExit('fast typed statement drift')
@@ -743,8 +762,8 @@ End
                 parts += [pinned('hol4/allocator/'+task+'/Proof.sml').decode(),
                           'val _ = writeChecked ();', 'val _ = export_theory();']
                 (work/(base+'Script.sml')).write_text('\n'.join(parts))
-                subprocess.run([ROOT/'scripts/hol4','--no_prereqs',*includes,
-                                '-j1',base+'Theory.uo'],cwd=work,check=True,timeout=420)
+                run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
+                                '-j1',base+'Theory.uo'],cwd=work,timeout=420)
                 typed_path = work/(base+'.typed')
                 if typed_path.read_bytes() != reviewed:
                     raise SystemExit('allocator statement drift '+task)
