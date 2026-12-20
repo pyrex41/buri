@@ -808,5 +808,11 @@
     "kind": "proof-valued Fixpoint",
     "correspondence": "Nested expression induction over clause and argument lists",
     "status": "UNKNOWN"
+  },
+  "KLambdaEvaluatorExtended.KLambdaEvaluatorExtended.call_prim": {
+    "source": "rocq/KLambdaEvaluatorExtended.v",
+    "kind": "proof-valued Definition",
+    "correspondence": "Specialize KLambdaEvaluatorRefinement.call_prim with pure2 P and prims s. No definition table premise.",
+    "status": "UNKNOWN"
   }
 }

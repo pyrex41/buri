@@ -175,6 +175,7 @@ case ${1:-Arithmetic} in
   KLambdaEvaluatorForward) name=KLambdaEvaluatorForward; count=20; manifest=migration/k-lambda-evaluator-forward.sha256 ;;
   KLambdaEvaluatorRefinement) name=KLambdaEvaluatorRefinement; count=63; manifest=migration/k-lambda-evaluator-refinement.sha256 ;;
   KLambdaEvaluatorSamples) name=KLambdaEvaluatorSamples; count=10; manifest=migration/k-lambda-evaluator-samples.sha256 ;;
+  KLambdaEvaluatorExtended) name=KLambdaEvaluatorExtended; count=69; manifest=migration/k-lambda-evaluator-extended.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
