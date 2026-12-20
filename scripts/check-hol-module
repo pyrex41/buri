@@ -217,6 +217,8 @@ case ${1:-Arithmetic} in
   CLStrings) name=CLStrings; count=39; manifest=migration/cl-strings.sha256 ;;
   CLLoweringPatchCapture) name=CLLoweringPatchCapture; count=3; manifest=migration/cl-lowering-patch-capture.sha256 ;;
   ChezPrimValidate) name=ChezPrimValidate; count=12; manifest=migration/chez-prim-validate.sha256 ;;
+  OrderCallProgress) name=OrderCallProgress; count=18; manifest=migration/order-call-progress.sha256 ;;
+  EqualityInductionTrace) name=EqualityInductionTrace; count=26; manifest=migration/equality-induction-trace.sha256 ;;
   *) exit 2 ;;
 esac
 shasum -a 256 -c "$manifest"
