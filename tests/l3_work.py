@@ -42,7 +42,7 @@ class Wave(unittest.TestCase):
                     if mutation == 'reviewer':
                         row['reviewer'] = 'stale'
                     elif mutation == 'missing':
-                        row['pending'].pop()
+                        (row['pending'] or row['expected']).pop()
                     elif mutation == 'duplicate':
                         row['pending'].extend(row['expected'])
                     elif mutation == 'extra':

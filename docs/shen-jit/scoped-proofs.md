@@ -123,10 +123,16 @@ A passing run leaves both packets open while any goals are pending.
 Use `make hol-l3-021` separately for the full registered inventory.
 
 Run `make hol-growth-candidates` to include the growth packet. The
-local theorem `root_growth_nonnull_conditional` derives the 27-step
-growth goal from `allocator_nonnull_prefix_to_size_guard`. Its conclusion
-includes the resource invariant on the accepted branch. The checker
-keeps the implication outside the three checked growth goals. To close
-the fourth, supply the kernel theorem for the exact prefix and use
-modus ponens, then replay the resulting conclusion against the reviewed
-growth statement.
+guard theory proves `allocator_nonnull_prefix_to_size_guard` by composing
+two entry instructions, nine saves and three threshold instructions.
+The checker requires empty hypothesis lists on the store-order helpers
+as well as on the final theorems. The proof uses the actual disjointness
+premise in scope for the eight byte lanes of each store.
+
+HOL4 applies the prefix theorem to derive both exit witnesses and
+`root_growth_nonnull_guard`. Zero bytes take the branch and equality
+at the threshold falls through. The witness pointer is synthetic. The
+27-step growth result instead quantifies over the states satisfying
+`rootGrowthFull021`. Neither result establishes a valid allocation or
+a return to the caller. The malloc prefix and its entry witnesses remain
+pending.

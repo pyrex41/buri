@@ -15,7 +15,8 @@ val allocatorGuard_storeLE_outside021 = prove(
     storeLE021 put m a v p = m p”,
  rpt gen_tac >> strip_tac >>
  `a <> p` by (first_x_assum (mp_tac o Q.SPEC `0`) >> simp [] >> metis_tac []) >>
- let val outside = ASSUME “!i. i < 8 ==> p <> a + n2w i”
+ qpat_assum `!i. i < 8 ==> p <> a + n2w i` (fn outside =>
+ let
      val nums = map (fn s => Parse.Term [QUOTE s])
        ["0:num","1:num","2:num","3:num","4:num","5:num","6:num","7:num"]
      fun bound n = prove (numSyntax.mk_less (n,numSyntax.term_of_int 8), DECIDE_TAC)
@@ -30,7 +31,7 @@ val allocatorGuard_storeLE_outside021 = prove(
     ASM_SIMP_TAC (srw_ss())
       ([storeLE021_def,combinTheory.UPDATE_def,allocatorGuard_add_zero021,
         allocatorGuard_n2w_zero021] @ n2ws)
- end);
+ end));
 
 val allocatorGuard_storeLE_congruence021 = prove(
  “!put m n (a:word64) (v:word64) (p:word64).
@@ -110,3 +111,9 @@ val allocator_code_congruence021 = prove(
     (!p b. MEM (p,b) bytes ==> n p = m p) ==>
     EVERY (λ(p,b). n p = SOME b /\ ex p) bytes”,
  Induct >> simp [] >> Cases >> simp [] >> metis_tac []);
+
+fun requireClosedStore021 th =
+ if null (hyp th) andalso (Tag.isEmpty (Thm.tag th) orelse Tag.isDisk (Thm.tag th))
+ then () else raise Fail "unexpected dependency in allocator store helper";
+val _ = List.app requireClosedStore021
+ [allocatorGuard_storeLE_outside021, allocatorGuard_storeLE_commute_function021];

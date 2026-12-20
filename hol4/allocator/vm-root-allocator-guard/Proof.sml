@@ -305,3 +305,201 @@ val guard_taken_from_prefix = checked_exit_implication
   "allocator_size_guard_taken_witness" “0w:word64”;
 val guard_fallthrough_from_prefix = checked_exit_implication
   "allocator_size_guard_fallthrough_witness" “0x7fffffffffffefffw:word64”;
+
+(* Execute the nonnull prologue. Each instruction consumes the previous
+   bare state. Each save also requires code preservation and alignment. *)
+local
+fun allocatorStep pc bits short _ =
+ let val (raw,len,decoded) = if short then
+      (“Half ^bits”,“2w:word64”,EVAL “DecodeRVC ^bits”)
+    else (“riscv$Word ^bits”,“4w:word64”,EVAL “Decode ^bits”)
+     val fetch = allocatorFetch pc raw len
+ in rpt gen_tac >> strip_tac >> drule_all fetch >> strip_tac >>
+    fs [bareStateL3021_def,hostFrameL3021_def] >>
+    simp ([Next_def,LET_THM,clean_fields,decoded,Run_def,dfn'ADDI_def,
+           dfn'ADD_def,dfn'SLLI_def,dfn'BNE_def,dfn'BEQ_def,dfn'BLTU_def,
+           dfn'LUI_def,dfn'ADDIW_def,dfn'SRLI_def,dfn'SD_def,asSImm12_def,
+           in32BitMode_def,curArch_def,architecture_def,branchTo_def,
+           write'GPR_def,quiet,changed,write_reg,timer_fields,
+           combinTheory.UPDATE_def] @ updates) >>
+    TRY (gen_tac >> Cases_on `r = 0w` >> fs [] >> rw [] >> gvs [] >> metis_tac [n2w_w2n])
+ end;
+val allocator_entry_nonnull = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\ regs 10 <> 0w /\
+   bareStateL3021 m regs 0x4e1f6w st ==>
+   bareStateL3021 m regs 0x4e1f8w (Next st) /\ hostFrameL3021 st (Next st)”,
+ allocatorStep “0x4e1f6w:word64” “0xc90dw:word16” true dfn'BEQ_def);
+val allocator_stack_adjust = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\ bareStateL3021 m regs 0x4e1f8w st ==>
+   bareStateL3021 m ((2 =+ (regs 2 - 0x50w)) regs) 0x4e1faw (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ allocatorStep “0x4e1f8w:word64” “0x715dw:word16” true dfn'ADDI_def);
+val mem_fields = prove(
+ “!s mem. PC (s with MEM8 := mem) = PC s /\
+    NextFetch (s with MEM8 := mem) = NextFetch s /\
+    (!r. GPR r (s with MEM8 := mem) = GPR r s) /\
+    Skip (s with MEM8 := mem) = Skip s /\
+    (maskedL3021 (s with MEM8 := mem) <=> maskedL3021 s) /\
+    MCSR (s with MEM8 := mem) = MCSR s”,
+ simp [PC_def,NextFetch_def,GPR_def,gpr_def,Skip_def,maskedL3021_def,MCSR_def]);
+val sd_frame = prove(
+ “!st src imm d a v.
+   (MCSR st).mcpuid.ArchBase = 2w /\ (MCSR st).mstatus.VM = 0w /\
+   GPR src st + sw2sw imm = a /\ a && 7w = 0w /\ GPR d st = v ==>
+   dfn'SD (src,d,imm) st = (st with MEM8 := storeLE021 I st.MEM8 a v)”,
+ rpt gen_tac >> strip_tac >>
+ ‘((2 >< 0) a :word3) = 0w /\ (w2w ((63 >< 3) a:61 word):word64) << 3 = a’ by
+   (qpat_x_assum ‘a && 7w = 0w’ mp_tac >> blastLib.BBLAST_TAC) >>
+ fs [WORD_ADD_COMM] >>
+ simp [dfn'SD_def,in32BitMode_def,curArch_def,architecture_def,
+       translateAddr_def,vmType_def,LET_THM,rawWriteData_def,
+       write'MEM_def,storeLE021_def]);
+val store_agree = prove(
+ “!m mem a v. (!p b. m p = SOME b ==> mem p = b) ==>
+   !p b. storeLE021 SOME m a v p = SOME b ==> storeLE021 I mem a v p = b”,
+ rpt gen_tac >> strip_tac >> rpt gen_tac >>
+ simp [storeLE021_def,combinTheory.UPDATE_def] >>
+ rpt (IF_CASES_TAC >> simp []) >> metis_tac []);
+val stack_store_align = prove(
+ “!a:word64. a && 0x0fw = 0w ==>
+   (a + 0x48w) && 7w = 0w /\ (a + 0x40w) && 7w = 0w /\
+   (a + 0x38w) && 7w = 0w /\ (a + 0x30w) && 7w = 0w /\
+   (a + 0x28w) && 7w = 0w /\ (a + 0x20w) && 7w = 0w /\
+   (a + 0x18w) && 7w = 0w /\ (a + 0x10w) && 7w = 0w /\
+   (a + 0x08w) && 7w = 0w”, blastLib.BBLAST_TAC);
+val allocator_save_ra = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\ regs 2 && 0x0fw = 0w /\
+   bareStateL3021 m regs 0x4e1faw st ==>
+   bareStateL3021 (storeLE021 SOME m (regs 2 + 0x48w) (regs 1)) regs 0x4e1fcw (Next st) /\
+   (Next st).MEM8 = storeLE021 I st.MEM8 (regs 2 + 0x48w) (regs 1) /\
+   (Next st).procID = st.procID /\ (Next st).done = st.done /\
+   (Next st).c_ExitCode = st.c_ExitCode /\
+   (MCSR (Next st)).mtohost = (MCSR st).mtohost”,
+ rpt gen_tac >> strip_tac >>
+ drule_all (allocatorFetch “0x4e1faw:word64” “Half 0xe486w” “2w:word64”) >> strip_tac >>
+ imp_res_tac stack_store_align >>
+ fs [bareStateL3021_def,hostFrameL3021_def] >>
+ mp_tac (Q.SPECL [`s`,`2w`,`0x48w`,`1w`,`regs 2 + 0x48w`,`regs 1`] sd_frame) >>
+ impl_tac >- (fs [bareStateL3021_def] >> simp [GPR_def,gpr_def]) >> strip_tac >>
+ simp ([Next_def,LET_THM,clean_fields,EVAL “DecodeRVC 0xe486w”,asSImm12_def,Run_def,
+        in32BitMode_def,curArch_def,architecture_def,quiet,changed,
+        timer_fields,mem_fields,combinTheory.UPDATE_def] @ updates) >> match_mp_tac store_agree >> fs []);
+fun save_store_step (pcn,bitsn,srcn,offn) =
+ let val pc = wordsSyntax.mk_word (Arbnum.fromInt pcn,Arbnum.fromInt 64)
+     val nextpc = wordsSyntax.mk_word (Arbnum.fromInt (pcn+2),Arbnum.fromInt 64)
+     val bits = wordsSyntax.mk_word (Arbnum.fromInt bitsn,Arbnum.fromInt 16)
+     val src = wordsSyntax.mk_word (Arbnum.fromInt srcn,Arbnum.fromInt 5)
+     val srcIdx = numSyntax.term_of_int srcn
+     val imm = wordsSyntax.mk_word (Arbnum.fromInt offn,Arbnum.fromInt 12)
+     val disp = wordsSyntax.mk_word (Arbnum.fromInt offn,Arbnum.fromInt 64)
+     val addr = “((regs:num -> word64) 2) + ^disp”
+     val value = “(regs:num -> word64) ^srcIdx”
+     val thm = “!m ex regs st. allocatorGuardCode021 m ex /\
+       regs 2 && 0x0fw = 0w /\ bareStateL3021 m regs ^pc st ==>
+       bareStateL3021 (storeLE021 SOME m ^addr ^value) regs ^nextpc (Next st) /\
+       (Next st).MEM8 = storeLE021 I st.MEM8 ^addr ^value /\
+       (Next st).procID = st.procID /\ (Next st).done = st.done /\
+       (Next st).c_ExitCode = st.c_ExitCode /\
+       (MCSR (Next st)).mtohost = (MCSR st).mtohost”
+ in prove(thm,
+    rpt gen_tac >> strip_tac >>
+    drule_all (allocatorFetch pc (“Half ^bits”) “2w:word64”) >> strip_tac >>
+    imp_res_tac stack_store_align >> fs [bareStateL3021_def,hostFrameL3021_def] >>
+    mp_tac (SPECL [“s:riscv_state”,“2w:word5”,imm,src,addr,value] sd_frame) >>
+    impl_tac >- (fs [bareStateL3021_def] >> simp [GPR_def,gpr_def]) >> strip_tac >>
+    simp ([Next_def,LET_THM,clean_fields,EVAL “DecodeRVC ^bits”,asSImm12_def,Run_def,
+           in32BitMode_def,curArch_def,architecture_def,quiet,changed,
+           timer_fields,mem_fields,combinTheory.UPDATE_def] @ updates) >>
+    match_mp_tac store_agree >> fs [])
+ end;
+val allocator_other_saves =
+ map save_store_step [(0x4e1fc,0xe0a2,8,0x40),(0x4e1fe,0xfc26,9,0x38),
+   (0x4e200,0xf84a,18,0x30),(0x4e202,0xf44e,19,0x28),
+   (0x4e204,0xf052,20,0x20),(0x4e206,0xec56,21,0x18),
+   (0x4e208,0xe85a,22,0x10),(0x4e20a,0xe45e,23,0x08)];
+val allocator_threshold_lui = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\ bareStateL3021 m regs 0x4e20cw st ==>
+   bareStateL3021 m ((12 =+ 0xffffffffffffe000w) regs) 0x4e20ew (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ allocatorStep “0x4e20cw:word64” “0x7679w:word16” true dfn'LUI_def);
+val allocator_threshold_addiw = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\
+   bareStateL3021 m ((12 =+ 0xffffffffffffe000w) regs) 0x4e20ew st ==>
+   bareStateL3021 m ((12 =+ 0xffffffffffffdfffw) regs) 0x4e210w (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ allocatorStep “0x4e20ew:word64” “0x367dw:word16” true dfn'ADDIW_def);
+val allocator_threshold_srli = prove(
+ “!m ex regs st. allocatorGuardCode021 m ex /\
+   bareStateL3021 m ((12 =+ 0xffffffffffffdfffw) regs) 0x4e210w st ==>
+   bareStateL3021 m ((12 =+ 0x7fffffffffffefffw) regs) 0x4e212w (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ allocatorStep “0x4e210w:word64” “0x8205w:word16” true dfn'SRLI_def);
+
+val entry = allocator_entry_nonnull;
+val adjust = allocator_stack_adjust;
+val save_ra = allocator_save_ra;
+val [store_0,store_1,store_2,store_3,store_4,store_5,store_6,store_7] = allocator_other_saves;
+val lui = allocator_threshold_lui;
+val addiw = allocator_threshold_addiw;
+val srli = allocator_threshold_srli;
+val save_code = guard_code_stack_save;
+val order_mem = allocatorGuard_saved_mem_order_unconditional021;
+val order_total = allocatorGuard_saved_total_mem_order_unconditional021;
+val _ = List.app requireClosedStore021 [order_mem,order_total];
+val stores = [save_ra,store_0,store_1,store_2,store_3,store_4,store_5,store_6,store_7];
+val target = prefix_goal;
+val ([m,ex,r,st],body) = strip_forall target;
+val (pre,post) = dest_imp body;
+val [code,nz,align,lower,sep,initial] = CONJUNCTS (ASSUME pre);
+val sp = “(^r) 2”;
+val regs = “(2 =+ (^sp - 0x50w)) ^r”;
+val adjusted = MP (prove(mk_imp(concl align,“^regs 2 && 0x0fw = 0w”),
+ simp [combinTheory.UPDATE_APPLY] >> blastLib.BBLAST_TAC)) align;
+fun advance th mem rs state facts =
+ let val inst = SPECL [mem,ex,rs,state] th
+     val result = MP inst (LIST_CONJ facts)
+     val bs = CONJUNCT1 result
+     val rest = PURE_REWRITE_RULE [hostFrameL3021_def] (CONJUNCT2 result)
+ in (bs,CONJUNCTS rest) end;
+fun next state = “Next ^state”;
+val (b1,h1) = advance entry m r st [code,nz,initial];
+val (b2,h2) = advance adjust m r (next st) [code,b1];
+fun normalized ths facts = map (PURE_REWRITE_RULE ths) facts;
+fun save_one ((th,i),(mem,state,bs,installed,fields)) =
+ let
+     val n = numSyntax.term_of_int (i*8)
+     val idx = numSyntax.term_of_int (List.nth([1,8,9,18,19,20,21,22,23],i-1))
+     val v = “^r ^idx”
+     val address = “^sp - n2w ^n”
+     val mem' = “storeLE021 SOME ^mem ^address ^v”
+     val offset = numSyntax.term_of_int (80-i*8)
+     val rules = [prove(“^regs 2 + n2w ^offset = ^address”,simp [combinTheory.UPDATE_APPLY] >> wordsLib.WORD_DECIDE_TAC),
+                  prove(“^regs ^idx = ^v”,simp [combinTheory.UPDATE_APPLY])]
+     val (bare,updates) = advance th mem regs state [installed,adjusted,bs]
+     val good = MP (SPECL [mem,ex,sp,n,v] save_code)
+        (LIST_CONJ [installed,lower,sep,prove(“8 <= ^n”,EVAL_TAC),prove(“^n <= 80”,EVAL_TAC)])
+ in (mem',next state,PURE_REWRITE_RULE rules bare,good,normalized (rules @ fields) updates) end;
+val (mem9,state9,b9,c9,h9) = foldl save_one (m,next(next st),b2,code,normalized h1 h2)
+ (ListPair.zip(stores,List.tabulate(9,fn i => i+1)));
+val (ba,ha) = advance lui mem9 regs state9 [c9,b9];
+val (bb,hb) = advance addiw mem9 regs (next state9) [c9,ba];
+val (bc,hc) = advance srli mem9 regs (next(next state9)) [c9,bb];
+val final_regs = PURE_REWRITE_RULE [order_mem,GSYM allocatorGuardRegs021_def] bc;
+val final_fields = normalized [order_total] (normalized (normalized (normalized h9 ha) hb) hc);
+val unfold14 = prove(“FUNPOW Next 14 ^st = ^(next(next(next state9)))”,
+ PURE_REWRITE_TAC (FUNPOW_SUC::CONJUNCT1 FUNPOW::List.tabulate(14,fn i => numLib.num_CONV (numSyntax.term_of_int(i+1)))) >> simp []);
+val regread = List.last (CONJUNCTS (PURE_REWRITE_RULE [bareStateL3021_def] final_regs));
+val code9 = PURE_REWRITE_RULE [order_mem] c9;
+val out = TAC_PROOF(([pre],post),
+ PURE_REWRITE_TAC [LET_THM,unfold14] >> BETA_TAC >>
+ map_every assume_tac (final_regs::code9::regread::final_fields) >>
+ rpt conj_tac >> TRY(first_assum ACCEPT_TAC) >>
+ simp [allocatorGuardRegs021_def,combinTheory.UPDATE_APPLY]);
+val result = GENL [m,ex,r,st] (DISCH pre out);
+in
+val checked_prefix = solve "allocator_nonnull_prefix_to_size_guard" (ACCEPT_TAC result);
+end;
+val _ = solve "allocator_size_guard_taken_witness"
+ (ACCEPT_TAC (MP guard_taken_from_prefix checked_prefix));
+val _ = solve "allocator_size_guard_fallthrough_witness"
+ (ACCEPT_TAC (MP guard_fallthrough_from_prefix checked_prefix));

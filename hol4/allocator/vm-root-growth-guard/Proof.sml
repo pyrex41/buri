@@ -86,8 +86,7 @@ val zero_witness = solve "root_growth_zero_witness"
   simp [rootGrowthLoaded021_def,combinTheory.UPDATE_APPLY]);
 
 (* The nonnull execution proof depends on the complete reviewed 14-step
-   guard prefix. Keep the implication separate from the checked inventory
-   until that theorem can be supplied by HOL4 modus ponens. *)
+   guard prefix. Apply the checked prefix by HOL4 modus ponens. *)
 val growth_request = prove(
  “!floor c. vmRootResourceInvariant021 floor c c /\ 0 < c ==>
     let w = n2w (16*c):word64 in
@@ -101,21 +100,7 @@ val growth_request = prove(
  simp [vmRootAllocationRequest021_def,vmRootRequestGuardArithmetic021_def,WORD_LO] >>
  metis_tac []);
 val allocator_nonnull_prefix_obligation =
- “!m ex r st.
-   allocatorGuardCode021 m ex /\ r 10 <> 0w /\
-   (r 2) && 0x0fw = 0w /\ w2n (r 2) >= 0x50 /\
-   (0x4e232 <= w2n (r 2 - 0x50w) \/ w2n (r 2) <= 0x4e1f6) /\
-   bareStateL3021 m r 0x4e1f6w st ==>
-   let post = FUNPOW Next 14 st in
-   bareStateL3021 (allocatorGuardSavedMem021 m r)
-     (allocatorGuardRegs021 r) 0x4e212w post /\
-   allocatorGuardCode021 (allocatorGuardSavedMem021 m r) ex /\
-   GPR 10w post = r 10 /\ GPR 11w post = r 11 /\
-   GPR 12w post = 0x7fffffffffffefffw /\
-   GPR 2w post = r 2 - 0x50w /\
-   (!p. post.MEM8 p = allocatorGuardSavedTotalMem021 st r p) /\
-   post.procID = st.procID /\ post.done = st.done /\
-   post.c_ExitCode = st.c_ExitCode”;
+ concl checked_allocator_nonnull_prefix_to_size_guard;
 
 val root_growth_nonnull_goal =
  #2 (valOf (List.find (fn (name,_) => name = "root_growth_nonnull_guard") goals));
@@ -175,3 +160,6 @@ val _ = let val th = root_growth_nonnull_conditional
                 (mk_imp (allocator_nonnull_prefix_obligation,root_growth_nonnull_goal))
            then () else raise Fail "invalid conditional growth derivation"
         end;
+
+val _ = solve "root_growth_nonnull_guard"
+ (ACCEPT_TAC (MP root_growth_nonnull_conditional checked_allocator_nonnull_prefix_to_size_guard));

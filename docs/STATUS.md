@@ -5,14 +5,15 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
-In the [allocator packets](shen-jit/scoped-proofs.md), HOL4 proves that
-the specified nine stack saves preserve both guard instruction lists
-under the stack bounds and separation premises. The 27-step nonnull
-growth argument is conditional on the full 14-step allocator prefix.
-The same prefix implies both size-guard witnesses, for a zero request
-and for equality at the threshold. All three dependent goals stay pending
-until the prefix is proved. Allocation success and general runtime
-correctness remain open.
+Focused HOL4 replay checks all eight [allocator guard statements](shen-jit/scoped-proofs.md)
+and all four growth statements. With installed instruction bytes, the
+specified bare state, nonnull input and a separated aligned stack, 14
+steps save nine registers and reach the unsigned comparison at 0x4e212.
+For the full positive-capacity growth case, 27 steps from 0x110e2 reach
+0x4e232 or 0x4e216 according to the request. The accepted branch implies
+the resource invariant for a prospective push. The proof does not execute
+that push or establish allocation success. These packet results are
+separate from the registered L3 inventory.
 
 HOL4 proves [conditional execution of both captured arithmetic blocks](../migration/ISA.md#arithmetic-paths).
 With a matching two-argument frame in the masked bare RV64 model, every
@@ -130,8 +131,8 @@ the resource invariant, a request word below 2^63 − 4097 suffices to preserve
 the invariant after doubling and pushing. The zero-capacity case uses 512
 bytes for 64 slots. At capacity 2^60 the mathematical request wraps to zero
 in a 64-bit word, so the word comparison alone cannot establish the bound.
-This arithmetic witness says nothing about reachability. Execution of the
-allocator's comparison and the conditions for success remain open.
+This arithmetic witness says nothing about reachability. The nonnull growth packet now connects the comparison to execution under
+its entry premises. Allocation success and return remain open.
 
 The [next proof packets](../migration/l3-queue.json) track the required calling
 convention, runtime and virtual-memory work.

@@ -1021,10 +1021,13 @@ the stack stores. `hostFrameL3021` requires unchanged memory, so a prefix
 that saves registers needs an explicit updated memory map and separate
 equalities for the preserved host fields.
 
-Static correspondence leaves execution `UNKNOWN`. The proof needs both
-the null-input allocation path and growth of an existing allocation. A
-bound on the request received by the allocator can only support the caller
-invariant after proving that the byte calculation did not wrap. Separately
+The guard packet now proves execution from 0x4e1f6 to 0x4e212 in
+14 steps and checks the next comparison step. The growth packet composes
+ten argument steps, two forwarding steps, the prefix and the comparison.
+For positive capacity under the resource invariant the request fits in
+64 bits. The accepted branch implies the prospective push invariant.
+The null-input path reaches malloc. The malloc comparison step is checked
+separately and its entry prefix remains open. Future work must
 establish preservation of the root slots, the caller frame and callee-saved
 registers for all permitted returns, including in-place and moving growth.
 
