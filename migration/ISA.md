@@ -272,4 +272,27 @@ zero for alignment. This proof does not qualify a standalone L3 simulator.
 The bare-mode result does not cover page tables, cache coherence, access
 control, the preceding guard, or the handler. To extend the proof to
 another memory regime, derive the fetch premises of `checked_jal_next`
-for that regime. Replay all five L3 results with `make hol-l3-021`.
+for that regime. Replay all ten L3 results with `make hol-l3-021`.
+
+## Arity guard from entry
+
+The five `L3Arity021` theorems use the same full installed blocks.
+They require bare RV64, zero host mailbox, no pending control transfer,
+agreement on every defined byte and masking of the six interrupt sources
+tested by this revision of L3. The mask constrains enable bits. Timer
+updates can still set pending bits. Other processors, CSRs and logs are
+outside the host frame unless a statement explicitly constrains them.
+
+| Checked result | Conclusion under those premises |
+| --- | --- |
+| entry_li | One Next sets x6 to 2, preserves other general registers and advances two bytes. |
+| entry_beq | At offset 2, comparing arbitrary x12 and x6 advances to offset 10 on equality or offset 6 otherwise. |
+| arity_pair | From entry, two steps select the offset by comparing all 64 bits of x12 to 2. The post-state preserves the register and memory relation. |
+| arity_wrong | For every other argument count, three Next steps from entry reach PC 0x661c2. |
+| arity_witness | Each operation and every input register assignment admit an initial state. Architectural x0 always reads zero. |
+
+The first two instructions and the jump are fetched from L3 memory.
+Only the named frame fields are preserved by the pair. The third step's
+conclusion in `arity_wrong` concerns PC. These proofs do not establish
+the arithmetic body, execution at the stub, page permissions, interrupt
+handling in general, or the production runtime's installation invariant.

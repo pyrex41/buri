@@ -1,6 +1,11 @@
 {
   "full_step_refinement": "UNKNOWN",
   "goals": {
+    "L3Arity021.arity_pair": "46fb438e77d9885e21840b54ee92c361cdbbba984e4027f7c742f07359fd6dd8",
+    "L3Arity021.arity_witness": "2dfe0a65ee11a575b321ed7aa6246f2d42f1b6dd4e7f2689693ace56313d94db",
+    "L3Arity021.arity_wrong": "245d830021246b3b7100472c0a3581f2db24abbe13ab124bedeb864c0b048957",
+    "L3Arity021.entry_beq": "1b5fd8fdc5722504df9d294a3c4feca89250b4b7d41a1353ee346d33d1ae5da1",
+    "L3Arity021.entry_li": "84a96d26bd6ad03137fded81ee381f1b9b23446fdaf52cafd44f9568cff48fa1",
     "L3Decode021.decode_blocks": "24a0a6ce0da99bd88969f95bbc4707089ea45164444f0985c62ef484db285686",
     "L3Jal021.jal_execution": "5b57b097c87d60751b18e96b95ce6376e13880b0497bcebb80d6c7a69402d6df",
     "L3JalNext021.bare_jal": "63158d34eb0941f7cbcf80ed0299b4911046633ad19d8816fff9b62bfed66f58",
@@ -12,6 +17,12 @@
     "hol4/l3/Header.sml": "fb0534e4b7b92bd7f7bb455d2d1d752ce261561d9d08b52ae44d9ff639764f0b",
     "hol4/l3/Project.sml": "4efabdd1789517805e3ca62e47d8dcdd4931832d25ca3a7e31e346eb747d95df",
     "hol4/l3/Proof.sml": "10c5732924b22e4e8be289e5694cc1bd01c7fe412d6a5090e97add725be58e56",
+    "hol4/l3/guard/Contracts.sml": "512b8653f7ef1f051646951c252f4bc709d635190f01422567189a5bfb6de9c9",
+    "hol4/l3/guard/Fetch.sml": "c6f62f63bad8c4828707e12e8f84c18c58b1721cc559d949e258001bc8834d24",
+    "hol4/l3/guard/Header.sml": "6a22bcd050da6729736f15ba99398329636fd254bc148f601fa293c9bb346654",
+    "hol4/l3/guard/Interrupts.sml": "85b74f6b19b9556b97f6e3b738f9c9f611920d76dfcb94e819dedcdee2169dc1",
+    "hol4/l3/guard/Step.sml": "75b09bc89c65d244b39d7fe1eedfd3253a96f1b0d3fe2f280399711d3586a194",
+    "hol4/l3/guard/Witness.sml": "6587e23efcc388360699b58fdda11c6d81f10fbd921ef5a7f5c311195b356cc4",
     "hol4/l3/jal/Contracts.sml": "916ba535f5ca0d5cd8524aa0ee610919ebf143966b5f44155d6c31500d04d437",
     "hol4/l3/jal/Header.sml": "afe62c7e3792189ab651619b0d42fc4b10185cd4277185821f2cddacf2f8f719",
     "hol4/l3/jal/Jump.sml": "b8efe45dd00b089d756bb0e0e0f6a11a99caed203f1d182f12947d325d00a76c",
@@ -19,11 +30,16 @@
     "hol4/l3/next/Contracts.sml": "0457bcfe19da4e8ff3a4aed7474e4a46c236057bbb41f3e85a324f62d2595784",
     "hol4/l3/next/Header.sml": "0fb1e76e65033639a0c26d9bcb321852e0b35b09ef9ffa3a10f7e27db2e77d01",
     "hol4/l3/next/Proof.sml": "d832671da9284a4612cc54c3ac5f5f8c2b17e35ca10e59a2b5f5dbc1322dbedb",
-    "migration/installed-021.json": "553728054b3fb7cbd8dff7941da9d6b5d3ad0181a2299b93b7c26333d091b1c3",
+    "migration/installed-021.json": "9cf8c4d903e63c64d11fea61deccef6ae569d57449370038eb95d96b3af0ff17",
     "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3"
   },
   "review": {
     "goals": {
+      "L3Arity021.arity_pair": "46fb438e77d9885e21840b54ee92c361cdbbba984e4027f7c742f07359fd6dd8",
+      "L3Arity021.arity_witness": "2dfe0a65ee11a575b321ed7aa6246f2d42f1b6dd4e7f2689693ace56313d94db",
+      "L3Arity021.arity_wrong": "245d830021246b3b7100472c0a3581f2db24abbe13ab124bedeb864c0b048957",
+      "L3Arity021.entry_beq": "1b5fd8fdc5722504df9d294a3c4feca89250b4b7d41a1353ee346d33d1ae5da1",
+      "L3Arity021.entry_li": "84a96d26bd6ad03137fded81ee381f1b9b23446fdaf52cafd44f9568cff48fa1",
       "L3Decode021.decode_blocks": "24a0a6ce0da99bd88969f95bbc4707089ea45164444f0985c62ef484db285686",
       "L3Jal021.jal_execution": "5b57b097c87d60751b18e96b95ce6376e13880b0497bcebb80d6c7a69402d6df",
       "L3JalNext021.bare_jal": "63158d34eb0941f7cbcf80ed0299b4911046633ad19d8816fff9b62bfed66f58",
@@ -38,6 +54,8 @@
       "hol4/l3/Contracts.sml": "3fc8e6ce82c5fa55e2339fed91aa7e0afd27b591191219158b681e64536480bd",
       "hol4/l3/Header.sml": "fb0534e4b7b92bd7f7bb455d2d1d752ce261561d9d08b52ae44d9ff639764f0b",
       "hol4/l3/Project.sml": "4efabdd1789517805e3ca62e47d8dcdd4931832d25ca3a7e31e346eb747d95df",
+      "hol4/l3/guard/Contracts.sml": "512b8653f7ef1f051646951c252f4bc709d635190f01422567189a5bfb6de9c9",
+      "hol4/l3/guard/Header.sml": "6a22bcd050da6729736f15ba99398329636fd254bc148f601fa293c9bb346654",
       "hol4/l3/jal/Contracts.sml": "916ba535f5ca0d5cd8524aa0ee610919ebf143966b5f44155d6c31500d04d437",
       "hol4/l3/jal/Header.sml": "afe62c7e3792189ab651619b0d42fc4b10185cd4277185821f2cddacf2f8f719",
       "hol4/l3/next/Contracts.sml": "0457bcfe19da4e8ff3a4aed7474e4a46c236057bbb41f3e85a324f62d2595784",
@@ -50,5 +68,5 @@
     ],
     "verdict": "approved_local_model"
   },
-  "scope": "Linear decoding, JAL scheduling and conditional Next with bare-mode witnesses"
+  "scope": "Linear decoding, JAL steps and masked bare RV64 arity paths"
 }

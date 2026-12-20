@@ -339,8 +339,8 @@ that the modeled states are reachable.
 `make hol-l3-021` replays the five installed-byte results and then builds
 the [HOL4 L3 decoder comparison](../../migration/ISA.md). It covers all
 38 instruction sites across the two arithmetic blocks under the existing
-installation premise. Agreement concerns decoding. Execution still uses
-Búri's step model.
+installation premise. Agreement concerns decoding. Execution of the arithmetic
+body still uses Búri's step model.
 
 The same replay also executes the arity jump at offset 6 in L3. For
 either block, the L3 instruction function changes only the current
@@ -352,6 +352,16 @@ byte fetch and assumes the processor is already at the jump.
 The [L3 Next proof](../../migration/ISA.md#from-a-scheduled-branch-to-the-next-pc)
 derives PC 0x661c2 and the full resulting state. It covers both a conditional
 step given matching fetch and a bare-mode step that derives fetch agreement
-from memory. Both blocks have bare-mode witnesses. Reaching the jump from
-entry in L3 and connecting virtual memory to installed production code remain
-open.
+from memory. Both blocks have bare-mode witnesses. Connecting virtual memory
+to installed production code remains open.
+
+### Reaching the arity branch
+
+[Arity guard proofs](../../migration/ISA.md#arity-guard-from-entry)
+start at either function entry in bare RV64 with the six modeled interrupt
+sources masked, zero mailbox, no pending transfer and matching installed
+memory. Two L3 steps reach the arithmetic body for x12 equal to 2.
+For all other counts a third step reaches 0x661c2. The witness permits
+every input register assignment with architectural x0 fixed to zero.
+The theorem applies to the Next function even if the done flag is set.
+Execution at the destination and reachability from startup remain open.
