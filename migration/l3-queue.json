@@ -30,8 +30,28 @@
       "goal": "Model the stores and alias constraints in the captured arity stub through the call at 0x661d6. Preserve the published frame and prove actual argument registers."
     },
     {
-      "id": "primitive-publish", "after": ["retag"], "state": "UNKNOWN",
-      "goal": "Prove the publication stores, argument copies, return link and primitive selection through the transfer at offset 250 for both blocks."
+      "id": "store-frame", "after": [], "state": "local_conditional",
+      "theorem": "L3Store021.store_frame", "replay": "make hol-l3-021",
+      "goal": "At +216 store x8 at x9 + 16 with exact memory updates under aligned x9 and installed instruction bytes."
+    },
+    {
+      "id": "store-top", "after": [], "state": "local_conditional",
+      "theorem": "L3Store021.store_top", "replay": "make hol-l3-021",
+      "goal": "At +222 store x13 at x9 + 24 with exact memory updates under aligned x9 and installed instruction bytes."
+    },
+    {
+      "id": "store-first", "after": [], "state": "local_conditional",
+      "theorem": "L3Store021.store_first", "replay": "make hol-l3-021",
+      "goal": "At +228 store x1 at x9 + 56 with exact memory updates under aligned x9 and installed instruction bytes."
+    },
+    {
+      "id": "store-second", "after": [], "state": "local_conditional",
+      "theorem": "L3Store021.store_second", "replay": "make hol-l3-021",
+      "goal": "At +236 store x1 at x9 + 64 with exact memory updates under aligned x9 and installed instruction bytes."
+    },
+    {
+      "id": "primitive-publish", "after": ["retag", "store-frame", "store-top", "store-first", "store-second"], "state": "UNKNOWN",
+      "goal": "Compose the four store steps with the intervening arithmetic and loads. Protect all subsequent fetches and unread slots from aliasing. Prove the published frame and operands, return link and primitive selection through the transfer at offset 250 for both blocks."
     },
     {
       "id": "numeric-dispatch", "after": ["retag"], "state": "UNKNOWN",

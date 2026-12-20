@@ -426,3 +426,32 @@ The branch tests only tags. The earlier arithmetic path supplies the
 overflow condition. Neither destination is fetched. Compose further
 steps using the per-instruction bare-state conclusions, since the
 direct path theorem exports only register, PC and host observations.
+
+## Publication stores
+
+The four L3Store021 results each start at one captured instruction in
+either arithmetic block. Each requires aligned x9, bare-mode state and
+the bytes for that instruction installed and executable. The capture
+check reads those bytes from all 38 observations. These runs did not
+take the overflow branch.
+
+| Result | Offset | Source | Destination | Next offset |
+| --- | ---: | --- | --- | ---: |
+| store_frame | 216 | x8 | x9 + 16 | 218 |
+| store_top | 222 | x13 | x9 + 24 | 224 |
+| store_first | 228 | x1 | x9 + 56 | 232 |
+| store_second | 236 | x1 | x9 + 64 | 240 |
+
+Each proof equates the entire post-step L3 memory to an eight-byte
+little-endian update. The partial map gains the same bytes. Registers,
+processor ID, completion flag, exit code and L3 reservations are preserved.
+This reservation result describes K14 L3 only. Memory writes may overlap
+code or frame slots. No claim here establishes writable VM ownership,
+reachability from entry or the intended values in x13 and x1.
+
+For composition, protect subsequent instruction bytes from earlier
+stores. Protect both input slots at x8 + 16 and x8 + 24 from the frame
+and top writes, then protect the second input from the first argument
+write. Derive x13 from the intervening ADDI and x1 from each intervening
+load. Establish the primitive selector, return address and transfer
+separately. The queue keeps primitive-publish open for this work.

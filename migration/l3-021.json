@@ -41,7 +41,11 @@
     "L3Retag021.retag_mask": "06b24844991ef7a201a2c9256e77b96a4afc231a7d89acdb16974afa6c25fc43",
     "L3Retag021.retag_or": "93ff2882a1ff41165684429fb4107a5f0118d86e924fefec27c554d43265957d",
     "L3Retag021.retag_path": "3c84cc37e80a4cf6d8884f51c9ed5aaec8e52012ebe561d77f462a038d2799d1",
-    "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0"
+    "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0",
+    "L3Store021.store_first": "7de8912335be4a9c81336800435c4451f6eb0a32093ed41f79ddb5bd36044ea5",
+    "L3Store021.store_frame": "c31aee780faf18ff103a732f9f1471205b0c82fbfc827781ea75b6ea63641b6e",
+    "L3Store021.store_second": "fc48c0c45c090ccf58eead11b9d13b53697d03838d64b5094272dd4b89a9479c",
+    "L3Store021.store_top": "958a4eca7da55cc799840ec71f4ae955ca34444dd59a5720a311bb43fdd0a56e"
   },
   "inputs": {
     "hol4/l3/Continuation.sml": "8a478e0b4703d54aec086cae40ebd86f72dc177a3ee35f95400369725bf7370b",
@@ -89,7 +93,14 @@
     "hol4/l3/retag/Samples.sml": "3522cf9431b3294ac24239632b0c1c8ee26765e32a33c4d657b94862a846f708",
     "hol4/l3/retag/Steps.sml": "a170b246ef3e1468c93e4860f67b7b60c8de29557f47e7b4a5e1ca88bfd6e42d",
     "hol4/l3/retag/Witness.sml": "11b5784e4fd2af64981ef0d2d4ce493f8981274a5b0dd55f42d3edbc94c1c57b",
-    "migration/installed-021.json": "286bc9042be1ff035a442e4ea33c0795eabb8684dc252348464d5f15b665f909",
+    "hol4/l3/store/Agree.sml": "1f68219cf3cb18134cafbd33352066af341b97e00523afe0f1de1b2f073b0bf0",
+    "hol4/l3/store/Contracts.sml": "9573fd662fc3b9870ebbb984c85e03d3c8299ca87505acb216c6949f3aa71179",
+    "hol4/l3/store/Fetch.sml": "78f1a107e94660be88ca44c079f4f102e591aad1dd6ede0141832ce82c6700a7",
+    "hol4/l3/store/Header.sml": "3108d6611005f6fc24497d3ba127b822e26860a9647bbb8ef9e808dc5b64edac",
+    "hol4/l3/store/SD.sml": "18b2ea148d62af5408f2ce49cd33e28511fe98bdfd1863a7567298fdab9c6cba",
+    "hol4/l3/store/Samples.sml": "ee79478860435c621605176e44c5b7b9c03579ce072a7e08db6b8babb35e00d2",
+    "hol4/l3/store/Steps.sml": "2dd2556585be377a9d2c22153e5cc3e69291276853724ea82ff8ba6450fd8ee1",
+    "migration/installed-021.json": "1f6905625bcee7161bddf3568e0d658a592b0346b1b360412da9bc41baafe84e",
     "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3"
   },
   "review": {
@@ -134,7 +145,11 @@
       "L3Retag021.retag_mask": "06b24844991ef7a201a2c9256e77b96a4afc231a7d89acdb16974afa6c25fc43",
       "L3Retag021.retag_or": "93ff2882a1ff41165684429fb4107a5f0118d86e924fefec27c554d43265957d",
       "L3Retag021.retag_path": "3c84cc37e80a4cf6d8884f51c9ed5aaec8e52012ebe561d77f462a038d2799d1",
-      "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0"
+      "L3Retag021.retag_witness": "fef20e57a32e2306d898f233de85d1e37403793d10e1705823f31d6463639ee0",
+      "L3Store021.store_first": "7de8912335be4a9c81336800435c4451f6eb0a32093ed41f79ddb5bd36044ea5",
+      "L3Store021.store_frame": "c31aee780faf18ff103a732f9f1471205b0c82fbfc827781ea75b6ea63641b6e",
+      "L3Store021.store_second": "fc48c0c45c090ccf58eead11b9d13b53697d03838d64b5094272dd4b89a9479c",
+      "L3Store021.store_top": "958a4eca7da55cc799840ec71f4ae955ca34444dd59a5720a311bb43fdd0a56e"
     },
     "models": {
       "hol4/installed/Bytes.sml": "e14fdaacef384723b94aa116c1b0ac67f4a54c6a78ab9bc07b6caccccff692bf",
@@ -158,6 +173,8 @@
       "hol4/l3/reload/Header.sml": "0ddd6c0575ee8b56e009c035549dab74c0013e7d20e186f916d1672e63c35284",
       "hol4/l3/retag/Contracts.sml": "04153b27d3962b3f41b4a06e330f80ab6561ff0f0de8b82e29273b5983eb1d31",
       "hol4/l3/retag/Header.sml": "544c5ddede7a5c3daa6b7e80dea1267dcdcac419539ac3f8fbc4608585b33dda",
+      "hol4/l3/store/Contracts.sml": "9573fd662fc3b9870ebbb984c85e03d3c8299ca87505acb216c6949f3aa71179",
+      "hol4/l3/store/Header.sml": "3108d6611005f6fc24497d3ba127b822e26860a9647bbb8ef9e808dc5b64edac",
       "migration/l3-sources.json": "64679e0972e0298fbb5d15dcd036daadb00bf6e8981d20f994490b54e937b2d3"
     },
     "reviewers": [
@@ -166,5 +183,5 @@
     ],
     "verdict": "approved_local_model"
   },
-  "scope": "Installed arithmetic paths and conditional slow dispatch under masked bare RV64"
+  "scope": "Installed arithmetic paths, conditional slow dispatch and individual publication stores under masked bare RV64"
 }
