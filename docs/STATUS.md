@@ -9,8 +9,10 @@ In the [allocator packets](shen-jit/scoped-proofs.md), HOL4 proves that
 the specified nine stack saves preserve both guard instruction lists
 under the stack bounds and separation premises. The 27-step nonnull
 growth argument is conditional on the full 14-step allocator prefix.
-The prefix remains open, so the growth goal also stays pending. Neither
-result establishes allocation success or general runtime correctness.
+The same prefix implies both size-guard witnesses, for a zero request
+and for equality at the threshold. All three dependent goals stay pending
+until the prefix is proved. Allocation success and general runtime
+correctness remain open.
 
 HOL4 proves [conditional execution of both captured arithmetic blocks](../migration/ISA.md#arithmetic-paths).
 With a matching two-argument frame in the masked bare RV64 model, every

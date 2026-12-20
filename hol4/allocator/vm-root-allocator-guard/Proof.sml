@@ -261,7 +261,7 @@ val _ = solve "allocator_null_branch_witness"
 val mask_nextfetch = prove(
  “!s v. maskedL3021 s ==> maskedL3021 (write'NextFetch v s)”,
  simp [maskedL3021_def,write'NextFetch_def,MCSR_def,combinTheory.UPDATE_def]);
-val _ = solve "allocator_size_guard_two_way"
+val allocator_size_guard_two_way = solve "allocator_size_guard_two_way"
  (rpt gen_tac >> strip_tac >>
   drule_all (allocatorFetch “0x4e212w:word64” “riscv$Word 0x02c5e063w” “4w:word64”) >> strip_tac >>
   fs [bareStateL3021_def,hostFrameL3021_def] >>
@@ -271,3 +271,37 @@ val _ = solve "allocator_size_guard_two_way"
          quiet,changed,timer_fields,mask_nextfetch,
          combinTheory.UPDATE_def] @ updates) >>
   TRY (gen_tac >> Cases_on `r = 0w` >> fs [] >> rw [] >> gvs [] >> metis_tac [n2w_w2n]));
+
+(* These witnesses use the entire reviewed prefix as an explicit premise.
+   Neither is registered until the prefix itself has been discharged. *)
+fun guardGoal id = #2 (valOf (List.find (fn (name,_) => name = id) goals));
+val prefix_goal = guardGoal "allocator_nonnull_prefix_to_size_guard";
+fun exit_proof name value =
+ let val regs = `((11 =+ ^value) ((2 =+ 0x1000w) ((10 =+ 1w) (K (0w:word64)))))`
+ in prove(mk_imp(prefix_goal,guardGoal name),
+ DISCH_THEN (fn prefix =>
+ strip_assume_tac allocatorGuardInstalledWitness021 >>
+ strip_assume_tac (Q.SPECL [`m`,regs,`0x4e1f6w`] allocatorGuardNonhaltedState021) >>
+ qexists_tac `m` >> qexists_tac `ex` >> qexists_tac regs >> qexists_tac `st` >>
+ mp_tac (Q.SPECL [`m`,`ex`,regs,`st`] prefix) >>
+ impl_tac >- (rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >> EVAL_TAC) >>
+ PURE_REWRITE_TAC [LET_THM] >> BETA_TAC >> DISCH_THEN (map_every assume_tac o CONJUNCTS) >>
+ mp_tac (Q.SPECL [`allocatorGuardSavedMem021 m ^(Parse.Term regs)`,`ex`,
+    `allocatorGuardRegs021 ^(Parse.Term regs)`,`FUNPOW Next 14 st`] allocator_size_guard_two_way) >>
+ impl_tac >- (conj_tac >> first_assum ACCEPT_TAC) >>
+ PURE_REWRITE_TAC [LET_THM] >> BETA_TAC >>
+ DISCH_THEN (map_every assume_tac o CONJUNCTS) >>
+ rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
+ fs [allocatorGuardRegs021_def,combinTheory.UPDATE_APPLY])) end;
+fun checked_exit_implication name value =
+ let val th = exit_proof name value
+     val tag = Thm.tag th
+ in if null (hyp th) andalso (Tag.isEmpty tag orelse Tag.isDisk tag)
+       andalso aconv (concl th) (mk_imp (prefix_goal,guardGoal name))
+    then th else raise Fail ("invalid conditional witness " ^ name)
+ end;
+
+val guard_taken_from_prefix = checked_exit_implication
+  "allocator_size_guard_taken_witness" “0w:word64”;
+val guard_fallthrough_from_prefix = checked_exit_implication
+  "allocator_size_guard_fallthrough_witness" “0x7fffffffffffefffw:word64”;
