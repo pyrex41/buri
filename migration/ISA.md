@@ -246,3 +246,30 @@ fields, including PC and registers. The premise does not connect Búri
 memory to the L3 memory system. Establishing that connection, executing
 the preceding count check, committing the new PC and executing the stub
 are separate obligations.
+
+## From a scheduled branch to the next PC
+
+Three further results in `hol4/l3/next` use K14's generated HOL theory.
+They concern a single step at offset 6 of each block. Both addresses are
+two bytes past a four-byte boundary. The HOL `Fetch` definition checks bit
+zero for alignment. This proof does not qualify a standalone L3 simulator.
+
+* `checked_jal_next` assumes a successful fetch of the same instruction,
+  PC at the selected site before and after fetch, and zero host mailbox
+  after clearing logs. It proves exact equality of the resulting L3 state
+  to `jalRetireL3021` and PC equal to 0x661c2. The specification schedules
+  the branch, checks timers, uses the state returned by the interrupt check,
+  retires the instruction, clears NextFetch, writes PC and ticks the clock.
+  The model selects the scheduled branch for every interrupt result here.
+* `checked_bare_jal` derives the matching fetch, post-fetch PC and same
+  step conclusion from bare translation, zero host mailbox, the selected
+  PC, full executable block and agreement on every defined Búri memory
+  byte. L3 reads the word from MEM8. The execute mask belongs to Búri.
+* `checked_bare_witness` constructs a satisfying state for each block.
+  This rules out an empty domain. It does not show that the production
+  process reaches the state.
+
+The bare-mode result does not cover page tables, cache coherence, access
+control, the preceding guard, or the handler. To extend the proof to
+another memory regime, derive the fetch premises of `checked_jal_next`
+for that regime. Replay all five L3 results with `make hol-l3-021`.

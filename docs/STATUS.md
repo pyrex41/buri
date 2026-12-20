@@ -5,11 +5,14 @@ Run `make report` for evidence from your own image and toolchain.
 
 ## Shen-JIT v0.21 on RV64GC
 
-HOL4 checks [L3 decoding](../migration/ISA.md) at all 38 sites in the
-two installed arithmetic blocks under the full-block premise. The proof
-covers arbitrary memories satisfying that premise. HOL4 also checks that
-the L3 arity jump schedules 0x661c2 and preserves all other state. Full step
-correspondence and installation by the production runtime remain open.
+Five [L3 results](../migration/ISA.md) replay with `make hol-l3-021`.
+They cover decoding at all 38 sites in the installed arithmetic blocks,
+scheduling the arity branch, and one full L3 step at either jump site.
+Both step results require a zero host mailbox. HOL4 derives the fetch
+and final PC 0x661c2 under bare translation and memory agreement, with
+a witness for each block. The other result assumes matching fetch and
+the expected post-fetch PC. Production virtual memory,
+installation and execution from entry through the handler remain open.
 
 [Dispatch replay](shen-jit/dispatch.md) checks 81 adjacent transitions
 and five jump transitions using fixed instruction and data tables
@@ -17,8 +20,8 @@ reconstructed from the trace. Two expanded QEMU runs observed the five
 destinations with matching projected registers in the next filtered events.
 Two separate QEMU debugger runs matched 91 instruction samples and 16
 load reads. HOL4 checked the sampled addresses and values. Memory safety,
-hardware retirement and runtime invariants remain open. Forty-two v0.21 model
-statements elaborate in HOL4 and remain UNKNOWN. Five cover execution
+hardware retirement and runtime invariants remain open. HOL4 replay proves all
+42 registered v0.21 model statements. Five cover execution
 from two captured arithmetic entry points, including register representation,
 arity mismatch and conditional add and subtract behavior. The fifth asks
 for witnesses for seven cases per operation. Synthetic frame checks leave

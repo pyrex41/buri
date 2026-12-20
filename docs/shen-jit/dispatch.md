@@ -346,3 +346,12 @@ The same replay also executes the arity jump at offset 6 in L3. For
 either block, the L3 instruction function changes only the current
 processor's pending fetch, scheduling 0x661c2. This step uses Búri's
 byte fetch and assumes the processor is already at the jump.
+
+### Committing the arity branch
+
+The [L3 Next proof](../../migration/ISA.md#from-a-scheduled-branch-to-the-next-pc)
+derives PC 0x661c2 and the full resulting state. It covers both a conditional
+step given matching fetch and a bare-mode step that derives fetch agreement
+from memory. Both blocks have bare-mode witnesses. Reaching the jump from
+entry in L3 and connecting virtual memory to installed production code remain
+open.
