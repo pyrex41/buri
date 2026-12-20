@@ -1,5 +1,7 @@
 # Búri verification campaign
 
+See the [execution plan](shen-jit/plan.md) for the starting wave and acceptance criteria.
+
 Copy the entire block into Codex from the Búri repository root. Use the same invocation to resume after a handoff.
 
 ```text
@@ -8,7 +10,7 @@ for production Shen-JIT v0.21 executing actual RV64GC machine code, including
 the complete Shen language, kernel, runtime, bootstrap, self-compilation
 and dynamically generated code. Drive the campaign through G0–G8.
 
-Start by reading AGENTS.md, docs/SHEN-MACHINE-CODE.md, docs/HOL4-MIGRATION.md,
+Start by reading AGENTS.md, docs/shen-jit/plan.md, docs/SHEN-MACHINE-CODE.md, docs/HOL4-MIGRATION.md,
 migration/ANVIL.md, migration/PACKAGES.md, migration/campaign.json and
 migration/queue.json. Inspect local changes and fetch upstream safely.
 Preserve uncommitted work and the pinned release. Identify the exact revision,
@@ -93,9 +95,9 @@ G8. Require G2–G7 and four distinct universal HOL4 results.
 Organize work for independent agent runtimes throughout the campaign.
 Use isolated jj workspaces, explicit owners, disjoint write sets and separate
 reviewers. From a clean fixed revision generate a fresh directory with
-python3 scripts/proof-package.py bundle _build/packages-RUN_ID
-using a unique RUN_ID. Preserve index.json and archive hashes. Assign one ZIP
-per worker with one to four fixed goals, stage, dependencies, time and token
+python3 scripts/proof-package.py bundle --jit _build/packages-RUN_ID
+using a unique RUN_ID. Preserve index.json and archive hashes. Give definitions-only dependencies a separate module owner. Assign one ZIP
+per packet worker with one to four fixed goals, stage, dependencies, time and token
 budget. Follow migration/PACKAGES.md for export, receive and replay.
 
 When a bounded task stalls, preserve the exact remaining goal, partial work,
