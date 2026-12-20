@@ -639,43 +639,49 @@
   "JitFrontD.JitFrontD.Comp_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.CompT_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.CompOp_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.CompOps_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.CompW_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.CompTA_m": {
     "source": "rocq/JitFrontD.v",
     "kind": "Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
-    "status": "UNKNOWN"
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
+    "status": "UNKNOWN",
+    "pending_translation": true
   },
   "JitFrontD.JitFrontD.Comp_mut": {
     "source": "rocq/JitFrontD.v",
     "kind": "Combined Scheme",
-    "correspondence": "Source-bound statement pending independent semantic approval",
+    "correspondence": "Requires derivation-dependent motives for all six mutually recursive lowering judgments",
     "status": "UNKNOWN",
     "members": [
       "Comp_m",
@@ -684,7 +690,8 @@
       "CompOps_m",
       "CompW_m",
       "CompTA_m"
-    ]
+    ],
+    "pending_translation": true
   },
   "JitLowerKont.JitLowerKont.KD_m": {
     "source": "rocq/JitLowerKont.v",
