@@ -62,7 +62,7 @@ by `make check-work check-packages`.
 
 ### Sending one assignment to a worker
 
-For example, `python3 scripts/l3-work.py --packet run-untag run-untag.zip`
+For example, `python3 scripts/l3-work.py --packet run-exit-setup run-exit-setup.zip`
 writes a new source archive. Extract it in an empty directory and read
 `assignment.json` for the bounded goal, release and input hashes. Use
 `scripts/bootstrap-hol4` with Nix or supply the pinned `HOL4_ROOT`.
@@ -75,3 +75,13 @@ for review. The archive grants no proof credit.
 For the static arity table comparison, run
 `python3 scripts/rv64-primitives.py SHEN_JIT_CHECKOUT LOCKED_ELF --check`
 in the extracted run-arity-connection packet. Its historical source is a data input.
+
+### Worker assignment
+
+Use Luna high for the first pass on each ready packet. Assign up to
+ten independent packets per wave as slots permit. Use Astra low for
+independent semantic review and for escalations. Keep the author and
+reviewer separate. A first pass may return a blocker or a statement
+draft. Run the statement-only harness before proof development. Record
+the emitted term digest with the review and repeat review after any
+change to a proposition. A worker report never grants theorem credit.

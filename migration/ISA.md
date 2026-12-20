@@ -731,3 +731,41 @@ saved outer frame, dispatch table and function image survive. The
 witness requires the specified bytes, lengths and prefixes, and covers
 either selector and any caller return word. The theorem ends before
 untagging or computing the runtime result.
+
+## Runtime range check
+
+L3RunUntag021 shifts both signed words right by two. L3RunOpRoute021
+proves all four selector destinations under x11 = 2. L3RunOpCalc021
+computes the sum or difference and reaches 0x1f746. L3RunRange021
+adds 2^61 modulo 2^64 and tests the top two bits using a logical shift.
+
+L3RunValue021 proves that for operands with two zero tag bits the
+shift is exact. The sum or difference after shifting fits a signed
+64-bit word. The biased test accepts exactly when the original tagged
+sum or difference fits. Both outcomes have witnesses for each operation.
+
+L3RunOverflowExit021.integer_result composes the local instructions
+from 0x1f146. The overflow_exit theorem starts at the installed block
+under the earlier overflow conditions plus 44 further installed bytes.
+It reaches 0x1f752 in 90 steps for subtraction and 91 for addition.
+Four times the signed value in x8 equals the mathematical difference or
+sum of the original tagged words. The nonzero x11 excludes the in-range
+branch. The proof stops before preparing the exception arguments.
+
+RuntimeSites.sml instantiates HOL4 list-index theorems for blocks of 64
+bytes. Every skipped block is justified by an equality in HOL4. The
+literal witness check requires the complete premise to reduce to true.
+A changed byte at function offset 4949 made this check fail in a local
+mutation experiment. This tests the checker and adds no execution claim.
+
+### Error argument boundary
+
+The next packet starts at 0x1f752. In the locked ELF, address 0x5940a
+maps to file offset 0x4940a and contains the 16 ASCII bytes of
+`integer overflow` followed by NUL. The value 26 is the cleared-value
+sentinel passed in x12. Treating 26 as a byte count would include part
+of the adjacent string. See the locked source in `src/runtime/value.h`
+and `src/runtime/prims.c` (raise_with, sj_raise_value, sj_raise and the
+integer arithmetic branch). This is static correspondence. Proving the
+string survives the model writes and proving execution of raise_with
+are separate pending obligations.

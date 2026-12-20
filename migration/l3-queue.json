@@ -3,6 +3,12 @@
   "prerequisites": ["L3Path021.register_outcome", "L3Arity021.arity_wrong"],
   "review_gate": "docs/shen-jit/scoped-proofs.md",
   "proof_authority": "HOL4",
+  "workers": {
+    "first_pass": {"model": "gpt-6-luna", "reasoning_effort": "high"},
+    "review_and_escalation": {"model": "gpt-6.3-astra", "reasoning_effort": "low"},
+    "independent_review": true,
+    "wave_size": 10
+  },
   "source": "migration/rv64-slow.tsv",
   "primitive_source": "migration/rv64-primitive.tsv",
   "source_kind": "empirical",
@@ -270,35 +276,55 @@
       "goal": "Compose from tagged overflow entry through the handler to 0x1f146 with original operand words and selector, deriving each branch premise and installation from the same witness."
     },
     {
-      "id": "run-untag", "after": ["run-integer-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "36e1287d1114f442bfcd824077d8eeb46f24c647b1a92a6a2757572b5c1b29c1", "Header.sml": "749a438fd9552c95d0d4ecdd42615e0a49d11d99d7d444dcb83d3f94a449b118"},
+      "id": "run-untag", "after": ["run-integer-entry"], "state": "local_conditional",
+      "theorem": "L3RunUntag021.run_untag", "replay": "make hol-l3-021",
       "goal": "Execute the two arithmetic shifts and constant load from 0x1f146 to 0x1f14e preserving operand order."
     },
     {
-      "id": "run-op-route", "after": ["run-integer-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "d738ec585ae3b3262bf761a398b174cd04f82d27b6804fe7f14dbf4deddfd232", "Header.sml": "ce274569d07bebb743befe7435c2f4a7be70738729bee7eb99d9185321d51047"},
+      "id": "run-op-route", "after": ["run-integer-entry"], "state": "local_conditional",
+      "theorem": "L3RunOpRoute021.op_route", "replay": "make hol-l3-021",
       "goal": "From 0x1f14e prove every selector branch outcome before add, subtract, multiply or the remaining helper path."
     },
     {
-      "id": "run-op-calc", "after": ["run-integer-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "da747dde32ec1084246d6712f65d290e6bd3ca0823c218d97b779974e011e944", "Header.sml": "64c4e077c2e725e9092e004f59bc1313264634a0ece652cad62922af75fb260c"},
+      "id": "run-op-calc", "after": ["run-integer-entry"], "state": "local_conditional",
+      "theorem": "L3RunOpCalc021.run_op_calc", "replay": "make hol-l3-021",
       "goal": "Prove both add and subtract instruction pairs converge at 0x1f746 with the exact modular result for arbitrary registers."
     },
     {
-      "id": "run-value", "after": ["run-integer-entry"], "state": "UNKNOWN",
-      "draft": {"Contracts.sml": "8c088fe831e124c5fe8c43bddfcb5875f7ecd8ac9af3c1661b2f345acb145f2e", "Header.sml": "600b4dc15314fdf7be064087c087a39ce335b64742ccc1c2a0ce756f8d8d2bc3"},
+      "id": "run-value", "after": ["run-integer-entry"], "state": "local_conditional",
+      "theorem": "L3RunValue021.run_fit", "replay": "make hol-l3-021",
       "goal": "For both operations prove exact signed arithmetic on untagged operands and equivalence of the range check with fit021 on the tagged value."
     },
     {
-      "id": "run-range", "after": ["run-op-calc"], "state": "UNKNOWN",
+      "id": "run-range", "after": ["run-op-calc"], "state": "local_conditional",
+      "theorem": "L3RunRange021.run_range", "replay": "make hol-l3-021",
       "goal": "Prove the five steps from 0x1f746 through either range branch, including construction of the comparison constant."
     },
     {
-      "id": "run-overflow-exit", "after": ["run-untag", "run-op-route", "run-range", "run-value"], "state": "UNKNOWN",
+      "id": "run-overflow-exit", "after": ["run-untag", "run-op-route", "run-range", "run-value"], "state": "local_conditional",
+      "theorem": "L3RunOverflowExit021.overflow_exit", "replay": "make hol-l3-021",
       "goal": "Compose the tagged overflow path to 0x1f752 from the locked function, including exact arithmetic, branch exclusion and a joint witness."
     },
     {
-      "id": "primitive-handler", "after": ["run-overflow-exit", "run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
+      "id": "run-exit-setup", "after": ["run-overflow-exit"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "976b6e44c114762cce90b8a336bd5467f782f4d56d62b5afe1aaef79b39bc217", "Header.sml": "5cb0fb9863929541e38625d7f791236c0e79704eba503d54acbc70ae7e44d10e"},
+      "goal": "Execute the five instructions starting at 0x1f752 to set the error arguments with exact register updates. Prove both local steps and composition."
+    },
+    {
+      "id": "run-exit-call", "after": ["run-overflow-exit"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "f9f7b5e172b5cb795acf7b57a15703ba1f1abc49ff9c434ec2a073f38d510f06", "Header.sml": "1d8db927e8aac29a33c6cb0cd385c2874e9755ef261e9e5fb56e789bda4ac0a4"},
+      "goal": "Execute the AUIPC and JALR at 0x1f760 with exact link and target, before fetching raise_with."
+    },
+    {
+      "id": "run-error-message", "after": ["run-overflow-exit"], "state": "UNKNOWN",
+      "goal": "Bind the 17 bytes of the NUL-terminated integer overflow message at 0x5940a to the locked ELF and source, prove their preservation across stores with a joint layout witness."
+    },
+    {
+      "id": "run-raise-entry", "after": ["run-exit-setup", "run-exit-call", "run-error-message"], "state": "UNKNOWN",
+      "goal": "Derive raise_with entry from both arithmetic overflow paths including the exact error bytes, argument registers, link and common witness."
+    },
+    {
+      "id": "primitive-handler", "after": ["run-raise-entry", "run-dispatch", "run-table-live", "helper-install", "run-stack", "primitive-prologue", "primitive-epilogue", "primitive-resume", "primitive-unwind"], "state": "UNKNOWN",
       "goal": "Prove actual run_primitive execution for both arithmetic selectors including numerical representation, allocation, collection, exception and resource behavior. Compose the full helper and return or unwind path."
     },
     {

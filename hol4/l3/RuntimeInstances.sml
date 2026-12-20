@@ -26,11 +26,12 @@ local
         val fresh = genvar (type_of sub)
     in validate name expected (GEN fresh (SPECL [fresh,code,table] th)) end
 in
-  fun check_runtime_instances (entry,proof) (witness,existence) label =
+  fun check_runtime_instances_with evaluate (entry,proof) (witness,existence) label =
   let val _ = specialize entry proof
       val instance = specialize witness existence
       val (vars,body) = strip_forall (concl instance)
       val (prem,exists) = dest_imp body
-      val closed = GENL vars (MP (SPECL vars instance) (EQT_ELIM (EVAL prem)))
+      val closed = GENL vars (MP (SPECL vars instance) (EQT_ELIM (evaluate prem)))
   in validate label (list_mk_forall (vars,exists)) closed end
 end;
+val check_runtime_instances = check_runtime_instances_with EVAL;

@@ -474,3 +474,7 @@ a static observation. The proof stops before fetching the handler.
 The [integer path](../../migration/ISA.md#integer-path) continues through
 the first eight instructions of this handler under additional installed
 byte conditions. The tagged overflow path reaches 0x1f146 at step 77.
+
+The [runtime arithmetic proof](../../migration/ISA.md#runtime-range-check)
+continues to 0x1f752. This covers the overflow branch decision. Raising
+an exception, unwinding and the caller's observation remain open.

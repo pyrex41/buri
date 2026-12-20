@@ -120,7 +120,7 @@ def packet(name, rows, queue, manifest, output):
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')
     assignment = dict(task=task, release=queue['release'], evidence='statement_draft_only',
-                      gate=queue['review_gate'], replay='make hol-l3-021',
+                      workers=queue['workers'], gate=queue['review_gate'], replay='make hol-l3-021',
                       prerequisites=queue['prerequisites'], inputs=hashes)
     files['assignment.json'] = (json.dumps(assignment, sort_keys=True, indent=2)+'\n').encode()
     with ZipFile(output, 'x', compression=ZIP_DEFLATED) as archive:

@@ -218,7 +218,19 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
                     ('L3RunIntegerBranch021', 'runintegerbranch/', ['Header','Contracts'],
                      ['run_integer_branch','run_integer_branch_witness']),
                     ('L3RunIntegerEntry021', 'runintegerentry/', ['Header','Contracts'],
-                     ['integer_code','overflow_integer','integer_witness'])]
+                     ['integer_code','overflow_integer','integer_witness']),
+                    ('L3RunUntag021', 'rununtag/', ['Header','Contracts'],
+                     ['run_untag','run_untag_witness']),
+                    ('L3RunOpRoute021', 'runoproute/', ['Header','Contracts'],
+                     ['op_route','op_route_arithmetic','op_route_witness']),
+                    ('L3RunOpCalc021', 'runopcalc/', ['Header','Contracts'],
+                     ['run_op_calc','run_op_calc_witness']),
+                    ('L3RunValue021', 'runvalue/', ['Header','Contracts'],
+                     ['run_shift','run_exact','run_fit','run_value_witness']),
+                    ('L3RunRange021', 'runrange/', ['Header','Contracts'],
+                     ['run_range','run_range_witness']),
+                    ('L3RunOverflowExit021', 'runoverflowexit/', ['Header','Contracts'],
+                     ['exit_code','integer_result','overflow_exit','exit_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -329,16 +341,23 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
             elif folder == 'rundispatch/':
                 pieces.extend(l3(n) for n in ('RuntimePrefix','RuntimeInstances'))
                 proofs = ['Prefix','Dispatch','Compose','Witness','Literal']
-            elif folder in ('runtags/', 'runopclass/', 'runintegerbranch/'):
+            elif folder in ('runtags/', 'runopclass/', 'runintegerbranch/',
+                             'rununtag/', 'runoproute/', 'runopcalc/', 'runrange/'):
                 pieces.extend(l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts','guard/Projections'))
                 if folder == 'runintegerbranch/':
                     proofs = ['Steps','Witness']
                 else:
                     pieces.append(l3('body/Registers'))
-                    proofs = ['Steps','Compose','Witness']
-            elif folder == 'runintegerentry/':
+                    proofs = ['Steps','Witness'] if folder == 'runopcalc/' else ['Steps','Compose','Witness']
+            elif folder in ('runintegerentry/', 'runoverflowexit/'):
+                pieces.append(l3('RuntimeSites'))
                 pieces.append(l3('RuntimeInstances'))
                 proofs = ['Code','Compose','Witness','Literal']
+                if folder == 'runoverflowexit/':
+                    proofs.insert(1, 'Result')
+            elif folder == 'runvalue/':
+                pieces.append(source('hol4/production/Arithmetic.sml').decode())
+                proofs = ['Proof']
             elif folder == 'stack/':
                 # The epilogue projection stages the same locked 62-byte function.
                 pieces.append(l3('jal/Jump'))
