@@ -28,6 +28,15 @@ class Packages(unittest.TestCase):
                 self.assertIn('theory/buriTerm.sml',data)
         self.assertCountEqual(ids,api['QUEUE']['inventory']().keys())
 
+    def test_jit_subset(self):
+        schedule = runpy.run_path(str(ROOT/'scripts/hol-queue.py'))['jit_rows']()
+        paths = {row['source'] for row in schedule}
+        selected = list(api['selected_packages'](True))
+        self.assertCountEqual(selected, [spec for spec in self.specs if spec[2] and
+                              spec[2][0]['source']['path'] in paths])
+        self.assertTrue(any(s[0].startswith('JitBytecode-') for s in selected))
+        self.assertFalse(any(s[0].startswith('Chez') or s[1]=='solve' for s in selected))
+
     def test_review_dependencies(self):
         for module, dependencies in {
             'EquationBridge': ['Arithmetic'],

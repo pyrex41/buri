@@ -12,9 +12,15 @@ From a clean, fixed revision, generate a new output directory. Preserve its
 index with the job assignments. Reusing a directory is refused.
 
 ```sh
-python3 scripts/proof-package.py bundle _build/agent-packages
+python3 scripts/proof-package.py bundle --jit _build/jit-packages
 python3 scripts/proof-package.py list --module JitBytecode
 ```
+
+The JIT filter follows the historical JIT object graph, including shared
+KLambda foundations. It excludes the synthetic demo. Omit `--jit` only for
+a full migration export. Run `make jit-queue` before dispatch. The archive
+includes waiting tasks for inventory completeness and does not establish
+release correspondence.
 
 Use index.json to assign distinct archives. The digest identifies the ZIP
 and the binding in each return identifies the exact task. A filename alone

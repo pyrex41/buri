@@ -1,0 +1,11 @@
+(shen-jit.install-code [defun buri.two [code buri.two 2 4 [] [[return 2]] []]])
+(shen-jit.install-code [defun buri.one [code buri.one 1 3 [] [[return 2]] []]])
+(shen-jit.install-code [defun buri.select [code buri.select 1 3 [41 73]
+ [[jump-unless-entry 2 2 7] [return [const 0]] [label 7] [return [const 1]]] []]])
+(output "BURI_ENTRY ~A ~A ~A~%" (buri.select (shen-jit.function buri.two))
+  (buri.select (shen-jit.function buri.one)) (buri.select 0))
+(eval-kl [defun dyn-bin [A B] [+ A B]])
+(eval-kl [defun dyn-run [X Y] [[shen-jit.function dyn-bin] X Y]])
+(output "BURI_DYN_BEFORE ~A~%" (eval-kl [dyn-run 7 2]))
+(eval-kl [defun dyn-bin [A B] [- A B]])
+(output "BURI_DYN_AFTER ~A~%" (eval-kl [dyn-run 7 2]))

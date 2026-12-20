@@ -174,10 +174,23 @@ def receive(spec,folder,partial):
     return {p.removeprefix('return/'):raw for p,raw in data.items() if p.startswith('return/')}
 
 
-def bundle(directory):
+def selected_packages(jit=False):
+    if not jit:
+        yield from packages()
+        return
+    schedule = runpy.run_path(str(ROOT/'scripts/hol-queue.py'))['jit_rows']()
+    by_source = collections.defaultdict(list)
+    for spec in packages():
+        if spec[2]:
+            by_source[spec[2][0]['source']['path']].append(spec)
+    for row in schedule:
+        yield from by_source[row['source']]
+
+
+def bundle(directory, jit=False):
     directory.mkdir(parents=True,exist_ok=False)
     index=[]
-    for spec in packages():
+    for spec in selected_packages(jit):
         name,stage,items=spec
         data=files(spec)
         archive=directory/(name+'.zip')
@@ -194,8 +207,12 @@ def bundle(directory):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     sub=cli.add_subparsers(dest='command',required=True)
-    sub.add_parser('bundle').add_argument('directory',type=Path)
+    bundler=sub.add_parser('bundle')
+    bundler.add_argument('directory',type=Path)
     listing=sub.add_parser('list')
+    for parser in (listing, bundler):
+        parser.add_argument('--jit', action='store_true',
+                            help='historical JIT dependencies only, without the demo')
     listing.add_argument('--module')
     listing.add_argument('--stage',choices=['review','translate','solve'])
     for cmd in ('export','receive','replay'):
@@ -207,10 +224,10 @@ def main():
             p.add_argument('--partial',action='store_true')
     args=cli.parse_args()
     if args.command=='bundle':
-        bundle(args.directory)
+        bundle(args.directory, args.jit)
         return
     if args.command=='list':
-        for name,stage,items in packages():
+        for name,stage,items in selected_packages(args.jit):
             if args.module and not name.startswith(args.module+'-'):
                 continue
             if not args.stage or stage==args.stage:

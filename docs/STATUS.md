@@ -7,8 +7,8 @@ Run `make report` for evidence from your own image and toolchain.
 
 Run `make jit-queue` for the historical JIT dependencies. Keep other port
 packages in the repository-wide inventory for migration parity. Chez is
-absent from the 64-object JIT snapshot. The next JIT translations after
-KLPort and JitBytecode are JitMeta and JitProfile.
+absent from the 64-object JIT snapshot. Use `python3 scripts/proof-package.py list --jit`
+to select bounded assignments from this graph.
 
 `make hol-jit-bytecode` elaborates the historical 0.6 register machine
 through its loader, primitive dispatch, call transitions and execution loop.
@@ -30,6 +30,14 @@ Treat the different branch decisions as a version difference. A proof of
 production behavior still needs a v0.21 transition relation and a connection
 to the actual emitted bytes. Sealed binding, redefinition and inline
 invalidation also need separate correspondence checks.
+
+`make check-jit-entry-rv64` runs the pinned ELF with the release libraries
+under qemu-riscv64. Set RV64_RUNNER to a wrapper executable if needed, or
+an empty string on native RV64. On the pinned ELF, QEMU returned 41 for
+the ordinary binary function and 73 for the unary and non-procedure
+controls. The dynamic caller returned 9 before redefinition and 5 after.
+These observations cover explicit program inputs. They do not identify
+which generated instructions ran or prove dynamic call correctness.
 
 ## Evidence by claim
 
