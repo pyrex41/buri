@@ -777,7 +777,7 @@ End
                 base, namespace = 'buriL3VmRootAllocatorSize021', 'AllocatorSize021.'
                 index, snapshot = 'migration/allocator-size-candidates.json', 'reviewed.tsv'
                 proof_paths = ['hol4/allocator/'+task+'/'+name+'.sml'
-                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore')]
+                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore', 'ErrnoCall')]
             else:
                 task = 'vm-root-fast'
                 base, namespace = 'buriL3VMRootFast021', 'L3VMRootFast021.'
@@ -803,10 +803,10 @@ End
                                            'store/Agree','store/Mem')]
             else:
                 candidate_input('migration/rv64-errno.json')
-                parts += [candidate_input(path).decode() for path in proof_paths[:-1]]
+                parts += [candidate_input(path).decode() for path in proof_paths[:-2]]
                 parts += [l3(n) for n in ('guard/Projections','guard/FetchFrame',
                                            'guard/Interrupts','body/Registers')]
-                proof_paths = proof_paths[-1:]
+                proof_paths = proof_paths[-2:]
             parts += [candidate_input(path).decode() for path in proof_paths]
             parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(parts))
