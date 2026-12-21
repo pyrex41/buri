@@ -465,7 +465,7 @@ fun next state = “Next ^state”;
 val (b1,h1) = advance entry m r st [code,nz,initial];
 val (b2,h2) = advance adjust m r (next st) [code,b1];
 fun normalized ths facts = map (PURE_REWRITE_RULE ths) facts;
-fun save_one ((th,i),(mem,state,bs,installed,fields)) =
+fun save_one ((th,i),(mem,state,bs,installed,fields,trace)) =
  let
      val n = numSyntax.term_of_int (i*8)
      val idx = numSyntax.term_of_int (List.nth([1,8,9,18,19,20,21,22,23],i-1))
@@ -478,8 +478,8 @@ fun save_one ((th,i),(mem,state,bs,installed,fields)) =
      val (bare,updates) = advance th mem regs state [installed,adjusted,bs]
      val good = MP (SPECL [mem,ex,sp,n,v] save_code)
         (LIST_CONJ [installed,lower,sep,prove(“8 <= ^n”,EVAL_TAC),prove(“^n <= 80”,EVAL_TAC)])
- in (mem',next state,PURE_REWRITE_RULE rules bare,good,normalized (rules @ fields) updates) end;
-val (mem9,state9,b9,c9,h9) = foldl save_one (m,next(next st),b2,code,normalized h1 h2)
+ in (mem',next state,PURE_REWRITE_RULE rules bare,good,normalized (rules @ fields) updates,bare::trace) end;
+val (mem9,state9,b9,c9,h9,trace9) = foldl save_one (m,next(next st),b2,code,normalized h1 h2,[b2,b1])
  (ListPair.zip(stores,List.tabulate(9,fn i => i+1)));
 val (ba,ha) = advance lui mem9 regs state9 [c9,b9];
 val (bb,hb) = advance addiw mem9 regs (next state9) [c9,ba];
@@ -497,6 +497,13 @@ val out = TAC_PROOF(([pre],post),
  simp [allocatorGuardRegs021_def,combinTheory.UPDATE_APPLY]);
 val result = GENL [m,ex,r,st] (DISCH pre out);
 in
+val allocator_nonnull_prefix_pcs = let
+  fun pc th = CONJUNCT1 (PURE_REWRITE_RULE [bareStateL3021_def] th)
+  val path = map pc (rev trace9 @ [ba,bb,bc])
+  val _ = if length path = 14 then () else raise Fail "missing prefix state"
+  val result = GENL [m,ex,r,st] (DISCH pre (LIST_CONJ path))
+  val _ = requireClosedStore021 result
+ in save_thm ("allocator_nonnull_prefix_pcs",result) end;
 val checked_prefix = solve "allocator_nonnull_prefix_to_size_guard" (ACCEPT_TAC result);
 end;
 val _ = solve "allocator_size_guard_taken_witness"

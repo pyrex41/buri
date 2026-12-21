@@ -333,7 +333,7 @@ fun advance th mem rs state facts =
 fun next state = “Next ^state”;
 val (b1,h1) = advance adjust m r st [code,initial];
 fun normalized ths facts = map (PURE_REWRITE_RULE ths) facts;
-fun save_one ((th,i),(mem,state,bs,installed,fields)) =
+fun save_one ((th,i),(mem,state,bs,installed,fields,trace)) =
  let
      val n = numSyntax.term_of_int (i*8)
      val idx = numSyntax.term_of_int (List.nth([1,8,9,18,19,20,21],i-1))
@@ -347,8 +347,8 @@ fun save_one ((th,i),(mem,state,bs,installed,fields)) =
      val off = “n2w ^n:word64”
      val good = MP (SPECL [mem,ex,r,off,v] save_code)
         (LIST_CONJ [installed,safe,prove(“MEM ^off [8w;16w;24w;32w;40w;48w;56w]”,EVAL_TAC)])
- in (mem',next state,PURE_REWRITE_RULE rules bare,good,normalized (rules @ fields) updates) end;
-val (saved,state8,b8,c8,h8) = foldl save_one (m,next st,b1,code,h1)
+ in (mem',next state,PURE_REWRITE_RULE rules bare,good,normalized (rules @ fields) updates,bare::trace) end;
+val (saved,state8,b8,c8,h8,trace8) = foldl save_one (m,next st,b1,code,h1,[b1])
  (ListPair.zip(stores,List.tabulate(7,fn i => i+1)));
 val (bare,fields) = advance threshold saved regs state8 [c8,b8];
 val final_regs = PURE_REWRITE_RULE [order_mem,GSYM allocatorMallocPrefixRegs021_def] bare;
@@ -362,6 +362,22 @@ val out = TAC_PROOF(([pre],post),
  rpt conj_tac >> TRY(first_assum ACCEPT_TAC) >> simp []);
 val result = GENL [m,ex,r,st] (DISCH pre out);
 in
+val (ba,ha) = advance malloc_threshold_lui saved regs state8 [c8,b8];
+val (bb,hb) = advance malloc_threshold_addiw saved regs (next state8) [c8,ba];
+val (bc,hc) = advance malloc_threshold_srli saved regs (next (next state8)) [c8,bb];
+val allocator_malloc_prefix_pcs = let
+  fun pc th = CONJUNCT1 (PURE_REWRITE_RULE [bareStateL3021_def] th)
+  val path = map pc (rev trace8 @ [ba,bb,bc])
+  val expected = [“0x4d650w:word64”,“0x4d652w:word64”,“0x4d654w:word64”,
+                  “0x4d656w:word64”,“0x4d658w:word64”,“0x4d65aw:word64”,
+                  “0x4d65cw:word64”,“0x4d65ew:word64”,“0x4d660w:word64”,
+                  “0x4d662w:word64”,“0x4d664w:word64”]
+  val actual = map (rhs o concl) path
+  val _ = if length path = 11 andalso ListPair.allEq (fn (x,y) => aconv x y) (actual,expected)
+          then () else raise Fail "malloc intermediate PC sequence drift"
+  val result = GENL [m,ex,r,st] (DISCH pre (LIST_CONJ path))
+  val _ = requireClosedStore021 result
+ in save_thm ("allocator_malloc_prefix_pcs",result) end;
 val malloc_prefix = solve "allocator_malloc_prefix_to_size_compare" (ACCEPT_TAC result);
 end;
 val allocatorMallocConcreteRegs512021 =

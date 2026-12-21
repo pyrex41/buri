@@ -23,8 +23,10 @@ separation conditions. From 0x4d676 and 0x4e560, respectively, the malloc
 and realloc epilogues take nine and eleven instructions to restore the
 stack pointer and return to the saved link with bit zero cleared. These
 conditional results require aligned reads of the specified stack values.
-Connecting those reads to the saves across the errno write and excluding
-every earlier return still require proof.
+Separate readback lemmas show that the errno write leaves all nine
+realloc saves and all seven malloc saves readable. Prefix lemmas expose
+14 and 11 successive PCs respectively. Composing these results through
+the complete paths and excluding every earlier return remain open.
 
 These results leave the two first-return failure traces, both success
 bounds and the successful allocation witnesses open. The size packet is

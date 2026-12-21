@@ -777,7 +777,7 @@ End
                 base, namespace = 'buriL3VmRootAllocatorSize021', 'AllocatorSize021.'
                 index, snapshot = 'migration/allocator-size-candidates.json', 'reviewed.tsv'
                 proof_paths = ['hol4/allocator/'+task+'/'+name+'.sml'
-                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore', 'Restore', 'ErrnoCall')]
+                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore', 'Restore', 'Readback', 'ErrnoCall')]
             else:
                 task = 'vm-root-fast'
                 base, namespace = 'buriL3VMRootFast021', 'L3VMRootFast021.'

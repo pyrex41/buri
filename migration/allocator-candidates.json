@@ -12,7 +12,7 @@
     ],
     "inputs": {
       "hol4/allocator/StoreOrder.sml": "55b72b3cb599b707b95ad7b35668e1aa51b1c82f2a10bcddddd0f9a8fce3c2d4",
-      "hol4/allocator/vm-root-allocator-guard/Proof.sml": "53db48e984973664c8705a7c9e62ad6bbc9b1fd67d4b0c06dfd53125f49972a6",
+      "hol4/allocator/vm-root-allocator-guard/Proof.sml": "8781b9826ecc981e3d06d9da05bfa5e2890621a01b7e94fee5e6c57ce0a69120",
       "hol4/allocator/vm-root-allocator-guard/SavedOrder.sml": "4b7b40ec46fb2d2f60dc6c9cfecfa1d82f3d0bdafd51610638905398882b0bd3",
       "migration/l3-drafts/vm-root-allocator-guard/Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076",
       "migration/l3-drafts/vm-root-allocator-guard/Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3",
@@ -46,7 +46,7 @@
     ],
     "inputs": {
       "hol4/allocator/StoreOrder.sml": "55b72b3cb599b707b95ad7b35668e1aa51b1c82f2a10bcddddd0f9a8fce3c2d4",
-      "hol4/allocator/vm-root-malloc-prefix/Proof.sml": "17a615c94cf1b534124ce4d06382dea55e8c52639f7ba07dd2b008394e7985e2",
+      "hol4/allocator/vm-root-malloc-prefix/Proof.sml": "76d2611219a3082b9cf40217903d79b3c4bae7247dbabe35590be7ba36291d3a",
       "migration/l3-drafts/vm-root-malloc-prefix/Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e",
       "migration/l3-drafts/vm-root-malloc-prefix/Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96",
       "migration/l3-drafts/vm-root-malloc-prefix/reviewed.tsv": "3f3c71ada9c559f66637826e5358708bceb62cbd9800f769c4b2cac335e2fff9"
