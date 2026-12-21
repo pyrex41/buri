@@ -994,15 +994,24 @@ checks the Zig archive digest on download. If Zig already exists under
 `/opt`, that step is skipped.
 
 Run `make check-rv64-allocator RV64_ELF=/path/to/shen-jit` to compare the
-[allocator symbol record](rv64-allocator.json) with the retained ELF.
+[allocator symbol record](rv64-allocator.json) and the separate
+[errno helper record](rv64-errno.json) with the retained ELF.
 Its SHA-256 is `7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b`.
-The record binds complete symbol bytes and executable load mappings.
+Both records bind complete symbol bytes and executable load mappings.
 
 | Symbol | Virtual address | File offset | Bytes |
 | --- | --- | --- | ---: |
 | `realloc` | 0x4e1ee | 0x3e1ee | 8 |
 | `__libc_realloc` | 0x4e1f6 | 0x3e1f6 | 896 |
 | `__libc_malloc_impl` | 0x4d64e | 0x3d64e | 734 |
+| `__errno_location` | 0x4caa6 | 0x3caa6 | 8 |
+
+The disassembly of both oversized-request paths shows a call to
+`__errno_location`. Its three instructions copy the thread pointer to
+x10, subtract 164 and return. The caller stores 12 through the returned
+pointer. This observation identifies the four bytes that need a writable
+mapping separate from the saved stack and executable code. The byte
+checks leave execution, memory preservation and return behavior open.
 
 For statement review, the two unsigned size comparisons below use the
 little-endian instruction words from the locked symbols. HOL4 L3

@@ -1028,6 +1028,7 @@ hol-l3-021:
 .PHONY: check-rv64-allocator
 check-rv64-allocator:
 	python3 scripts/rv64-allocator.py "$(RV64_ELF)" --check migration/rv64-allocator.json
+	python3 scripts/rv64-allocator.py "$(RV64_ELF)" --symbols __errno_location --check migration/rv64-errno.json
 	RV64_ELF="$(RV64_ELF)" python3 tests/rv64_allocator.py
 
 .PHONY: cost-request

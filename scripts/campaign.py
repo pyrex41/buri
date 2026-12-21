@@ -42,7 +42,8 @@ def snapshot():
         'arm-819.jsonl','islaris-819.jsonl','lps-930.jsonl','spike-819.jsonl','probe-819.jsonl','image-818.jsonl','audits-818.jsonl','harness-818.jsonl','recovery-818.jsonl')] + ['docs/SHEN-MACHINE-CODE.md','docs/HOL4-MIGRATION.md',
         'hol4/toolchain.lock.json','ports/shen-jit/v021.lock.json','rocq-packages.lock',
         'scripts/prove','scripts/rocq','migration/list-818.v.in','scripts/hol-queue.py','scripts/declaration-queue.py','scripts/hol-inventory.py','scripts/campaign.py','scripts/source-declarations.py',
-        'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md']
+        'migration/rv64-static.txt','scripts/rv64-inventory','migration/ISA.md',
+        'migration/rv64-errno.json','scripts/rv64-allocator.py','tests/rv64_allocator.py']
     inputs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT/'hol4').glob('*.sml')))
     inputs.extend(['scripts/check-kl-semantics','scripts/check-hol-module',
                    'migration/stage0-primitives.json','scripts/stage0-primitives.py','tests/shen-jit/stage0_to_rocq.py',

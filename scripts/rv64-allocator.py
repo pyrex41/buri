@@ -11,6 +11,8 @@ LOCK = {
     'binary_sha256': '7756feec9110d103e0c5eff7630148c85be5c3fac4d72d3052f5082d226dcb1b',
 }
 SYMBOLS = ('realloc', '__libc_realloc', '__libc_malloc_impl')
+OPTIONAL_SYMBOLS = ('__errno_location',)
+KNOWN_SYMBOLS = SYMBOLS + OPTIONAL_SYMBOLS
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -23,7 +25,12 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def extract(raw):
+def extract(raw, symbols=SYMBOLS):
+    require(type(symbols) in (tuple, list) and len(symbols) > 0,
+            'symbol selection must be a nonempty tuple or list')
+    require(all(type(name) is str and name in KNOWN_SYMBOLS for name in symbols),
+            'unknown selected ELF symbol')
+    require(len(set(symbols)) == len(symbols), 'duplicate selected ELF symbol')
     require(digest(raw) == LOCK['binary_sha256'], 'wrong locked executable')
     require(raw[:7] == b'\x7fELF\x02\x01\x01', 'expected ELF64 little-endian')
     require(struct.unpack_from('<HH', raw, 16) == (2, 243), 'expected RV64 executable')
@@ -44,7 +51,7 @@ def extract(raw):
 
     sections = [struct.unpack_from('<IIQQQQIIQQ', raw, shoff + i * shentsize)
                 for i in range(shnum)]
-    candidates = {name: [] for name in SYMBOLS}
+    candidates = {name: [] for name in symbols}
     for section in sections:
         if section[1] not in (2, 11):  # SHT_SYMTAB or SHT_DYNSYM
             continue
@@ -64,7 +71,7 @@ def extract(raw):
                 candidates[name].append((address, size, info & 15))
 
     result = []
-    for name in SYMBOLS:
+    for name in symbols:
         rows = candidates[name]
         unique = {(addr, size): typ for addr, size, typ in rows}
         require(len(unique) == 1, 'missing, duplicate, or inconsistent symbol: ' + name)
@@ -88,7 +95,7 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
 
 
-def validate(artifact, raw):
+def validate(artifact, raw, symbols=SYMBOLS):
     require(type(artifact) is dict, 'artifact must be a JSON object')
     require(artifact.get('kind') == 'elf_symbol_bytes', 'artifact kind mismatch')
     require(type(artifact.get('execution')) is str and artifact.get('execution') == 'UNKNOWN',
@@ -96,7 +103,7 @@ def validate(artifact, raw):
     require(type(artifact.get('release')) is str and type(artifact.get('revision')) is str
             and artifact.get('release') == LOCK['release'] and artifact.get('revision') == LOCK['revision'],
             'wrong release or revision')
-    expected = extract(raw)
+    expected = extract(raw, symbols)
     require(canonical(artifact) == canonical(expected),
             'artifact bytes, symbol metadata, or ELF mapping drift')
     return True
@@ -109,12 +116,15 @@ def main():
     parser.add_argument('elf', nargs='?', type=Path,
                         default=Path(os.environ.get('RV64_ELF', default_elf)))
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--symbols', nargs='+', choices=KNOWN_SYMBOLS,
+                        help='explicit symbol set; defaults to the legacy allocator symbols')
     parser.add_argument('--check', type=Path, help='validate an existing JSON artifact')
     args = parser.parse_args()
     raw = args.elf.read_bytes()
-    artifact = extract(raw)
+    selected = tuple(args.symbols) if args.symbols is not None else SYMBOLS
+    artifact = extract(raw, selected)
     if args.check:
-        validate(json.loads(args.check.read_text()), raw)
+        validate(json.loads(args.check.read_text()), raw, selected)
         print('allocator symbol artifact matches pinned ELF')
     else:
         encoded = json.dumps(artifact, indent=2, sort_keys=True) + '\n'
