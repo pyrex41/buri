@@ -39,7 +39,13 @@ For requests below the threshold, HOL4 preserves the full code after
 the stack saves and excludes a return through the comparison destination.
 A successful first-return trace from that state lifts to a wrapper trace
 with 17 or 18 additional instructions, respectively, provided the wrapper
-starts nonhalted. Both successful allocation trace witnesses remain open. These implications
+starts nonhalted.
+
+From 0x4e232, a 16-byte-aligned pointer and a zero byte at pointer
+minus four select the short offset path. Six instructions reach 0x4e260
+with the two-byte offset and the slot byte loaded from machine memory.
+This conditional result does not establish object validity or ownership.
+Both successful allocation trace witnesses remain open. These implications
 alone do not establish that allocation succeeds. The size packet is
 separate from the 304 registered L3 targets.
 

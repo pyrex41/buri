@@ -177,7 +177,7 @@ class Wave(unittest.TestCase):
         self.assertCountEqual(record['pending'], [
             'allocator_size_existing_success_trace_witness',
             'allocator_size_small_success_trace_witness'])
-        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'CodeFrame', 'ErrnoStore', 'Restore', 'Readback', 'ErrnoCall', 'ErrnoMoves', 'Suffix', 'Rejection'):
+        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'CodeFrame', 'ErrnoStore', 'Restore', 'Readback', 'ErrnoCall', 'ErrnoMoves', 'Suffix', 'Rejection', 'HeaderReads'):
             path = 'hol4/allocator/vm-root-allocator-size/' + part + '.sml'
             self.assertEqual(record['inputs'][path], hashlib.sha256((root/path).read_bytes()).hexdigest())
 

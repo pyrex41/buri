@@ -30,6 +30,8 @@ local
   val malloc = REWRITE_RULE [allocatorMallocBodyBytes021_def] ma
   fun project facts = GEN_ALL (DISCH premise (LIST_CONJ facts))
 in
+fun reallocRange offset count = project (extract offset count realloc)
+fun mallocRange offset count = project (extract offset count malloc)
 val realloc_restore_bytes = project (extract 874 22 realloc)
 val malloc_restore_bytes = project (extract 40 18 malloc)
 val realloc_jump_bytes = project (extract 48 2 realloc)
