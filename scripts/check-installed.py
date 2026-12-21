@@ -812,7 +812,7 @@ End
             parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(parts))
             run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
-                            '-j1',base+'Theory.uo'],cwd=work,timeout=420)
+                            '-j1',base+'Theory.uo'],cwd=work,timeout=900 if args.size_candidates else 420)
             typed_path = work/(base+'.typed')
             if typed_path.read_bytes() != terms:
                 raise SystemExit('typed statement drift '+task)

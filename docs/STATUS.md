@@ -15,6 +15,17 @@ a mathematical request of 2^64 encodes as zero in the received word.
 Both paths have nonhalted entry witnesses at threshold equality with
 the locked code bytes, a mapped stack and a separate errno slot. The
 non-null pointer is synthetic and carries no ownership guarantee.
+
+Supporting HOL4 lemmas derive both five-step calls to the errno helper
+from the full code premise. Each returns the address in x4 minus 164.
+The four-byte stores of 12 preserve executable bytes under the specified
+separation conditions. From 0x4d676 and 0x4e560, respectively, the malloc
+and realloc epilogues take nine and eleven instructions to restore the
+stack pointer and return to the saved link with bit zero cleared. These
+conditional results require aligned reads of the specified stack values.
+Connecting those reads to the saves across the errno write and excluding
+every earlier return still require proof.
+
 These results leave the two first-return failure traces, both success
 bounds and the successful allocation witnesses open. The size packet is
 separate from the 304 registered L3 targets.
