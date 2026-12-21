@@ -175,7 +175,7 @@ class Wave(unittest.TestCase):
         for name in ('existing_backing_success_bound', 'null_backing_success_bound',
                      'existing_growth_request_bound', 'null_fallback_or_growth_bound'):
             self.assertIn('allocator_size_' + name, record['pending'])
-        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'ErrnoStore'):
+        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'CodeFrame', 'ErrnoStore'):
             path = 'hol4/allocator/vm-root-allocator-size/' + part + '.sml'
             self.assertEqual(record['inputs'][path], hashlib.sha256((root/path).read_bytes()).hexdigest())
 
