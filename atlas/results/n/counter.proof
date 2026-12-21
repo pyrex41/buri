@@ -1,0 +1,1 @@
+(atlas-v4 (main ((q 40) hole)) ((origin (maker) fresh (then (effect lookup) (+ lookup lookup))) (origin (maker) fresh (then (effect lookup) (+ lookup lookup))) (cons (dispatch lookup) (cons (dispatch lit) lit))))

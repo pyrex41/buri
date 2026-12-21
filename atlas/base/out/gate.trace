@@ -1,0 +1,4 @@
+(whistle-generalize scan (dynamic dynamic dynamic dynamic dynamic dynamic))
+(whistle-generalize scan (dynamic dynamic dynamic dynamic dynamic dynamic))
+(drive scan (fixed dynamic fixed dynamic dynamic dynamic))
+(drive scan (fixed dynamic fixed fixed fixed fixed))

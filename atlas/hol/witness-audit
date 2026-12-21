@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-witness.sml >witness-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' witness-audit.log || ! grep -qx 'WITNESS AUDIT PASS' witness-audit.log; then
+  cat witness-audit.log
+  exit 1
+fi
+grep -E '^(PASS |WITNESS AUDIT)' witness-audit.log

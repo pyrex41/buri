@@ -1,0 +1,82 @@
+{
+  "version": 17,
+  "manifest_sha256": "8d50c69452cf50b5338c1f8b4259322c55b0c8e90db6cf746eadda99a4b6fb53",
+  "migration": {
+    "id": 30,
+    "previous": "∀i p. specInterpreter i ∧ specAdmissible i p ⇒ specWF (specS i p) ∧ (∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p;x]))",
+    "to": "∀i p. specInterpreter i ∧ specAdmissible i p ⇒ residualWF (specS i p) ∧ (∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p;x]))",
+    "refutation": "Atlas30.source_target_false",
+    "reason": "Every emitted table has a structured root key, impossible for a symbol-named source table. Check the actual unary residual against residualWF. Keep the same observation and input predicates."
+  },
+  "proved": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "rechecked": [
+    27,
+    28,
+    29,
+    30
+  ],
+  "open": [
+    31,
+    32
+  ],
+  "supporting_theorems": [
+    "Atlas30.specInterpreter_def",
+    "Atlas30.specAdmissible_def",
+    "Atlas30.specS_def",
+    "Atlas30.shape30_def",
+    "Atlas30.residualWF_def",
+    "Atlas30.interpreter_admissibility",
+    "Atlas30.specialization_exact",
+    "Atlas30.unary_entry",
+    "Atlas30.residual_well_formed",
+    "Atlas30.residual_disjoint",
+    "Atlas30.source_target_false",
+    "Atlas30.path_public",
+    "Atlas30.path_interpreter_correct",
+    "Atlas30.pure_interpreter_transfer",
+    "Atlas30.path_compilation_correct",
+    "Atlas30.public_first",
+    "Atlas30.all_programs_first",
+    "Atlas30.futamura_first"
+  ],
+  "remaining_interfaces": [
+    "Shen runtime execution of alloc.source",
+    "Shen backend correspondence to linkO",
+    "specProduces"
+  ],
+  "limits": [
+    "Executable decision procedure for specCheck is not established.",
+    "Runtime correspondence and exact self-application remain open. #31 and #32 still use source specWF on residual outputs."
+  ]
+}

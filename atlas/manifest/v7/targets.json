@@ -1,0 +1,351 @@
+{
+  "version": 7,
+  "targets": [
+    {
+      "id": 1,
+      "package": "A",
+      "name": "contract_synthesis_total",
+      "depends": [],
+      "statement": "∀ctx e k u. derivesC ctx e k u ⇒ ∃pf. specProve ctx e k = SOME pf",
+      "theory": "ProverA"
+    },
+    {
+      "id": 2,
+      "package": "A",
+      "name": "contract_synthesis_correct",
+      "depends": [
+        1
+      ],
+      "statement": "∀ctx e k u pf. derivesC ctx e k u ∧ specProve ctx e k = SOME pf ⇒ checkC ctx e k pf ∧ (quietC pf ⇔ u)",
+      "theory": "ProverA"
+    },
+    {
+      "id": 3,
+      "package": "A",
+      "name": "proof_encoding_faithful",
+      "depends": [],
+      "statement": "∀bundle. specWellEncoded bundle ⇒ specDecode (specEncode bundle) = SOME bundle ∧ specNamesInjective bundle",
+      "theory": "ProofWireA"
+    },
+    {
+      "id": 4,
+      "package": "A",
+      "name": "proof_context_sound",
+      "depends": [],
+      "statement": "∀ctx e k pf sub dst. checkC ctx e k pf ∧ specScopedSub ctx dst sub ⇒ ∃pf2. checkC dst (specCaptureAvoid sub e) k pf2",
+      "theory": "SubstitutionA"
+    },
+    {
+      "id": 5,
+      "package": "B",
+      "name": "contract_world_monotone",
+      "depends": [],
+      "statement": "worlds C w t ∧ compatibleB C w t u v ⇒ worlds C u v",
+      "theory": "ContractWorld"
+    },
+    {
+      "id": 6,
+      "package": "B",
+      "name": "contract_guarded_step",
+      "depends": [],
+      "statement": "closedB p q N ∧ reentry (certB p q N) p q n ∧\n (∀m. m ≤ n ⇒ ∀l a r b. certB p q N l a r b ⇒ timed (certB p q N) p q m l a r b) ⇒\n ∀l a r b. certB p q N l a r b ⇒ timed (certB p q N) p q (SUC n) l a r b",
+      "theory": "ContractGraph"
+    },
+    {
+      "id": 7,
+      "package": "B",
+      "name": "recursive_call_sound",
+      "depends": [
+        6,
+        8
+      ],
+      "statement": "closedB p q N ∧ ALOOKUP p i = SOME (xs,a) ∧ ALOOKUP q j = SOME (ys,b) ∧\n LENGTH xs = LENGTH ys ∧ checkC ctx args pat pf ∧ contextC ctx l ∧\n timed (certB p q N) p q n l args r rest ∧\n (∀v. satC pat v ∧ LENGTH xs = LENGTH (argsK v) ⇒\n       N (ZIP (xs,argsK v)) a (ZIP (ys,argsK v)) b) ⇒\n timed (certB p q N) p q (SUC n) l (Named i args) r (Named j rest)",
+      "theory": "ContractGraph"
+    },
+    {
+      "id": 8,
+      "package": "B",
+      "name": "contract_fundamental",
+      "depends": [
+        6
+      ],
+      "statement": "closedB p q N ⇒ ∀n l a r b. N l a r b ⇒ timed (certB p q N) p q n l a r b",
+      "theory": "ContractGraph"
+    },
+    {
+      "id": 9,
+      "package": "B",
+      "name": "legacy_certificate_embedding",
+      "depends": [],
+      "statement": "∀l a r b. cert6 p q N l a r b ⇒ certB p q N l a r b",
+      "theory": "ContractGraph"
+    },
+    {
+      "id": 10,
+      "package": "C",
+      "name": "argument_shape_sound",
+      "depends": [
+        2,
+        4
+      ],
+      "statement": "∀p env args ctx w n z t. specTypedArgs ctx args ∧ contextC ctx env ∧ evalK p n env args w = (OK z,t) ⇒ satC (specInfer ctx args) z",
+      "theory": "ProverA"
+    },
+    {
+      "id": 11,
+      "package": "C",
+      "name": "argument_reconstruction",
+      "depends": [
+        10,
+        8
+      ],
+      "statement": "∀key vs. specFits key vs ⇒ specRelatedEnv key vs (specRestore key (specRetain key vs))",
+      "theory": "Arguments"
+    },
+    {
+      "id": 12,
+      "package": "C",
+      "name": "generalization_preserves_contract",
+      "depends": [
+        11
+      ],
+      "statement": "∀key hist vs. specLegalHistory hist key ∧ specFits key vs ⇒ specFits (specWiden hist key) vs ∧ specWeakens key (specWiden hist key)",
+      "theory": "Arguments"
+    },
+    {
+      "id": 13,
+      "package": "C",
+      "name": "pruning_preserves_observations",
+      "depends": [
+        11,
+        12
+      ],
+      "statement": "∀p key args env. specPrunable p key args env ⇒ specSameOrderedRun p env args (specPrune key args) key",
+      "theory": "Ordered"
+    },
+    {
+      "id": 14,
+      "package": "D",
+      "name": "capture_environment_related",
+      "depends": [
+        4,
+        5,
+        8
+      ],
+      "statement": "∀w env dst binder body. specEnvRel w env dst ∧ specScoped env binder body ⇒ specCapturedRel w (specCap binder body env) (specTargetCap binder body dst)",
+      "theory": "CaptureD"
+    },
+    {
+      "id": 15,
+      "package": "D",
+      "name": "allocation_world_extension",
+      "depends": [
+        5,
+        14
+      ],
+      "statement": "∀w site cap cap2. specCapturedRel w cap cap2 ⇒ ∃w2. specExtends w w2 ∧ specRelatedAlloc w2 (specAlloc w site cap) (specAllocTarget w site cap2)",
+      "theory": "AllocateD"
+    },
+    {
+      "id": 16,
+      "package": "D",
+      "name": "site_mapping_complete",
+      "depends": [
+        15
+      ],
+      "statement": "∀p s r d. specWF p ∧ specOnline p s r d ⇒ specTotalOrigins p r d ∧ specInjectiveAcrossKeys p r d",
+      "theory": "SiteI"
+    },
+    {
+      "id": 17,
+      "package": "D",
+      "name": "closure_alias_preservation",
+      "depends": [
+        15,
+        16
+      ],
+      "statement": "∀w a b c e. specRelatedClosure w a c ∧ specRelatedClosure w b e ⇒ (specSameRef a b ⇔ specSameRef c e)",
+      "theory": "InvokeD"
+    },
+    {
+      "id": 18,
+      "package": "D",
+      "name": "indirect_application_sound",
+      "depends": [
+        8,
+        14,
+        17
+      ],
+      "statement": "∀w f g x y. specRelatedClosure w f g ∧ specValueRel w x y ⇒ specComputationRel w (specApply f x) (specApply g y)",
+      "theory": "InvokeD"
+    },
+    {
+      "id": 19,
+      "package": "E",
+      "name": "primitive_driving_sound",
+      "depends": [
+        10
+      ],
+      "statement": "∀opn args k hist. specLegalPrimitive opn args k hist ⇒ specLocalSound k hist (specPrimitive opn args) (specDrivePrimitive opn args k hist)",
+      "theory": "ChoiceE"
+    },
+    {
+      "id": 20,
+      "package": "E",
+      "name": "branch_driving_sound",
+      "depends": [
+        10
+      ],
+      "statement": "∀g a b k hist. specLegalBranch g a b k hist ⇒ specLocalSound k hist (IfK g a b) (specDriveBranch g a b k hist)",
+      "theory": "ChoiceE"
+    },
+    {
+      "id": 21,
+      "package": "E",
+      "name": "inline_driving_sound",
+      "depends": [
+        13,
+        18
+      ],
+      "statement": "∀call k hist. specLegalInline call k hist ⇒ specLocalSound k hist call (specInline call k hist)",
+      "theory": "CallE"
+    },
+    {
+      "id": 22,
+      "package": "E",
+      "name": "fold_driving_sound",
+      "depends": [
+        7,
+        12,
+        13
+      ],
+      "statement": "∀call k hist. specLegalFold call k hist ⇒ specLocalSound k hist call (specFold call k hist)",
+      "theory": "CallE"
+    },
+    {
+      "id": 23,
+      "package": "E",
+      "name": "drive_produces_derivation",
+      "depends": [
+        3,
+        9,
+        16,
+        19,
+        20,
+        21,
+        22
+      ],
+      "statement": "∀p k hist e. specWF p ∧ specLegalRow p k hist e ⇒ ∃r d edges. specDrive p k hist e = SOME (r,d,edges) ∧ specDerivation p k e r d ∧ specExactEdges p k r d edges",
+      "theory": "DriveE"
+    },
+    {
+      "id": 24,
+      "package": "F",
+      "name": "current_driver_productivity",
+      "depends": [
+        25
+      ],
+      "statement": "∀p s. specWF p ⇒ ∃r d. specOnline p s r d",
+      "theory": "AgendaF"
+    },
+    {
+      "id": 25,
+      "package": "F",
+      "name": "frontier_complete",
+      "depends": [],
+      "statement": "∀p s. specWF p ⇒ FINITE (specFrontier p s) ∧ (∀k. specReachable p s k ⇒ k ∈ specFrontier p s)",
+      "theory": "AgendaF"
+    },
+    {
+      "id": 26,
+      "package": "F",
+      "name": "worklist_preserves_invariant",
+      "depends": [
+        23,
+        25
+      ],
+      "statement": "∀p s. specWF p ⇒ specInv p s (specStart p s) ∧ (∀a b. specInv p s a ∧ specStep p a b ⇒ specInv p s b)",
+      "theory": "AgendaF"
+    },
+    {
+      "id": 27,
+      "package": "F",
+      "name": "worklist_produces_closed_graph",
+      "depends": [
+        24,
+        26
+      ],
+      "statement": "∀p s r d. specWF p ∧ specOnline p s r d ⇒ closedF (specSrc p) (specDst r) (specGraph p s r d) ∧ specUniqueTargets r d ∧ specSitesResolved p r d ∧ specEntry p s r d",
+      "theory": null
+    },
+    {
+      "id": 28,
+      "package": "G",
+      "name": "unconditional_certificate_issuance",
+      "depends": [
+        27
+      ],
+      "statement": "∀p s. specWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d",
+      "theory": null
+    },
+    {
+      "id": 29,
+      "package": "G",
+      "name": "universal_supercompiler_correctness",
+      "depends": [
+        8,
+        28
+      ],
+      "statement": "∀p s. specWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧ (∀x. specObsEq (specRun p [s;x]) (specRun r [x]))",
+      "theory": null
+    },
+    {
+      "id": 30,
+      "package": "H",
+      "name": "futamura_first",
+      "depends": [
+        29
+      ],
+      "statement": "∀i p. specInterpreter i ∧ specAdmissible i p ⇒ specWF (specS i p) ∧ (∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p;x]))",
+      "theory": null
+    },
+    {
+      "id": 31,
+      "package": "H",
+      "name": "futamura_second",
+      "depends": [
+        30
+      ],
+      "statement": "∀i. specInterpreter i ⇒ specWF (specS specSelf i) ∧ (∀p. specAdmissible i p ⇒ specProduces (specS specSelf i) p (specS i p))",
+      "theory": null
+    },
+    {
+      "id": 32,
+      "package": "H",
+      "name": "futamura_third",
+      "depends": [
+        31
+      ],
+      "statement": "specWF specSelf ∧ specWF (specS specSelf specSelf) ∧ (∀i. specInterpreter i ⇒ specProduces (specS specSelf specSelf) i (specS specSelf i))",
+      "theory": null
+    }
+  ],
+  "scope": {
+    "19-22": "Local IR rules with certified operand or body premises and a closed contract graph. Inlining uses a strict local binding.",
+    "23": "Unconditional syntax-directed row evidence and exact dispatch edges for the embedded allocation driver. Includes an ordered pruning proof at every dispatch.",
+    "27": "Open. Direct tableS linking with semantic root coverage is refuted for certF. RowsG.universal_rowsG proves evidence synthesis for every emitted row. Semantic graph closure remains separate. RetainedG is an audited extension, outside the target.",
+    "24-26": "Embedded onlineV3 main, with unbounded histories and a finite key frontier. execution_edgesF links every reachable expansion to actual select and collect."
+  },
+  "migration": {
+    "id": 27,
+    "previous": "∀p s r d. specWF p ∧ specOnline p s r d ⇒ closedB (specSrc p) (specDst r) (specGraph p s r d) ∧ specUniqueTargets r d ∧ specSitesResolved p r d ∧ specEntry p s r d",
+    "from": "ContractGraph.closedB",
+    "to": "RepairF.closedF",
+    "embedding": "WitnessF.closed_embeddingF",
+    "prior_counterexample": "MixedF.mixed_refutationF",
+    "direct_link_counterexample": "GapG.folded_refutationG",
+    "candidate": "RowsG.graphG",
+    "closure_obstruction": "RowsG.generated_gapG",
+    "direct_issuance": "EntryG.direct_issuance_refutedG"
+  }
+}

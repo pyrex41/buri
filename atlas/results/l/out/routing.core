@@ -1,0 +1,1 @@
+((main (s x) (call leftfx s x)) (leftfx (a b) (if b (call rightfx a (q false)) (perform a))) (rightfx (a b) (if b (call leftfx a b) (call leftfx a (q false)))))

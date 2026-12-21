@@ -1,0 +1,107 @@
+Saved theorem _______ "load_residual"
+Saved theorem _______ "args_stub"
+Saved theorem _______ "exact_dispatch"
+Saved theorem _______ "dispatch_short"
+Saved theorem _______ "read_self"
+Saved theorem _______ "bind_all"
+Saved theorem _______ "self_apply"
+Saved theorem _______ "universal_generation"
+Saved theorem _______ "universal_clients"
+Theory "Universal" took 0.86359s to build
+Saved theorem _______ "reflK"
+Saved theorem _______ "next_ext"
+Saved theorem _______ "trap_ext"
+Saved theorem _______ "deepen"
+Saved theorem _______ "go_deepen"
+Saved theorem _______ "completion"
+Saved theorem _______ "deterministic"
+Theory "Depth" took 0.36728s to build
+Saved theorem _______ "tails_compute"
+Saved theorem _______ "pin_core"
+Saved theorem _______ "lookup_rows"
+Saved theorem _______ "lookup_labels"
+Saved theorem _______ "pinned_entries"
+Saved theorem _______ "frontend"
+Saved theorem _______ "universal_source"
+Theory "Front" took 0.98633s to build
+Saved theorem _______ "keep_free"
+Saved theorem _______ "pin_free"
+Theory "Lexical" took 0.19622s to build
+Saved theorem _______ "sites_append"
+Saved theorem _______ "sites_step"
+Saved theorem _______ "label_sites"
+Saved theorem _______ "all_labels"
+Saved theorem _______ "ordered_table"
+Theory "Sites" took 0.21283s to build
+EQUAL false false
+SAFE true
+Saved theorem _______ "original_encoding"
+Saved theorem _______ "split_value"
+Saved theorem _______ "splitCompiler_value"
+Saved theorem _______ "split_decoded"
+DECODED split 3 definitions
+Saved theorem _______ "split_linked"
+LINKED split
+Saved theorem _______ "splitCompiler_decoded"
+DECODED splitCompiler 94 definitions
+Saved theorem _______ "splitCompiler_linked"
+LINKED splitCompiler
+Saved theorem _______ "split_observations"
+Theory "Split" took 9.4s to build
+Saved theorem _______ "splitCompiler_accepted"
+Saved theorem _______ "splitCompiler_sound"
+CHECKED splitCompiler 94 equations
+LINKED splitCompiler 94
+Saved theorem _______ "splitCompiler_machine"
+BRIDGED splitCompiler 94
+Saved theorem _______ "splitCompiler_emitted"
+EMITTED splitCompiler
+Saved theorem _______ "split_emitted"
+EMITTED split
+Theory "Witness" took 3.0s to build
+Saved theorem _______ "split_input"
+Saved theorem _______ "split_difference"
+Saved theorem _______ "online_counterexample"
+Theory "Boundary" took 0.27175s to build
+Saved theorem _______ "live_artifacts"
+Saved theorem _______ "live_capture"
+Theory "Live" took 0.15327s to build
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS Heap
+NO LOCAL AXIOMS Generate
+NO LOCAL AXIOMS Link
+NO LOCAL AXIOMS Order
+NO LOCAL AXIOMS Pipeline
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS CoreRead
+NO LOCAL AXIOMS Universal
+NO LOCAL AXIOMS Depth
+NO LOCAL AXIOMS Front
+NO LOCAL AXIOMS Lexical
+NO LOCAL AXIOMS Sites
+NO LOCAL AXIOMS Split
+NO LOCAL AXIOMS Witness
+NO LOCAL AXIOMS Boundary
+NO LOCAL AXIOMS Live
+SEALED Front.frontend
+SEALED Front.universal_source
+SEALED CoreRead.read_pack
+SEALED CoreRead.table_read
+SEALED CoreRead.raw_entry
+SEALED Universal.universal_generation
+SEALED Universal.universal_clients
+SEALED Depth.deepen
+SEALED Depth.completion
+SEALED Depth.deterministic
+SEALED Lexical.pin_free
+SEALED Sites.ordered_table
+SEALED Witness.splitCompiler_emitted
+SEALED Witness.split_emitted
+SEALED Boundary.online_counterexample
+SEALED Live.live_artifacts
+SEALED Live.live_capture
+UNIVERSAL AUDIT PASS

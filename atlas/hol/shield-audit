@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-shield.sml >shield-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' shield-audit.log || ! grep -qx 'SHIELD AUDIT PASS' shield-audit.log; then
+  cat shield-audit.log
+  exit 1
+fi
+grep -E '^(PASS |SHIELD AUDIT)' shield-audit.log

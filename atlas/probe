@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+erl -noshell -eval '
+lists:foreach(fun(B)->
+    {ok,L}=gen_tcp:listen(0,[binary,{packet,line},{packet_size,16777216},{active,false},{buffer,B}]),
+    {ok,{_,P}}=inet:sockname(L),
+    {ok,S}=gen_tcp:connect({127,0,0,1},P,[binary]),
+    {ok,C}=gen_tcp:accept(L),
+    ok=gen_tcp:send(S,[binary:copy(<<"x">>,1600),10]),
+    {ok,X}=gen_tcp:recv(C,0,500),
+    io:format("buffer ~p sent 1601 received ~p~n",[B,byte_size(X)])
+end,[1460,65536]),halt().'

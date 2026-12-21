@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/build"
+{
+ echo 'open HolKernel Parse boolLib bossLib; val _=new_theory "Raw";'
+ cat ../StageData.sml ../Unfold.sml
+ echo "open AgendaTheory arithmeticTheory; val rules=map unfoldEq paths;"
+ cat ../Raw.sml ../Driving.sml ../Loop.sml
+} >RawScript.sml
+Holmake -j1 RawTheory.uo
+cp -p ../{Online,Recursive,CoreRead,Order,Depth,Heap,Universal,Literal}Script.sml .
+Holmake -j1 OnlineTheory.uo RecursiveTheory.uo
+hol <../audit-online.sml >online-audit.log 2>&1
+cat online-audit.log
+if grep -Eq 'Exception-|Static Errors|error:' online-audit.log; then exit 1; fi
+grep -qx 'ONLINE AUDIT PASS' online-audit.log

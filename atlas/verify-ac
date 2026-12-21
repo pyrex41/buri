@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-package-b
+python3 manifest/v2/check.py
+python3 hol/translate_search.py
+python3 hol/liveproofs.py

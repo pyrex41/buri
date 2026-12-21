@@ -1,0 +1,19 @@
+Holmake: Scanned 10 directories
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/dev/Atlas28Script.uo to produce theory-builder executable
+<<HOL message: Created theory "Atlas28">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Atlas28)>>
+Saved definition ____ "specCheck_def"
+Saved definition ____ "allocationWF_def"
+Saved theorem _______ "check_implies_closedBound"
+Saved theorem _______ "public_allocationWF"
+Saved theorem _______ "public_certificate_issuance"
+Saved theorem _______ "raw_counterexample"
+Saved theorem _______ "raw_incompatible_with_sound_check"
+Saved theorem _______ "raw_issuance_false"
+Saved theorem _______ "raw_structural_issuance"
+Saved theorem _______ "allocation_alignment"
+Saved theorem _______ "unconditional_certificate_issuance"
+Exporting theory "Atlas28" ... done.
+Theory "Atlas28" took 11.4s to build
+Holmake: [1/1] Atlas28

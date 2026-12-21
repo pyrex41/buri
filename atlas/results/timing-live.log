@@ -1,0 +1,8 @@
+STAGE timed.dst definitions=1 generalizations=0 folds=0
+STAGE renumber.dst definitions=1 generalizations=0 folds=0
+STAGE depth.dst definitions=1 generalizations=0 folds=0
+STAGE depth.comp definitions=83 generalizations=5 folds=16
+MATCH direct and generated compiler
+REENTRY PASS
+MULTI CAPTURE PASS
+MATCH all nine replay inputs

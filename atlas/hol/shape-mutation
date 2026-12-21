@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+echo 'pair wild exact' >reversed.trace
+sed 's/"ShapeReplay"/"BadShape"/;s/"shape.trace"/"reversed.trace"/' ShapeReplayScript.sml >BadShapeScript.sml
+if Holmake -j1 BadShapeTheory.uo >bad-shape.log 2>&1; then echo "wrong proof accepted";exit 1;fi
+grep -q 'Tactic failure proving "thorn_intro"' bad-shape.log || { tail bad-shape.log; exit 1; }
+echo 'PASS swapped THORN constructor steps rejected'

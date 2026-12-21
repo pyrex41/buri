@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+unset PYTHONOPTIMIZE
+cd "$(dirname "$0")"
+sha256sum --quiet -c proof/inputs.sha256
+python3 proof/check.py
+for p in hosts five seven compat fast; do
+  python3 proof/check.py "profiles/$p.shen" "build/$p/out"
+done
+python3 proof/negative.py

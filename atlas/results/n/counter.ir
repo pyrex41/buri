@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((maker ((q 40))) () (closure (q (fresh (maker))) y (then (perform y) (+ (q 40) y)))) ((maker ((q 5))) () (closure (q (fresh (maker))) y (then (perform y) (+ (q 5) y)))) ((main ((q 40) hole)) (x) (cons (edge (maker ((q 40))) () drive) (cons (edge (maker ((q 5))) () drive) (q ()))))))

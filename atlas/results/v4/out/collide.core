@@ -1,0 +1,1 @@
+((main (s nova.slot0) (closure fresh nova.slot1 (closure fresh z (+ nova.slot0 (+ z nova.slot1))))))

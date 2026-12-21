@@ -1,0 +1,1 @@
+(defun timed.dst (x) (do (nova.invoke (nova.invoke (lambda s (lambda z s)) 7) x) (nova.invoke (lambda x (lambda y x)) x)))

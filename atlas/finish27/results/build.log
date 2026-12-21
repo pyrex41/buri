@@ -1,0 +1,20 @@
+Holmake: Scanned 10 directories
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/dev/Atlas27Script.uo to produce theory-builder executable
+<<HOL message: Created theory "Atlas27">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Atlas27)>>
+Saved theorem _______ "chain27_rules"
+Saved theorem _______ "chain27_ind"
+Saved theorem _______ "chain27_strongind"
+Saved theorem _______ "chain27_cases"
+Saved definition ____ "fact27_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 12 clauses to the original specification.>>
+Saved definition ____ "arguments27_def"
+Saved induction _____ "arguments27_ind"
+Saved theorem _______ "generatedFacts27"
+Saved theorem _______ "worklist_produces_closed_graph"
+Saved theorem _______ "public_total_graph"
+Exporting theory "Atlas27" ... done.
+Theory "Atlas27" took 12.5s to build
+Holmake: [1/1] Atlas27

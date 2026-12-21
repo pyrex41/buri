@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/results/v4"
+python3 ../../v4/replay.py

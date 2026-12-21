@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v11/check.py
+cd hol/build
+hol <../audit-package-f11.sml >package-f11.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-f11.log || ! grep -qx 'PACKAGE F11 PASS' package-f11.log; then
+ tail -22 package-f11.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE F11 PASS)' package-f11.log
+python3 ../../manifest/v11/check.py --audit

@@ -1,0 +1,3 @@
+(whistle-generalize grow (dynamic dynamic))
+(whistle-generalize grow (dynamic dynamic))
+(drive grow (fixed dynamic))

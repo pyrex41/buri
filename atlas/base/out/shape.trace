@@ -1,0 +1,4 @@
+(whistle-generalize loop (dynamic dynamic))
+(whistle-generalize loop (dynamic dynamic))
+(whistle-generalize loop (dynamic (pair fixed dynamic)))
+(drive loop (dynamic fixed))

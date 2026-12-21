@@ -1,0 +1,691 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ProjectKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ProjectK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ProjectK)>>
+Saved definition ____ "relayK_def"
+Saved definition ____ "inputK_def"
+Saved definition ____ "rkK_def"
+Saved definition ____ "pkK_def"
+Saved definition ____ "outK_def"
+Saved definition ____ "traceK_def"
+Saved theorem _______ "onlineK"
+Exporting theory "ProjectK" ... done.
+Theory "ProjectK" took 1.4s to build
+Holmake: [1/1] ProjectK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ScopeKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ScopeK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ScopeK)>>
+Saved theorem _______ "wfK"
+Exporting theory "ScopeK" ... done.
+Theory "ScopeK" took 0.28693s to build
+Holmake: [1/1] ScopeK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/RejectKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "RejectK">>
+Saved definition ____ "projectK_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in RejectK)>>
+Saved theorem _______ "badK"
+Saved theorem _______ "loseK"
+Saved theorem _______ "gapK"
+Exporting theory "RejectK" ... done.
+Theory "RejectK" took 0.60509s to build
+Holmake: [1/1] RejectK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/RefuteKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "RefuteK">>
+Saved definition ____ "callK_def"
+Saved definition ____ "sendK_def"
+Saved definition ____ "matchesK_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in RefuteK)>>
+Saved theorem _______ "relay_memberK"
+Saved theorem _______ "blockedK"
+Saved theorem _______ "impossibleK"
+Saved definition ____ "firstK_def"
+Saved definition ____ "leftK_def"
+Saved definition ____ "rightK_def"
+Saved definition ____ "namesK_def"
+Saved definition ____ "directK_def"
+Saved theorem _______ "linkedK"
+Saved theorem _______ "no_dischargeK"
+Exporting theory "RefuteK" ... done.
+Theory "RefuteK" took 1.2s to build
+Holmake: [1/1] RefuteK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/BoundsKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "BoundsK">>
+<<HOL message: mk_functional: 
+  pattern completion has added 4 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in BoundsK)>>
+Saved definition ____ "componentK_def"
+Saved induction _____ "componentK_ind"
+Saved theorem _______ "component_soundK"
+Saved theorem _______ "project_boundK"
+<<HOL message: mk_functional: 
+  pattern completion has added 84 clauses to the original specification.>>
+Saved definition ____ "inferBoundK_def"
+Saved induction _____ "inferBoundK_ind"
+Saved theorem _______ "bound_soundK"
+Saved definition ____ "retBoundK_def"
+Saved theorem _______ "ansBoundK"
+Saved theorem _______ "liftBoundK"
+Saved theorem _______ "dispatchBoundK"
+Exporting theory "BoundsK" ... done.
+Theory "BoundsK" took 10.3s to build
+Holmake: [1/1] BoundsK
+Holmake: Building 3 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ColumnsKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ColumnsK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ColumnsK)>>
+Saved definition ____ "shapeK_def"
+Saved theorem _______ "literalK"
+Saved theorem _______ "opaqueK"
+Saved theorem _______ "variableK"
+Saved theorem _______ "viewK"
+Saved theorem _______ "consK"
+Saved theorem _______ "recoverK"
+Saved theorem _______ "enterK"
+Saved theorem _______ "projected_viewK"
+Exporting theory "ColumnsK" ... done.
+Theory "ColumnsK" took 1.1s to build
+Holmake: [1/3] ColumnsK
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ContextualKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ContextualK">>
+<<HOL message: Treating "p", "q", "N" as schematic variables>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "obs", "ps", "r", "rest", "xs" in clause #0 (13:15-18:49)>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "obs", "ps", "r", "rest", "xs" in clause #1 (19:15-24:49)>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "obs", "ps", "r", "rest", "xs" in clause #2 (25:13-30:49)>>
+<<HOL message: Generalising variables "a", "args", "b", "ctx", "i", "j", "l", "obs", "pat", "pf", "ps", "r", "rest", "xs" in clause #3 (31:10-35:49)>>
+<<HOL message: Generalising variables "a", "args", "b", "ctx", "i", "j", "l", "pat", "pf", "r", "rest", "xs", "ys" in clause #4 (37:1-41:49)>>
+<<HOL message: Generalising variables "a", "b", "l", "r", "v" in clause #5 (42:13-42:67)>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "obs", "ps", "r", "rest", "xs" in clause #6 (43:11-47:49)>>
+<<HOL message: Generalising variables "a", "b", "e", "f", "i", "j", "l", "r", "rval", "v", "xs", "ys" in clause #7 (48:12-51:43)>>
+<<HOL message: Generalising variables "a", "b", "d", "g", "l", "r", "test" in clause #8 (52:11-53:83)>>
+<<HOL message: Generalising variables "a", "b", "l", "r", "v" in clause #9 (55:2-55:68)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "l", "r" in clause #10 (57:2-58:42)>>
+<<HOL message: Generalising variables "a", "b", "k", "l", "r" in clause #11 (60:2-60:70)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "l", "r" in clause #12 (62:2-63:42)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "g", "h", "l", "r" in clause #13 (65:2-66:44)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "i", "j", "l", "r" in clause #14 (68:2-69:48)>>
+<<HOL message: Generalising variables "a", "b", "boundVar6", "l", "r", "site" in clause #15 (71:2-74:80)>>
+<<HOL message: Generalising variables "a", "b", "l", "r", "site" in clause #16 (76:2-78:56)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "l", "r" in clause #17 (80:2-81:46)>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "r", "rest", "xs", "ys" in clause #18 (83:2-86:50)>>
+<<HOL message: Generalising variables "a", "b", "i", "j", "l", "r", "s", "u", "x" in clause #19 (88:2-90:69)>>
+<<HOL message: Generalising variables "a", "b", "d", "g", "l", "r" in clause #20 (92:2-93:34)>>
+<<HOL message: Generalising variables "a", "b", "d", "g", "l", "r" in clause #21 (95:2-96:34)>>
+<<HOL message: Generalising variables "a", "b", "l", "r", "z" in clause #22 (97:9-97:74)>>
+<<HOL message: Generalising variables "a", "b", "l", "r", "z" in clause #23 (98:9-98:96)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "l", "r" in clause #24 (99:9-99:105)>>
+<<HOL message: Generalising variables "av", "fnval", "l", "r" in clause #25 (100:10-100:62)>>
+<<HOL message: Generalising variables "a", "b", "l", "r" in clause #26 (101:9-101:73)>>
+<<HOL message: Generalising variables "a", "b", "i", "j", "l", "r" in clause #27 (102:9-102:97)>>
+<<HOL message: Generalising variables "a", "b", "l", "r" in clause #28 (103:10-103:67)>>
+<<HOL message: Generalising variables "a", "args", "b", "i", "j", "l", "r", "rest", "s", "u", "x", "xs", "ys" in clause #29 (104:9-107:58)>>
+<<HOL message: Generalising variables "a", "b", "i", "l", "r" in clause #30 (108:9-109:43)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ContextualK)>>
+Saved theorem _______ "certBound_rules"
+Saved theorem _______ "certBound_ind"
+Saved theorem _______ "certBound_strongind"
+Saved theorem _______ "certBound_cases"
+Saved theorem _______ "certBound_projection"
+Saved theorem _______ "certBound_contextual"
+Saved theorem _______ "certBound_retained"
+Saved theorem _______ "certBound_mixed"
+Saved theorem _______ "certBound_contract"
+Saved theorem _______ "certBound_computed"
+Saved theorem _______ "certBound_pruned"
+Saved theorem _______ "certBound_special"
+Saved theorem _______ "certBound_chosen"
+Saved theorem _______ "certBound_value"
+Saved theorem _______ "certBound_pair"
+Saved theorem _______ "certBound_prim"
+Saved theorem _______ "certBound_seq"
+Saved theorem _______ "certBound_branch"
+Saved theorem _______ "certBound_localK"
+Saved theorem _______ "certBound_lambda"
+Saved theorem _______ "certBound_thunk"
+Saved theorem _______ "certBound_invoke"
+Saved theorem _______ "certBound_call"
+Saved theorem _______ "certBound_fix"
+Saved theorem _______ "certBound_yes"
+Saved theorem _______ "certBound_no"
+Saved theorem _______ "certBound_read"
+Saved theorem _______ "certBound_slot"
+Saved theorem _______ "certBound_trap"
+Saved theorem _______ "certBound_enter"
+Saved theorem _______ "certBound_view"
+Saved theorem _______ "certBound_edge"
+Saved theorem _______ "certBound_delay"
+Saved theorem _______ "certBound_drop"
+Saved theorem _______ "certBound_miss"
+Saved definition ____ "closedBound_def"
+Saved theorem _______ "stepBound"
+Saved theorem _______ "guardedBound"
+Saved theorem _______ "clientsBound"
+Saved theorem _______ "embedEnv_Bound"
+Saved theorem _______ "closed_embeddingBound"
+Exporting theory "ContextualK" ... done.
+Theory "ContextualK" took 1.8s to build
+Holmake: [2/3] ContextualK
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/DriverKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "DriverK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in DriverK)>>
+Saved theorem _______ "abstractionK"
+Saved definition ____ "termK_def"
+<<HOL message: Treating "p", "q", "N", "l", "r" as schematic variables>>
+<<HOL message: Generalising variables "a", "b", "u", "v", "y", "ys" in clause #1 (30:9-31:49)>>
+Saved theorem _______ "argsK_rules"
+Saved theorem _______ "argsK_ind"
+Saved theorem _______ "argsK_strongind"
+Saved theorem _______ "argsK_cases"
+Saved theorem _______ "argsK_nil"
+Saved theorem _______ "argsK_cons"
+Saved theorem _______ "args_certK"
+Saved theorem _______ "args_planK"
+Saved theorem _______ "dispatchK"
+Saved definition ____ "routeK_def"
+<<HOL message: Treating "k" as schematic variable>>
+<<HOL message: Generalising variables "h", "p", "ps", "vs", "z" in clause #0 (78:10-78:118)>>
+<<HOL message: Generalising variables "h", "i", "p", "ps", "vs", "y" in clause #1 (79:13-79:193)>>
+<<HOL message: Generalising variables "P", "c", "e", "h", "p", "pol", "ps", "vs", "x", "y" in clause #2 (80:11-81:120)>>
+<<HOL message: Generalising variables "P", "c", "e", "h", "p", "ps", "vs", "y" in clause #3 (82:12-83:195)>>
+<<HOL message: Generalising variables "P", "Q", "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #4 (84:8-86:152)>>
+<<HOL message: Generalising variables "P", "Q", "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #5 (87:7-89:152)>>
+<<HOL message: Generalising variables "P", "Q", "R", "c", "d", "e", "g", "gc", "guard", "h", "p", "ps", "t", "vs", "y", "z" in clause #6 (90:9-93:201)>>
+<<HOL message: Generalising variables "P", "args", "cs", "h", "name", "p", "ps", "vs", "xs", "y" in clause #7 (94:10-95:99)>>
+<<HOL message: Generalising variables "P", "args", "cs", "h", "p", "ps", "tag", "vs", "xs", "y" in clause #8 (96:9-98:62)>>
+<<HOL message: Generalising variables "h", "p", "ps", "vs" in clause #9 (99:8-99:90)>>
+<<HOL message: Generalising variables "P", "Q", "args", "c", "cs", "h", "p", "ps", "vs", "x", "xs", "y" in clause #10 (100:9-101:151)>>
+Saved theorem _______ "proofK_rules"
+Saved theorem _______ "proofK_ind"
+Saved theorem _______ "proofK_strongind"
+Saved theorem _______ "proofK_cases"
+Saved theorem _______ "proofK_quote"
+Saved theorem _______ "proofK_variable"
+Saved theorem _______ "proofK_lambda"
+Saved theorem _______ "proofK_perform"
+Saved theorem _______ "proofK_yes"
+Saved theorem _______ "proofK_no"
+Saved theorem _______ "proofK_open"
+Saved theorem _______ "proofK_enter"
+Saved theorem _______ "proofK_prim"
+Saved theorem _______ "proofK_nil"
+Saved theorem _______ "proofK_cons"
+Saved theorem _______ "synthK"
+Saved theorem _______ "doubleK"
+Saved theorem _______ "inductK"
+Saved definition ____ "issuedK_def"
+Saved definition ____ "localK_def"
+Saved theorem _______ "buildK"
+Saved theorem _______ "closeK"
+Saved theorem _______ "driverK"
+Exporting theory "DriverK" ... done.
+Theory "DriverK" took 1.7s to build
+Holmake: [3/3] DriverK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LowerKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LowerK">>
+Saved definition ____ "colsK_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LowerK)>>
+Saved theorem _______ "cons_colsK"
+Saved theorem _______ "columnsK"
+Saved theorem _______ "leafK"
+Saved definition ____ "opwireK_def"
+Saved theorem _______ "op_scopeK"
+Saved definition ____ "opformK_def"
+Saved theorem _______ "op_shapeK"
+Saved definition ____ "alignCallK_def"
+<<HOL message: Treating "k" as schematic variable>>
+<<HOL message: Generalising variables "ps", "xs", "z" in clause #0 (79:10-80:46)>>
+<<HOL message: Generalising variables "b", "i", "ps", "xs", "y" in clause #1 (81:8-83:99)>>
+<<HOL message: Generalising variables "ps", "xs" in clause #2 (84:8-85:50)>>
+<<HOL message: Generalising variables "P", "Q", "a", "b", "ps", "u", "v", "xs", "y", "ys" in clause #3 (86:9-88:92)>>
+<<HOL message: Generalising variables "P", "ps", "u", "v", "xs", "y" in clause #4 (89:12-91:122)>>
+<<HOL message: Generalising variables "P", "Q", "a", "b", "flag", "g", "pick", "ps", "test", "v", "xs", "y" in clause #5 (92:11-94:107)>>
+<<HOL message: Generalising variables "P", "Q", "R", "a", "b", "g", "guard", "j", "m", "n", "ps", "xs", "y", "z" in clause #6 (95:11-97:112)>>
+<<HOL message: Generalising variables "P", "a", "b", "hdr", "i", "ps", "site", "xs", "y" in clause #7 (98:11-100:105)>>
+<<HOL message: Generalising variables "P", "a", "b", "capId", "hdr", "i", "markerId", "ps", "site", "xs", "y" in clause #8 (101:10-104:91)>>
+<<HOL message: Generalising variables "P", "a", "ps", "xs", "z" in clause #9 (105:9-106:56)>>
+<<HOL message: Generalising variables "P", "a", "b", "ps", "u", "v", "xs", "y", "ys" in clause #10 (107:7-108:32)>>
+<<HOL message: Generalising variables "P", "a", "b", "ps", "u", "x", "xs", "y" in clause #11 (109:9-110:116)>>
+<<HOL message: Generalising variables "P", "bs", "h", "i", "ps", "qs", "u", "vals", "why", "xs" in clause #12 (111:10-116:61)>>
+Saved theorem _______ "lowerK_rules"
+Saved theorem _______ "lowerK_ind"
+Saved theorem _______ "lowerK_strongind"
+Saved theorem _______ "lowerK_cases"
+Saved theorem _______ "lowerK_quote"
+Saved theorem _______ "lowerK_var"
+Saved theorem _______ "lowerK_nil"
+Saved theorem _______ "lowerK_cons"
+Saved theorem _______ "lowerK_perform"
+Saved theorem _______ "lowerK_select"
+Saved theorem _______ "lowerK_branch"
+Saved theorem _______ "lowerK_shared"
+Saved theorem _______ "lowerK_fresh"
+Saved theorem _______ "lowerK_fold"
+Saved theorem _______ "lowerK_op"
+Saved theorem _______ "lowerK_pair"
+Saved theorem _______ "lowerK_enter"
+Exporting theory "LowerK" ... done.
+Theory "LowerK" took 0.60892s to build
+Holmake: [1/1] LowerK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/SimultaneousKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "SimultaneousK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in SimultaneousK)>>
+Saved theorem _______ "liveK"
+Saved theorem _______ "emptyK"
+Saved theorem _______ "spine_shapesK"
+Saved theorem _______ "route_readyK"
+Saved theorem _______ "simultaneousK"
+Saved definition ____ "alignedK_def"
+Saved theorem _______ "dischargeK"
+Saved theorem _______ "graphK"
+Exporting theory "SimultaneousK" ... done.
+Theory "SimultaneousK" took 1.2s to build
+Holmake: [1/1] SimultaneousK
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/RecoverKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "RecoverK">>
+Saved definition ____ "generatedK_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in RecoverK)>>
+Saved theorem _______ "keysK"
+Saved theorem _______ "membersK"
+Saved theorem _______ "checkRelayK"
+Saved theorem _______ "entryK"
+Saved theorem _______ "closedK"
+Saved theorem _______ "recoveredK"
+Saved theorem _______ "replayK"
+Exporting theory "RecoverK" ... done.
+Theory "RecoverK" took 0.76000s to build
+Holmake: [1/1] RecoverK
+Holmake: Building 42 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/HelpersEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "HelpersE">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in HelpersE)>>
+Saved definition ____ "scanned_def"
+Saved theorem _______ "scan_list"
+Saved theorem _______ "scan_op"
+Saved definition ____ "plain_def"
+Saved definition ____ "vw_def"
+Saved definition ____ "tidy_def"
+Saved theorem _______ "tidy_sym"
+Saved theorem _______ "tidy_quote"
+Saved theorem _______ "tidy_other"
+Saved theorem _______ "tidy_view"
+Saved theorem _______ "tidy_parts"
+Saved theorem _______ "tidy_cons"
+Saved definition ____ "tiny_def"
+Saved theorem _______ "safe_times"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "smallD_def"
+Saved induction _____ "smallD_ind"
+Saved theorem _______ "small_run"
+Saved definition ____ "folded_def"
+Saved theorem _______ "arith_ok"
+Saved theorem _______ "binary_ok"
+Saved theorem _______ "unary_ok"
+Saved theorem _______ "material_total"
+Saved theorem _______ "ordinary"
+Saved theorem _______ "project_total"
+Saved theorem _______ "active_holes_run"
+Saved theorem _______ "active_actuals_run"
+Saved theorem _______ "active_frontier"
+Saved definition ____ "legal_def"
+Saved definition ____ "bounded_def"
+Saved definition ____ "uniqueArity_def"
+Saved theorem _______ "blanks_ok"
+Saved theorem _______ "bounded_blank"
+Saved theorem _______ "compatible_history"
+Saved theorem _______ "shapes_total"
+Saved theorem _______ "prune_tidy"
+Saved theorem _______ "tidy_edge"
+Saved theorem _______ "enter_productive"
+Saved theorem _______ "known_lit"
+Saved theorem _______ "known_other"
+Saved theorem _______ "unary_call"
+Saved theorem _______ "binary_call"
+Saved theorem _______ "dynamic_call"
+Saved theorem _______ "plain_call"
+Saved theorem _______ "view_call"
+Saved theorem _______ "folded_tidy"
+Saved theorem _______ "split_tidy"
+Saved theorem _______ "literal_head"
+Saved theorem _______ "head_total"
+Saved theorem _______ "primitive_total"
+Exporting theory "HelpersE" ... done.
+Theory "HelpersE" took 2.6s to build
+Holmake: [1/42] HelpersE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ColumnsEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ColumnsE">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ColumnsE)>>
+Saved theorem _______ "shape_staticE"
+Saved definition ____ "literalOnlyE_def"
+Saved definition ____ "safeEdgeE_def"
+Saved theorem _______ "literal_columnsE"
+Saved theorem _______ "blank_columnsE"
+Saved theorem _______ "dispatch_safeE"
+Saved definition ____ "diagE_def"
+Saved theorem _______ "named_selfE"
+Saved theorem _______ "selfE"
+Saved theorem _______ "diagonal_closedE"
+Saved definition ____ "orderedEdgeE_def"
+Saved theorem _______ "ordered_columnsE"
+Saved theorem _______ "ordered_mapE"
+Saved theorem _______ "ordered_dispatchE"
+Exporting theory "ColumnsE" ... done.
+Theory "ColumnsE" took 1.7s to build
+Holmake: [2/42] ColumnsE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/RulesEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "RulesE">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in RulesE)>>
+Saved theorem _______ "alookup_run"
+Saved definition ____ "emitE_def"
+Saved theorem _______ "var_proof"
+Saved theorem _______ "lam_proof"
+Saved theorem _______ "effect_proof"
+Saved theorem _______ "yes_proof"
+Saved definition ____ "emitE_args_def"
+Saved theorem _______ "nil_proof"
+Saved theorem _______ "cons_proof"
+Saved theorem _______ "no_proof"
+Saved theorem _______ "call_proof"
+Saved theorem _______ "op_proof"
+Saved theorem _______ "open_proof"
+<<HOL message: Generalising variables "h", "p", "ps", "vs", "z" in clause #0 (177:10-177:70)>>
+<<HOL message: Generalising variables "h", "i", "p", "ps", "vs", "y" in clause #1 (178:13-178:82)>>
+<<HOL message: Generalising variables "c", "e", "h", "p", "pol", "ps", "vs", "x", "y" in clause #2 (179:11-180:108)>>
+<<HOL message: Generalising variables "c", "e", "h", "p", "ps", "vs", "y" in clause #3 (181:12-182:71)>>
+<<HOL message: Generalising variables "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #4 (183:8-185:62)>>
+<<HOL message: Generalising variables "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #5 (186:7-188:62)>>
+<<HOL message: Generalising variables "c", "d", "e", "g", "gc", "guard", "h", "p", "ps", "t", "vs", "y", "z" in clause #6 (189:9-192:87)>>
+<<HOL message: Generalising variables "args", "cs", "h", "name", "p", "ps", "vs", "xs", "y" in clause #7 (193:10-194:73)>>
+<<HOL message: Generalising variables "args", "cs", "h", "p", "ps", "tag", "vs", "xs", "y" in clause #8 (195:9-197:51)>>
+<<HOL message: Generalising variables "h", "p", "ps", "vs" in clause #9 (198:8-198:38)>>
+<<HOL message: Generalising variables "args", "c", "cs", "h", "p", "ps", "vs", "x", "xs", "y" in clause #10 (199:9-200:57)>>
+Saved theorem _______ "deriveE_rules"
+Saved theorem _______ "deriveE_ind"
+Saved theorem _______ "deriveE_strongind"
+Saved theorem _______ "deriveE_cases"
+Saved theorem _______ "deriveE_quote"
+Saved theorem _______ "deriveE_variable"
+Saved theorem _______ "deriveE_lambda"
+Saved theorem _______ "deriveE_perform"
+Saved theorem _______ "deriveE_yes"
+Saved theorem _______ "deriveE_no"
+Saved theorem _______ "deriveE_open"
+Saved theorem _______ "deriveE_enter"
+Saved theorem _______ "deriveE_prim"
+Saved theorem _______ "deriveE_nil"
+Saved theorem _______ "deriveE_cons"
+Saved theorem _______ "replay_valid"
+Exporting theory "RulesE" ... done.
+Theory "RulesE" took 2.3s to build
+Holmake: [3/42] RulesE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/TotalEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "TotalE">>
+Saved definition ____ "allowedE_def"
+<<HOL message: Treating "sigs" as schematic variable>>
+<<HOL message: Generalising variables "i", "vs" in clause #0 (8:8-8:47)>>
+<<HOL message: Generalising variables "vs", "z" in clause #1 (9:10-9:44)>>
+<<HOL message: Generalising variables "e", "pol", "v", "vs" in clause #2 (10:8-10:85)>>
+<<HOL message: Generalising variables "e", "vs" in clause #3 (11:12-11:73)>>
+<<HOL message: Generalising variables "a", "c", "g", "vs" in clause #4 (12:11-13:40)>>
+<<HOL message: Generalising variables "args", "f", "n", "vs" in clause #5 (14:9-15:54)>>
+<<HOL message: Generalising variables "args", "n", "opn", "vs" in clause #6 (16:7-17:41)>>
+<<HOL message: Generalising variable "vs" in clause #7 (18:8-18:30)>>
+<<HOL message: Generalising variables "n", "vs", "x", "xs" in clause #8 (19:9-20:37)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in TotalE)>>
+Saved theorem _______ "syntaxE_rules"
+Saved theorem _______ "syntaxE_ind"
+Saved theorem _______ "syntaxE_strongind"
+Saved theorem _______ "syntaxE_cases"
+Saved theorem _______ "syntaxE_var"
+Saved theorem _______ "syntaxE_quote"
+Saved theorem _______ "syntaxE_lam"
+Saved theorem _______ "syntaxE_perform"
+Saved theorem _______ "syntaxE_branch"
+Saved theorem _______ "syntaxE_call"
+Saved theorem _______ "syntaxE_op"
+Saved theorem _______ "syntaxE_nil"
+Saved theorem _______ "syntaxE_cons"
+Saved definition ____ "formalsE_def"
+Saved theorem _______ "here"
+Saved theorem _______ "slot"
+Saved theorem _______ "tidy_headerE"
+Saved theorem _______ "syntax_totalE"
+Exporting theory "TotalE" ... done.
+Theory "TotalE" took 0.74357s to build
+Holmake: [4/42] TotalE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ScopeEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ScopeE">>
+Saved definition ____ "signaturesE_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ScopeE)>>
+Saved theorem _______ "table_injE"
+Saved theorem _______ "signatureE"
+Saved theorem _______ "arityE"
+Saved theorem _______ "spine_syntaxE"
+Saved theorem _______ "scoped_syntaxE"
+Exporting theory "ScopeE" ... done.
+Theory "ScopeE" took 0.29089s to build
+Holmake: [5/42] ScopeE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/DriveEScript.uo to produce theory-builder executable
+<<HOL message: Created theory "DriveE">>
+Saved definition ____ "defsE_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in DriveE)>>
+Saved theorem _______ "decodeE"
+Saved definition ____ "specLegalRow_def"
+Saved definition ____ "paramsE_def"
+Saved definition ____ "runsE_def"
+Saved definition ____ "specDrive_def"
+Saved definition ____ "specDerivation_def"
+Saved definition ____ "specExactEdges_def"
+Saved theorem _______ "pushes_injE"
+Saved theorem _______ "runs_uniqueE"
+Saved theorem _______ "drive_exactE"
+Saved theorem _______ "collect_exactE"
+Saved theorem _______ "legal_inputE"
+Saved theorem _______ "derived_sourceE"
+Saved theorem _______ "row_witnessE"
+Saved theorem _______ "generatedE"
+Saved theorem _______ "drive_produces_derivation"
+Exporting theory "DriveE" ... done.
+Theory "DriveE" took 0.62168s to build
+Holmake: [6/42] DriveE
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/AgendaFScript.uo to produce theory-builder executable
+<<HOL message: Created theory "AgendaF">>
+Saved definition ____ "rowsF_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in AgendaF)>>
+Saved theorem _______ "encodeF"
+Saved definition ____ "domainF_def"
+Saved definition ____ "pathF_def"
+Saved theorem _______ "startF"
+Saved theorem _______ "inputF"
+Saved theorem _______ "selectF"
+Saved definition ____ "goodF_def"
+Saved theorem _______ "rowF"
+Saved definition ____ "resultF_def"
+Saved definition ____ "formF_def"
+Saved definition ____ "bodyF_def"
+Saved definition ____ "proofF_def"
+Saved definition ____ "nextF_def"
+Saved theorem _______ "chosenF"
+Saved theorem _______ "edgeF"
+Saved theorem _______ "localF"
+Saved definition ____ "specFrontier_def"
+<<HOL message: Treating "p", "s" as schematic variables>>
+<<HOL message: Generalising variables "h", "k", "x" in clause #1 (122:10-122:75)>>
+Saved theorem _______ "reachesF_rules"
+Saved theorem _______ "reachesF_ind"
+Saved theorem _______ "reachesF_strongind"
+Saved theorem _______ "reachesF_cases"
+Saved theorem _______ "reachesF_initial"
+Saved theorem _______ "reachesF_child"
+Saved definition ____ "specReachable_def"
+Saved theorem _______ "reaches_domainF"
+Saved theorem _______ "coverF"
+Saved theorem _______ "frontier_complete"
+Saved theorem _______ "exact_visitF"
+Saved theorem _______ "bundleF"
+Saved theorem _______ "current_driver_productivity"
+Saved definition ____ "specStart_def"
+<<HOL message: Treating "p" as schematic variable>>
+<<HOL message: Generalising variables "done", "h", "k", "todo" in clause #0 (192:9-192:74)>>
+<<HOL message: Generalising variables "done", "h", "k", "todo" in clause #1 (193:11-194:74)>>
+Saved theorem _______ "specStep_rules"
+Saved theorem _______ "specStep_ind"
+Saved theorem _______ "specStep_strongind"
+Saved theorem _______ "specStep_cases"
+Saved theorem _______ "specStep_skip"
+Saved theorem _______ "specStep_expand"
+Saved definition ____ "specInv_def"
+Saved theorem _______ "worklist_preserves_invariant"
+Saved theorem _______ "scan_uniqueF"
+Saved theorem _______ "execution_edgesF"
+Saved definition ____ "specUniqueTargets_def"
+Saved definition ____ "specSitesResolved_def"
+Saved definition ____ "specEntry_def"
+Saved definition ____ "tuplesF_def"
+Saved theorem _______ "tuplesF"
+Saved theorem _______ "visit_keepsF"
+Saved theorem _______ "visit_entryF"
+Saved theorem _______ "structural_graphF"
+Exporting theory "AgendaF" ... done.
+Theory "AgendaF" took 2.5s to build
+Holmake: [7/42] AgendaF
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/MixedFScript.uo to produce theory-builder executable
+<<HOL message: Created theory "MixedF">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in MixedF)>>
+Saved definition ____ "mixedF_def"
+Saved definition ____ "namesF_def"
+Saved definition ____ "residualF_def"
+Saved definition ____ "evidenceF_def"
+Saved theorem _______ "clockF"
+Saved theorem _______ "mixed_onlineF"
+Saved theorem _______ "must_allow_nilF"
+Saved theorem _______ "impossibleF"
+Saved theorem _______ "mixed_gapF"
+Saved theorem _______ "mixed_wfF"
+Saved definition ____ "callF_def"
+Saved definition ____ "srcF_def"
+Saved theorem _______ "mixed_tablesF"
+Saved theorem _______ "mixed_refutationF"
+Exporting theory "MixedF" ... done.
+Theory "MixedF" took 6.7s to build
+Holmake: [8/42] MixedF
+Holmake: [8/42] GapG
+Holmake: [9/42] GapG
+Holmake: [9/42] GapG
+Holmake: [9/42] WitnessF
+Holmake: [10/42] WitnessF
+Holmake: [10/42] WitnessF
+Holmake: [10/42] EntryG
+Holmake: [11/42] EntryG
+Holmake: [11/42] EntryG
+Holmake: [11/42] RowsG
+Holmake: [12/42] RowsG
+Holmake: [12/42] RowsG
+Holmake: [12/42] ClosureG
+Holmake: [13/42] ClosureG
+Holmake: [13/42] ClosureG
+Holmake: [13/42] ForwardH
+Holmake: [14/42] ForwardH
+Holmake: [14/42] ForwardH
+Holmake: [14/42] RejectH
+Holmake: [15/42] RejectH
+Holmake: [15/42] RejectH
+Holmake: [15/42] ScopeH
+Holmake: [16/42] ScopeH
+Holmake: [16/42] ScopeH
+Holmake: [16/42] BlockH
+Holmake: [17/42] BlockH
+Holmake: [17/42] BlockH
+Holmake: [17/42] VectorH
+Holmake: [18/42] VectorH
+Holmake: [18/42] VectorH
+Holmake: [18/42] BoundsK
+Holmake: [19/42] BoundsK
+Holmake: [19/42] BoundsK
+Holmake: [19/42] ContextH
+Holmake: [20/42] ContextH
+Holmake: [20/42] ContextH
+Holmake: [20/42] ColumnsJ
+Holmake: [21/42] ColumnsJ
+Holmake: [21/42] ColumnsJ
+Holmake: [21/42] ContextualJ
+Holmake: [22/42] ContextualJ
+Holmake: [22/42] ContextualJ
+Holmake: [22/42] TreeH
+Holmake: [23/42] TreeH
+Holmake: [23/42] TreeH
+Holmake: [23/42] FreshJ
+Holmake: [24/42] FreshJ
+Holmake: [24/42] FreshJ
+Holmake: [24/42] InductH
+Holmake: [25/42] InductH
+Holmake: [25/42] InductH
+Holmake: [25/42] DriverJ
+Holmake: [26/42] DriverJ
+Holmake: [26/42] DriverJ
+Holmake: [26/42] TablesJ
+Holmake: [27/42] TablesJ
+Holmake: [27/42] TablesJ
+Holmake: [27/42] CoverageJ
+Holmake: [28/42] CoverageJ
+Holmake: [28/42] CoverageJ
+Holmake: [28/42] LocalJ
+Holmake: [29/42] LocalJ
+Holmake: [29/42] LocalJ
+Holmake: [29/42] CaptureJ
+Holmake: [30/42] CaptureJ
+Holmake: [30/42] CaptureJ
+Holmake: [30/42] ColumnsK
+Holmake: [31/42] ColumnsK
+Holmake: [31/42] ColumnsK
+Holmake: [31/42] ContextualK
+Holmake: [32/42] ContextualK
+Holmake: [32/42] ContextualK
+Holmake: [32/42] DriverK
+Holmake: [33/42] DriverK
+Holmake: [33/42] DriverK
+Holmake: [33/42] ProjectK
+Holmake: [34/42] ProjectK
+Holmake: [34/42] ProjectK
+Holmake: [34/42] RejectK
+Holmake: [35/42] RejectK
+Holmake: [35/42] RejectK
+Holmake: [35/42] ScopeK
+Holmake: [36/42] ScopeK
+Holmake: [36/42] ScopeK
+Holmake: [36/42] WitnessJ
+Holmake: [37/42] WitnessJ
+Holmake: [37/42] WitnessJ
+Holmake: [37/42] LowerK
+Holmake: [38/42] LowerK
+Holmake: [38/42] LowerK
+Holmake: [38/42] RefuteK
+Holmake: [39/42] RefuteK
+Holmake: [39/42] RefuteK
+Holmake: [39/42] RecoverK
+Holmake: [40/42] RecoverK
+Holmake: [40/42] RecoverK
+Holmake: [40/42] SimultaneousK
+Holmake: [41/42] SimultaneousK
+Holmake: [41/42] SimultaneousK
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ChecksKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ChecksK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ChecksK)>>
+Saved theorem _______ "defsK"
+Saved theorem _______ "pickerK"
+Saved definition ____ "rootY_def"
+Saved definition ____ "relayY_def"
+Saved theorem _______ "historiesK"
+Saved theorem _______ "mainRowK"
+Saved theorem _______ "relayRowK"
+Saved theorem _______ "allRowsK"
+Saved theorem _______ "issuedClosureK"
+Exporting theory "ChecksK" ... done.
+Theory "ChecksK" took 6.5s to build
+Holmake: [42/42] ChecksK

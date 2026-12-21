@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./ac-check
+./hol/package-d-run
+./hol/package-d-audit
+./hol/package-d-mutation

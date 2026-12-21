@@ -1,0 +1,1 @@
+(atlas-v1 recur.dst ((recur.dst41002 (odd ((q 40) hole)) (recur.dst41003)) (recur.dst41003 (even ((q 40) hole)) (recur.dst41002)) (recur.dst (main ((q 40) hole)) (recur.dst41003))))

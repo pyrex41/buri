@@ -1,0 +1,83 @@
+Building 9 theory files
+Starting work on ForwardHTheory
+Starting work on RejectHTheory
+RejectHTheory                                               (5s)   [1/9]     OK
+Starting work on VectorHTheory
+ForwardHTheory                                              (7s)   [2/9]     OK
+Starting work on ScopeHTheory
+VectorHTheory                                               (3s)   [3/9]     OK
+Starting work on ContextHTheory
+ContextHTheory                                             (12s)   [4/9]     OK
+Starting work on TreeHTheory
+TreeHTheory                                                 (4s)   [5/9]     OK
+Starting work on InductHTheory
+InductHTheory                                               (4s)   [6/9]     OK
+Serial completion in separate build directory
+Holmake: Building 3 theory files
+Holmake: Linking /tmp/tmp.f2skuE8IJI/hol/build/ScopeHScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ScopeH">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ScopeH)>>
+Saved theorem _______ "wfH"
+Exporting theory "ScopeH" ... done.
+Theory "ScopeH" took 0.51324s to build
+Holmake: [1/3] ScopeH
+Holmake: Linking /tmp/tmp.f2skuE8IJI/hol/build/BlockHScript.uo to produce theory-builder executable
+<<HOL message: Created theory "BlockH">>
+<<HOL message: Generalising variable "keys" in clause #0 (12:10-12:35)>>
+<<HOL message: Generalising variables "a", "keys", "rest", "x", "xs" in clause #1 (13:8-14:38)>>
+<<HOL message: Generalising variables "keys", "v" in clause #2 (15:12-15:42)>>
+<<HOL message: Generalising variables "i", "keys" in clause #3 (16:8-16:35)>>
+<<HOL message: Generalising variables "a", "names", "pat", "x" in clause #4 (17:9-17:80)>>
+<<HOL message: Generalising variables "args", "keys", "xs" in clause #5 (18:12-18:88)>>
+<<HOL message: Generalising variables "args", "keys", "xs" in clause #6 (19:9-19:80)>>
+<<HOL message: Generalising variables "args", "keys", "xs" in clause #7 (20:9-20:81)>>
+<<HOL message: Generalising variables "args", "i", "xs" in clause #8 (21:9-21:93)>>
+<<HOL message: Generalising variables "args", "i", "names", "xs" in clause #9 (22:9-23:68)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in BlockH)>>
+Saved theorem _______ "wireH_rules"
+Saved theorem _______ "wireH_ind"
+Saved theorem _______ "wireH_strongind"
+Saved theorem _______ "wireH_cases"
+Saved theorem _______ "wireH_empty"
+Saved theorem _______ "wireH_arg"
+Saved theorem _______ "wireH_literal"
+Saved theorem _______ "wireH_var"
+Saved theorem _______ "wireH_view"
+Saved theorem _______ "wireH_perform"
+Saved theorem _______ "wireH_head"
+Saved theorem _______ "wireH_cons"
+Saved theorem _______ "wireH_call"
+Saved theorem _______ "wireH_edge"
+<<HOL message: Treating "keys" as schematic variable>>
+<<HOL message: Generalising variables "a", "i", "remainingRows", "rest", "slotList", "x" in clause #1 (27:8-29:98)>>
+Saved theorem _______ "tableH_rules"
+Saved theorem _______ "tableH_ind"
+Saved theorem _______ "tableH_strongind"
+Saved theorem _______ "tableH_cases"
+Saved theorem _______ "tableH_empty"
+Saved theorem _______ "tableH_row"
+Saved definition ____ "firstH_def"
+Saved definition ____ "leftH_def"
+Saved definition ____ "sendH_def"
+Saved definition ____ "rightH_def"
+Saved definition ____ "namesH_def"
+Saved theorem _______ "linkedH"
+Saved definition ____ "generatedH_def"
+Saved theorem _______ "rowH"
+Saved theorem _______ "blockedH"
+Exporting theory "BlockH" ... done.
+Theory "BlockH" took 1.2s to build
+Holmake: [2/3] BlockH
+Holmake: Linking /tmp/tmp.f2skuE8IJI/hol/build/GraphHScript.uo to produce theory-builder executable
+<<HOL message: Created theory "GraphH">>
+Saved definition ____ "issuedH_def"
+Saved definition ____ "localH_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in GraphH)>>
+Saved theorem _______ "buildH"
+Saved theorem _______ "closeH"
+Saved theorem _______ "driverH"
+Saved definition ____ "exampleH_def"
+Saved theorem _______ "unmetH"
+Exporting theory "GraphH" ... done.
+Theory "GraphH" took 0.41022s to build
+Holmake: [3/3] GraphH

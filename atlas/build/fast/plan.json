@@ -1,0 +1,19 @@
+{
+  "members": [
+    1,
+    2,
+    3
+  ],
+  "majority": 2,
+  "replication": "suffix",
+  "storage": "journal",
+  "wire": "etf",
+  "handler": "stream",
+  "deployment": [
+    "local",
+    18400,
+    100,
+    450,
+    450
+  ]
+}

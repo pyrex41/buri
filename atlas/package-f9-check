@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./package-f8-check
+./hol/package-f9-run
+./hol/package-f9-audit
+./verify-f9

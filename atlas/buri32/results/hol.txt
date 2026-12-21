@@ -1,0 +1,125 @@
+BEGIN tape_roundtrip
+⊢ ∀ws. readTapeB (tasks ws) = ws
+PASS tape_roundtrip
+BEGIN raw_verdict
+⊢ ∀n p s r d w.
+    specWF p ⇒
+    (exec_verify n p s r d w ⇔
+     w = tasks (readTapeB w) ∧ exec_verify n p s r d (tasks (readTapeB w)))
+PASS raw_verdict
+BEGIN raw_execution
+⊢ ∀P st n p s w r d.
+    abiB P st ∧ specWF p ⇒
+    ∃b. ∀fuel.
+      runB P fuel (entryB st n p s w r d) =
+      if fuel < b then VExhausted []
+      else VDone [] (Normal (VBool (exec_verify n p s r d w)))
+PASS raw_execution
+BEGIN buri_specCheck
+⊢ ∀P st p s r d.
+    abiB P st ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔
+     ∃w n fuel.
+       run P (λw q. (REof,())) (λw. NONE) I fuel
+         <|ctl := Eval (inputsB r d) (bodyB n p s w); kont := []; mem := st|>
+         () =
+       VDone [] (Normal (VBool T)))
+PASS buri_specCheck
+BEGIN buri_closedBound
+⊢ ∀P st p s r d w n fuel.
+    abiB P st ∧ allocationWF p ∧
+    run P (λw q. (REof,())) (λw. NONE) I fuel
+      <|ctl := Eval (inputsB r d) (bodyB n p s w); kont := []; mem := st|> () =
+    VDone [] (Normal (VBool T)) ⇒
+    preparedB n p (readTapeB w) ∧ w = tasks (readTapeB w) ∧
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS buri_closedBound
+BEGIN wire_equality
+⊢ ∀y x h P. kl_eq P h (wireB x) (wireB y) = SOME (x = y)
+PASS wire_equality
+BEGIN call_two
+⊢ ∀z y x s g env b a P.
+    abiB P s ∧ goesB P s env a x ∧ goesB P s env b y ∧
+    (∀k. call_named P g [x; y] k s =
+         MTau <|ctl := Ret z; kont := k; mem := s|>) ⇒
+    goesB P s env (ECall g [a; b]) z
+PASS call_two
+BEGIN literal_correct
+⊢ ∀s env P. abiB P s ⇒ ∀x. goesB P s env (litB x) (wireB x)
+PASS literal_correct
+BEGIN silent_path_run
+⊢ ∀v P c d. hopsB P c d ⇒ doneB P d v ⇒ doneB P c v
+PASS silent_path_run
+BEGIN covers_targets
+⊢ ∀z keys. denB (coverB z keys) (sc_cover z keys)
+PASS covers_targets
+BEGIN replay_inversion
+⊢ ∀root p n keys ws r d seen.
+    exec_rows n p root keys r d (tasks ws) seen ⇔
+    okB n p root keys ws seen ∧ r = rawB n p ws ∧ d = proofB n p ws
+PASS replay_inversion
+BEGIN loop_correct
+⊢ ∀root p n keys ws e b.
+    denB e b ⇒ denB (loopB n p root keys ws e) (okB n p root keys ws b)
+PASS loop_correct
+BEGIN checker_cek
+⊢ ∀P st n p s ws r d.
+    abiB P st ⇒
+    goesB P st (inputsB r d) (checkerB n p s ws)
+      (VBool (exec_verify n p s r d (tasks ws)))
+PASS checker_cek
+BEGIN checker_run
+⊢ ∀P st n p s ws r d.
+    abiB P st ⇒
+    ∃b. ∀fuel.
+      runB P fuel (startB st n p s ws r d) =
+      if fuel < b then VExhausted []
+      else VDone [] (Normal (VBool (exec_verify n p s r d (tasks ws))))
+PASS checker_run
+BEGIN abi_inhabited
+⊢ ∀P. abiB (P with stack_limit := NONE) storeB
+PASS abi_inhabited
+BEGIN fixed_clock
+⊢ ∀P st n p s ws r d.
+    abiB P st ⇒
+    (exec_verify n p s r d (tasks ws) ⇔ ∃fuel. acceptB P st fuel n p s ws r d)
+PASS fixed_clock
+BEGIN acceptance_prepared
+⊢ ∀P st fuel n p s ws r d.
+    abiB P st ∧ acceptB P st fuel n p s ws r d ⇒ preparedB n p ws
+PASS acceptance_prepared
+BEGIN witness_equivalence
+⊢ ∀P st p s ws r d.
+    abiB P st ∧ specWF p ⇒
+    (verify32 p s r d ws ⇔ ∃n fuel. acceptB P st fuel n p s ws r d)
+PASS witness_equivalence
+BEGIN specCheck_equivalence
+⊢ ∀P st p s r d.
+    abiB P st ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔ ∃ws n fuel. acceptB P st fuel n p s ws r d)
+PASS specCheck_equivalence
+BEGIN accepted_closedBound
+⊢ ∀P st p s r d ws n fuel.
+    abiB P st ∧ allocationWF p ∧ acceptB P st fuel n p s ws r d ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS accepted_closedBound
+BEGIN sufficient_clocks
+⊢ ∀P st p s ws r d.
+    abiB P st ∧ specWF p ∧ verify32 p s r d ws ⇒
+    ∃bound. ∀n.
+      bound ≤ n ⇒
+      preparedB n p ws ∧ ∃b. ∀fuel. b ≤ fuel ⇒ acceptB P st fuel n p s ws r d
+PASS sufficient_clocks
+BEGIN online_acceptance
+⊢ ∀P st p s r d.
+    abiB P st ∧ allocationWF p ∧ specOnline p s r d ⇒
+    ∃hist ws.
+      walk32 r [(rootKey s,[])] [] hist ∧
+      MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) =
+      MAP (λ(k,h). (k,SOME h)) ws ∧
+      ∃bound. ∀n.
+        bound ≤ n ⇒
+        preparedB n p ws ∧
+        ∃b. ∀fuel. b ≤ fuel ⇒ acceptB P st fuel n p s ws r d
+PASS online_acceptance
+PASS AtlasBuri

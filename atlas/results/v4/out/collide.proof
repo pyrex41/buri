@@ -1,0 +1,1 @@
+(atlas-v4 (main ((q false) hole)) ((origin (main) fresh (origin (0 main) fresh (+ lookup (+ lookup lookup))))))

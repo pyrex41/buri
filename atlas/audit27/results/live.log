@@ -1,0 +1,102 @@
+PASS 49 bundles, 61 paired rows, 12 dispatch claims
+WORK
+PASS 19 registered KLambda definitions captured
+PASS WORK/out/t0 1 equations {'constant': 1}
+t0 hd ('q', 1)
+PASS WORK/out/t1 1 equations {'branch': 1, 'constant': 1}
+t1 hd ('q', 1)
+PASS WORK/out/t2 1 equations {'constant': 2}
+t2 hd ('q', 7)
+PASS WORK/out/t3 1 equations {'constant': 1}
+t3 tl ('q', (2,))
+PASS WORK/out/t4 1 equations {'branch': 1, 'constant': 1}
+t4 tl ('q', (2,))
+PASS WORK/out/t5 1 equations {'constant': 2}
+t5 tl ('q', (2,))
+PASS WORK/out/t6 1 equations {'constant': 1}
+t6 cons? ('q', 'true')
+PASS WORK/out/t7 1 equations {'branch': 1, 'constant': 1}
+t7 cons? ('q', 'true')
+PASS WORK/out/t8 1 equations {'constant': 2}
+t8 cons? ('q', 'true')
+PASS WORK/out/t9 1 equations {'constant': 1}
+t9 number? ('q', 'false')
+PASS WORK/out/t10 1 equations {'branch': 1, 'constant': 1}
+t10 number? ('q', 'false')
+PASS WORK/out/t11 1 equations {'constant': 2}
+t11 number? ('q', 'false')
+PASS WORK/out/t12 1 equations {}
+t12 cons ('q', (7, '|', 3))
+PASS WORK/out/t13 1 equations {'branch': 1}
+t13 cons ('q', (7, '|', 3))
+PASS WORK/out/t14 1 equations {'constant': 1}
+t14 cons ('q', (8, '|', 3))
+PASS WORK/out/t15 1 equations {'constant': 2}
+t15 cons ('q', (7, '|', 3))
+PASS WORK/out/t16 1 equations {'constant': 1}
+t16 < ('q', 'false')
+PASS WORK/out/t17 1 equations {'branch': 1, 'constant': 1}
+t17 < ('q', 'false')
+PASS WORK/out/t18 1 equations {'constant': 2}
+t18 < ('q', 'false')
+PASS WORK/out/t19 1 equations {'constant': 3}
+t19 < ('q', 'false')
+PASS WORK/out/t20 1 equations {'constant': 1}
+t20 = ('q', 'false')
+PASS WORK/out/t21 1 equations {'branch': 1, 'constant': 1}
+t21 = ('q', 'false')
+PASS WORK/out/t22 1 equations {'constant': 2}
+t22 = ('q', 'false')
+PASS WORK/out/t23 1 equations {'constant': 3}
+t23 = ('q', 'false')
+PASS WORK/out/t24 1 equations {'constant': 1}
+t24 + ('q', 10)
+PASS WORK/out/t25 1 equations {'branch': 1, 'constant': 1}
+t25 + ('q', 10)
+PASS WORK/out/t26 1 equations {'constant': 2}
+t26 + ('q', 11)
+PASS WORK/out/t27 1 equations {'constant': 3}
+t27 + ('q', 10)
+PASS WORK/out/t28 1 equations {'constant': 1}
+t28 - ('q', 4)
+PASS WORK/out/t29 1 equations {'branch': 1, 'constant': 1}
+t29 - ('q', 4)
+PASS WORK/out/t30 1 equations {'constant': 2}
+t30 - ('q', 5)
+PASS WORK/out/t31 1 equations {'constant': 3}
+t31 - ('q', 4)
+PASS WORK/out/t32 1 equations {'constant': 1}
+t32 * ('q', 21)
+PASS WORK/out/t33 1 equations {'branch': 1, 'constant': 1}
+t33 * ('q', 21)
+PASS WORK/out/t34 1 equations {'constant': 2}
+t34 * ('q', 24)
+PASS WORK/out/t35 1 equations {'constant': 3}
+t35 * ('q', 21)
+PASS WORK/out/t36 2 equations {'constant': 1, 'call': 1}
+t36 view-hd ('edge', ('f', (('shape', ('q', 7), 'hole'),)), (('cons', ('q', 7), 'x'),), 'drive')
+PASS WORK/out/t37 2 equations {'call': 1}
+t37 view-hd ('edge', ('f', (('shape', 'hole', ('q', 7)),)), (('cons', 'x', ('q', 7)),), 'drive')
+PASS WORK/out/t38 2 equations {'call': 1}
+t38 view-hd ('edge', ('f', (('shape', ('shape', ('q', 7), 'hole'), 'hole'),)), (('cons', ('cons', ('q', 7), 'x'), 'x'),), 'drive')
+PASS WORK/out/t39 2 equations {'call': 1}
+t39 view-tl ('edge', ('f', (('shape', ('q', 7), 'hole'),)), (('cons', ('q', 7), 'x'),), 'drive')
+PASS WORK/out/t40 2 equations {'constant': 1, 'call': 1}
+t40 view-tl ('edge', ('f', (('shape', 'hole', ('q', 7)),)), (('cons', 'x', ('q', 7)),), 'drive')
+PASS WORK/out/t41 2 equations {'call': 1}
+t41 view-tl ('edge', ('f', (('shape', ('shape', ('q', 7), 'hole'), 'hole'),)), (('cons', ('cons', ('q', 7), 'x'), 'x'),), 'drive')
+PASS WORK/out/t42 2 equations {'constant': 1, 'call': 1}
+t42 view-cons? ('edge', ('f', (('shape', ('q', 7), 'hole'),)), (('cons', ('q', 7), 'x'),), 'drive')
+PASS WORK/out/t43 2 equations {'constant': 1, 'call': 1}
+t43 view-cons? ('edge', ('f', (('shape', 'hole', ('q', 7)),)), (('cons', 'x', ('q', 7)),), 'drive')
+PASS WORK/out/t44 2 equations {'constant': 1, 'call': 1}
+t44 view-cons? ('edge', ('f', (('shape', ('shape', ('q', 7), 'hole'), 'hole'),)), (('cons', ('cons', ('q', 7), 'x'), 'x'),), 'drive')
+PASS WORK/out/t45 2 equations {'constant': 1, 'call': 1}
+t45 nested-view ('edge', ('f', (('shape', ('shape', ('q', 7), 'hole'), 'hole'),)), (('cons', ('cons', ('q', 7), 'x'), 'x'),), 'drive')
+PASS WORK/out/t46 2 equations {'apply': 1, 'fresh': 1, 'call': 1}
+t46 prune ('edge', ('f', (('q', 7), 'hole', 'hole')), (('closure', ('q', ('fresh', (0, 1, 'main'))), 'y', ('+', ('q', 7), 'y')), 'x'), 'drive')
+PASS WORK/out/t47 2 equations {'shared': 1, 'then': 16, 'call': 1, 'apply': 1}
+t47 shared ('apply', ('edge', ('nova.site0', ()), (), 'drive'), 'x')
+PASS WORK/out/t48 1 equations {'fresh': 1, 'apply': 1}
+t48 shadow ('apply', ('closure', ('q', ('fresh', (0, 'main'))), 's', ('+', 's', 'x')), ('q', 2))
+PASS 49 programs 147 comparisons

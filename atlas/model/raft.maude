@@ -1,0 +1,68 @@
+load model-checker.maude
+mod RAFT is
+  including MODEL-CHECKER .
+  protecting NAT .
+  sorts Role Nodes .
+  ops follower candidate leader : -> Role [ctor] .
+  op __ : Nodes Nodes -> Nodes [ctor assoc comm] .
+  --- id, term, vote, role, log, committed prefix, positive reply in flight
+  op node : Nat Nat Nat Role Nat Nat Bool -> Nodes [ctor] .
+  --- ghost history: first leader in each term, term-2 leader's log, longest commit
+  op net : Nodes Nat Nat Nat Nat -> State [ctor] .
+  op start : -> State .
+  eq start = net(node(1,0,0,follower,0,0,false)
+                 node(2,0,0,follower,0,0,false)
+                 node(3,0,0,follower,0,0,false),0,0,0,0) .
+  vars I J T U V W X Y C D A B H K M N : Nat .
+  vars P Q : Bool .
+  vars R S : Role .
+  var Z : Nodes .
+  --- 0 = empty, 1 = [a@1], 2 = [b@2], 12 = [a@1,b@2].
+  op prefix : Nat Nat -> Bool .
+  eq prefix(X,Y) = ((X == 0) or (X == Y) or ((X == 1) and (Y == 12))) .
+  op latest : Nat -> Nat .
+  eq latest(X) = if X == 12 then 2 else X fi .
+  op fresh : Nat Nat -> Bool .
+  eq fresh(X,Y) = ((latest(X) > latest(Y)) or
+      ((latest(X) == latest(Y)) and (X >= Y))) .
+  op appendEntry : Nat Nat -> Nat .
+  eq appendEntry(X,T) = if X == 0 then T else 12 fi .
+  op record : Nat Nat -> Nat .
+  eq record(I,J) = if (I == 0) or (I == J) then J else 9 fi .
+  op join : Nat Nat -> Nat .
+  eq join(X,Y) = if prefix(X,Y) then Y else (if prefix(Y,X) then X else 9 fi) fi .
+  --- Loss and partitions can indefinitely suppress any delivery.
+  --- Each new campaign starts with its own durable vote.
+  crl [timeout] : node(I,T,V,R,X,C,P) =>
+    node(I,T + 1,I,candidate,X,C,false) if T < 2 /\ R =/= leader .
+  rl [restart] : node(I,T,V,R,X,C,P) => node(I,T,V,follower,X,C,false) .
+  rl [drop] : node(I,T,V,R,X,C,true) => node(I,T,V,R,X,C,false) .
+  --- A higher term is observed even if voting will be refused.
+  crl [observe] : node(I,T,V,R,X,C,P) node(J,U,W,S,Y,D,Q) =>
+    node(I,T,V,R,X,C,P) node(J,T,0,follower,Y,D,false) if T > U .
+  --- RequestVote delivery. A reply is usable only for this campaign.
+  crl [grant] : node(I,T,V,candidate,X,C,P) node(J,T,W,S,Y,D,Q) =>
+    node(I,T,V,candidate,X,C,true) node(J,T,I,follower,Y,D,false)
+    if ((W == 0) or (W == I)) /\ fresh(X,Y) .
+  --- One distinct peer plus self is a majority. Append once on election.
+  rl [elect1] : net(node(I,1,V,candidate,X,C,true) Z,A,B,H,K) =>
+    net(node(I,1,V,leader,appendEntry(X,1),C,false) Z,record(A,I),B,H,K) .
+  rl [elect2] : net(node(I,2,V,candidate,X,C,true) Z,A,B,H,K) =>
+    net(node(I,2,V,leader,appendEntry(X,2),C,false) Z,A,record(B,I),appendEntry(X,2),K) .
+  --- Full-log AppendEntries, followed by an independently schedulable ack.
+  crl [replicate] : node(I,T,V,leader,X,C,P) node(J,T,W,S,Y,D,Q) =>
+    node(I,T,V,leader,X,C,true) node(J,T,W,follower,X,join(C,D),false)
+    if prefix(D,X) .
+  crl [commit] : net(node(I,T,V,leader,X,C,true) Z,A,B,H,K) =>
+    net(node(I,T,V,leader,X,X,false) Z,A,B,H,join(X,K))
+    if latest(X) == T .
+  ops uniqueLeader agreement complete localSafe done lostLeader : -> Prop .
+  eq net(Z,A,B,H,K) |= uniqueLeader = ((A =/= 9) and (B =/= 9)) .
+  eq net(Z,A,B,H,K) |= agreement = (K =/= 9) .
+  eq net(Z,A,B,H,K) |= complete = ((B == 0) or prefix(K,H)) .
+  ceq net(node(I,T,V,R,X,C,P) Z,A,B,H,K) |= localSafe = false
+    if not (prefix(C,X) and prefix(C,K)) .
+  eq net(Z,A,B,H,K) |= localSafe = true [owise] .
+  eq net(Z,A,B,H,K) |= done = (K == 12) .
+  eq net(Z,A,B,H,K) |= lostLeader = ((K == 1) and (B =/= 0) and (A =/= B)) .
+endm

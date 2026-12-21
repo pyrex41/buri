@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p hol/build
+"${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l proof/release.shen -l out/generator.shen -l hol/stress.shen >hol/build/wide.log
+grep -x 'WIDE 16385' hol/build/wide.log
+grep -x 'RECURSIVE 13008' hol/build/wide.log
+grep -x 'FOLDED exact' hol/build/wide.log

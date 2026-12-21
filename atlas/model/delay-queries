@@ -1,0 +1,2 @@
+red modelCheck(initial, [] (uniqueLeader /\ agreement /\ complete /\ localSafe)) .
+search initial =>* O:State such that O:State |= agreement = false .

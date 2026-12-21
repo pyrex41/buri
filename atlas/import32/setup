@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+{ cat audit27/open.sml; echo 'open Atlas27Theory Atlas28Theory Atlas29Theory Atlas30Theory Atlas31Theory AtlasCheckTheory ClockTheory AgendaTheory GenerateTheory HelpersETheory;'
+echo 'val _=new_theory "AtlasShen";'; } 

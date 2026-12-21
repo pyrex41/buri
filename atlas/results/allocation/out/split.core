@@ -1,0 +1,1 @@
+((main (s x) (cons (call mk (q 1) x) (call mk (q 2) x))) (mk (a x) (closure fresh y (+ y a))))

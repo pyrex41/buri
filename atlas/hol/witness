@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+{
+ echo 'open HolKernel Parse boolLib bossLib AtlasReplayTheory BridgeTheory SplitTheory; val _=new_theory "Witness";'
+ cat ../Replay.sml
+ echo 'val _=sources := [("atlasOnline",atlasOnline_def)];'
+ echo 'val _=check "atlasOnline" "splitCompiler" "splitCompiler.data";'
+ echo 'val _=check "atlasOnline" "sharedCompiler" "sharedCompiler.data";'
+ cat ../Decode.sml
+ sed 's/cursor/splitCursor/g' ../Bridge.sml
+ echo 'val _=bridge "splitCompiler" splitCompiler_KL_def (DB.fetch "Witness" "splitCompiler_out_def");'
+ echo 'val _=bridge "sharedCompiler" sharedCompiler_KL_def (DB.fetch "Witness" "sharedCompiler_out_def");'
+ cat ../Lift.sml
+ echo 'val _=emitStage "splitCompiler" f3machine generator_sound splitCompiler_value;'
+ echo 'val _=emitStage "sharedCompiler" f3machine generator_sound sharedCompiler_value;'
+ echo 'val _=emitStage "split" (machine (DB.fetch "Witness" "splitCompiler_machine")) (DB.fetch "Witness" "splitCompiler_sound") split_value;'
+ echo 'val _=emitStage "shared" (machine (DB.fetch "Witness" "sharedCompiler_machine")) (DB.fetch "Witness" "sharedCompiler_sound") shared_value;'
+ echo 'val _=export_theory();'
+} >WitnessScript.sml
+Holmake -j1 WitnessTheory.uo

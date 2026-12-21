@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v14/check.py
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ $out != hol/build ]]; then cp hol/build/targets-o.txt "$out/"; fi
+cd "$out"
+{
+ cat ../../audit27/open.sml
+ echo 'val _=new_theory "Atlas27";'
+ cat ../../audit27/{root,tail,prim,invert,rules}.sml
+ cat ../../finish27/{execution,views,induction,close,result}.sml
+} >Atlas27Script.sml
+Holmake --no_prereqs -j1 Atlas27Theory.uo >atlas27.log 2>&1 || { tail -40 atlas27.log; exit 1; }
+{
+ echo 'load "Atlas27Theory";'
+ cat ../../audit27/open.sml
+ head -2 ../../audit27/root.sml
+ cat <<'ML'
+val result=DB.fetch "Atlas27" "worklist_produces_closed_graph";
+val public_result=DB.fetch "Atlas27" "public_total_graph";
+val _=if (Tag.isDisk (Thm.tag result) orelse Tag.isEmpty (Thm.tag result))
+ andalso null (hyp result) andalso null (free_vars (concl result)) andalso aconv (concl result) target
+ then (print_thm result;print "\nPASS exact #27 closed and kernel checked\n")
+ else raise Fail "independent theorem check failed";
+ML
+} | hol >atlas27-check.log 2>&1
+if grep -Eq 'Static Errors|Exception-|error:' atlas27-check.log || ! grep -Fxq 'PASS exact #27 closed and kernel checked' atlas27-check.log; then
+ tail -30 atlas27-check.log
+ exit 1
+fi
+grep '^PASS ' atlas27-check.log
+python3 ../../finish27/ledger.py "$@"

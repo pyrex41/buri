@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+"${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l apps/plans.shen -l out/price-baseline.shen -l out/gate-baseline.shen -l out/quote.shen -l out/gate.shen -l bench.shen > out/bench.log
+for name in quote gate; do
+  test "$(grep -c "^BENCH $name " out/bench.log)" = 7
+  grep "^BENCH $name " out/bench.log |sort -nk5 |sed -n '4p'
+done

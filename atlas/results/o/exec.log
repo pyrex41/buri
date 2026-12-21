@@ -1,0 +1,69 @@
+Holmake: Building 3 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/WireMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "WireM">>
+Saved definition ____ "headerM_def"
+Saved definition ____ "policyM_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 58 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in WireM)>>
+Saved definition ____ "wireLowerM_def"
+Saved induction _____ "wireLowerM_ind"
+Saved theorem _______ "readM"
+Exporting theory "WireM" ... done.
+Theory "WireM" took 9.2s to build
+Holmake: [1/3] WireM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LiveMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LiveM">>
+Saved definition ____ "numNameM_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LiveM)>>
+Saved theorem _______ "nameStepM"
+Saved theorem _______ "source0M"
+Saved theorem _______ "source1M"
+Saved theorem _______ "source2M"
+Saved theorem _______ "source3M"
+Saved theorem _______ "source4M"
+Saved theorem _______ "lower0M"
+Saved theorem _______ "lower1M"
+Saved theorem _______ "lower2M"
+Saved theorem _______ "lower3M"
+Exporting theory "LiveM" ... done.
+Theory "LiveM" took 0.22229s to build
+Holmake: [2/3] LiveM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ExecOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ExecO">>
+Saved definition ____ "arityO_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ExecO)>>
+Saved theorem _______ "arityEqO"
+<<HOL message: mk_functional: 
+  pattern completion has added 41 clauses to the original specification.>>
+Saved definition ____ "checkO_def"
+Saved induction _____ "checkO_ind"
+Saved theorem _______ "checkCompleteO"
+Saved theorem _______ "checkSoundO"
+Saved definition ____ "validateO_def"
+Saved theorem _______ "validationO"
+Saved theorem _______ "tailO_compute"
+Saved definition ____ "tailO_def"
+Saved definition ____ "listO_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 27 clauses to the original specification.>>
+Saved definition ____ "sugarO_def"
+Saved induction _____ "sugarO_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "expandO_def"
+Saved induction _____ "expandO_ind"
+Saved definition ____ "normalizeO_def"
+Saved definition ____ "frontendO_def"
+Saved theorem _______ "correspondenceO"
+Saved theorem _______ "frontendWFO"
+Saved theorem _______ "noBadO"
+Saved definition ____ "siteO_def"
+Saved definition ____ "slotO_def"
+Saved theorem _______ "distinctO"
+Saved definition ____ "publicO_def"
+Saved theorem _______ "publicWFO"
+Saved theorem _______ "publicRunsO"
+Exporting theory "ExecO" ... done.
+Theory "ExecO" took 6.1s to build
+Holmake: [3/3] ExecO

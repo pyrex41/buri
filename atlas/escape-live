@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+mkdir -p hol/build
+dir=$(mktemp -d hol/build/escape.XXXXXX)
+cp -r base proof witness "$dir/"
+mkdir "$dir/out"
+cp results/witness/out/{online.core,generator.shen} "$dir/out/"
+cd "$dir"
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l base/effects.shen -l out/generator.shen -l witness/escape.shen -l witness/nested.shen >stage.log 2>&1 || { tail -c500 stage.log;exit 1; }
+grep -E '^(STAGE|PASS)' stage.log
+python3 witness/escape.py

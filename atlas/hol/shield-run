@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./total-theory NoFold
+cp -p {Shield,Anchors,EmitShield,ShieldDrive,Lifted,GuardBoundary,Pinned,KeyReplay}Script.sml build/
+cd build
+Holmake -j1 GuardBoundaryTheory.uo PinnedTheory.uo KeyReplayTheory.uo

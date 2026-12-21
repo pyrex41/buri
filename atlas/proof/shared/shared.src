@@ -1,0 +1,1 @@
+((main (s x) (= (call mark (q 1)) (call mark (q 2)))) (mark (v) (call nova.site0)) (nova.site0 () (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (lambda z z)))))))))))))))))))

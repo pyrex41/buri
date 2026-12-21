@@ -1,0 +1,18 @@
+#!/bin/sh
+# Linux x86-64. Install only below .tools using pinned releases.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p .tools
+cd .tools
+rev=00a80a5dfb4d831ed71bb067bbe7b69d067b66ce
+if [ ! -f shen-jit/.ready ]; then
+  curl -fLsS --retry 3 "https://codeload.github.com/tizoc/shen-jit/tar.gz/$rev" -o jit.tar.gz
+  test "$(gzip -dc jit.tar.gz | git get-tar-commit-id)" = "$rev"
+  mkdir -p shen-jit
+  tar xzf jit.tar.gz --strip-components=1 -C shen-jit
+  make -C shen-jit deps
+  make -C shen-jit -j4 build/shen-jit
+  touch shen-jit/.ready
+fi
+python3 -m venv venv
+venv/bin/pip install hegeltest==0.6.1

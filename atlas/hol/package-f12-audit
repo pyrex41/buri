@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v12/check.py
+cd hol/build
+hol <../audit-package-f12.sml >package-f12.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-f12.log || ! grep -qx 'PACKAGE F12 PASS' package-f12.log; then
+ tail -22 package-f12.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE F12 PASS)' package-f12.log
+python3 ../../manifest/v12/check.py --audit

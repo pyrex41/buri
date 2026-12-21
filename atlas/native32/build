@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/AtlasKLReplayTheory.uo" ]]; then ./replay32/build; fi
+./replay32/native
+{ ./native32/prefix;cat native32/{exceptions,strict,map,trap,verify,run,export}.sml; } >"$out/AtlasNativeScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasNativeTheory.uo >atlasnative.log 2>&1 || { tail -25 atlasnative.log;exit 1; }

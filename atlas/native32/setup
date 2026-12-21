@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+./replay32/setup | sed '/new_theory/d'
+echo 'open AtlasKLReplayTheory; val _=new_theory "AtlasNative";'

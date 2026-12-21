@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+root=$PWD
+mkdir -p hol/build
+work=$(mktemp -d hol/build/graph.XXXXXX)
+echo "$work"
+mkdir "$work/out"
+cp -r base system proof profiles witness allocation v4 graph effects shape contracts "$work/"
+cd "$work"
+mkdir -p out
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l v4/ir.shen -l base/effects.shen -l "$root/results/v4/out/generator.shen" -l contracts/counter.shen >out/test.log 2>&1 || { tail -c600 out/test.log; exit 1; }
+grep '^PASS keys' out/test.log
+grep '^PASS raw shared' out/test.log
+for f in counter.core counter.ir counter.proof counter.cert counter.rows counter-good.rows counter-bad.rows;do cmp "out/$f" "$root/results/n/$f";done
+python3 contracts/rows.py out/counter.rows

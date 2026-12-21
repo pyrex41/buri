@@ -1,0 +1,1 @@
+(atlas-v1 pool.dst ((pool.dst40601 (mk ((q 1))) (pool.dst40602)) (pool.dst40602 (nova.site0 ()) ()) (pool.dst40603 (mk ((q 2))) (pool.dst40602)) (pool.dst (main ((q false) hole)) (pool.dst40601 pool.dst40603))))

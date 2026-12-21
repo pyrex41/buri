@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+./verify
+python3 model/run.py
+python3 witness.py
+python3 votes.py
+python3 replay.py

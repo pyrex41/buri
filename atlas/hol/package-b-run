@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{ContractGraph,ContractWorld,ContractCycle}Script.sml .
+rm -f .hol/objs/{ContractGraph,ContractWorld,ContractCycle}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 ContractCycleTheory.uo ContractWorldTheory.uo

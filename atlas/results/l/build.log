@@ -1,0 +1,101 @@
+<<HOL message: Created theory "PolicyL">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in PolicyL)>>
+Saved definition ____ "sourceL_def"
+Saved definition ____ "bodyL_def"
+Saved definition ____ "resultL_def"
+Saved definition ____ "traceL_def"
+Saved theorem _______ "onlineL"
+Saved theorem _______ "wfL"
+Exporting theory "PolicyL" ... done.
+Theory "PolicyL" took 0.66723s to build
+Holmake: [42/42] PolicyL
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LinksLScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LinksL">>
+Saved definition ____ "reachL_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LinksL)>>
+Saved theorem _______ "completeL"
+Saved theorem _______ "retainedL"
+Saved theorem _______ "edgeL"
+Saved theorem _______ "routingL"
+Saved theorem _______ "splitL"
+Saved theorem _______ "effectL"
+<<HOL message: mk_functional: 
+  pattern completion has added 59 clauses to the original specification.>>
+Saved definition ____ "emitL_def"
+Saved induction _____ "emitL_ind"
+Saved definition ____ "frontL_def"
+Saved definition ____ "backL_def"
+Saved theorem _______ "vectorL"
+Saved theorem _______ "keptL"
+Saved theorem _______ "lookupL"
+Saved theorem _______ "branchL"
+<<HOL message: Treating "xs" as schematic variable>>
+<<HOL message: Generalising variable "i" in clause #0 (120:8-120:39)>>
+<<HOL message: Generalising variable "v" in clause #1 (121:8-121:34)>>
+<<HOL message: Generalising variable "a" in clause #2 (122:12-122:57)>>
+<<HOL message: Generalising variables "a", "b", "g" in clause #3 (123:11-123:96)>>
+<<HOL message: Generalising variables "args", "i" in clause #4 (124:9-124:75)>>
+<<HOL message: Generalising variables "a", "args" in clause #6 (126:9-126:72)>>
+Saved theorem _______ "plainL_rules"
+Saved theorem _______ "plainL_ind"
+Saved theorem _______ "plainL_strongind"
+Saved theorem _______ "plainL_cases"
+Saved theorem _______ "plainL_var"
+Saved theorem _______ "plainL_lit"
+Saved theorem _______ "plainL_perform"
+Saved theorem _______ "plainL_branch"
+Saved theorem _______ "plainL_call"
+Saved theorem _______ "plainL_nil"
+Saved theorem _______ "plainL_cons"
+Saved definition ____ "kL_def"
+Saved theorem _______ "enterL"
+Saved theorem _______ "litReachL"
+Saved theorem _______ "generationL"
+Saved theorem _______ "exactL"
+Saved theorem _______ "reduceL"
+Saved definition ____ "programL_def"
+Saved definition ____ "readyL_def"
+Saved theorem _______ "oneRowL"
+Saved theorem _______ "remainingL"
+Saved theorem _______ "alignmentL"
+Saved theorem _______ "closedL"
+Exporting theory "LinksL" ... done.
+Theory "LinksL" took 4.0s to build
+Holmake: [1/1] LinksL
+Holmake: Building 2 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/BoundaryLScript.uo to produce theory-builder executable
+<<HOL message: Created theory "BoundaryL">>
+Saved definition ____ "linkedL_def"
+Saved definition ____ "literalLamL_def"
+Saved definition ____ "freshL_def"
+Saved definition ____ "shapesL_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in BoundaryL)>>
+Saved theorem _______ "memberL"
+Saved theorem _______ "wrongL"
+Saved theorem _______ "noAlignmentL"
+Saved theorem _______ "fromBodyL"
+Saved theorem _______ "correctedL"
+Saved definition ____ "fieldL_def"
+Saved definition ____ "srcLamL_def"
+Saved definition ____ "dstLamL_def"
+Saved theorem _______ "policyGapL"
+Saved theorem _______ "policyFreshL"
+Exporting theory "BoundaryL" ... done.
+Theory "BoundaryL" took 1.2s to build
+Holmake: [1/2] BoundaryL
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ChecksKScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ChecksK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ChecksK)>>
+Saved theorem _______ "defsK"
+Saved theorem _______ "pickerK"
+Saved definition ____ "rootY_def"
+Saved definition ____ "relayY_def"
+Saved theorem _______ "historiesK"
+Saved theorem _______ "mainRowK"
+Saved theorem _______ "relayRowK"
+Saved theorem _______ "allRowsK"
+Saved theorem _______ "issuedClosureK"
+Exporting theory "ChecksK" ... done.
+Theory "ChecksK" took 7.8s to build
+Holmake: [2/2] ChecksK

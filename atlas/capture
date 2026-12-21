@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./prepare
+for p in hosts five seven compat fast; do
+  rm -f out/member[1-7].{kl,cert,shen,trace,ir} out/plan[1-7]
+  ./project "profiles/$p.shen"
+  for i in out/member*.ir; do
+    base=${i%.ir}
+    for ext in cert kl shen; do
+      cmp "$base.$ext" "build/$p/$base.$ext"
+    done
+    cp "$i" "build/$p/out/"
+  done
+  ./verify-projections "profiles/$p.shen"
+done

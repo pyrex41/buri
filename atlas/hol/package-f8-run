@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{ForwardH,ScopeH,RejectH,BlockH,VectorH,TreeH,InductH,GraphH,ContextH}Script.sml .
+rm -f .hol/objs/{ForwardH,ScopeH,RejectH,BlockH,VectorH,TreeH,InductH,GraphH,ContextH}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 GraphHTheory.uo ContextHTheory.uo

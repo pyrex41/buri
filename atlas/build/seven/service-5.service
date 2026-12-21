@@ -1,0 +1,12 @@
+[Unit]
+Description=Atlas Raft 5
+After=network-online.target
+[Service]
+WorkingDirectory=/opt/atlas
+DynamicUser=yes
+StateDirectory=atlas-5
+Environment=DATA_ROOT=/var/lib/atlas-5
+ExecStart=/opt/atlas/launch-5
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

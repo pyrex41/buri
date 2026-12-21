@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed '1s/^[^|]*/(enc [(Sym 999999)])/' origins.data >wrong-origins.data
+sed 's/"WitnessD"/"WrongOriginD"/;s/"origins.data"/"wrong-origins.data"/' WitnessDScript.sml >WrongOriginDScript.sml
+if Holmake -j1 WrongOriginDTheory.uo >wrong-origin.log 2>&1; then echo "forged path accepted";exit 1;fi
+grep -q 'invalid origin witness' wrong-origin.log || { tail wrong-origin.log;exit 1; }
+echo "PASS changed lexical root rejected by HOL"
+sed 's/"ClientsD"/"WrongReindexD"/;s/Proc 2/Proc 4/g' ClientsDScript.sml >WrongReindexDScript.sml
+if Holmake -j1 WrongReindexDTheory.uo >wrong-reindex.log 2>&1; then echo "wrong address accepted";exit 1;fi
+grep -q 'Tactic failure proving "reindexedD"' wrong-reindex.log || { tail wrong-reindex.log;exit 1; }
+echo "PASS changed shared address rejected by HOL"

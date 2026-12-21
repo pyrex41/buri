@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cd "${ATLAS_HOL_BUILD:-hol/build}"
+{ echo 'load "AtlasCheckTheory";'; cat ../../audit27/open.sml ../../check32/audit.sml; } | hol >atlascheck-check.log 2>&1
+grep -q '^PASS AtlasCheck$' atlascheck-check.log || { tail -22 atlascheck-check.log;exit 1; }

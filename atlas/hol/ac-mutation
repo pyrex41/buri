@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed '2s/(Sym 19)/(Sym 20)/' liveproofs.txt >wrong-wire.txt
+sed 's/"WireReplayA"/"WrongWire"/;s/"liveproofs.txt"/"wrong-wire.txt"/' WireReplayAScript.sml >WrongWireScript.sml
+if Holmake -j1 WrongWireTheory.uo >wrong-wire.log 2>&1;then echo "forged projection accepted";exit 1;fi
+grep -q 'Tactic failure proving "emitted_terms"' wrong-wire.log || { tail wrong-wire.log;exit 1; }
+echo "PASS edited Shen proof rejected by HOL"
+sed '/|generalization_preserves_contract|/s/specLegalHistory hist key/specLegalHistory key hist/' targets-ac.txt >swapped-ac.txt
+sed 's/"targets-ac.txt"/"swapped-ac.txt"/' ../audit-ac.sml | hol >wrong-order.log 2>&1
+grep -q 'statement mismatch generalization_preserves_contract' wrong-order.log || { tail wrong-order.log;exit 1; }
+if grep -qx 'AC PASS' wrong-order.log; then exit 1;fi
+echo "PASS swapped argument order rejected"

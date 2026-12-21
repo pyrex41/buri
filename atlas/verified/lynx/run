@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export LYNX_ROOT=${LYNX_ROOT:-"$(cd ../.. && pwd)/.tools/lynx-0713aa301adb349e2d918c4e46120cb207f19f97"}
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+erlc +debug_info -o "$dir" ../../system/atlas_log.erl ../../system/atlas_effects.erl atlas_laws.erl
+elixir -pa "$LYNX_ROOT/ebin" -pa "$dir" run.exs

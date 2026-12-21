@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export JIT_ROOT=${JIT_ROOT:-.tools/shen-jit}
+mkdir -p out
+"$JIT_ROOT/build/shen-jit" --version >out/version.log
+timeout 90 ./pipeline
+timeout 90 ./separate
+timeout 90 ./verify >out/verification.log
+grep '^PASS' out/verification.log
+grep -q 'whistle-generalize loop (dynamic (pair fixed dynamic))' out/shape.trace
+grep -q 'whistle-generalize work' out/generator.trace
+grep -q 'whistle-generalize scan' out/gate.trace
+grep -q 'whistle-generalize scan' out/ledger.trace
+if grep -F '... etc' out/*.shen out/*.kl; then exit 1; fi
+timeout 120 "${PYTHON:-.tools/venv/bin/python}" properties.py >out/properties.log
+cat out/properties.log
+timeout 90 ./bench
+./raft/check
+sha256sum *.shen *.shenmod *.py run pipeline separate verify check bench bootstrap apps/* out/*.kl out/*.shen out/*.trace out/generate out/compile out/ledger out/gate out/quote out/*.beam out/reducer out/baseline raft/* >out/SHA256SUMS
+echo PASS

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/AtlasShenTheory.uo" ]]; then ./import32/build; fi
+(cd buri32/upstream && sha256sum -c ../upstream.sha256)
+for src in buri32/upstream/*.sml;do
+ dest="$out/${src##*/}"
+ if grep -q '^val goals =' "$src";then
+   sed '/^val goals =/,$d' "$src" >"$dest.tmp"
+   echo 'val _ = export_theory();' >>"$dest.tmp"
+ else cp "$src" "$dest.tmp";fi
+ if [[ ${src##*/} == buriObservationScript.sml ]];then
+   sed -i '2a val _=temp_remove_rules_for_term "refines";' "$dest.tmp"
+ fi
+ if cmp -s "$dest.tmp" "$dest";then rm "$dest.tmp";else mv "$dest.tmp" "$dest";fi
+done
+{ ./buri32/setup; cat buri32/{cek,guards,plan,compile,final,wire,export}.sml; } >"$out/AtlasBuriScript.sml"
+cd "$out"
+Holmake --no_prereqs -j2 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasBuriTheory.uo >atlasburi.log 2>&1 || { tail -30 atlasburi.log;exit 1; }

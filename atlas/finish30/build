@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+python3 manifest/v16/check.py
+{
+ cat audit27/open.sml
+ echo 'open Atlas27Theory Atlas28Theory Atlas29Theory ClockTheory AgendaTheory;'
+ cat finish30/{main,residual,first,path,outcome,export}.sml
+} > "$out/Atlas30Script.sml"
+cd "$out"
+Holmake --no_prereqs -j1 Atlas30Theory.uo >atlas30.log 2>&1 || { tail -30 atlas30.log; exit 1; }

@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v3/check.py
+cd hol/build
+hol <../audit-package-d.sml >package-d.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-d.log || ! grep -qx 'PACKAGE D PASS' package-d.log; then
+ tail -22 package-d.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE D PASS)' package-d.log
+python3 ../../manifest/v3/check.py --audit

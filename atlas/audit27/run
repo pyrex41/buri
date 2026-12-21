@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../hol/build"
+python3 ../../manifest/v14/check.py
+d=../../audit27
+{
+ echo 'load "EscapeOTheory"; load "LiveOTheory"; load "intReduce";'
+ cat "$d"/{open,root,tail,prim,invert,rules,report}.sml
+} | hol >audit27.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' audit27.log || ! grep -q '^PASS #27' audit27.log; then
+ tail -20 audit27.log
+ exit 1
+fi
+grep '^PASS #27' audit27.log
+python3 "$d/ledger.py" "$@"

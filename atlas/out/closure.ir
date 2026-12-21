@@ -1,0 +1,1 @@
+((main ((q 7) hole)) (((pack ((q 7))) () (cons (apply (lambda n (lambda y (apply (lambda y (lambda z (then (perform y) (cons y (cons (+ n z) (q ())))))) y))) (q 7)) (q ()))) ((use (hole hole)) (f x) (apply (apply f x) (q 3))) ((main ((q 7) hole)) (x) (edge (use (hole hole)) ((hd (edge (pack ((q 7))) () drive)) x) drive))))

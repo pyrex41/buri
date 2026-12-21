@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+./check32/build
+./finish31/reload
+python3 manifest/v18/check.py --audit
+./check32/reload
+./check32/live >"$out/atlascheck-live.log" 2>&1 || { tail -c 900 "$out/atlascheck-live.log";exit 1; }
+python3 check32/ledger.py "$@"

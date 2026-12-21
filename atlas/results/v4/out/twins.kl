@@ -1,0 +1,3 @@
+(defun twins.dst40813 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda y y))))))))))))))))))
+(defun twins.dst40814 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda y y))))))))))))))))))
+(defun twins.dst (x) (cons (twins.dst40813) (twins.dst40814)))

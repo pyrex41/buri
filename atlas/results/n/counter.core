@@ -1,0 +1,1 @@
+((main (s x) (cons (call maker s) (cons (call maker (q 5)) (q ())))) (maker (amount) (closure fresh y (then (perform y) (+ amount y)))))

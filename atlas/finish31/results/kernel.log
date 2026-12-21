@@ -1,0 +1,123 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, built Sun Dec 20 22:19:02 2026)]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+** Load path (see loadPath variable) now contains 10 entries
+** after consulting Holmakefiles and any holproject.toml
+
+> val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+PROVED contract_synthesis_total
+PROVED contract_synthesis_correct
+PROVED proof_encoding_faithful
+PROVED proof_context_sound
+PROVED contract_world_monotone
+PROVED contract_guarded_step
+PROVED recursive_call_sound
+PROVED contract_fundamental
+<<HOL message: inventing new type variable names: 'a>>
+PROVED legacy_certificate_embedding
+PROVED argument_shape_sound
+PROVED argument_reconstruction
+PROVED generalization_preserves_contract
+PROVED pruning_preserves_observations
+PROVED capture_environment_related
+PROVED allocation_world_extension
+PROVED site_mapping_complete
+PROVED closure_alias_preservation
+PROVED indirect_application_sound
+PROVED primitive_driving_sound
+PROVED branch_driving_sound
+PROVED inline_driving_sound
+PROVED fold_driving_sound
+PROVED drive_produces_derivation
+PROVED current_driver_productivity
+PROVED frontier_complete
+PROVED worklist_preserves_invariant
+PROVED worklist_produces_closed_graph
+PROVED unconditional_certificate_issuance
+PROVED universal_supercompiler_correctness
+PROVED futamura_first
+PROVED futamura_second
+PROVED futamura_third
+REFUTED v17 #31
+REFUTED v17 #32
+PASS self31_machine
+⊢ specSelf = tableI selfTable31
+PASS specSelf_def
+⊢ ∀c p r d.
+    emits31 c p r d ⇔ outcome30 (specRun c [p]) (OK (enc [rootKey p; r; d]))
+PASS emits31_def
+⊢ ∀c p r. specProduces c p r ⇔ ∃d. emits31 c p r d
+PASS specProduces_def
+⊢ publicO parsedSelf31 = SOME specSelf
+PASS self_accepted
+⊢ specInterpreter specSelf
+PASS self_admitted
+⊢ specSelf = bootInput31
+PASS self_static_input
+⊢ ∀depth.
+    normal depth (srcJ sourceO specSelf) 2 2
+      (run onlineV3 depth [F; F; F; F; F])
+PASS self_execution
+⊢ ∀i p r d.
+    specOnline i p r d ⇒
+    ∃b h.
+      h.events = [] ∧
+      ∀k. b ≤ k ⇒
+          SND (specRun specSelf [i; p]) k = (OK (enc [rootKey p; r; d]),h)
+PASS driver_bundle_execution
+⊢ ∀i p r d. specOnline i p r d ⇒ emits31 (specS specSelf i) p r d
+PASS specialized_bundle_execution
+⊢ ∀c p r d s e. emits31 c p r d ∧ emits31 c p s e ⇒ r = s ∧ d = e
+PASS unique_returned_artifacts
+⊢ ∀i p.
+    specInterpreter i ⇒
+    ∃d. specCheck i p (specS i p) d ∧
+        (∀r e. emits31 (specS specSelf i) p r e ⇔ r = specS i p ∧ e = d) ∧
+        ∀r e. specOnline i p r e ⇔ r = specS i p ∧ e = d
+PASS exact_certified_production
+⊢ ∀i p. specInterpreter i ⇒ specProduces (specS specSelf i) p (specS i p)
+PASS second_all_data
+⊢ ∀i. ¬specWF (specS specSelf i)
+PASS self_residual_disjoint
+⊢ ¬∀i. specInterpreter i ⇒
+      specWF (specS specSelf i) ∧
+      ∀p. specAdmissible i p ⇒ specProduces (specS specSelf i) p (specS i p)
+PASS old_second_false
+⊢ ¬(specWF specSelf ∧ specWF (specS specSelf specSelf) ∧
+   ∀i. specInterpreter i ⇒
+       specProduces (specS specSelf specSelf) i (specS specSelf i))
+PASS old_third_false
+⊢ ∀i. specInterpreter i ⇒
+      residualWF (specS specSelf i) ∧
+      ∀p. specAdmissible i p ⇒ specProduces (specS specSelf i) p (specS i p)
+PASS futamura_second
+⊢ specWF specSelf ∧ residualWF (specS specSelf specSelf) ∧
+  ∀i. specInterpreter i ⇒
+      specProduces (specS specSelf specSelf) i (specS specSelf i)
+PASS futamura_third
+⊢ ∀i p.
+    specInterpreter i ⇒
+    ∃g c r dg dc dr.
+      specOnline specSelf specSelf g dg ∧ specCheck specSelf specSelf g dg ∧
+      emits31 g i c dc ∧ specCheck specSelf i c dc ∧ emits31 c p r dr ∧
+      specCheck i p r dr ∧ g = specS specSelf specSelf ∧
+      c = specS specSelf i ∧ r = specS i p ∧ residualWF g ∧ residualWF c ∧
+      residualWF r ∧ ∀x. specObsEq (specRun r [x]) (specRun i [p; x])
+PASS three_projections
+PASS ATLAS31
+> 

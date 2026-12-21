@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+timeout 90 ./raft/build
+timeout 90 ./raft/projections >out/raft-projections.log
+grep '^PASS including' out/raft-projections.log
+timeout 90 python3 raft/replay.py >out/raft-replay.log
+cat out/raft-replay.log
+NOVA_PEERS=127.0.0.2,127.0.0.3,127.0.0.4 timeout 60 python3 -u raft/integration.py >out/raft-live.log
+cat out/raft-live.log

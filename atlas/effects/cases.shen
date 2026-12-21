@@ -1,0 +1,15 @@
+(set n.*serial* 80000)
+(alloc.demo [[main [s x] [call mixfx [perform x] s [perform [q second]]]]
+             [mixfx [a b c] [cons a [cons b c]]]]
+ 40 inter.comp inter.dst "inter")
+(set inter.*seen* [])
+(define inter.handler X -> (do (set inter.*seen* [X | (value inter.*seen*)]) 0))
+(let R (nova.handle (fn inter.handler) (freeze (inter.dst first)))
+ (if (and (= R [0 40 | 0]) (= (value inter.*seen*) [second first]))
+     (output "PASS two ordered effects around a removed argument~%")
+     (simple-error "bad effect order or result")))
+(define inter.echo X -> X)
+(let R (nova.handle (fn inter.echo) (freeze (inter.dst first)))
+ (if (= R [first 40 | second])
+     (output "PASS distinct handler results retained in their original positions~%")
+     (simple-error "bad effect result wiring")))

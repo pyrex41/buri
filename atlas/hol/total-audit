@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-total.sml >total-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' total-audit.log || ! grep -qx 'TOTAL AUDIT PASS' total-audit.log; then
+  cat total-audit.log
+  exit 1
+fi
+grep -E '^(PASS |TOTAL AUDIT)' total-audit.log

@@ -1,0 +1,144 @@
+STAGE nova.gen definitions=3240 generalizations=230 folds=198
+STAGE sys.compiler definitions=3525 generalizations=105 folds=125
+STAGE free.comp definitions=61 generalizations=5 folds=18
+STAGE free.dst definitions=1 generalizations=0 folds=0
+STAGE dead.comp definitions=184 generalizations=96 folds=22
+STAGE dead.dst definitions=2 generalizations=0 folds=0
+STAGE split.comp definitions=136 generalizations=5 folds=41
+STAGE split.dst definitions=3 generalizations=0 folds=0
+STAGE pool.comp definitions=221 generalizations=96 folds=26
+STAGE pool.dst definitions=4 generalizations=0 folds=0
+STAGE twins.comp definitions=210 generalizations=96 folds=26
+STAGE twins.dst definitions=3 generalizations=0 folds=0
+PASS static capture eliminated
+PASS dead capture eliminated
+PASS same fresh origin in two keys
+PASS shared reuse across keys and distinct identical sites
+STAGE recur.comp definitions=188 generalizations=5 folds=45
+STAGE recur.dst definitions=3 generalizations=0 folds=1
+PASS mutual recursion and escaped nested closures
+STAGE collide.comp definitions=99 generalizations=5 folds=18
+STAGE collide.dst definitions=1 generalizations=0 folds=0
+PASS marker collision and lexical scope
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+STAGE sys.member1 definitions=46 generalizations=0 folds=5
+STAGE sys.member2 definitions=46 generalizations=0 folds=5
+STAGE sys.member3 definitions=46 generalizations=0 folds=5
+STAGE sys.member4 definitions=46 generalizations=0 folds=5
+STAGE sys.member5 definitions=46 generalizations=0 folds=5
+PASS member projection
+STAGE sys.member1 definitions=51 generalizations=0 folds=5
+STAGE sys.member2 definitions=51 generalizations=0 folds=5
+STAGE sys.member3 definitions=51 generalizations=0 folds=5
+STAGE sys.member4 definitions=51 generalizations=0 folds=5
+STAGE sys.member5 definitions=51 generalizations=0 folds=5
+STAGE sys.member6 definitions=51 generalizations=0 folds=5
+STAGE sys.member7 definitions=51 generalizations=0 folds=5
+PASS member projection
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+STAGE free.comp definitions=61 generalizations=5 folds=18
+STAGE free.dst definitions=1 generalizations=0 folds=0
+STAGE dead.comp definitions=184 generalizations=96 folds=22
+STAGE dead.dst definitions=2 generalizations=0 folds=0
+STAGE split.comp definitions=136 generalizations=5 folds=41
+STAGE split.dst definitions=3 generalizations=0 folds=0
+STAGE pool.comp definitions=221 generalizations=96 folds=26
+STAGE pool.dst definitions=4 generalizations=0 folds=0
+STAGE twins.comp definitions=210 generalizations=96 folds=26
+STAGE twins.dst definitions=3 generalizations=0 folds=0
+PASS static capture eliminated
+PASS dead capture eliminated
+PASS same fresh origin in two keys
+PASS shared reuse across keys and distinct identical sites
+STAGE recur.comp definitions=188 generalizations=5 folds=45
+STAGE recur.dst definitions=3 generalizations=0 folds=1
+PASS mutual recursion and escaped nested closures
+STAGE collide.comp definitions=99 generalizations=5 folds=18
+STAGE collide.dst definitions=1 generalizations=0 folds=0
+PASS marker collision and lexical scope
+STAGE same.comp definitions=65 generalizations=5 folds=18
+STAGE same.dst definitions=1 generalizations=0 folds=0
+STAGE tail.comp definitions=112 generalizations=5 folds=41
+STAGE tail.dst definitions=2 generalizations=0 folds=0
+PASS folded equality and trailing static argument
+STAGE grow.comp definitions=157 generalizations=5 folds=41
+STAGE grow.dst definitions=3 generalizations=2 folds=0
+PASS growing key and escaping closure
+STAGE inter.comp definitions=131 generalizations=5 folds=41
+STAGE inter.dst definitions=2 generalizations=0 folds=0
+PASS two ordered effects around a removed argument
+PASS distinct handler results retained in their original positions
+STAGE shape.comp definitions=123 generalizations=5 folds=41
+STAGE shape.dst definitions=2 generalizations=0 folds=0
+PASS head projection preserves the tail effect
+STAGE saved.comp definitions=126 generalizations=5 folds=41
+STAGE saved.dst definitions=2 generalizations=0 folds=0
+STAGE nested.comp definitions=129 generalizations=5 folds=41
+STAGE nested.dst definitions=2 generalizations=0 folds=0
+PASS escaping shaped captures, fresh identity and effect order
+PASS out/generator 3240 equations {'constant': 13540, 'branch': 5452, 'call': 6215}
+PASS out/system-compiler 3525 equations {'constant': 16893, 'branch': 7161, 'call': 6378}
+PASS out/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member1 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member2 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member3 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member4 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member5 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member1 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member2 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member3 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member4 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member5 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member6 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member7 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/free-compiler 61 equations {'constant': 180, 'branch': 39, 'call': 96}
+PASS out/free 1 equations {'fresh': 2}
+PASS out/dead-compiler 184 equations {'constant': 528, 'branch': 222, 'call': 336}
+PASS out/dead 2 equations {'shared': 1, 'fresh': 1, 'branch': 1, 'then': 16, 'call': 1}
+PASS out/split-compiler 136 equations {'constant': 346, 'branch': 129, 'call': 230}
+PASS out/split 3 equations {'fresh': 2, 'call': 2}
+PASS out/pool-compiler 221 equations {'constant': 678, 'branch': 281, 'call': 403}
+PASS out/pool 4 equations {'call': 4, 'shared': 1, 'then': 16}
+PASS out/twins-compiler 210 equations {'constant': 629, 'branch': 261, 'call': 386}
+PASS out/twins 3 equations {'shared': 2, 'then': 32, 'call': 2}
+PASS out/recur-compiler 188 equations {'constant': 540, 'branch': 199, 'call': 325}
+PASS out/recur 3 equations {'fresh': 4, 'call': 3}
+PASS out/collide-compiler 99 equations {'constant': 314, 'branch': 100, 'call': 149}
+PASS out/collide 1 equations {'fresh': 2}
+REJECT .ir fresh shared allocation header mismatch
+REJECT .ir (0 main) (main) allocation header mismatch
+REJECT .proof fresh shared bad derivation in free.dst
+REJECT .ir closure lambda missing allocation policy
+PASS out/same-compiler 65 equations {'constant': 143, 'branch': 52, 'call': 108}
+PASS out/same 1 equations {'constant': 1}
+PASS out/tail-compiler 112 equations {'constant': 219, 'branch': 74, 'call': 192}
+PASS out/tail 2 equations {'call': 1}
+PASS out/grow-compiler 157 equations {'constant': 384, 'branch': 154, 'call': 258}
+PASS out/grow 3 equations {'fresh': 2, 'call': 3, 'constant': 1}
+PASS out/inter-compiler 131 equations {'constant': 306, 'branch': 110, 'call': 221}
+PASS out/inter 2 equations {'perform': 2, 'call': 1}
+PASS out/shape-compiler 123 equations {'constant': 274, 'branch': 105, 'call': 207}
+PASS out/shape 2 equations {'constant': 1, 'perform': 1, 'call': 1}
+PASS out/saved-compiler 126 equations {'constant': 295, 'branch': 109, 'call': 210}
+PASS out/saved 2 equations {'fresh': 1, 'constant': 1, 'perform': 1, 'call': 1}
+PASS out/nested-compiler 129 equations {'constant': 316, 'branch': 113, 'call': 213}
+PASS out/nested 2 equations {'fresh': 2, 'constant': 1, 'perform': 1, 'call': 1}
+PASS contract projections and byte comparisons

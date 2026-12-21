@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-e
+(cd results/f;python3 ../../contracts/replay.py --mixed)
+python3 manifest/v6/check.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/f')
+rows=json.load(open('manifest/v6/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F PASS' in log
+for name in ['execution_edgesF','structural_graphF','mixed_refutationF','mixed_callF','closed_embeddingF','recoveredF']:
+    assert 'PASS '+name in log
+assert "PASS mixed shape and pruning preserve both events" in (root/"live.log").read_text()
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS archived F results, 26 proved and six open')
+PY

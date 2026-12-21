@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Local client and demonstration launcher. All consensus runs in the generated nodes."""
+import argparse, json, os, signal, socket, subprocess, sys, time
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+MEMBERS = (1,2,3)
+
+def rpc(base,i,msg):
+    with socket.create_connection(("127.0.0.1",base+i), timeout=.8) as s:
+        s.sendall(json.dumps(msg).encode()+b"\n")
+        return json.loads(s.makefile("rb").readline())
+
+def status(base):
+    result = {}
+    for i in MEMBERS:
+        try: result[i] = rpc(base,i,[0])
+        except (OSError, ValueError): pass
+    return result
+
+def leader(base):
+    candidates = [(s[1],i) for i,s in status(base).items() if s[3]==2 and not s[7]]
+    return max(candidates)[1] if candidates else None
+
+def wait(fn,seconds=7):
+    until = time.monotonic()+seconds
+    while time.monotonic()<until:
+        try:
+            value=fn()
+            if value: return value
+        except (OSError,ValueError): pass
+        time.sleep(.04)
+    raise TimeoutError("no quorum result before deadline")
+
+def request(base,op,k,v=0):
+    def encode(x):
+        if isinstance(x,int) and 0<=x<=999999999: return x
+        if isinstance(x,str) and len(x.encode())<=256: return list(x.encode())
+        raise ValueError("expected a small integer or <=256 UTF-8 bytes")
+    k,v=encode(k),encode(v)
+    # Do not resubmit after an ambiguous send.
+    i=wait(lambda:leader(base))
+    ticket=rpc(base,i,[1,op,k,v])
+    if not ticket or ticket[0]!=1: raise RuntimeError("leader changed before accepting")
+    def result():
+        for j in [i]+[j for j in MEMBERS if j!=i]:
+            try: r=rpc(base,j,[2,*ticket[1:]])
+            except (OSError,ValueError): continue
+            if r[0]==-1: raise RuntimeError("uncommitted proposal overwritten")
+            if r[0]==1: return r
+    _,found,value=wait(result)
+    if not found: return None
+    return bytes(value).decode() if isinstance(value,list) else value
+
+class Cluster:
+    def __init__(self,base,directory):
+        self.base=base
+        self.directory=Path(directory).resolve()
+        self.directory.mkdir(exist_ok=True,parents=True)
+        self.ps={}
+    def start(self,i):
+        with open(self.directory/f"{i}.log","ab") as output:
+            self.ps[i]=subprocess.Popen([ROOT/"raft/node",str(i),str(self.base),self.directory/str(i)],
+                                       stdout=output,stderr=subprocess.STDOUT,start_new_session=True)
+    def stop(self,i):
+        p=self.ps.pop(i)
+        if p.poll() is None:
+            os.killpg(p.pid,signal.SIGKILL)
+            p.wait()
+    def __enter__(self):
+        for i in MEMBERS: self.start(i)
+        return self
+    def __exit__(self,*_):
+        for i in list(self.ps): self.stop(i)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--base",type=int,default=18400)
+    parser.add_argument("--data",default="raft-data")
+    parser.add_argument("cmd",choices="up status put get del cut heal".split())
+    parser.add_argument("args",nargs="*")
+    opt=parser.parse_args()
+    b=opt.base
+    if opt.cmd=="up":
+        if status(b): raise RuntimeError("ports already in use")
+        signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
+        with Cluster(b,opt.data) as cluster:
+            print("Leader",wait(lambda:leader(b)),"| data",cluster.directory,flush=True)
+            while True:
+                if any(p.poll() is not None for p in cluster.ps.values()):
+                    raise RuntimeError("member exited, check the data directory logs")
+                time.sleep(.3)
+    elif opt.cmd=="status":
+        print("ID  TERM  ROLE       LEADER  LENGTH  COMMIT  ISOLATED")
+        for i,s in status(b).items():
+            print(f"{i:2}  {s[1]:4}  {['follower','candidate','leader'][s[3]]:9}  {s[4]:6}  {s[5]:6}  {s[6]:6}  {s[7]}")
+    elif opt.cmd in ("cut","heal"):
+        if len(opt.args)!=1 or int(opt.args[0]) not in MEMBERS: parser.error("expected member ID 1, 2 or 3")
+        print(rpc(b,int(opt.args[0]),[3,opt.cmd=="cut"]))
+    else:
+        if len(opt.args)!=(2 if opt.cmd=="put" else 1): parser.error("expected KEY and, for put, VALUE")
+        args=[int(x) if x.isascii() and x.isdigit() else x.removeprefix("s:") for x in opt.args]
+        print(json.dumps(request(b,{"put":1,"del":2,"get":3}[opt.cmd],*args),ensure_ascii=False))
+if __name__=="__main__":
+    try: main()
+    except KeyboardInterrupt: pass
+    except Exception as e: sys.exit(f"{e}. A timed-out operation may still commit.")

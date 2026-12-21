@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1
+command -v Holmake >/dev/null
+mkdir -p hol/build/deep
+if [[ ${LIVE:-0} == 1 ]]; then
+  ./hol/closure-run
+  jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+  "$jit" eval -l base/effects.shen -l build/fast/out/member1.shen -l hol/election.shen >hol/build/election.log
+  grep -Fx 'ELECTION ((1 1 1 0 0 () 0) (0 0))' hol/build/election.log
+  grep -Fx 'EFFECTS ((2 1 1 0 () 0) (0) (1 0 (2 1 1 0 0)))' hol/build/election.log
+fi
+./verify
+python3 hol/contracts.py
+members=()
+for p in fast compat hosts five seven; do
+  for f in build/"$p"/out/member*.cert; do
+    i=${f##*member}
+    members+=("${p}_${i%.cert}")
+  done
+done
+[[ ${#members[@]} == 21 ]]
+python3 hol/deep.py generator system-compiler "${members[@]}" closure closure-compiler identity identity-compiler recursive recursive-compiler
+cd hol/build/deep
+cp ../../{Specialize,Machine,Literal}Script.sml ../{*.ast,*.coreast,raft.cases,cases} .
+{
+  echo 'open HolKernel Parse boolLib bossLib SpecializeTheory MachineTheory;'
+  echo 'val _ = new_theory "DeepReplay";'
+  cat ../../Decode.sml ../../ClosureProof.sml ../../RaftProof.sml
+  for m in generator system-compiler "${members[@]}" closure-compiler identity-compiler recursive recursive-compiler; do
+    [[ $m == fast_1 ]] && continue
+    [[ $m =~ ^[a-z0-9_-]+$ ]]
+    echo "val _ = decodeFile \"${m//-/_}\" \"$m.ast\";"
+  done
+  echo 'val _ = export_theory();'
+} >DeepReplayScript.sml
+rm -f .hol/objs/{DeepReplay,Machine,Specialize,Literal}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 LiteralTheory.uo DeepReplayTheory.uo 2>&1 | tee deep.log
+grep -E '^(DECODED|CONTRACTS|REJECT|Saved theorem _______ "(closure_|specialized_fresh|plan_|election_))' deep.log > summary
+grep -qx 'CONTRACTS 23' summary
+grep -qx "REJECT forged decoder effect" summary
+awk '/^DECODED /{n+=$3;c++} END{print "HOL4 decoded",n,"definitions across",c,"programs";exit (n!=4839 || c!=29)}' summary

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+# Substitute a constant Nil for the third argument of abstraction in
+# the actual residual header, keeping the proof annotation intact.
+python3 - <<'PY'
+from pathlib import Path
+paths=Path('apaths').read_text().splitlines()
+index=1+next(i for i,line in enumerate(paths) if line.startswith('abstraction '))
+data=Path('agen.data').read_text().splitlines(keepends=True)
+old='(ret (HD (TL (TL av))))'
+if old not in data[index]:raise ValueError("abstraction layout changed")
+data[index]=data[index].replace(old,'(ret Nil)',1)
+Path('bad-origin.data').write_text(''.join(data[:1+len(paths)]))
+PY
+sed 's/"AllocationData"/"WrongDataI"/;s/"agen.data"/"bad-origin.data"/;s/"onlineV3"/"wrongOnlineI"/' AllocationDataScript.sml >WrongDataIScript.sml
+sed '1i open WrongDataITheory;
+s/"Invert"/"WrongPathI"/;s/onlineV3/wrongOnlineI/g' InvertScript.sml >WrongPathIScript.sml
+rm -f .hol/objs/{WrongDataI,WrongPathI}Theory.{uo,ui,dat,cachekey}
+if Holmake -j1 WrongPathITheory.uo >bad-driver.log 2>&1;then echo "wrong origin accepted";exit 1;fi
+grep -q 'Tactic failure proving "abstractionI"' bad-driver.log || { tail -18 bad-driver.log;exit 1; }
+echo "PASS HOL rejected an embedded driver emitting Nil instead of the lexical closure path"

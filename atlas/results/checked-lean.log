@@ -1,0 +1,55 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+PASS out/generator 2100 equations {'constant': 10222, 'branch': 3900, 'call': 4110}
+PASS out/system-compiler 1958 equations {'constant': 10564, 'branch': 4255, 'call': 3651}
+PASS build/hosts/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/hosts/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/hosts/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member1 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member2 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member3 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member4 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member5 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member1 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member2 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member3 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member4 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member5 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member6 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member7 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+REJECT changed effect code mismatch in sys.member11535 (finish)
+REJECT changed comparison code mismatch in sys.member11529 (mark)
+REJECT wrong deployment code mismatch in sys.member11526 (plan)
+REJECT wrapper only Shen wrapper differs
+REJECT wrong static input wrong root assumptions
+REJECT unjustified assumption code mismatch in sys.member11527 (lookup)
+REJECT unknown target wrong entry
+REJECT wrong recursive specialization unused definitions
+REJECT false edge premise unjustified specialization sys.member11529 -> sys.member11528
+'Atlas.local_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.infinite_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.shen_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.history_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Shen -> Lean concrete -> Lean abstract -> Maude 3159 cases {0: 338, 3: 474, 6: 356, 5: 735, 1: 377, 10: 105, 4: 248, 2: 264, 7: 262}
+Erlang.atlas_effects ok
+Erlang.lists ok
+Erlang.atlas_log ok
+Erlang.atlas_laws ok
+Atlas ok
+Erlang.atlas_laws._laws ok
+  verified replace/3
+  verified suffix/2
+  verified matches/2
+  verified preserves/3
+  verified zero/2
+  verified plan/2
+  verified release/1
+  verified fail/2
+  verified frame/3
+  verified queue/1

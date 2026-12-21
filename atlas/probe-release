@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run the unmodified release beyond the short benchmark without editing results.
+set -eu
+cd "$(dirname "$0")"
+unset NOVA_PEERS
+python3 - <<'PY'
+from benchmark import run
+row=run('base',0,300,21800)
+row.pop('latency_ms')
+print(row)
+PY

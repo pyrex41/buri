@@ -1,0 +1,33 @@
+mod DELAY is
+  including RAFT .
+  vars I J T U V W X Y C D A B H K M N : Nat .
+  vars P Q : Bool .
+  vars R S : Role .
+  var Z : Nodes .
+  --- One additional undelivered broadcast. Its snapshot stays intact
+  --- across later traffic, term changes and restarts of the original sender.
+  op queued : State Role Nat Nat Nat Nat -> State [ctor] .
+  var O : State .
+  var F : Prop .
+  op initial : -> State .
+  eq initial = queued(start,follower,0,0,0,0) .
+  eq queued(O,R,I,T,X,C) |= F = O |= F .
+  crl [enqueue] : queued(net(node(I,T,V,R,X,C,P) Z,A,B,H,K),follower,0,0,0,0)
+    => queued(net(node(I,T,V,R,X,C,P) Z,A,B,H,K),R,I,T,X,C) if R =/= follower .
+  crl [discard] : queued(O,R,I,T,X,C) => queued(O,follower,0,0,0,0) if R =/= follower .
+  --- Retain the packet on delivery so duplicates are possible. Stale terms
+  --- stutter. Positive responses apply only to the original term and role.
+  crl [late-term] : queued(net(node(J,U,W,S,Y,D,Q) Z,A,B,H,K),R,I,T,X,C)
+    => queued(net(node(J,T,0,follower,Y,D,false) Z,A,B,H,K),R,I,T,X,C)
+    if I =/= J /\ T > U .
+  crl [late-ballot] :
+    queued(net(node(I,U,V,R,M,N,P) node(J,T,W,S,Y,D,Q) Z,A,B,H,K),candidate,I,T,X,C)
+    => queued(net(node(I,U,V,R,M,N,(P or ((U == T) and (R == candidate))))
+                  node(J,T,I,follower,Y,D,false) Z,A,B,H,K),candidate,I,T,X,C)
+    if ((W == 0) or (W == I)) /\ fresh(X,Y) .
+  crl [late-append] :
+    queued(net(node(I,U,V,R,M,N,P) node(J,T,W,S,Y,D,Q) Z,A,B,H,K),leader,I,T,X,C)
+    => queued(net(node(I,U,V,R,M,N,(P or ((U == T) and (R == leader))))
+                  node(J,T,W,follower,X,join(C,D),false) Z,A,B,H,K),leader,I,T,X,C)
+    if I =/= J .
+endm

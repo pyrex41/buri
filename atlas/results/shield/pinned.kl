@@ -1,0 +1,1 @@
+(defun pinned.dst (x) (nova.invoke (lambda s (lambda y (do s (nova.invoke y 7)))) true))

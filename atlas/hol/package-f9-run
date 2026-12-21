@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+(cd ..;python3 generate-j.py --check)
+cp -p ../{ColumnsJ,CaptureJ,FreshJ,ContextualJ,CoverageJ,DriverJ,LocalJ,TablesJ,WitnessJ}Script.sml .
+rm -f .hol/objs/{ColumnsJ,CaptureJ,FreshJ,ContextualJ,CoverageJ,DriverJ,LocalJ,TablesJ,WitnessJ}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 WitnessJTheory.uo CaptureJTheory.uo

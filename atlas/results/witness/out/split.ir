@@ -1,0 +1,1 @@
+((main ((q false) hole)) (((mk ((q 1) hole)) (x) (lambda y (+ y x))) ((mk ((q 2) hole)) (x) (lambda y (+ y x))) ((main ((q false) hole)) (x) (cons (edge (mk ((q 1) hole)) (x) drive) (edge (mk ((q 2) hole)) (x) drive)))))

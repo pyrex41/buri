@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../NamedRowsScript.sml .
+Holmake -j1 NamedRowsTheory.uo > named.log 2>&1 || { tail named.log; exit 1; }
+hol <../audit-named.sml >named-audit.log 2>&1
+grep -qx 'NAMED AUDIT PASS' named-audit.log || { tail named-audit.log; exit 1; }
+grep -c '^ROW ' named-audit.log

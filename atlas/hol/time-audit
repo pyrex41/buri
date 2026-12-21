@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-time.sml >time-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' time-audit.log || ! grep -qx 'TIMING AUDIT PASS' time-audit.log; then
+  cat time-audit.log
+  exit 1
+fi
+grep -E '^(PASS |TIMING AUDIT)' time-audit.log

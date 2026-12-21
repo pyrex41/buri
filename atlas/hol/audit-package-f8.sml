@@ -1,0 +1,104 @@
+load "ClosureGTheory";
+load "GraphHTheory";
+load "ContextHTheory";
+load "WitnessFTheory";
+load "ExampleETheory";load "DriveETheory";
+load "ExampleITheory";
+load "SiteITheory";
+load "DriveDTheory";
+load "ClientsDTheory";load "WitnessDTheory";
+load "WireReplayATheory";
+load "RestoreRunTheory";
+load "SolveATheory";
+load "ArgumentsTheory";
+load "OrderedTheory";
+load "SubstitutionATheory";
+load "ProverATheory";
+load "SearchATheory";
+load "ProofWireATheory";
+load "ShenSearchTheory";
+load "GenerateContractTheory";
+load "ContractCycleTheory";
+load "ContractWorldTheory";
+open HolKernel Parse boolLib bossLib listTheory alistTheory arithmeticTheory SpecializeTheory MachineTheory
+ HeapTheory RetimingTheory DialogTheory Checked6Theory ContractTheory ContractCallTheory
+ GenerateContractTheory ContractGraphTheory ContractWorldTheory ContractCycleTheory;
+open ArgumentsTheory OrderedTheory SubstitutionATheory ProverATheory SearchATheory ProofWireATheory ShenSearchTheory;
+open CaptureDTheory AllocateDTheory InvokeDTheory;
+open SiteITheory;
+open AgendaFTheory;
+open LocalETheory ChoiceETheory CallETheory DriveETheory;
+val _=let
+ fun ensure b s = if b then () else raise Fail s
+ fun inspect thy name =
+  let val th=DB.fetch thy name
+  in ensure (null (DB.axioms thy) andalso null(hyp th) andalso
+       (Tag.isDisk(Thm.tag th) orelse Tag.isEmpty(Thm.tag th))) name; th end
+ fun check line = case String.fields (fn c=>c = #"|") line of
+   [thy,name,s] =>
+    let val expected=Parse.Term [QUOTE ("("^s^"):bool")]
+    in if thy="-" then print ("SCHEMA "^name^"\n") else
+       (ensure (aconv expected (concl(inspect thy name))) ("statement mismatch "^name);
+        print ("PROVED "^name^"\n")) end
+   | _ => raise Fail "target fields"
+ val f=TextIO.openIn "targets-h.txt"
+ val lines=String.tokens (fn c=> c = #"\n") (TextIO.inputAll f)
+ val _=TextIO.closeIn f
+ fun extra thy names = app (fn s=>(inspect thy s; print ("PASS "^s^"\n"))) (String.tokens Char.isSpace names)
+in ensure (length lines=32) "target count";
+ app check lines;
+ extra "ContractGraph" "certB_rules certB_ind certB_cases guardedB clientsB graph_observers legacy_closed";
+ extra "ContractWorld" "extended_clients";
+ extra "ContractCycle" "send_proved headB row_stepB cycle_closed mutual_clients cycle_result two_effects";
+ extra "SolveA" "cross_source proj_source fetch_source pick_source search_source solve_source executable_synthesis";
+ extra "ProverA" "synth_complete inferredA silent_proof";
+ extra "Ordered" "columns_plan";
+ extra "ProofWireA" "proof_roundtrip key_roundtrip decode_canonical";
+ extra "Arguments" "merge_selected merge_unique selected_arguments";
+ extra "RestoreRun" "restore_execution spine_shape reconstruct_result";
+ extra "WireReplayA" "emitted_terms reject_bad_tag";
+ extra "CaptureD" "filter_related visibleD persistent_slot";
+ extra "AllocateD" "stepD semantic_extension";
+ extra "InvokeD" "applyD wrong_arityD";
+ extra "RegistryD" "registeredD uniqueD shared_across_keys";
+ extra "EscapesD" "startsD escapedD captured_valueD capture_and_apply";
+ extra "ClientsD" "shared_applyD reindexedD client_replayD";
+ extra "OriginD" "live_subset quoted_dataD surface_pathsD graph_pathsD chain_pathsD emitted_originD key_identityD chain_onlineD";
+ extra "SourceD" "surface_scanD chain_scanD surface_sourceD checked_registryD";
+ extra "DriveD" "route_originD routed_checkedD surface_routeD routed_onlineD";
+ extra "WitnessD" "artifact_origins";
+ extra "Invert" "bind_invert branch_eq materialI variableI projectI primitiveI actualsI foldI widenI decideI enterI abstractionI effectI callI primI siblingI chosenI undecidedI branchI headerI";
+ extra "Lexical" "drivingI drive_sourceI";
+ extra "GatherI" "certifyI selectI workI splitI finishI startI mainI";
+ extra "SiteI" "registeredI originI graphI successful_onlineI general_sitesI";
+ extra "ExampleI" "packet_wfI packet_onlineI";
+ extra "LocalE" "compute_okE probe_pureE local_timeE local_certE";
+ extra "ChoiceE" "primitive_certE branch_certE";
+ extra "CallE" "packedE fold_certE inline_stepE";
+ extra "ExampleE" "sample_legalE sample_soundE sample_eventsE no_event_omissionE missing_targetE wrong_targetE branch_eventE repeated_effectE";
+ extra "HelpersE" "primitive_total enter_productive project_total shapes_total";
+ extra "ColumnsE" "shape_staticE dispatch_safeE ordered_columnsE ordered_dispatchE";
+ extra "RulesE" "deriveE_rules deriveE_ind replay_valid";
+ extra "TotalE" "syntax_totalE";
+ extra "ScopeE" "arityE table_injE scoped_syntaxE";
+ extra "DriveE" "drive_exactE collect_exactE legal_inputE derived_sourceE row_witnessE generatedE";
+ extra "AgendaF" "inputF selectF rowF chosenF edgeF localF reaches_domainF coverF exact_visitF bundleF execution_edgesF visit_entryF structural_graphF";
+ extra "MixedF" "mixed_onlineF mixed_wfF mixed_tablesF mixed_gapF mixed_refutationF";
+ extra "RepairF" "liftF mixed_callF certF_rules stepF guardedF clientsF";
+ extra "WitnessF" "closed_mixedF planF repairedF recoveredF embedB_F closed_embeddingF";
+ extra "GapG" "no_checkG folded_onlineG folded_wfG folded_tablesG gapG folded_refutationG";
+ extra "SynthG" "infer_soundG liftG dispatchG";
+ extra "RowsG" "zip_exactG signatureG universal_rowsG closure_iffG rootG graph_replayG generated_gapG";
+ extra "EntryG" "fails_directG direct_issuance_refutedG entry_replayG recoveredG";
+ extra "RetainedG" "certPlus_rules stepPlus guardedPlus clientsPlus embedF_Plus closed_embeddingPlus";
+ extra "ClosureG" "keysG membersG entryG closed_generatedG unconditional_rowsG same_graphG";
+ extra "ForwardH" "onlineH";
+ extra "ScopeH" "wfH";
+ extra "RejectH" "badH loseH gapH";
+ extra "BlockH" "linkedH rowH blockedH";
+ extra "VectorH" "args_certH args_planH dispatchH";
+ extra "TreeH" "proofH_rules proofH_ind synthH";
+ extra "InductH" "edge_columnsH doubleH inductH";
+ extra "GraphH" "buildH closeH driverH unmetH";
+ extra "ContextH" "env_soundH liftEnvH dispatchEnvH forwardedH lost_guardH";
+ print "PACKAGE F8 PASS\n" end;

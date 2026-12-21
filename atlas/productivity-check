@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./online-check
+cd hol/build
+cp -p ../{Measure,KeySound,Productive,AllKeys,SyntaxRows,SymbolicRows,LoopRows,RowMachine,LoopMachine,EffectRows}Script.sml .
+for theory in Progress Keys Search Embedding; do
+  {
+    echo "open HolKernel Parse boolLib bossLib; val _=new_theory \"$theory\";"
+    cat ../StageData.sml ../Unfold.sml
+    if [[ $theory != Progress ]]; then cat ../KeyRules.sml; fi
+    cat "../$theory.sml"
+  } >"${theory}Script.sml"
+done
+Holmake -j1 ProgressTheory.uo ProductiveTheory.uo AllKeysTheory.uo EmbeddingTheory.uo LoopRowsTheory.uo RowMachineTheory.uo LoopMachineTheory.uo EffectRowsTheory.uo
+hol <../audit-productivity.sml >productivity-audit.log 2>&1
+cat productivity-audit.log
+if grep -Eq 'Exception-|Static Errors|error:' productivity-audit.log; then exit 1; fi
+grep -qx 'PRODUCTIVITY AUDIT PASS' productivity-audit.log

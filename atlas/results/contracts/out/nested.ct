@@ -1,0 +1,1 @@
+(requires ((s (q 40)) (x hole)) (call nestfx (build more (build cons (use s (q 40)) (emit (use x hole))) (give ())) (ensures (shape (q 40) hole) (capture (nestfx) z (capture (0 nestfx) y (return (project hd (q 40) hole (use a (shape (q 40) hole)))))))))

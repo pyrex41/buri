@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+{ echo 'load "AtlasNativeTheory";load "stringSyntax";'; ./replay32/setup | sed '/new_theory/d';cat native32/audit.sml; } |
+ (cd "$out";hol) >"$out/atlasnative-check.log" 2>&1
+grep -q '^PASS AtlasNative$' "$out/atlasnative-check.log" || { tail -22 "$out/atlasnative-check.log";exit 1; }

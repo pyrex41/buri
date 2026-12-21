@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/build"
+n=$1
+{
+ echo "open HolKernel Parse boolLib bossLib WitnessDataTheory ProducingTheory; val _=new_theory \"$n\";"
+ head -7 ../StageData.sml
+ sed 's/atlasOnline/onlineV2/g;s/"paths"/"wpaths"/' ../Unfold.sml
+ sed 's/calls_def/wcalls_def/g' ../KeyRules.sml
+ case "$n" in
+ ActiveKeys) sed 's/calls/wcalls/g' ../Keys.sml ;;
+ ActiveSearch) sed 's/KeysTheory/ActiveKeysTheory/;s/calls/wcalls/g' ../Search.sml ;;
+ *) cat "../$n.sml"; echo 'val _=export_theory();';;
+ esac
+} >"${n}Script.sml"
+Holmake -j1 "${n}Theory.uo" >"./$n.log" 2>&1 || { tail -c600 "./$n.log";exit 1; }
+tail -c150 "./$n.log"

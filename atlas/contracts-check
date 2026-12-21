@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./shape-check
+./contracts-live
+./contracts-proofs
+./hol/contracts-run
+./hol/contracts-audit
+./hol/contracts-mutation

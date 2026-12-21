@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-contracts.sml >contracts-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' contracts-audit.log || ! grep -qx 'CONTRACTS AUDIT PASS' contracts-audit.log; then
+  cat contracts-audit.log
+  exit 1
+fi
+grep -E '^(PASS |CONTRACTS AUDIT)' contracts-audit.log

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-higher.sml >higher-audit.log 2>&1
+grep -qx 'HIGHER AUDIT PASS' higher-audit.log || { tail higher-audit.log; exit 1; }
+grep -E '^(ROW |HIGHER AUDIT)' higher-audit.log

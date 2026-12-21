@@ -1,0 +1,16 @@
+\\ One retained shaped argument and one pruned exact argument.
+(set n.*serial* 100000)
+(let Code (alloc.source [[main [s x] [call foldedpick [cons s [perform x]] [hd [q [40]]]]]
+                         [foldedpick [a b] [hd a]]])
+     _ (write-to-file "out/folded.core" (make-string "~R~%" Code))
+     _ (alloc.build (nova.gen Code) folded.comp "folded-compiler" false)
+     Artifact (folded.comp 40)
+     _ (if (= Artifact (nova.sc Code 40)) pass (simple-error "folded projection mismatch"))
+  (alloc.build Artifact folded.dst "folded" false))
+(set folded.*events* [])
+(define folded.log X -> (do (set folded.*events* [X | (value folded.*events*)]) 0))
+(let A (nova.handle (fn folded.log) (freeze (folded.dst alpha)))
+     B (nova.handle (fn folded.log) (freeze (folded.dst beta)))
+ (if (= [A B (value folded.*events*)] [40 40 [beta alpha]])
+    (output "PASS folded shape and pruning preserve both events~%")
+    (simple-error "folded call regression")))

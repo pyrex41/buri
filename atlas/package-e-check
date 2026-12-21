@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./inversion-check
+./hol/package-e-run
+./hol/package-e-audit
+./hol/package-e-mutation

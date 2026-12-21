@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l base/effects.shen -l out/system-compiler.shen -l base/raft/language.shen -l system/system.shen -l system/compare.shen -l out/sc.shen -l proof/release.shen -l out/generator.shen -l "$1" >out/verify.log
+grep -E '^(STAGE|PASS)' out/verify.log

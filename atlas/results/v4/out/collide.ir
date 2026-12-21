@@ -1,0 +1,1 @@
+((main ((q false) hole)) (((main ((q false) hole)) (nova.slot0) (closure (q (fresh (main))) nova.slot1 (closure (q (fresh (0 main))) z (+ nova.slot0 (+ z nova.slot1)))))))

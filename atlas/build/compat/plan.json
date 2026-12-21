@@ -1,0 +1,19 @@
+{
+  "members": [
+    1,
+    2,
+    3
+  ],
+  "majority": 2,
+  "replication": "full",
+  "storage": "replace",
+  "wire": "json",
+  "handler": "oneshot",
+  "deployment": [
+    "local",
+    18600,
+    100,
+    450,
+    450
+  ]
+}

@@ -1,0 +1,28 @@
+PASS free
+PASS dead
+PASS split
+PASS pool
+PASS twins
+PASS explicit
+PASS reordered
+PASS wrong-static
+PASS wrong-header
+PASS missing-target
+PASS duplicate
+PASS proof
+PASS formals
+PASS origin
+PASS bad-history
+PASS truncated
+PASS malformed
+PASS no-entry
+PASS disconnected-explicit
+PASS disconnected-auto
+PASS CHECKER
+PASS f3
+ROWS f3 3240
+PASS f2
+ROWS f2 136
+PASS f1
+ROWS f1 3
+PASS PROJECTIONS

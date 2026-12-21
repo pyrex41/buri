@@ -1,0 +1,1 @@
+(shen.module (version 1) (name atlas) (main port.main) (sources tc- "effects.shen" "out/member1.shen" "out/member2.shen" "out/member3.shen" "out/member4.shen" "out/member5.shen" "out/member6.shen" "out/member7.shen" "out/step.shen" "port.shen"))

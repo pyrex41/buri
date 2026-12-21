@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export JIT_ROOT=${JIT_ROOT:-$PWD/.tools/shen-jit}
+./buri32/run
+./replay32/build
+./replay32/reload
+python3 -B replay32/ledger.py

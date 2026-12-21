@@ -1,0 +1,49 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, built Sun Dec 20 22:19:02 2026)]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+** Load path (see loadPath variable) now contains 10 entries
+** after consulting Holmakefiles and any holproject.toml
+
+> val it = (): unit
+val target =
+   “∀src p s r d.
+      publicO src = SOME p ∧ specOnline p s r d ⇒
+      alignedRowsO p r d ∧
+      (let
+         k = linkO p r d
+       in
+         closedBound k.srcH k.dstH (netH k) ∧ specUniqueTargets r d ∧
+         specSitesResolved p r d ∧ specEntry p s r d)”: term
+val result =
+   ⊢ ∀src p s r d.
+       publicO src = SOME p ∧ specOnline p s r d ⇒
+       alignedRowsO p r d ∧
+       (let
+          k = linkO p r d
+        in
+          closedBound k.srcH k.dstH (netH k) ∧ specUniqueTargets r d ∧
+          specSitesResolved p r d ∧ specEntry p s r d): thm
+val public_result =
+   ⊢ ∀src p s.
+       publicO src = SOME p ⇒
+       ∃r d.
+         (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ alignedRowsO p r d ∧
+         (let
+            k = linkO p r d
+          in
+            closedBound k.srcH k.dstH (netH k) ∧ specUniqueTargets r d ∧
+            specSitesResolved p r d ∧ specEntry p s r d): thm
+⊢ ∀src p s r d.
+    publicO src = SOME p ∧ specOnline p s r d ⇒
+    alignedRowsO p r d ∧
+    (let
+       k = linkO p r d
+     in
+       closedBound k.srcH k.dstH (netH k) ∧ specUniqueTargets r d ∧
+       specSitesResolved p r d ∧ specEntry p s r d)
+PASS exact #27 closed and kernel checked
+> 

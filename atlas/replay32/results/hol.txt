@@ -1,0 +1,171 @@
+BEGIN fragment_simulation
+⊢ ∀prog ks P.
+    P.stack_limit = NONE ∧ okR prog ⇒
+    ∀n ps xs e w v t.
+      LENGTH ps = LENGTH (argsK xs) ∧ safeR e ∧
+      evalK prog n (ZIP (ps,argsK xs)) e w = (OK v,t) ⇒
+      goesB P (installR ks prog) [([0],wireB xs)] (emitR ps e) (wireB v)
+PASS fragment_simulation
+BEGIN driver_supported
+⊢ okR (srcJ sourceO specSelf)
+PASS driver_supported
+BEGIN lookup_compiled
+⊢ ∀ps ks f b prog.
+    ALOOKUP prog f = SOME (ps,b) ⇒
+    lookup [10; f] (installR ks prog).gfuns = SOME (FUser [[0]] (emitR ps b))
+PASS lookup_compiled
+BEGIN selector_execution
+⊢ ∀rho p ks k h P.
+    P.stack_limit = NONE ∧ specWF p ∧ (k,h) ∈ domainF p ⇒
+    goesB P (installR ks (srcJ sourceO specSelf)) rho (selR p k h)
+      (wireB (item k (formF p k h) (bodyF p k h) (proofF p k h)))
+PASS selector_execution
+BEGIN collector_execution
+⊢ ∀y rho ks es e P.
+    P.stack_limit = NONE ∧ scan F y es ∧
+    goesB P (installR ks (srcJ sourceO specSelf)) rho e (wireB y) ⇒
+    goesB P (installR ks (srcJ sourceO specSelf)) rho (colR e)
+      (wireB (pushes Nil es Nil))
+PASS collector_execution
+BEGIN coverage_execution
+⊢ ∀prog ks P.
+    P.stack_limit = NONE ⇒
+    ∀es.
+      goesB P (installR ks prog) [([0],wireB (pushes Nil es Nil))]
+        (checkEdgesR ks) (VBool (EVERY (λx. MEM x ks) es))
+PASS coverage_execution
+BEGIN rows_execution
+⊢ ∀rho p ks P.
+    P.stack_limit = NONE ∧ specWF p ⇒
+    ∀ws.
+      EVERY (λz. z ∈ domainF p) ws ⇒
+      goesB P (installR ks (srcJ sourceO specSelf)) rho (expectR p rowR ws)
+        (wireB (recordsD (formF p) (bodyF p) ws)) ∧
+      goesB P (installR ks (srcJ sourceO specSelf)) rho (expectR p proofR ws)
+        (wireB (certs5 (proofF p) ws)) ∧
+      goesB P (installR ks (srcJ sourceO specSelf)) rho (auditR p ws)
+        (VBool (closedR p ks ws))
+PASS rows_execution
+BEGIN admission_equivalence
+⊢ ∀ws s p.
+    specWF p ⇒
+    (admitR p s ws ⇔
+     ALL_DISTINCT (MAP FST ws) ∧ MEM (rootKey s,[]) ws ∧
+     EVERY (λz. z ∈ domainF p) ws)
+PASS admission_equivalence
+BEGIN tape_equivalence
+⊢ ∀ws s r p d.
+    allocationWF p ⇒
+    (verify32 p s r d ws ⇔
+     admitR p s ws ∧ closedR p (MAP FST ws) ws ∧
+     r = recordsD (formF p) (bodyF p) ws ∧ d = certs5 (proofF p) ws)
+PASS tape_equivalence
+BEGIN verifier_execution
+⊢ ∀P p s ws r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    goesB P (runtimeR ws) (inputsB r d) (checkR p s ws)
+      (VBool (verify32 p s r d ws))
+PASS verifier_execution
+BEGIN raw_execution_replay
+⊢ ∀P p s w r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    goesB P (runtimeR (readTapeB w)) (inputsB r d) (rawR p s w)
+      (VBool (sc_verify p s r d w))
+PASS raw_execution_replay
+BEGIN fuel_threshold
+⊢ ∀P p s w r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    ∃b. ∀fuel.
+      runB P fuel (initialR p s w r d) =
+      if fuel < b then VExhausted []
+      else VDone [] (Normal (VBool (sc_verify p s r d w)))
+PASS fuel_threshold
+BEGIN witness_acceptance
+⊢ ∀P p s w r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    (sc_verify p s r d w ⇔
+     ∃fuel. runB P fuel (initialR p s w r d) = VDone [] (Normal (VBool T)))
+PASS witness_acceptance
+BEGIN replay_specCheck
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔
+     ∃w fuel.
+       run P (λw q. (REof,())) (λw. NONE) I fuel
+         <|ctl := Eval (inputsB r d) (rawR p s w); kont := [];
+           mem := runtimeR (readTapeB w)|> () =
+       VDone [] (Normal (VBool T)))
+PASS replay_specCheck
+BEGIN replay_closedBound
+⊢ ∀P p s w r d fuel.
+    P.stack_limit = NONE ∧ allocationWF p ∧
+    runB P fuel (initialR p s w r d) = VDone [] (Normal (VBool T)) ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS replay_closedBound
+BEGIN online_replay
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ∧ specOnline p s r d ⇒
+    ∃hist ws.
+      walk32 r [(rootKey s,[])] [] hist ∧
+      MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) =
+      MAP (λ(k,h). (k,SOME h)) ws ∧
+      ∃fuel.
+        runB P fuel (initialR p s (tasks ws) r d) =
+        VDone [] (Normal (VBool T))
+PASS online_replay
+BEGIN decode_online
+⊢ parseR driverBytesR = SOME specSelf
+PASS decode_online
+BEGIN source_specCheck
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔
+     ∃w st fuel.
+       launchR driverBytesR (readTapeB w) = SOME st ∧
+       runB P fuel
+         <|ctl := Eval (inputsB r d) (rawR p s w); kont := []; mem := st|> =
+       VDone [] (Normal (VBool T)))
+PASS source_specCheck
+BEGIN native_signatures
+⊢ OPTION_MAP (MAP (λ(f,ps,e). (f,LENGTH ps))) checkerN =
+  SOME
+    (MAP (λ(f,n). (of_string f,n))
+       [("cc.pattern",1); ("cc.pats",2); ("cc.key",2); ("cc.history",2);
+        ("cc.path",3); ("cc.edges",1); ("cc.cover",2); ("cc.rows",7);
+        ("cc.distinct",1); ("cc.verify",5)])
+PASS native_signatures
+BEGIN native_install
+⊢ ∃ds.
+    checkerN = SOME ds ∧
+    ∀P rho k s f ps e.
+      MEM (f,ps,e) ds ⇒
+      next P <|ctl := Eval rho (EDefun f ps e); kont := k; mem := s|> =
+      MTau <|ctl := Ret (VSym f); kont := k; mem := install_fun s f ps e|>
+PASS native_install
+BEGIN native_edges_body
+⊢ OPTION_MAP (EL 5) checkerN =
+  SOME
+    (of_string "cc.edges",[of_string "V2148"],
+     EApp
+       (EApp
+          (EApp (ECall (of_string "fn") [ESym (of_string "cc.collect")])
+             [EVar (of_string "V2148")]) [ENil]) [ENil])
+PASS native_edges_body
+BEGIN curried_call
+⊢ ∀z y x v s rho l j i h g d c b a P.
+    P.stack_limit = NONE ∧ lookup g s.gfuns = SOME (FUser [i; j; l] b) ∧
+    goesB P s rho h (VPartial g []) ∧ goesB P s rho a x ∧ goesB P s rho c y ∧
+    goesB P s rho d z ∧ goesB P s [(i,x); (j,y); (l,z)] b v ⇒
+    goesB P s rho (EApp (EApp (EApp h [a]) [c]) [d]) v
+PASS curried_call
+BEGIN native_edges_execution
+⊢ ∀P s x i j l b v f ps e.
+    P.stack_limit = NONE ∧ OPTION_MAP (EL 5) checkerN = SOME (f,ps,e) ∧
+    lookup (of_string "cc.collect") s.gfuns = SOME (FUser [i; j; l] b) ∧
+    goesB P s (ZIP (ps,[x]))
+      (ECall (of_string "fn") [ESym (of_string "cc.collect")])
+      (VPartial (of_string "cc.collect") []) ∧
+    goesB P s [(i,x); (j,VNil); (l,VNil)] b v ⇒
+    goesB P s (ZIP (ps,[x])) e v
+PASS native_edges_execution
+PASS AtlasKLReplay

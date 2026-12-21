@@ -1,0 +1,1 @@
+(defun depth.dst (x) (lambda y (nova.invoke x y)))

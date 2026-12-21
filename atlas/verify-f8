@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f7
+python3 manifest/v8/check.py
+(cd results/h; python3 ../../contracts/replay.py --forward
+ python3 ../../contracts/rows.py out/forward*.rows)
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/h')
+rows=json.load(open('manifest/v8/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F8 PASS' in log
+for name in ['onlineH', 'wfH', 'badH', 'loseH', 'gapH', 'linkedH', 'rowH', 'blockedH', 'args_certH', 'args_planH', 'dispatchH', 'proofH_rules', 'proofH_ind', 'synthH', 'edge_columnsH', 'doubleH', 'inductH', 'buildH', 'closeH', 'driverH', 'unmetH','env_soundH','liftEnvH','dispatchEnvH','forwardedH','lost_guardH']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v8 audit archive, 26 proved and six open')
+PY

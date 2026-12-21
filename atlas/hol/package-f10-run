@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+(cd ..;python3 generate-k.py --check)
+cp -p ../{BoundsK,ChecksK,ColumnsK,ContextualK,DriverK,LowerK,ProjectK,RecoverK,RefuteK,RejectK,ScopeK,SimultaneousK}Script.sml .
+rm -f .hol/objs/{BoundsK,ChecksK,ColumnsK,ContextualK,DriverK,LowerK,ProjectK,RecoverK,RefuteK,RejectK,ScopeK,SimultaneousK}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 ChecksKTheory.uo

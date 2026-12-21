@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v9/check.py
+cd hol/build
+hol <../audit-package-f9.sml >package-f9.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-f9.log || ! grep -qx 'PACKAGE F9 PASS' package-f9.log; then
+ tail -22 package-f9.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE F9 PASS)' package-f9.log
+python3 ../../manifest/v9/check.py --audit

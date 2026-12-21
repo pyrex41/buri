@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-ac
+python3 manifest/v3/check.py
+python3 hol/origin_data.py

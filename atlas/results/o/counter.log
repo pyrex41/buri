@@ -1,0 +1,4 @@
+hol/build/graph.DptR3t
+PASS keys, escaping identity, aliasing, invocation and ordered effects
+PASS raw shared aliases, frontend fresh stays distinct
+PASS 1 bundles, 3 paired rows, 2 dispatch claims

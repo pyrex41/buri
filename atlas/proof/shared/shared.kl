@@ -1,0 +1,4 @@
+(defun fixed.dst2016 () (fixed.dst2017))
+(defun fixed.dst2017 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda z z))))))))))))))))))
+(defun fixed.dst2018 () (fixed.dst2017))
+(defun fixed.dst (x) (= (fixed.dst2016) (fixed.dst2018)))

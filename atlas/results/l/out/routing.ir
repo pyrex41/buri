@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((rightfx ((q 40) (q false))) () (edge (leftfx ((q 40) hole)) ((q false)) fold)) ((leftfx ((q 40) hole)) (b) (if b (edge (rightfx ((q 40) (q false))) () drive) (perform (q 40)))) ((main ((q 40) hole)) (x) (edge (leftfx ((q 40) hole)) (x) drive))))

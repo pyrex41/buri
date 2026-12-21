@@ -1,0 +1,145 @@
+Holmake: Building 5 theory files
+Holmake: Linking hol/build/InvertScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Invert">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Invert)>>
+Saved theorem _______ "bind_invert"
+Saved theorem _______ "ret_eq"
+Saved theorem _______ "branch_eq"
+Saved theorem _______ "head_eq"
+Saved theorem _______ "tail_eq"
+Saved theorem _______ "bool1"
+Saved theorem _______ "pair_eq"
+Saved definition ____ "subD_def"
+Saved theorem _______ "materialI"
+Saved theorem _______ "variableI"
+Saved theorem _______ "unaryI"
+Saved theorem _______ "arithmeticI"
+Saved theorem _______ "binaryI"
+Saved theorem _______ "projectI"
+Saved theorem _______ "primitiveI"
+Saved theorem _______ "actualsI"
+Saved theorem _______ "foldI"
+Saved theorem _______ "widenI"
+Saved theorem _______ "decideI"
+Saved theorem _______ "enterI"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "frontI_def"
+Saved induction _____ "frontI_ind"
+Saved theorem _______ "abstractionI"
+Saved theorem _______ "effectI"
+Saved theorem _______ "callI"
+Saved theorem _______ "simpleTopI"
+Saved theorem _______ "primI"
+Saved theorem _______ "siblingI"
+Saved theorem _______ "chosenI"
+Saved theorem _______ "undecidedI"
+Saved theorem _______ "branchI"
+Saved theorem _______ "headerI"
+Exporting theory "Invert" ... done.
+Theory "Invert" took 1.2s to build
+Holmake: [1/5] Invert
+Holmake: Linking hol/build/LexicalScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Lexical">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Lexical)>>
+<<HOL message: Generalising variable "i" in clause #0 (63:11-63:26)>>
+<<HOL message: Generalising variable "v" in clause #1 (64:10-64:33)>>
+<<HOL message: Generalising variables "a", "i", "p" in clause #2 (65:12-65:60)>>
+<<HOL message: Generalising variable "a" in clause #3 (66:11-66:50)>>
+<<HOL message: Generalising variables "a", "b", "c" in clause #4 (67:9-67:82)>>
+<<HOL message: Generalising variables "f", "xs" in clause #5 (68:9-68:59)>>
+<<HOL message: Generalising variables "i", "xs" in clause #6 (69:13-69:88)>>
+<<HOL message: Generalising variables "a", "xs" in clause #8 (71:9-71:59)>>
+Saved theorem _______ "legalI_rules"
+Saved theorem _______ "legalI_ind"
+Saved theorem _______ "legalI_strongind"
+Saved theorem _______ "legalI_cases"
+Saved theorem _______ "legalI_lookup"
+Saved theorem _______ "legalI_quote"
+Saved theorem _______ "legalI_closure"
+Saved theorem _______ "legalI_effect"
+Saved theorem _______ "legalI_test"
+Saved theorem _______ "legalI_call"
+Saved theorem _______ "legalI_operator"
+Saved theorem _______ "legalI_empty"
+Saved theorem _______ "legalI_more"
+Saved theorem _______ "drivingI"
+Saved theorem _______ "drive_sourceI"
+Exporting theory "Lexical" ... done.
+Theory "Lexical" took 1.6s to build
+Holmake: [2/5] Lexical
+Holmake: Linking hol/build/GatherIScript.uo to produce theory-builder executable
+<<HOL message: Created theory "GatherI">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in GatherI)>>
+Saved definition ____ "tableI_def"
+Saved induction _____ "tableI_ind"
+Saved definition ____ "wfTableI_def"
+Saved definition ____ "belongsI_def"
+Saved theorem _______ "certifyI"
+Saved theorem _______ "selectI"
+<<HOL message: Treating "ds" as schematic variable>>
+<<HOL message: Generalising variables "c", "k", "rest", "vs", "y" in clause #1 (95:8-95:81)>>
+Saved theorem _______ "doneI_rules"
+Saved theorem _______ "doneI_ind"
+Saved theorem _______ "doneI_strongind"
+Saved theorem _______ "doneI_cases"
+Saved theorem _______ "doneI_empty"
+Saved theorem _______ "doneI_add"
+Saved theorem _______ "workI"
+Saved definition ____ "bodiesI_def"
+Saved definition ____ "proofsI_def"
+Saved definition ____ "linkedI_def"
+Saved theorem _______ "splitI"
+Saved theorem _______ "finishI"
+Saved theorem _______ "startI"
+Saved theorem _______ "mainI"
+Exporting theory "GatherI" ... done.
+Theory "GatherI" took 5.3s to build
+Holmake: [3/5] GatherI
+Holmake: Linking hol/build/SiteIScript.uo to produce theory-builder executable
+<<HOL message: Created theory "SiteI">>
+<<HOL message: Treating "ds" as schematic variable>>
+<<HOL message: Generalising variables "i", "vs" in clause #0 (9:13-9:46)>>
+<<HOL message: Generalising variables "v", "vs" in clause #1 (10:12-10:40)>>
+<<HOL message: Generalising variables "a", "i", "p", "vs" in clause #2 (11:12-11:75)>>
+<<HOL message: Generalising variables "a", "b", "c", "vs" in clause #3 (12:11-13:34)>>
+<<HOL message: Generalising variables "a", "i", "vs" in clause #4 (14:10-14:88)>>
+<<HOL message: Generalising variables "a", "b", "i", "vs" in clause #5 (15:11-16:31)>>
+<<HOL message: Generalising variables "a", "formalVarsI", "i", "vs", "xs" in clause #6 (17:9-18:93)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in SiteI)>>
+Saved theorem _______ "scopedI_rules"
+Saved theorem _______ "scopedI_ind"
+Saved theorem _______ "scopedI_strongind"
+Saved theorem _______ "scopedI_cases"
+Saved theorem _______ "scopedI_variable"
+Saved theorem _______ "scopedI_literal"
+Saved theorem _______ "scopedI_closure"
+Saved theorem _______ "scopedI_branch"
+Saved theorem _______ "scopedI_unary"
+Saved theorem _______ "scopedI_binary"
+Saved theorem _______ "scopedI_call"
+Saved definition ____ "specWF_def"
+Saved definition ____ "specOnline_def"
+Saved definition ____ "registryI_def"
+Saved definition ____ "liveI_def"
+Saved definition ____ "specTotalOrigins_def"
+Saved definition ____ "specInjectiveAcrossKeys_def"
+Saved theorem _______ "registeredI"
+Saved theorem _______ "originI"
+Saved theorem _______ "graphI"
+Saved theorem _______ "successful_onlineI"
+Saved theorem _______ "general_sitesI"
+Saved theorem _______ "site_mapping_complete"
+Exporting theory "SiteI" ... done.
+Theory "SiteI" took 0.41768s to build
+Holmake: [4/5] SiteI
+Holmake: Linking hol/build/ExampleIScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ExampleI">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ExampleI)>>
+Saved theorem _______ "raw_legalI"
+Saved theorem _______ "raw_scopedI"
+Saved theorem _______ "packet_wfI"
+Saved theorem _______ "packet_onlineI"
+Exporting theory "ExampleI" ... done.
+Theory "ExampleI" took 0.19191s to build
+Holmake: [5/5] ExampleI

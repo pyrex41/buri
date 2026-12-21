@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 hol/allocdata.py
+cd hol/build
+cp -p ../{Reconstruct,WorldLogic,AllocationIR,AllocationReplay}Script.sml .
+{
+ echo 'open HolKernel Parse boolLib bossLib SpecializeTheory; val _=new_theory "AllocationData";'
+ sed '/^val forks/,$d' ../Replay.sml
+ echo 'val inp=TextIO.openIn "agen.data"; val _=program inp "onlineV3"; val _=TextIO.closeIn inp; val _=export_theory();'
+} >AllocationDataScript.sml
+{
+ echo 'open HolKernel Parse boolLib bossLib AllocationDataTheory ProducingTheory ActiveKeysTheory ActiveSearchTheory; val _=new_theory "AllocationKeys";'
+ head -7 ../StageData.sml
+ sed 's/atlasOnline/onlineV3/g;s/"paths"/"apaths"/' ../Unfold.sml
+ echo 'Definition acalls_def: acalls i xs v ⇔ yields (λn. run onlineV3 n i xs unused) v'
+ echo 'End'
+ sed 's/calls_def/acalls_def/g' ../KeyRules.sml
+ for file in ../Keys.sml ../Search.sml; do
+   sed '/^Definition /,/^End/d;/^Inductive /,/^End/d;/^open KeysTheory/d;/export_theory/d;s/calls/acalls/g' "$file"
+ done
+ cat ../AllocationExtra.sml
+ echo 'val _=export_theory();'
+} >AllocationKeysScript.sml
+Holmake -j1 AllocationIRTheory.uo AllocationReplayTheory.uo

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/Atlas30Theory.uo" ]]; then ./finish30/run; fi
+python3 manifest/v18/check.py
+./finish31/build
+./finish31/reload
+python3 manifest/v18/check.py "${1:---audit}"
+grep -E '^(PASS |PROVED |REFUTED )' "$out/atlas31-check.log"

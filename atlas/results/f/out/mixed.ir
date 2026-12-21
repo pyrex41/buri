@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((mixedpick ((shape (q 40) hole) (q 40))) (a) (q 40)) ((main ((q 40) hole)) (x) (edge (mixedpick ((shape (q 40) hole) (q 40))) ((cons (q 40) (perform x))) drive))))

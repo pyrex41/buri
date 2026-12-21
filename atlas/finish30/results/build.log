@@ -1,0 +1,38 @@
+Holmake: Scanned 10 directories
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/dev/Atlas30Script.uo to produce theory-builder executable
+<<HOL message: Created theory "Atlas30">>
+Saved definition ____ "specInterpreter_def"
+Saved definition ____ "specAdmissible_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Atlas30)>>
+Saved definition ____ "specS_def"
+Saved definition ____ "shape30_def"
+Saved definition ____ "residualWF_def"
+Saved definition ____ "pathBody_def"
+Saved definition ____ "pathSource_def"
+Saved definition ____ "pathCode_def"
+Saved definition ____ "encodePath_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "selectPath_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "outcome30_def"
+Saved theorem _______ "futamura_first"
+Saved theorem _______ "all_programs_first"
+Saved theorem _______ "public_first"
+Saved theorem _______ "interpreter_admissibility"
+Saved theorem _______ "specialization_exact"
+Saved theorem _______ "residual_well_formed"
+Saved theorem _______ "unary_entry"
+Saved theorem _______ "residual_disjoint"
+Saved theorem _______ "source_target_false"
+Saved theorem _______ "path_public"
+Saved theorem _______ "path_interpreter_correct"
+Saved theorem _______ "pure_interpreter_transfer"
+Saved theorem _______ "path_compilation_correct"
+Exporting theory "Atlas30" ... done.
+Theory "Atlas30" took 1.7s to build
+Holmake: [1/1] Atlas30

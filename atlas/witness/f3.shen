@@ -1,0 +1,5 @@
+(set n.*serial* 20000)
+(n.boot)
+(write-to-file "out/online.core" (make-string "~R~%" (n.online)))
+(set n.*serial* 1655)
+(cert.build (nova.sc (n.online) (n.online)) nova.gen "generator" true)

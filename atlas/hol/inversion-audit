@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v4/check.py
+cd hol/build
+hol <../audit-inversion.sml >inversion.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' inversion.log || ! grep -qx 'INVERSION PASS' inversion.log; then
+ tail -22 inversion.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |INVERSION PASS)' inversion.log
+python3 ../../manifest/v4/check.py --audit

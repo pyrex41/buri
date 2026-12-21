@@ -1,0 +1,1 @@
+(requires ((s (q 40)) (x hole)) (call savefx (build more (build cons (use s (q 40)) (emit (use x hole))) (give ())) (ensures (shape (q 40) hole) (capture (savefx) z (return (project hd (q 40) hole (use a (shape (q 40) hole))))))))

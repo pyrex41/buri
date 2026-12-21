@@ -1,0 +1,88 @@
+BEGIN pattern_equivalence
+⊢ ∀x. sc_pattern x ⇔ pat32 x
+PASS pattern_equivalence
+BEGIN parameters_equivalence
+⊢ ∀ns ps.
+    sc_pats (enc ns) ps ⇔
+    ps = enc (argsK ps) ∧ LENGTH (argsK ps) = LENGTH ns ∧
+    EVERY pat32 (argsK ps)
+PASS parameters_equivalence
+BEGIN source_key_equivalence
+⊢ ∀p. specWF p ⇒ ∀k. sc_key p k ⇔ key32 (sig32 p) k
+PASS source_key_equivalence
+BEGIN history_equivalence
+⊢ ∀p. specWF p ⇒ ∀h. sc_history p (enc h) ⇔ EVERY (key32 (sig32 p)) h
+PASS history_equivalence
+BEGIN path_equivalence
+⊢ ∀p k h.
+    sc_path p k (enc h) =
+    enc (if LENGTH h < LENGTH (argsK p) then k::h else [])
+PASS path_equivalence
+BEGIN edges_equivalence
+⊢ ∀y keys.
+    (∃res. sc_edges y res ∧ sc_cover res (enc keys)) ⇔
+    ∃es.
+      acalls [F; F; T; F; F] [y; Nil; Nil] (pushes Nil es Nil) ∧
+      EVERY (λa. MEM a keys) es
+PASS edges_equivalence
+BEGIN distinct_equivalence
+⊢ ∀keys. sc_distinct (enc keys) ⇔ ALL_DISTINCT keys
+PASS distinct_equivalence
+BEGIN wire_inversion
+⊢ ∀p root keys r d w seen. sc_rows p root keys r d w seen ⇒ ∃ws. w = tasks ws
+PASS wire_inversion
+BEGIN rows_equivalence
+⊢ ∀root p keys.
+    specWF p ⇒
+    ∀ws r d seen.
+      sc_rows p root (enc keys) r d (tasks ws) seen ⇔
+      ccRows p root keys r d ws seen
+PASS rows_equivalence
+BEGIN verify_equivalence
+⊢ ∀p s r d ws.
+    specWF p ⇒ (sc_verify p s r d (tasks ws) ⇔ verify32 p s r d ws)
+PASS verify_equivalence
+BEGIN raw_verify_equivalence
+⊢ ∀p s r d w.
+    specWF p ⇒
+    (sc_verify p s r d w ⇔ ∃ws. w = tasks ws ∧ verify32 p s r d ws)
+PASS raw_verify_equivalence
+BEGIN spec_equivalence
+⊢ ∀p s r d. allocationWF p ⇒ (specCheck p s r d ⇔ ∃w. sc_verify p s r d w)
+PASS spec_equivalence
+BEGIN finite_row_calls
+⊢ ∀y v res p n k h c.
+    specWF p ∧ sc_key p k ∧ sc_history p h ∧
+    run onlineV3 n [F; F; F; T; T; F] [p; k; sc_path p k h] unused =
+    ret (item k v y c) ∧ exec_edges n y = ret res ⇒
+    acalls [F; F; F; T; T; F] [p; k; sc_path p k h] (item k v y c) ∧
+    sc_edges y res
+PASS finite_row_calls
+BEGIN finite_sound
+⊢ ∀n p s r d w. specWF p ∧ exec_verify n p s r d w ⇒ sc_verify p s r d w
+PASS finite_sound
+BEGIN eventual_acceptance
+⊢ ∀p s r d w. sc_verify p s r d w ⇒ ∃b. ∀n. b ≤ n ⇒ exec_verify n p s r d w
+PASS eventual_acceptance
+BEGIN execution_correspondence
+⊢ ∀p s r d w.
+    specWF p ⇒
+    ∃b. ∀n.
+      b ≤ n ⇒
+      (exec_verify n p s r d w ⇔ ∃ws. w = tasks ws ∧ verify32 p s r d ws)
+PASS execution_correspondence
+BEGIN execution_specCheck
+⊢ ∀p s r d.
+    allocationWF p ⇒ (specCheck p s r d ⇔ ∃w n. exec_verify n p s r d w)
+PASS execution_specCheck
+BEGIN execution_closedBound
+⊢ ∀p s r d w n.
+    allocationWF p ∧ exec_verify n p s r d w ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS execution_closedBound
+BEGIN driver_acceptance
+⊢ ∀p s r d.
+    allocationWF p ∧ specOnline p s r d ⇒
+    ∃w b. ∀n. b ≤ n ⇒ exec_verify n p s r d w
+PASS driver_acceptance
+PASS AtlasShen

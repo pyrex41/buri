@@ -1,0 +1,12 @@
+[Unit]
+Description=Atlas Raft 3
+After=network-online.target
+[Service]
+WorkingDirectory=/opt/atlas
+DynamicUser=yes
+StateDirectory=atlas-3
+Environment=DATA_ROOT=/var/lib/atlas-3
+ExecStart=/opt/atlas/launch-3
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

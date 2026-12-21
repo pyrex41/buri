@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cd "${ATLAS_HOL_BUILD:-hol/build}"
+extra=(SearchA ProverA ProofWireA SubstitutionA ContractWorld Arguments CaptureD AllocateD InvokeD ChoiceE CallE)
+Holmake --no_prereqs -j "${JOBS:-3}" "${extra[@]/%/Theory.uo}" >audit-deps31.log 2>&1 || { tail -20 audit-deps31.log;exit 1; }
+{
+ printf 'load "%sTheory";\n' Atlas31 "${extra[@]}"
+ cat ../../audit27/open.sml ../../finish31/audit.sml
+} | hol >atlas31-check.log 2>&1

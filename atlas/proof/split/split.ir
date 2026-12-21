@@ -1,0 +1,1 @@
+((main ((q 7) hole)) (((mark ((q 1))) () (lambda z z)) ((mark ((q 2))) () (lambda z z)) ((main ((q 7) hole)) (x) (= (edge (mark ((q 1))) () drive) (edge (mark ((q 2))) () drive)))))

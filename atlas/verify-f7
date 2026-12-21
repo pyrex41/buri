@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f
+python3 manifest/v7/check.py
+python3 contracts/rows.py --archive
+(cd results/g; python3 ../../contracts/replay.py --folded
+ python3 ../../contracts/rows.py out/folded*.rows
+ python3 ../../contracts/mutate_rows.py)
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/g')
+rows=json.load(open('manifest/v7/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F7 PASS' in log
+for name in ['unconditional_rowsG','same_graphG','direct_issuance_refutedG','folded_refutationG','dispatchG','recoveredG','closed_generatedG','generated_gapG','graph_replayG','closed_embeddingPlus']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v7 audit archive, 26 proved and six open')
+PY

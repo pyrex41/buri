@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./package-e-check
+./hol/package-f-run
+./hol/package-f-audit

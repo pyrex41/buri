@@ -1,0 +1,37 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LinkOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LinkO">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LinkO)>>
+Saved theorem _______ "readModeO_size_def"
+Saved theorem _______ "datatype_readModeO"
+Saved theorem _______ "readModeO_11"
+Saved theorem _______ "readModeO_distinct"
+Saved theorem _______ "readModeO_nchotomy"
+Saved theorem _______ "readModeO_Axiom"
+Saved theorem _______ "readModeO_induction"
+Saved theorem _______ "readModeO_case_cong"
+Saved theorem _______ "readModeO_case_eq"
+<<HOL message: Defined type: "readModeO">>
+<<HOL message: mk_functional: 
+  pattern completion has added 27 clauses to the original specification.>>
+<<HOL message: mk_functional: 
+  pattern completion has added 27 clauses to the original specification.>>
+<<HOL message: mk_functional: 
+  pattern completion has added 41 clauses to the original specification.>>
+Saved definition ____ "makeO_def"
+Saved definition ____ "readO_def"
+Saved definition ____ "sourceO_def"
+Saved definition ____ "paramsO_def"
+Saved definition ____ "targetO_def"
+Saved definition ____ "linkO_def"
+Saved theorem _______ "paramsRowsO"
+Saved theorem _______ "paramsRowO"
+Saved theorem _______ "makerLinkO"
+Saved theorem _______ "makerSourceO"
+Saved theorem _______ "makerO"
+Saved definition ____ "alignedRowsO_def"
+Saved theorem _______ "publicIssueO"
+Saved theorem _______ "publicCloseO"
+Exporting theory "LinkO" ... done.
+Theory "LinkO" took 1.3s to build
+Holmake: [1/1] LinkO

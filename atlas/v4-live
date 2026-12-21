@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+root=$PWD
+mkdir -p hol/build
+work=$(mktemp -d hol/build/alloc.XXXXXX)
+mkdir "$work/out"
+cp -r base system proof profiles witness allocation v4 "$work/"
+cd "$work"
+source v4/stages
+python3 v4/replay.py
+for d in out compat hosts five seven; do
+ for f in "$d"/*.{ir,kl,cert,shen,proof}; do cmp "$f" "$root/results/v4/$f"; done
+done
+for f in out/*.core; do cmp "$f" "$root/results/v4/$f"; done
+echo 'PASS live v4 projections and artifact comparison'

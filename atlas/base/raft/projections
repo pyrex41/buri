@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+./run -l stages.shen -l apps/languages.shen -l apps/plans.shen -l out/sc.shen -l out/generator.shen -l out/gate-compiler.shen -l out/quote-compiler.shen -l out/stack-compiler.shen -l out/gate.shen -l out/quote.shen -l out/stack.shen -l tests.shen -l effects.shen -l raft/language.shen -l out/raft-compiler.shen -l raft/effect-tests.shen

@@ -1,0 +1,1 @@
+(atlas-v1 projected.dst ((projected.dst100171 (pick ((shape (shape (q 40) hole) hole) (q 40))) ()) (projected.dst100172 (relay ((shape (shape (q 40) hole) hole) hole)) (projected.dst100171)) (projected.dst (main ((q 40) hole)) (projected.dst100172))))

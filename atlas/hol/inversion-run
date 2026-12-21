@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cmp results/allocation/out/online.core results/v4/out/online.core
+cd hol/build
+cp -p ../{Invert,Lexical,GatherI,SiteI,ExampleI}Script.sml .
+rm -f .hol/objs/{Invert,Lexical,GatherI,SiteI,ExampleI}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 ExampleITheory.uo

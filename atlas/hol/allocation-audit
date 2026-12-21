@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-allocation.sml >allocation-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' allocation-audit.log || ! grep -qx 'ALLOCATION AUDIT PASS' allocation-audit.log; then
+  cat allocation-audit.log
+  exit 1
+fi
+grep -E '^(PASS |ALLOCATION AUDIT)' allocation-audit.log

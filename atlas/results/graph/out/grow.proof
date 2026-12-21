@@ -1,0 +1,1 @@
+(atlas-v4 (main ((q 1) hole)) ((if (= lookup lit) (origin (1 grow) fresh (+ lookup lookup)) (dispatch (+ lookup lit) (- lookup lit))) (if (= lookup lit) (origin (1 grow) fresh (+ lookup lookup)) (dispatch (+ lookup lit) (- lookup lit))) (dispatch lookup lookup)))

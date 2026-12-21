@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+# Read the same file in the same prelude as check32/live, without evaluating it.
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen \
+ -l base/online.shen -l allocation/ir.shen -e '(set *maximum-print-sequence-size* 10000)' \
+ -e "(write-to-file \"$work/native\" (make-string \"~R\" (read-file \"check32/check.shen\")))" >"$work/log" 2>&1 || { tail -c 800 "$work/log" >&2; exit 1; }
+python3 -B import32/import.py check32/check.shen "$work/native"

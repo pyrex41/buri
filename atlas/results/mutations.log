@@ -1,0 +1,4 @@
+REJECT no-sync expected_eio
+REJECT trailing accepted
+REJECT wrong-prefix badmatch
+REJECT unbounded badmatch

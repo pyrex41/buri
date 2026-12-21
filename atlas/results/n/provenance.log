@@ -1,0 +1,65 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ProvenanceNScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ProvenanceN">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ProvenanceN)>>
+<<HOL message: mk_functional: 
+  pattern completion has added 41 clauses to the original specification.>>
+Saved definition ____ "topPairN_def"
+Saved induction _____ "topPairN_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "livePairN_def"
+Saved induction _____ "livePairN_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "sourcePairN_def"
+Saved induction _____ "sourcePairN_ind"
+Saved definition ____ "checkedPairN_def"
+Saved definition ____ "subPairN_def"
+Saved theorem _______ "materialIPairN"
+Saved theorem _______ "variableIPairN"
+Saved theorem _______ "unaryIPairN"
+Saved theorem _______ "arithmeticIPairN"
+Saved theorem _______ "binaryIPairN"
+Saved theorem _______ "projectIPairN"
+Saved theorem _______ "primitiveIPairN"
+Saved theorem _______ "actualsIPairN"
+Saved theorem _______ "foldIPairN"
+Saved theorem _______ "widenIPairN"
+Saved theorem _______ "decideIPairN"
+Saved theorem _______ "enterIPairN"
+Saved theorem _______ "abstractionIPairN"
+Saved theorem _______ "effectIPairN"
+Saved theorem _______ "callIPairN"
+Saved theorem _______ "simpleTopIPairN"
+Saved theorem _______ "primIPairN"
+Saved theorem _______ "siblingIPairN"
+Saved theorem _______ "chosenIPairN"
+Saved theorem _______ "undecidedIPairN"
+Saved theorem _______ "branchIPairN"
+Saved theorem _______ "drivingIPairN"
+Saved theorem _______ "drive_sourceIPairN"
+Saved definition ____ "belongsPairN_def"
+Saved theorem _______ "certifyIPairN"
+Saved theorem _______ "selectIPairN"
+<<HOL message: Treating "ds" as schematic variable>>
+<<HOL message: Generalising variables "c", "k", "rest", "vs", "y" in clause #1 (263:8-263:93)>>
+Saved theorem _______ "donePairN_rules"
+Saved theorem _______ "donePairN_ind"
+Saved theorem _______ "donePairN_strongind"
+Saved theorem _______ "donePairN_cases"
+Saved theorem _______ "donePairN_empty"
+Saved theorem _______ "donePairN_add"
+Saved theorem _______ "workIPairN"
+Saved definition ____ "linkedPairN_def"
+Saved theorem _______ "splitIPairN"
+Saved theorem _______ "finishIPairN"
+Saved theorem _______ "startIPairN"
+Saved theorem _______ "mainIPairN"
+Saved theorem _______ "successful_onlineIPairN"
+Saved theorem _______ "eraseHeadN"
+Saved theorem _______ "eraseN"
+Saved theorem _______ "originPolicyN"
+Exporting theory "ProvenanceN" ... done.
+Theory "ProvenanceN" took 14.5s to build
+Holmake: [1/1] ProvenanceN

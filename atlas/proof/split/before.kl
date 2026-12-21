@@ -1,0 +1,2 @@
+(defun cw.src0 (s x) (= (cw.src01619 1) (cw.src01619 2)))
+(defun cw.src01619 (v) (lambda z z))

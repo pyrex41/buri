@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+root=$PWD
+mkdir -p hol/build
+work=$(mktemp -d hol/build/graph.XXXXXX)
+echo "$work"
+mkdir "$work/out"
+cp -r base system proof profiles witness allocation v4 graph "$work/"
+cd "$work"
+source v4/stages
+runstage extra -l base/effects.shen -l out/generator.shen -l v4/cases.shen -l graph/cases.shen
+python3 v4/replay.py
+python3 graph/replay.py
+for d in out compat hosts five seven; do
+ for f in "$root"/results/v4/"$d"/*; do cmp "$f" "$d/${f##*/}"; done
+done
+for f in "$root"/results/graph/out/*; do cmp "$f" "out/${f##*/}"; done
+echo 'PASS graph projections and byte comparisons'

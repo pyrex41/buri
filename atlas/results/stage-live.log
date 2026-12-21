@@ -1,0 +1,51 @@
+STAGE nova.gen definitions=2100 generalizations=6 folds=198
+STAGE sys.compiler definitions=1958 generalizations=8 folds=122
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=46 generalizations=0 folds=5
+STAGE sys.member2 definitions=46 generalizations=0 folds=5
+STAGE sys.member3 definitions=46 generalizations=0 folds=5
+STAGE sys.member4 definitions=46 generalizations=0 folds=5
+STAGE sys.member5 definitions=46 generalizations=0 folds=5
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=51 generalizations=0 folds=5
+STAGE sys.member2 definitions=51 generalizations=0 folds=5
+STAGE sys.member3 definitions=51 generalizations=0 folds=5
+STAGE sys.member4 definitions=51 generalizations=0 folds=5
+STAGE sys.member5 definitions=51 generalizations=0 folds=5
+STAGE sys.member6 definitions=51 generalizations=0 folds=5
+STAGE sys.member7 definitions=51 generalizations=0 folds=5
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+PASS regenerated IR, certificates, KLambda and Shen wrappers for 23 programs
+PASS Shen -> Lean concrete -> Lean abstract -> Maude 3159 cases {0: 338, 3: 474, 6: 356, 5: 735, 1: 377, 10: 105, 4: 248, 2: 264, 7: 262}
+Erlang.atlas_effects ok
+Erlang.lists ok
+Erlang.atlas_log ok
+Erlang.atlas_laws ok
+Erlang.atlas_laws._laws ok
+  verified replace/3
+  verified suffix/2
+  verified matches/2
+  verified preserves/3
+  verified zero/2
+  verified plan/2
+  verified release/1
+  verified fail/2
+  verified frame/3
+  verified queue/1
+PASS 20000 events, 19371 differential transitions, 629 restarts, 121 leaders, 175 committed entries incl no-ops

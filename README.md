@@ -1,11 +1,13 @@
 # Búri
 
-Machine-checked proofs that real implementations of [Shen](https://shenlanguage.org) run programs the way the
-language says they should, down to the machine code that executes. AI agents write the proofs;
-[Rocq](https://rocq-prover.org) checks every one, and an independent checker replays them. Nothing counts because an
-agent says it is correct.
+Búri aims to prove that Shen implementations preserve language semantics
+through execution of machine code. HOL4 checks new production proofs.
+Rocq remains in use for historical replay. See [current evidence](docs/STATUS.md)
+for the scope of each result.
 
-It is not a test suite. Tests show a program behaved on the inputs someone tried. A proof covers every input.
+[Generate programs with Atlas](docs/ATLAS.md) from executable specifications.
+Run `make atlas` to specialize the affine example and `make atlas-prove`
+to replay its all-integer KLambda proof.
 
 ## Where it is
 

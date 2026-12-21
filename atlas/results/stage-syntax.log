@@ -1,0 +1,1471 @@
+PASS out/generator 1709 equations {'constant': 8222, 'branch': 3108, 'call': 3330}
+PASS out/system-compiler 1757 equations {'constant': 9435, 'branch': 3771, 'call': 3303}
+PASS build/hosts/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/hosts/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/hosts/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member1 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member2 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member3 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member4 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/five/out/member5 46 equations {'constant': 86, 'branch': 22, 'lambda': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member1 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member2 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member3 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member4 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member5 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member6 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/seven/out/member7 51 equations {'constant': 100, 'branch': 27, 'lambda': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/compat/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member1 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member2 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS build/fast/out/member3 38 equations {'constant': 70, 'branch': 16, 'lambda': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+REJECT changed effect code mismatch in sys.member11663 (finish)
+REJECT changed comparison code mismatch in sys.member11657 (mark)
+REJECT wrong deployment code mismatch in sys.member11654 (plan)
+REJECT wrapper only Shen wrapper differs
+REJECT wrong static input wrong root assumptions
+REJECT unjustified assumption code mismatch in sys.member11655 (lookup)
+REJECT unknown target wrong entry
+REJECT wrong recursive specialization unused definitions
+REJECT false edge premise unjustified specialization sys.member11657 -> sys.member11656
+REJECT closed lambda duplicated in mark: cw.dst1713 and cw.dst1714
+PASS /tmp/tmp_idm6125/distinct 3 equations {'lambda': 2, 'call': 2}
+PASS proof/shared/sharedCompiler 162 equations {'constant': 513, 'branch': 205, 'call': 321}
+PASS proof/shared/shared 4 equations {'call': 4, 'lambda': 1, 'then': 16}
+Holmake: Building 2 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/SpecializeScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Specialize">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Specialize)>>
+Saved theorem _______ "datum_size_def"
+Saved theorem _______ "datatype_datum"
+Saved theorem _______ "datum_11"
+Saved theorem _______ "datum_distinct"
+Saved theorem _______ "datum_nchotomy"
+Saved theorem _______ "datum_Axiom"
+Saved theorem _______ "datum_induction"
+Saved theorem _______ "datum_case_cong"
+Saved theorem _______ "datum_case_eq"
+<<HOL message: Defined type: "datum">>
+Saved theorem _______ "status_size_def"
+Saved theorem _______ "datatype_status"
+Saved theorem _______ "status_11"
+Saved theorem _______ "status_distinct"
+Saved theorem _______ "status_nchotomy"
+Saved theorem _______ "status_Axiom"
+Saved theorem _______ "status_induction"
+Saved theorem _______ "status_case_cong"
+Saved theorem _______ "status_case_eq"
+<<HOL message: Defined type: "status">>
+Saved definition ____ "ret_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 1 clause to the original specification.>>
+Saved definition ____ "bind_def"
+Saved theorem _______ "bind_ret"
+Saved theorem _______ "bind_assoc"
+Saved definition ____ "effect_def"
+Saved definition ____ "fail_def"
+Saved definition ____ "truth_def"
+Saved definition ____ "branch_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "headD_def"
+Saved induction _____ "headD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "tailD_def"
+Saved induction _____ "tailD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "pairD_def"
+Saved induction _____ "pairD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "numberD_def"
+Saved induction _____ "numberD_ind"
+Saved definition ____ "equalD_def"
+Saved definition ____ "fits_def"
+Saved definition ____ "checked_def"
+Saved theorem _______ "word_bounds"
+Saved theorem _______ "fixnum_roundtrip"
+Saved theorem _______ "no_wrap"
+<<HOL message: mk_functional: 
+  pattern completion has added 7 clauses to the original specification.>>
+Saved definition ____ "addD_def"
+Saved induction _____ "addD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 7 clauses to the original specification.>>
+Saved definition ____ "subD_def"
+Saved induction _____ "subD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 7 clauses to the original specification.>>
+Saved definition ____ "mulD_def"
+Saved induction _____ "mulD_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 7 clauses to the original specification.>>
+Saved definition ____ "lessD_def"
+Saved induction _____ "lessD_ind"
+Saved definition ____ "unused_def"
+Saved definition ____ "forkD_def"
+Saved theorem _______ "run_compute"
+Saved definition ____ "run_def"
+Saved definition ____ "accepts_def"
+Saved theorem _______ "specialization_sound"
+Saved theorem _______ "observations_sound"
+Saved theorem _______ "three_projections"
+Saved theorem _______ "staged_execution"
+Exporting theory "Specialize" ... done.
+Theory "Specialize" took 1.0s to build
+Holmake: [1/2] Specialize
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/AtlasReplayScript.uo to produce theory-builder executable
+<<HOL message: Created theory "AtlasReplay">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in AtlasReplay)>>
+embedded generator
+Saved theorem _______ "generator_accepted"
+Saved theorem _______ "generator_sound"
+CHECKED generator 1709 equations
+embedded compiler
+Saved theorem _______ "compiler_accepted"
+Saved theorem _______ "compiler_sound"
+CHECKED compiler 1757 equations
+embedded fast_1
+Saved theorem _______ "fast_1_accepted"
+Saved theorem _______ "fast_1_sound"
+CHECKED fast_1 38 equations
+Saved theorem _______ "fast_1_projections"
+embedded fast_2
+Saved theorem _______ "fast_2_accepted"
+Saved theorem _______ "fast_2_sound"
+CHECKED fast_2 38 equations
+Saved theorem _______ "fast_2_projections"
+embedded fast_3
+Saved theorem _______ "fast_3_accepted"
+Saved theorem _______ "fast_3_sound"
+CHECKED fast_3 38 equations
+Saved theorem _______ "fast_3_projections"
+embedded compat_1
+Saved theorem _______ "compat_1_accepted"
+Saved theorem _______ "compat_1_sound"
+CHECKED compat_1 38 equations
+Saved theorem _______ "compat_1_projections"
+embedded compat_2
+Saved theorem _______ "compat_2_accepted"
+Saved theorem _______ "compat_2_sound"
+CHECKED compat_2 38 equations
+Saved theorem _______ "compat_2_projections"
+embedded compat_3
+Saved theorem _______ "compat_3_accepted"
+Saved theorem _______ "compat_3_sound"
+CHECKED compat_3 38 equations
+Saved theorem _______ "compat_3_projections"
+embedded hosts_1
+Saved theorem _______ "hosts_1_accepted"
+Saved theorem _______ "hosts_1_sound"
+CHECKED hosts_1 38 equations
+Saved theorem _______ "hosts_1_projections"
+embedded hosts_2
+Saved theorem _______ "hosts_2_accepted"
+Saved theorem _______ "hosts_2_sound"
+CHECKED hosts_2 38 equations
+Saved theorem _______ "hosts_2_projections"
+embedded hosts_3
+Saved theorem _______ "hosts_3_accepted"
+Saved theorem _______ "hosts_3_sound"
+CHECKED hosts_3 38 equations
+Saved theorem _______ "hosts_3_projections"
+embedded five_1
+Saved theorem _______ "five_1_accepted"
+Saved theorem _______ "five_1_sound"
+CHECKED five_1 46 equations
+Saved theorem _______ "five_1_projections"
+embedded five_2
+Saved theorem _______ "five_2_accepted"
+Saved theorem _______ "five_2_sound"
+CHECKED five_2 46 equations
+Saved theorem _______ "five_2_projections"
+embedded five_3
+Saved theorem _______ "five_3_accepted"
+Saved theorem _______ "five_3_sound"
+CHECKED five_3 46 equations
+Saved theorem _______ "five_3_projections"
+embedded five_4
+Saved theorem _______ "five_4_accepted"
+Saved theorem _______ "five_4_sound"
+CHECKED five_4 46 equations
+Saved theorem _______ "five_4_projections"
+embedded five_5
+Saved theorem _______ "five_5_accepted"
+Saved theorem _______ "five_5_sound"
+CHECKED five_5 46 equations
+Saved theorem _______ "five_5_projections"
+embedded seven_1
+Saved theorem _______ "seven_1_accepted"
+Saved theorem _______ "seven_1_sound"
+CHECKED seven_1 51 equations
+Saved theorem _______ "seven_1_projections"
+embedded seven_2
+Saved theorem _______ "seven_2_accepted"
+Saved theorem _______ "seven_2_sound"
+CHECKED seven_2 51 equations
+Saved theorem _______ "seven_2_projections"
+embedded seven_3
+Saved theorem _______ "seven_3_accepted"
+Saved theorem _______ "seven_3_sound"
+CHECKED seven_3 51 equations
+Saved theorem _______ "seven_3_projections"
+embedded seven_4
+Saved theorem _______ "seven_4_accepted"
+Saved theorem _______ "seven_4_sound"
+CHECKED seven_4 51 equations
+Saved theorem _______ "seven_4_projections"
+embedded seven_5
+Saved theorem _______ "seven_5_accepted"
+Saved theorem _______ "seven_5_sound"
+CHECKED seven_5 51 equations
+Saved theorem _______ "seven_5_projections"
+embedded seven_6
+Saved theorem _______ "seven_6_accepted"
+Saved theorem _______ "seven_6_sound"
+CHECKED seven_6 51 equations
+Saved theorem _______ "seven_6_projections"
+embedded seven_7
+Saved theorem _______ "seven_7_accepted"
+Saved theorem _______ "seven_7_sound"
+CHECKED seven_7 51 equations
+Saved theorem _______ "seven_7_projections"
+embedded badEffect
+REJECT badEffect row 9
+embedded badCompare
+REJECT badCompare row 3
+embedded badPort
+REJECT badPort row 0
+embedded badFold
+REJECT badFold row 3
+Exporting theory "AtlasReplay" ... done.
+Theory "AtlasReplay" took 2m10s to build
+Holmake: [2/2] AtlasReplay
+HOL4 checked 4395 equations
+generator 1709 1708
+system-compiler 1757 1756
+fast_1 38 37
+fast_2 38 37
+fast_3 38 37
+compat_1 38 37
+compat_2 38 37
+compat_3 38 37
+hosts_1 38 37
+hosts_2 38 37
+hosts_3 38 37
+five_1 46 45
+five_2 46 45
+five_3 46 45
+five_4 46 45
+five_5 46 45
+seven_1 51 50
+seven_2 51 50
+seven_3 51 50
+seven_4 51 50
+seven_5 51 50
+seven_6 51 50
+seven_7 51 50
+closure 3 2
+closure-compiler 195 194
+identity 2 1
+identity-compiler 108 107
+recursive 2 1
+recursive-compiler 185 184
+Holmake: Building 4 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/MachineScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Machine">>
+Saved theorem _______ "num2opK_opK2num"
+Saved theorem _______ "opK2num_num2opK"
+Saved theorem _______ "num2opK_11"
+Saved theorem _______ "opK2num_11"
+Saved theorem _______ "num2opK_ONTO"
+Saved theorem _______ "opK2num_ONTO"
+Saved theorem _______ "num2opK_thm"
+Saved theorem _______ "opK2num_thm"
+Saved theorem _______ "opK_EQ_opK"
+Saved theorem _______ "opK_case_def"
+Saved theorem _______ "datatype_opK"
+Saved theorem _______ "opK_distinct"
+Saved theorem _______ "opK_nchotomy"
+Saved theorem _______ "opK_Axiom"
+Saved theorem _______ "opK_induction"
+Saved theorem _______ "opK_case_cong"
+Saved theorem _______ "opK_case_eq"
+<<HOL message: Defined type: "opK">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Machine)>>
+Saved theorem _______ "expr_size_def"
+Saved theorem _______ "datatype_expr"
+Saved theorem _______ "expr_11"
+Saved theorem _______ "expr_distinct"
+Saved theorem _______ "expr_nchotomy"
+Saved theorem _______ "expr_Axiom"
+Saved theorem _______ "expr_induction"
+Saved theorem _______ "expr_case_cong"
+Saved theorem _______ "expr_case_eq"
+<<HOL message: Defined type: "expr">>
+Saved theorem _______ "world_size_def"
+Saved theorem _______ "datatype_world"
+Saved theorem _______ "world_11"
+Saved theorem _______ "world_nchotomy"
+Saved theorem _______ "world_Axiom"
+Saved theorem _______ "world_induction"
+Saved theorem _______ "world_case_cong"
+Saved theorem _______ "world_case_eq"
+<<HOL message: Defined type: "world">>
+Saved definition ____ "initial_def"
+Saved definition ____ "used_def"
+Saved definition ____ "closeK_def"
+Saved theorem _______ "fresh_closure"
+Saved theorem _______ "shared_closed"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "argsK_def"
+Saved induction _____ "argsK_ind"
+Saved definition ____ "bad_def"
+Saved definition ____ "liftK_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 23 clauses to the original specification.>>
+Saved definition ____ "stepK_def"
+Saved induction _____ "stepK_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 1 clause to the original specification.>>
+Saved definition ____ "nextK_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 1 clause to the original specification.>>
+<<HOL message: mk_functional: 
+  pattern completion has added 4 clauses to the original specification.>>
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved theorem _______ "evalK_compute"
+Saved definition ____ "evalK_def"
+Saved definition ____ "observeK_def"
+Saved theorem _______ "lookup_capture"
+Saved theorem _______ "timeout_uncatchable"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "literalK_def"
+Saved induction _____ "literalK_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 2 clauses to the original specification.>>
+Saved definition ____ "emitK_def"
+Saved induction _____ "emitK_ind"
+Saved definition ____ "decodeK_def"
+Saved theorem _______ "decoded_execution"
+Saved theorem _______ "apply_capture"
+Saved theorem _______ "force_capture"
+Exporting theory "Machine" ... done.
+Theory "Machine" took 1.0s to build
+Holmake: [1/4] Machine
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ClockScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Clock">>
+Saved definition ____ "frame_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Clock)>>
+Saved theorem _______ "compose_frame"
+Saved definition ____ "same_def"
+Saved definition ____ "bounds_def"
+Saved definition ____ "models_def"
+Saved theorem _______ "chain"
+Saved theorem _______ "lower"
+Saved theorem _______ "delay"
+Saved theorem _______ "constant"
+Saved theorem _______ "lifted"
+Saved theorem _______ "returned"
+Saved theorem _______ "leaf"
+Saved theorem _______ "variable"
+Saved theorem _______ "more"
+Saved theorem _______ "chain2"
+Saved theorem _______ "sequence"
+Saved theorem _______ "cond"
+<<HOL message: mk_functional: 
+  pattern completion has added 17 clauses to the original specification.>>
+Saved definition ____ "primA_def"
+Saved induction _____ "primA_ind"
+Saved theorem _______ "primitive"
+Saved definition ____ "goK_def"
+Saved definition ____ "normal_def"
+Saved theorem _______ "named"
+Saved theorem _______ "normal_body"
+Saved theorem _______ "normal_zero"
+Saved theorem _______ "strong_frame"
+Saved theorem _______ "strict_chain"
+Saved theorem _______ "wait_one"
+Saved theorem _______ "weaken"
+Saved theorem _______ "transport"
+Saved definition ____ "alloc_def"
+Saved theorem _______ "fresh_frame"
+Saved theorem _______ "retained"
+Exporting theory "Clock" ... done.
+Theory "Clock" took 1.1s to build
+Holmake: [2/4] Clock
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/InlineScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Inline">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Inline)>>
+Saved theorem _______ "singleton_next"
+Saved theorem _______ "immediate_eq"
+Saved theorem _______ "immediate"
+Saved definition ____ "ready_def"
+Saved theorem _______ "ready_zero"
+Saved theorem _______ "notify"
+Saved theorem _______ "strict2"
+Saved theorem _______ "ready_body"
+Saved definition ____ "addr_def"
+Saved theorem _______ "push_eq"
+Saved theorem _______ "pre_bound"
+Saved theorem _______ "masked"
+Saved theorem _______ "push"
+Saved definition ____ "completes_def"
+Saved theorem _______ "limits"
+Saved theorem _______ "clock_sound"
+Saved theorem _______ "index_start"
+Saved theorem _______ "index_step"
+Exporting theory "Inline" ... done.
+Theory "Inline" took 0.43989s to build
+Holmake: [3/4] Inline
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/BridgeScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Bridge">>
+Saved definition ____ "cursor_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Bridge)>>
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/BridgeScript.sml:108: warning: Pattern is not exhaustive. Found near val [_, opt, b] = args lam
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/BridgeScript.sml:181: warning: Pattern is not exhaustive.
+Found near val [u, z] = fst (listSyntax.dest_list ps)
+LINKED online 45
+ROW online 0
+Saved theorem _______ "online_machine"
+BRIDGED online 45
+LINKED system 23
+ROW system 0
+Saved theorem _______ "system_machine"
+BRIDGED system 23
+Saved theorem _______ "generator_decoded"
+DECODED generator 1709 definitions
+LINKED generator 1709
+ROW generator 0
+ROW generator 250
+ROW generator 500
+ROW generator 750
+ROW generator 1000
+ROW generator 1250
+ROW generator 1500
+Saved theorem _______ "generator_machine"
+BRIDGED generator 1709
+Saved theorem _______ "compiler_decoded"
+DECODED compiler 1757 definitions
+LINKED compiler 1757
+ROW compiler 0
+ROW compiler 250
+ROW compiler 500
+ROW compiler 750
+ROW compiler 1000
+ROW compiler 1250
+ROW compiler 1500
+ROW compiler 1750
+Saved theorem _______ "compiler_machine"
+BRIDGED compiler 1757
+Saved theorem _______ "fast_1_decoded"
+DECODED fast_1 38 definitions
+LINKED fast_1 38
+ROW fast_1 0
+Saved theorem _______ "fast_1_machine"
+BRIDGED fast_1 38
+Saved theorem _______ "fast_2_decoded"
+DECODED fast_2 38 definitions
+LINKED fast_2 38
+ROW fast_2 0
+Saved theorem _______ "fast_2_machine"
+BRIDGED fast_2 38
+Saved theorem _______ "fast_3_decoded"
+DECODED fast_3 38 definitions
+LINKED fast_3 38
+ROW fast_3 0
+Saved theorem _______ "fast_3_machine"
+BRIDGED fast_3 38
+Saved theorem _______ "compat_1_decoded"
+DECODED compat_1 38 definitions
+LINKED compat_1 38
+ROW compat_1 0
+Saved theorem _______ "compat_1_machine"
+BRIDGED compat_1 38
+Saved theorem _______ "compat_2_decoded"
+DECODED compat_2 38 definitions
+LINKED compat_2 38
+ROW compat_2 0
+Saved theorem _______ "compat_2_machine"
+BRIDGED compat_2 38
+Saved theorem _______ "compat_3_decoded"
+DECODED compat_3 38 definitions
+LINKED compat_3 38
+ROW compat_3 0
+Saved theorem _______ "compat_3_machine"
+BRIDGED compat_3 38
+Saved theorem _______ "hosts_1_decoded"
+DECODED hosts_1 38 definitions
+LINKED hosts_1 38
+ROW hosts_1 0
+Saved theorem _______ "hosts_1_machine"
+BRIDGED hosts_1 38
+Saved theorem _______ "hosts_2_decoded"
+DECODED hosts_2 38 definitions
+LINKED hosts_2 38
+ROW hosts_2 0
+Saved theorem _______ "hosts_2_machine"
+BRIDGED hosts_2 38
+Saved theorem _______ "hosts_3_decoded"
+DECODED hosts_3 38 definitions
+LINKED hosts_3 38
+ROW hosts_3 0
+Saved theorem _______ "hosts_3_machine"
+BRIDGED hosts_3 38
+Saved theorem _______ "five_1_decoded"
+DECODED five_1 46 definitions
+LINKED five_1 46
+ROW five_1 0
+Saved theorem _______ "five_1_machine"
+BRIDGED five_1 46
+Saved theorem _______ "five_2_decoded"
+DECODED five_2 46 definitions
+LINKED five_2 46
+ROW five_2 0
+Saved theorem _______ "five_2_machine"
+BRIDGED five_2 46
+Saved theorem _______ "five_3_decoded"
+DECODED five_3 46 definitions
+LINKED five_3 46
+ROW five_3 0
+Saved theorem _______ "five_3_machine"
+BRIDGED five_3 46
+Saved theorem _______ "five_4_decoded"
+DECODED five_4 46 definitions
+LINKED five_4 46
+ROW five_4 0
+Saved theorem _______ "five_4_machine"
+BRIDGED five_4 46
+Saved theorem _______ "five_5_decoded"
+DECODED five_5 46 definitions
+LINKED five_5 46
+ROW five_5 0
+Saved theorem _______ "five_5_machine"
+BRIDGED five_5 46
+Saved theorem _______ "seven_1_decoded"
+DECODED seven_1 51 definitions
+LINKED seven_1 51
+ROW seven_1 0
+Saved theorem _______ "seven_1_machine"
+BRIDGED seven_1 51
+Saved theorem _______ "seven_2_decoded"
+DECODED seven_2 51 definitions
+LINKED seven_2 51
+ROW seven_2 0
+Saved theorem _______ "seven_2_machine"
+BRIDGED seven_2 51
+Saved theorem _______ "seven_3_decoded"
+DECODED seven_3 51 definitions
+LINKED seven_3 51
+ROW seven_3 0
+Saved theorem _______ "seven_3_machine"
+BRIDGED seven_3 51
+Saved theorem _______ "seven_4_decoded"
+DECODED seven_4 51 definitions
+LINKED seven_4 51
+ROW seven_4 0
+Saved theorem _______ "seven_4_machine"
+BRIDGED seven_4 51
+Saved theorem _______ "seven_5_decoded"
+DECODED seven_5 51 definitions
+LINKED seven_5 51
+ROW seven_5 0
+Saved theorem _______ "seven_5_machine"
+BRIDGED seven_5 51
+Saved theorem _______ "seven_6_decoded"
+DECODED seven_6 51 definitions
+LINKED seven_6 51
+ROW seven_6 0
+Saved theorem _______ "seven_6_machine"
+BRIDGED seven_6 51
+Saved theorem _______ "seven_7_decoded"
+DECODED seven_7 51 definitions
+LINKED seven_7 51
+ROW seven_7 0
+Saved theorem _______ "seven_7_machine"
+BRIDGED seven_7 51
+Exporting theory "Bridge" ... done.
+Theory "Bridge" took 1m04s to build
+Holmake: [4/4] Bridge
+Holmake: Building 2 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/AtlasRowsScript.uo to produce theory-builder executable
+<<HOL message: Created theory "AtlasRows">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in AtlasRows)>>
+Saved theorem _______ "accepted_rows"
+Saved theorem _______ "row_sound"
+Saved definition ____ "loaded_def"
+Saved theorem _______ "ready_limit"
+Saved theorem _______ "ready_sound"
+Saved theorem _______ "inline_unary"
+Saved theorem _______ "inline_local"
+Saved definition ____ "finishes_def"
+Saved theorem _______ "finished_bounds"
+Saved theorem _______ "inline_sound"
+Exporting theory "AtlasRows" ... done.
+Theory "AtlasRows" took 0.26743s to build
+Holmake: [1/2] AtlasRows
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/CertifiedScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Certified">>
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/CertifiedScript.sml:26: warning: Pattern is not exhaustive.
+Found near val [_, _, path, ...] = snd (strip_comb r)
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/CertifiedScript.sml:37: warning: Pattern is not exhaustive.
+Found near val [_, _, u, ...] = snd (strip_comb (concl acc))
+Saved theorem _______ "generator_heap_rows"
+Saved theorem _______ "generator_heap_entry"
+CERTIFIED generator 1709
+Saved theorem _______ "compiler_heap_rows"
+Saved theorem _______ "compiler_heap_entry"
+CERTIFIED compiler 1757
+Saved theorem _______ "fast_1_heap_rows"
+Saved theorem _______ "fast_1_heap_entry"
+CERTIFIED fast_1 38
+Saved theorem _______ "fast_1_heap_projections"
+Saved theorem _______ "fast_2_heap_rows"
+Saved theorem _______ "fast_2_heap_entry"
+CERTIFIED fast_2 38
+Saved theorem _______ "fast_2_heap_projections"
+Saved theorem _______ "fast_3_heap_rows"
+Saved theorem _______ "fast_3_heap_entry"
+CERTIFIED fast_3 38
+Saved theorem _______ "fast_3_heap_projections"
+Saved theorem _______ "compat_1_heap_rows"
+Saved theorem _______ "compat_1_heap_entry"
+CERTIFIED compat_1 38
+Saved theorem _______ "compat_1_heap_projections"
+Saved theorem _______ "compat_2_heap_rows"
+Saved theorem _______ "compat_2_heap_entry"
+CERTIFIED compat_2 38
+Saved theorem _______ "compat_2_heap_projections"
+Saved theorem _______ "compat_3_heap_rows"
+Saved theorem _______ "compat_3_heap_entry"
+CERTIFIED compat_3 38
+Saved theorem _______ "compat_3_heap_projections"
+Saved theorem _______ "hosts_1_heap_rows"
+Saved theorem _______ "hosts_1_heap_entry"
+CERTIFIED hosts_1 38
+Saved theorem _______ "hosts_1_heap_projections"
+Saved theorem _______ "hosts_2_heap_rows"
+Saved theorem _______ "hosts_2_heap_entry"
+CERTIFIED hosts_2 38
+Saved theorem _______ "hosts_2_heap_projections"
+Saved theorem _______ "hosts_3_heap_rows"
+Saved theorem _______ "hosts_3_heap_entry"
+CERTIFIED hosts_3 38
+Saved theorem _______ "hosts_3_heap_projections"
+Saved theorem _______ "five_1_heap_rows"
+Saved theorem _______ "five_1_heap_entry"
+CERTIFIED five_1 46
+Saved theorem _______ "five_1_heap_projections"
+Saved theorem _______ "five_2_heap_rows"
+Saved theorem _______ "five_2_heap_entry"
+CERTIFIED five_2 46
+Saved theorem _______ "five_2_heap_projections"
+Saved theorem _______ "five_3_heap_rows"
+Saved theorem _______ "five_3_heap_entry"
+CERTIFIED five_3 46
+Saved theorem _______ "five_3_heap_projections"
+Saved theorem _______ "five_4_heap_rows"
+Saved theorem _______ "five_4_heap_entry"
+CERTIFIED five_4 46
+Saved theorem _______ "five_4_heap_projections"
+Saved theorem _______ "five_5_heap_rows"
+Saved theorem _______ "five_5_heap_entry"
+CERTIFIED five_5 46
+Saved theorem _______ "five_5_heap_projections"
+Saved theorem _______ "seven_1_heap_rows"
+Saved theorem _______ "seven_1_heap_entry"
+CERTIFIED seven_1 51
+Saved theorem _______ "seven_1_heap_projections"
+Saved theorem _______ "seven_2_heap_rows"
+Saved theorem _______ "seven_2_heap_entry"
+CERTIFIED seven_2 51
+Saved theorem _______ "seven_2_heap_projections"
+Saved theorem _______ "seven_3_heap_rows"
+Saved theorem _______ "seven_3_heap_entry"
+CERTIFIED seven_3 51
+Saved theorem _______ "seven_3_heap_projections"
+Saved theorem _______ "seven_4_heap_rows"
+Saved theorem _______ "seven_4_heap_entry"
+CERTIFIED seven_4 51
+Saved theorem _______ "seven_4_heap_projections"
+Saved theorem _______ "seven_5_heap_rows"
+Saved theorem _______ "seven_5_heap_entry"
+CERTIFIED seven_5 51
+Saved theorem _______ "seven_5_heap_projections"
+Saved theorem _______ "seven_6_heap_rows"
+Saved theorem _______ "seven_6_heap_entry"
+CERTIFIED seven_6 51
+Saved theorem _______ "seven_6_heap_projections"
+Saved theorem _______ "seven_7_heap_rows"
+Saved theorem _______ "seven_7_heap_entry"
+CERTIFIED seven_7 51
+Saved theorem _______ "seven_7_heap_projections"
+Exporting theory "Certified" ... done.
+Theory "Certified" took 6.6s to build
+Holmake: [2/2] Certified
+HOL4 certified 4395 heap equations across 23 stages
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/InlineTestScript.uo to produce theory-builder executable
+<<HOL message: Created theory "InlineTest">>
+Saved definition ____ "helper_def"
+Saved definition ____ "emit_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in InlineTest)>>
+Saved theorem _______ "emit_bound"
+Saved theorem _______ "effectful_inline"
+Saved theorem _______ "unequal_fuel"
+Saved theorem _______ "duplicated_argument_refuted"
+Exporting theory "InlineTest" ... done.
+Theory "InlineTest" took 0.17258s to build
+Holmake: [1/1] InlineTest
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS AtlasRows
+NO LOCAL AXIOMS InlineTest
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS Certified
+RELOADED generator 1709 callback rows 0
+RELOADED compiler 1757 callback rows 0
+RELOADED fast_1 38 callback rows 6
+RELOADED fast_2 38 callback rows 6
+RELOADED fast_3 38 callback rows 6
+RELOADED compat_1 38 callback rows 6
+RELOADED compat_2 38 callback rows 6
+RELOADED compat_3 38 callback rows 6
+RELOADED hosts_1 38 callback rows 6
+RELOADED hosts_2 38 callback rows 6
+RELOADED hosts_3 38 callback rows 6
+RELOADED five_1 46 callback rows 6
+RELOADED five_2 46 callback rows 6
+RELOADED five_3 46 callback rows 6
+RELOADED five_4 46 callback rows 6
+RELOADED five_5 46 callback rows 6
+RELOADED seven_1 51 callback rows 6
+RELOADED seven_2 51 callback rows 6
+RELOADED seven_3 51 callback rows 6
+RELOADED seven_4 51 callback rows 6
+RELOADED seven_5 51 callback rows 6
+RELOADED seven_6 51 callback rows 6
+RELOADED seven_7 51 callback rows 6
+CLOCK AUDIT PASS
+compiler 1757
+compat_1 38
+compat_2 38
+compat_3 38
+fast_1 38
+fast_2 38
+fast_3 38
+five_1 46
+five_2 46
+five_3 46
+five_4 46
+five_5 46
+hosts_1 38
+hosts_2 38
+hosts_3 38
+seven_1 51
+seven_2 51
+seven_3 51
+seven_4 51
+seven_5 51
+seven_6 51
+seven_7 51
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/TryScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Try">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Try)>>
+UNFOLD OK
+EXECUTING compiler
+WORK 100
+WORK 200
+CALLS 50000 whistle
+WORK 300
+WORK 400
+WORK 500
+CALLS 100000 accept
+WORK 600
+WORK 700
+WORK 800
+CALLS 150000 matches
+WORK 900
+WORK 1000
+WORK 1100
+CALLS 200000 collect
+WORK 1200
+WORK 1300
+WORK 1400
+CALLS 250000 matches
+WORK 1500
+WORK 1600
+WORK 1700
+WORK 1800
+CALLS 300000 binary
+WORK 1900
+WORK 2000
+WORK 2100
+WORK 2200
+CALLS 350000 whistle
+WORK 2300
+WORK 2400
+WORK 2500
+WORK 2600
+CALLS 400000 matches
+WORK 2700
+WORK 2800
+WORK 2900
+WORK 3000
+CALLS 450000 accept
+WORK 3100
+WORK 3200
+WORK 3300
+RETURNED compiler
+Saved theorem _______ "compiler_source_value"
+Exporting theory "Try" ... done.
+Theory "Try" took 8m19s to build
+Holmake: [1/1] Try
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/MemberValuesScript.uo to produce theory-builder executable
+<<HOL message: Created theory "MemberValues">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in MemberValues)>>
+UNFOLD OK
+EXECUTING fast_1
+RETURNED fast_1
+Saved theorem _______ "fast_1_source_value"
+EXECUTING fast_2
+RETURNED fast_2
+Saved theorem _______ "fast_2_source_value"
+EXECUTING fast_3
+RETURNED fast_3
+Saved theorem _______ "fast_3_source_value"
+EXECUTING compat_1
+CALLS 50000 args
+RETURNED compat_1
+Saved theorem _______ "compat_1_source_value"
+EXECUTING compat_2
+RETURNED compat_2
+Saved theorem _______ "compat_2_source_value"
+EXECUTING compat_3
+RETURNED compat_3
+Saved theorem _______ "compat_3_source_value"
+EXECUTING hosts_1
+RETURNED hosts_1
+Saved theorem _______ "hosts_1_source_value"
+EXECUTING hosts_2
+CALLS 100000 gather
+RETURNED hosts_2
+Saved theorem _______ "hosts_2_source_value"
+EXECUTING hosts_3
+RETURNED hosts_3
+Saved theorem _______ "hosts_3_source_value"
+EXECUTING five_1
+RETURNED five_1
+Saved theorem _______ "five_1_source_value"
+EXECUTING five_2
+RETURNED five_2
+Saved theorem _______ "five_2_source_value"
+EXECUTING five_3
+CALLS 150000 gather
+RETURNED five_3
+Saved theorem _______ "five_3_source_value"
+EXECUTING five_4
+RETURNED five_4
+Saved theorem _______ "five_4_source_value"
+EXECUTING five_5
+RETURNED five_5
+Saved theorem _______ "five_5_source_value"
+EXECUTING seven_1
+RETURNED seven_1
+Saved theorem _______ "seven_1_source_value"
+EXECUTING seven_2
+CALLS 200000 gather
+RETURNED seven_2
+Saved theorem _______ "seven_2_source_value"
+EXECUTING seven_3
+RETURNED seven_3
+Saved theorem _______ "seven_3_source_value"
+EXECUTING seven_4
+RETURNED seven_4
+Saved theorem _______ "seven_4_source_value"
+EXECUTING seven_5
+CALLS 250000 args
+RETURNED seven_5
+Saved theorem _______ "seven_5_source_value"
+EXECUTING seven_6
+RETURNED seven_6
+Saved theorem _______ "seven_6_source_value"
+EXECUTING seven_7
+RETURNED seven_7
+Saved theorem _______ "seven_7_source_value"
+Exporting theory "MemberValues" ... done.
+Theory "MemberValues" took 1m24s to build
+Holmake: [1/1] MemberValues
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/CompilerRunScript.uo to produce theory-builder executable
+<<HOL message: Created theory "CompilerRun">>
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/CompilerRunScript.sml:16: warning: Pattern is not exhaustive.
+Found near val [_, p, i, ...] = args (#2 (dest_forall (... ...)))
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/CompilerRunScript.sml:18: warning: Pattern is not exhaustive.
+Found near val [prog, _, path, ...] = args (lhs eq)
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/CompilerRunScript.sml:19: warning: Pattern is not exhaustive.
+Found near val [src, _, srcpath, ...] = args (rhs eq)
+Saved theorem _______ "compiler_emitted"
+EMITTED compiler
+Exporting theory "CompilerRun" ... done.
+Theory "CompilerRun" took 1.6s to build
+Holmake: [1/1] CompilerRun
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/MemberRunsScript.uo to produce theory-builder executable
+<<HOL message: Created theory "MemberRuns">>
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/MemberRunsScript.sml:16: warning: Pattern is not exhaustive.
+Found near val [_, p, i, ...] = args (#2 (dest_forall (... ...)))
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/MemberRunsScript.sml:18: warning: Pattern is not exhaustive.
+Found near val [prog, _, path, ...] = args (lhs eq)
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/MemberRunsScript.sml:19: warning: Pattern is not exhaustive.
+Found near val [src, _, srcpath, ...] = args (rhs eq)
+Saved theorem _______ "fast_1_emitted"
+EMITTED fast_1
+Saved theorem _______ "fast_2_emitted"
+EMITTED fast_2
+Saved theorem _______ "fast_3_emitted"
+EMITTED fast_3
+Saved theorem _______ "compat_1_emitted"
+EMITTED compat_1
+Saved theorem _______ "compat_2_emitted"
+EMITTED compat_2
+Saved theorem _______ "compat_3_emitted"
+EMITTED compat_3
+Saved theorem _______ "hosts_1_emitted"
+EMITTED hosts_1
+Saved theorem _______ "hosts_2_emitted"
+EMITTED hosts_2
+Saved theorem _______ "hosts_3_emitted"
+EMITTED hosts_3
+Saved theorem _______ "five_1_emitted"
+EMITTED five_1
+Saved theorem _______ "five_2_emitted"
+EMITTED five_2
+Saved theorem _______ "five_3_emitted"
+EMITTED five_3
+Saved theorem _______ "five_4_emitted"
+EMITTED five_4
+Saved theorem _______ "five_5_emitted"
+EMITTED five_5
+Saved theorem _______ "seven_1_emitted"
+EMITTED seven_1
+Saved theorem _______ "seven_2_emitted"
+EMITTED seven_2
+Saved theorem _______ "seven_3_emitted"
+EMITTED seven_3
+Saved theorem _______ "seven_4_emitted"
+EMITTED seven_4
+Saved theorem _______ "seven_5_emitted"
+EMITTED seven_5
+Saved theorem _______ "seven_6_emitted"
+EMITTED seven_6
+Saved theorem _______ "seven_7_emitted"
+EMITTED seven_7
+Exporting theory "MemberRuns" ... done.
+Theory "MemberRuns" took 0.83947s to build
+Holmake: [1/1] MemberRuns
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ResolvedScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Resolved">>
+RAW fast_1
+ADDRESS fast_1 0
+RESOLVED fast_1
+RELATED fast_1
+Saved theorem _______ "fast_1_linked"
+LINKED fast_1
+RAW compiler
+ADDRESS compiler 0
+ADDRESS compiler 250
+ADDRESS compiler 500
+ADDRESS compiler 750
+ADDRESS compiler 1000
+ADDRESS compiler 1250
+ADDRESS compiler 1500
+ADDRESS compiler 1750
+RESOLVED compiler
+RELATED compiler
+Saved theorem _______ "compiler_linked"
+LINKED compiler
+RAW fast_2
+ADDRESS fast_2 0
+RESOLVED fast_2
+RELATED fast_2
+Saved theorem _______ "fast_2_linked"
+LINKED fast_2
+RAW fast_3
+ADDRESS fast_3 0
+RESOLVED fast_3
+RELATED fast_3
+Saved theorem _______ "fast_3_linked"
+LINKED fast_3
+RAW compat_1
+ADDRESS compat_1 0
+RESOLVED compat_1
+RELATED compat_1
+Saved theorem _______ "compat_1_linked"
+LINKED compat_1
+RAW compat_2
+ADDRESS compat_2 0
+RESOLVED compat_2
+RELATED compat_2
+Saved theorem _______ "compat_2_linked"
+LINKED compat_2
+RAW compat_3
+ADDRESS compat_3 0
+RESOLVED compat_3
+RELATED compat_3
+Saved theorem _______ "compat_3_linked"
+LINKED compat_3
+RAW hosts_1
+ADDRESS hosts_1 0
+RESOLVED hosts_1
+RELATED hosts_1
+Saved theorem _______ "hosts_1_linked"
+LINKED hosts_1
+RAW hosts_2
+ADDRESS hosts_2 0
+RESOLVED hosts_2
+RELATED hosts_2
+Saved theorem _______ "hosts_2_linked"
+LINKED hosts_2
+RAW hosts_3
+ADDRESS hosts_3 0
+RESOLVED hosts_3
+RELATED hosts_3
+Saved theorem _______ "hosts_3_linked"
+LINKED hosts_3
+RAW five_1
+ADDRESS five_1 0
+RESOLVED five_1
+RELATED five_1
+Saved theorem _______ "five_1_linked"
+LINKED five_1
+RAW five_2
+ADDRESS five_2 0
+RESOLVED five_2
+RELATED five_2
+Saved theorem _______ "five_2_linked"
+LINKED five_2
+RAW five_3
+ADDRESS five_3 0
+RESOLVED five_3
+RELATED five_3
+Saved theorem _______ "five_3_linked"
+LINKED five_3
+RAW five_4
+ADDRESS five_4 0
+RESOLVED five_4
+RELATED five_4
+Saved theorem _______ "five_4_linked"
+LINKED five_4
+RAW five_5
+ADDRESS five_5 0
+RESOLVED five_5
+RELATED five_5
+Saved theorem _______ "five_5_linked"
+LINKED five_5
+RAW seven_1
+ADDRESS seven_1 0
+RESOLVED seven_1
+RELATED seven_1
+Saved theorem _______ "seven_1_linked"
+LINKED seven_1
+RAW seven_2
+ADDRESS seven_2 0
+RESOLVED seven_2
+RELATED seven_2
+Saved theorem _______ "seven_2_linked"
+LINKED seven_2
+RAW seven_3
+ADDRESS seven_3 0
+RESOLVED seven_3
+RELATED seven_3
+Saved theorem _______ "seven_3_linked"
+LINKED seven_3
+RAW seven_4
+ADDRESS seven_4 0
+RESOLVED seven_4
+RELATED seven_4
+Saved theorem _______ "seven_4_linked"
+LINKED seven_4
+RAW seven_5
+ADDRESS seven_5 0
+RESOLVED seven_5
+RELATED seven_5
+Saved theorem _______ "seven_5_linked"
+LINKED seven_5
+RAW seven_6
+ADDRESS seven_6 0
+RESOLVED seven_6
+RELATED seven_6
+Saved theorem _______ "seven_6_linked"
+LINKED seven_6
+RAW seven_7
+ADDRESS seven_7 0
+RESOLVED seven_7
+RELATED seven_7
+Saved theorem _______ "seven_7_linked"
+LINKED seven_7
+Exporting theory "Resolved" ... done.
+Theory "Resolved" took 5m36s to build
+Holmake: [1/1] Resolved
+Holmake: Building 2 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/PrintStageScript.uo to produce theory-builder executable
+<<HOL message: Created theory "PrintStage">>
+Saved definition ____ "spell_def"
+Saved definition ____ "namedK_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 1 clause to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in PrintStage)>>
+Saved definition ____ "printOp_def"
+Saved induction _____ "printOp_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 1 clause to the original specification.>>
+Saved definition ____ "printAtom_def"
+Saved induction _____ "printAtom_ind"
+<<HOL message: mk_functional: 
+  pattern completion has added 6 clauses to the original specification.>>
+Saved definition ____ "showExpr_def"
+Saved induction _____ "showExpr_ind"
+Saved definition ____ "formals_def"
+Saved definition ____ "sourceLine_def"
+Saved definition ____ "bracket_def"
+Saved definition ____ "texts_def"
+Exporting theory "PrintStage" ... done.
+Theory "PrintStage" took 0.46477s to build
+Holmake: [1/2] PrintStage
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/StageFilesScript.uo to produce theory-builder executable
+<<HOL message: Created theory "StageFiles">>
+PRINTING fast_1
+Saved theorem _______ "fast_1_files"
+EXACT fast_1 38 definitions
+PRINTING fast_2
+Saved theorem _______ "fast_2_files"
+EXACT fast_2 38 definitions
+PRINTING fast_3
+Saved theorem _______ "fast_3_files"
+EXACT fast_3 38 definitions
+PRINTING compat_1
+Saved theorem _______ "compat_1_files"
+EXACT compat_1 38 definitions
+PRINTING compat_2
+Saved theorem _______ "compat_2_files"
+EXACT compat_2 38 definitions
+PRINTING compat_3
+Saved theorem _______ "compat_3_files"
+EXACT compat_3 38 definitions
+PRINTING hosts_1
+Saved theorem _______ "hosts_1_files"
+EXACT hosts_1 38 definitions
+PRINTING hosts_2
+Saved theorem _______ "hosts_2_files"
+EXACT hosts_2 38 definitions
+PRINTING hosts_3
+Saved theorem _______ "hosts_3_files"
+EXACT hosts_3 38 definitions
+PRINTING five_1
+Saved theorem _______ "five_1_files"
+EXACT five_1 46 definitions
+PRINTING five_2
+Saved theorem _______ "five_2_files"
+EXACT five_2 46 definitions
+PRINTING five_3
+Saved theorem _______ "five_3_files"
+EXACT five_3 46 definitions
+PRINTING five_4
+Saved theorem _______ "five_4_files"
+EXACT five_4 46 definitions
+PRINTING five_5
+Saved theorem _______ "five_5_files"
+EXACT five_5 46 definitions
+PRINTING seven_1
+Saved theorem _______ "seven_1_files"
+EXACT seven_1 51 definitions
+PRINTING seven_2
+Saved theorem _______ "seven_2_files"
+EXACT seven_2 51 definitions
+PRINTING seven_3
+Saved theorem _______ "seven_3_files"
+EXACT seven_3 51 definitions
+PRINTING seven_4
+Saved theorem _______ "seven_4_files"
+EXACT seven_4 51 definitions
+PRINTING seven_5
+Saved theorem _______ "seven_5_files"
+EXACT seven_5 51 definitions
+PRINTING seven_6
+Saved theorem _______ "seven_6_files"
+EXACT seven_6 51 definitions
+PRINTING seven_7
+Saved theorem _______ "seven_7_files"
+EXACT seven_7 51 definitions
+PRINTING compiler
+Saved theorem _______ "compiler_files"
+EXACT compiler 1757 definitions
+PRINTING generator
+Saved theorem _______ "generator_files"
+EXACT generator 1709 definitions
+Exporting theory "StageFiles" ... done.
+Theory "StageFiles" took 4m26s to build
+Holmake: [2/2] StageFiles
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LabelsScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Labels">>
+Saved theorem _______ "compiler_ordered"
+Saved theorem _______ "generator_ordered"
+Saved theorem _______ "fast_1_ordered"
+Saved theorem _______ "fast_2_ordered"
+Saved theorem _______ "fast_3_ordered"
+Saved theorem _______ "compat_1_ordered"
+Saved theorem _______ "compat_2_ordered"
+Saved theorem _______ "compat_3_ordered"
+Saved theorem _______ "hosts_1_ordered"
+Saved theorem _______ "hosts_2_ordered"
+Saved theorem _______ "hosts_3_ordered"
+Saved theorem _______ "five_1_ordered"
+Saved theorem _______ "five_2_ordered"
+Saved theorem _______ "five_3_ordered"
+Saved theorem _______ "five_4_ordered"
+Saved theorem _______ "five_5_ordered"
+Saved theorem _______ "seven_1_ordered"
+Saved theorem _______ "seven_2_ordered"
+Saved theorem _______ "seven_3_ordered"
+Saved theorem _______ "seven_4_ordered"
+Saved theorem _______ "seven_5_ordered"
+Saved theorem _______ "seven_6_ordered"
+Saved theorem _______ "seven_7_ordered"
+Exporting theory "Labels" ... done.
+Theory "Labels" took 2.5s to build
+Holmake: [1/1] Labels
+Holmake: Building 2 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/IntegrityScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Integrity">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Integrity)>>
+Saved theorem _______ "table_integrity"
+Saved theorem _______ "no_duplicates"
+Saved theorem _______ "exact_output"
+Saved theorem _______ "wrong_result"
+Exporting theory "Integrity" ... done.
+Theory "Integrity" took 0.14347s to build
+Holmake: [1/2] Integrity
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ChainScript.uo to produce theory-builder executable
+<<HOL message: Created theory "Chain">>
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/ChainScript.sml:14: warning: Pattern is not exhaustive.
+Found near val [p, i, x, ...] = args (concl result)
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/ChainScript.sml:15: warning: Pattern is not exhaustive. Found near val [_, j, ir] = args (concl linked)
+Saved theorem _______ "compiler_only_output"
+Saved theorem _______ "compiler_unique_keys"
+Saved theorem _______ "compiler_built"
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/ChainScript.sml:28: warning: Pattern is not exhaustive.
+Found near val [_, naming, actual] = args (lhs (concl file))
+Saved theorem _______ "compiler_files_and_build"
+/workspace/scratch/c3e9706dca8b/atlas/hol/build/ChainScript.sml:37: warning: Pattern is not exhaustive.
+Found near val [_, _, cfg, ...] = args (concl built)
+Saved theorem _______ "fast_1_only_output"
+Saved theorem _______ "fast_1_unique_keys"
+Saved theorem _______ "fast_1_built"
+Saved theorem _______ "fast_1_pipeline"
+Saved theorem _______ "fast_1_release"
+PIPELINE fast_1
+Saved theorem _______ "fast_2_only_output"
+Saved theorem _______ "fast_2_unique_keys"
+Saved theorem _______ "fast_2_built"
+Saved theorem _______ "fast_2_pipeline"
+Saved theorem _______ "fast_2_release"
+PIPELINE fast_2
+Saved theorem _______ "fast_3_only_output"
+Saved theorem _______ "fast_3_unique_keys"
+Saved theorem _______ "fast_3_built"
+Saved theorem _______ "fast_3_pipeline"
+Saved theorem _______ "fast_3_release"
+PIPELINE fast_3
+Saved theorem _______ "compat_1_only_output"
+Saved theorem _______ "compat_1_unique_keys"
+Saved theorem _______ "compat_1_built"
+Saved theorem _______ "compat_1_pipeline"
+Saved theorem _______ "compat_1_release"
+PIPELINE compat_1
+Saved theorem _______ "compat_2_only_output"
+Saved theorem _______ "compat_2_unique_keys"
+Saved theorem _______ "compat_2_built"
+Saved theorem _______ "compat_2_pipeline"
+Saved theorem _______ "compat_2_release"
+PIPELINE compat_2
+Saved theorem _______ "compat_3_only_output"
+Saved theorem _______ "compat_3_unique_keys"
+Saved theorem _______ "compat_3_built"
+Saved theorem _______ "compat_3_pipeline"
+Saved theorem _______ "compat_3_release"
+PIPELINE compat_3
+Saved theorem _______ "hosts_1_only_output"
+Saved theorem _______ "hosts_1_unique_keys"
+Saved theorem _______ "hosts_1_built"
+Saved theorem _______ "hosts_1_pipeline"
+Saved theorem _______ "hosts_1_release"
+PIPELINE hosts_1
+Saved theorem _______ "hosts_2_only_output"
+Saved theorem _______ "hosts_2_unique_keys"
+Saved theorem _______ "hosts_2_built"
+Saved theorem _______ "hosts_2_pipeline"
+Saved theorem _______ "hosts_2_release"
+PIPELINE hosts_2
+Saved theorem _______ "hosts_3_only_output"
+Saved theorem _______ "hosts_3_unique_keys"
+Saved theorem _______ "hosts_3_built"
+Saved theorem _______ "hosts_3_pipeline"
+Saved theorem _______ "hosts_3_release"
+PIPELINE hosts_3
+Saved theorem _______ "five_1_only_output"
+Saved theorem _______ "five_1_unique_keys"
+Saved theorem _______ "five_1_built"
+Saved theorem _______ "five_1_pipeline"
+Saved theorem _______ "five_1_release"
+PIPELINE five_1
+Saved theorem _______ "five_2_only_output"
+Saved theorem _______ "five_2_unique_keys"
+Saved theorem _______ "five_2_built"
+Saved theorem _______ "five_2_pipeline"
+Saved theorem _______ "five_2_release"
+PIPELINE five_2
+Saved theorem _______ "five_3_only_output"
+Saved theorem _______ "five_3_unique_keys"
+Saved theorem _______ "five_3_built"
+Saved theorem _______ "five_3_pipeline"
+Saved theorem _______ "five_3_release"
+PIPELINE five_3
+Saved theorem _______ "five_4_only_output"
+Saved theorem _______ "five_4_unique_keys"
+Saved theorem _______ "five_4_built"
+Saved theorem _______ "five_4_pipeline"
+Saved theorem _______ "five_4_release"
+PIPELINE five_4
+Saved theorem _______ "five_5_only_output"
+Saved theorem _______ "five_5_unique_keys"
+Saved theorem _______ "five_5_built"
+Saved theorem _______ "five_5_pipeline"
+Saved theorem _______ "five_5_release"
+PIPELINE five_5
+Saved theorem _______ "seven_1_only_output"
+Saved theorem _______ "seven_1_unique_keys"
+Saved theorem _______ "seven_1_built"
+Saved theorem _______ "seven_1_pipeline"
+Saved theorem _______ "seven_1_release"
+PIPELINE seven_1
+Saved theorem _______ "seven_2_only_output"
+Saved theorem _______ "seven_2_unique_keys"
+Saved theorem _______ "seven_2_built"
+Saved theorem _______ "seven_2_pipeline"
+Saved theorem _______ "seven_2_release"
+PIPELINE seven_2
+Saved theorem _______ "seven_3_only_output"
+Saved theorem _______ "seven_3_unique_keys"
+Saved theorem _______ "seven_3_built"
+Saved theorem _______ "seven_3_pipeline"
+Saved theorem _______ "seven_3_release"
+PIPELINE seven_3
+Saved theorem _______ "seven_4_only_output"
+Saved theorem _______ "seven_4_unique_keys"
+Saved theorem _______ "seven_4_built"
+Saved theorem _______ "seven_4_pipeline"
+Saved theorem _______ "seven_4_release"
+PIPELINE seven_4
+Saved theorem _______ "seven_5_only_output"
+Saved theorem _______ "seven_5_unique_keys"
+Saved theorem _______ "seven_5_built"
+Saved theorem _______ "seven_5_pipeline"
+Saved theorem _______ "seven_5_release"
+PIPELINE seven_5
+Saved theorem _______ "seven_6_only_output"
+Saved theorem _______ "seven_6_unique_keys"
+Saved theorem _______ "seven_6_built"
+Saved theorem _______ "seven_6_pipeline"
+Saved theorem _______ "seven_6_release"
+PIPELINE seven_6
+Saved theorem _______ "seven_7_only_output"
+Saved theorem _______ "seven_7_unique_keys"
+Saved theorem _______ "seven_7_built"
+Saved theorem _______ "seven_7_pipeline"
+Saved theorem _______ "seven_7_release"
+PIPELINE seven_7
+Exporting theory "Chain" ... done.
+Theory "Chain" took 14.2s to build
+Holmake: [2/2] Chain
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS AtlasRows
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS Certified
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS Generate
+NO LOCAL AXIOMS Link
+NO LOCAL AXIOMS Pipeline
+NO LOCAL AXIOMS Integrity
+NO LOCAL AXIOMS Resolved
+NO LOCAL AXIOMS Order
+NO LOCAL AXIOMS Labels
+NO LOCAL AXIOMS PrintStage
+NO LOCAL AXIOMS StageFiles
+NO LOCAL AXIOMS Try
+NO LOCAL AXIOMS MemberValues
+NO LOCAL AXIOMS CompilerRun
+NO LOCAL AXIOMS MemberRuns
+NO LOCAL AXIOMS Chain
+BYTES generator 191341 208431
+BYTES compiler 197966 215536
+BYTES fast_1 10713 11093
+RELOADED fast_1
+BYTES fast_2 10713 11093
+RELOADED fast_2
+BYTES fast_3 10713 11093
+RELOADED fast_3
+BYTES compat_1 10713 11093
+RELOADED compat_1
+BYTES compat_2 10713 11093
+RELOADED compat_2
+BYTES compat_3 10713 11093
+RELOADED compat_3
+BYTES hosts_1 10867 11247
+RELOADED hosts_1
+BYTES hosts_2 10867 11247
+RELOADED hosts_2
+BYTES hosts_3 10867 11247
+RELOADED hosts_3
+BYTES five_1 11651 12111
+RELOADED five_1
+BYTES five_2 11651 12111
+RELOADED five_2
+BYTES five_3 11651 12111
+RELOADED five_3
+BYTES five_4 11651 12111
+RELOADED five_4
+BYTES five_5 11651 12111
+RELOADED five_5
+BYTES seven_1 12341 12851
+RELOADED seven_1
+BYTES seven_2 12341 12851
+RELOADED seven_2
+BYTES seven_3 12341 12851
+RELOADED seven_3
+BYTES seven_4 12341 12851
+RELOADED seven_4
+BYTES seven_5 12341 12851
+RELOADED seven_5
+BYTES seven_6 12341 12851
+RELOADED seven_6
+BYTES seven_7 12341 12851
+RELOADED seven_7
+STAGE AUDIT PASS

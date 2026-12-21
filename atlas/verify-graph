@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-v4
+cd results/graph
+python3 ../../graph/replay.py

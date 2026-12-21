@@ -1,0 +1,39 @@
+==========================================
+reduce in RAFT : modelCheck(start, []complete) .
+rewrites: 68069 in 14ms cpu (16ms real) (4649521 rewrites/second)
+result ModelCheckResult: counterexample({net(node(1, 0, 0, follower, 0, 0,
+    false) node(2, 0, 0, follower, 0, 0, false) node(3, 0, 0, follower, 0, 0,
+    false), 0, 0, 0, 0), 'timeout} {net(node(1, 1, 1, candidate, 0, 0, false)
+    node(2, 0, 0, follower, 0, 0, false) node(3, 0, 0, follower, 0, 0, false),
+    0, 0, 0, 0), 'observe} {net(node(1, 1, 1, candidate, 0, 0, false) node(2,
+    1, 0, follower, 0, 0, false) node(3, 0, 0, follower, 0, 0, false), 0, 0, 0,
+    0), 'observe} {net(node(1, 1, 1, candidate, 0, 0, false) node(2, 1, 0,
+    follower, 0, 0, false) node(3, 1, 0, follower, 0, 0, false), 0, 0, 0, 0),
+    'grant} {net(node(1, 1, 1, candidate, 0, 0, true) node(2, 1, 1, follower,
+    0, 0, false) node(3, 1, 0, follower, 0, 0, false), 0, 0, 0, 0), 'elect1} {
+    net(node(1, 1, 1, leader, 1, 0, false) node(2, 1, 1, follower, 0, 0, false)
+    node(3, 1, 0, follower, 0, 0, false), 1, 0, 0, 0), 'replicate} {net(node(1,
+    1, 1, leader, 1, 0, true) node(2, 1, 1, follower, 1, 0, false) node(3, 1,
+    0, follower, 0, 0, false), 1, 0, 0, 0), 'commit} {net(node(1, 1, 1, leader,
+    1, 1, false) node(2, 1, 1, follower, 1, 0, false) node(3, 1, 0, follower,
+    0, 0, false), 1, 0, 0, 1), 'replicate} {net(node(1, 1, 1, leader, 1, 1,
+    true) node(2, 1, 1, follower, 1, 1, false) node(3, 1, 0, follower, 0, 0,
+    false), 1, 0, 0, 1), 'commit} {net(node(1, 1, 1, leader, 1, 1, false) node(
+    2, 1, 1, follower, 1, 1, false) node(3, 1, 0, follower, 0, 0, false), 1, 0,
+    0, 1), 'restart} {net(node(1, 1, 1, follower, 1, 1, false) node(2, 1, 1,
+    follower, 1, 1, false) node(3, 1, 0, follower, 0, 0, false), 1, 0, 0, 1),
+    'timeout} {net(node(1, 2, 1, candidate, 1, 1, false) node(2, 1, 1,
+    follower, 1, 1, false) node(3, 1, 0, follower, 0, 0, false), 1, 0, 0, 1),
+    'observe} {net(node(1, 2, 1, candidate, 1, 1, false) node(2, 2, 0,
+    follower, 1, 1, false) node(3, 1, 0, follower, 0, 0, false), 1, 0, 0, 1),
+    'restart} {net(node(1, 2, 1, follower, 1, 1, false) node(2, 2, 0, follower,
+    1, 1, false) node(3, 1, 0, follower, 0, 0, false), 1, 0, 0, 1), 'timeout} {
+    net(node(1, 2, 1, follower, 1, 1, false) node(2, 2, 0, follower, 1, 1,
+    false) node(3, 2, 3, candidate, 0, 0, false), 1, 0, 0, 1), 'grant} {net(
+    node(1, 2, 1, follower, 1, 1, false) node(2, 2, 3, follower, 1, 1, false)
+    node(3, 2, 3, candidate, 0, 0, true), 1, 0, 0, 1), 'elect2} {net(node(1, 2,
+    1, follower, 1, 1, false) node(2, 2, 3, follower, 1, 1, false) node(3, 2,
+    3, leader, 2, 0, false), 1, 3, 2, 1), 'restart}, {net(node(1, 2, 1,
+    follower, 1, 1, false) node(2, 2, 3, follower, 1, 1, false) node(3, 2, 3,
+    follower, 2, 0, false), 1, 3, 2, 1), 'restart})
+Bye.

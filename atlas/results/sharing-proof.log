@@ -1,0 +1,117 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS Heap
+NO LOCAL AXIOMS Generate
+NO LOCAL AXIOMS Link
+NO LOCAL AXIOMS Order
+NO LOCAL AXIOMS Pipeline
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS CoreRead
+NO LOCAL AXIOMS Universal
+NO LOCAL AXIOMS Depth
+NO LOCAL AXIOMS Front
+NO LOCAL AXIOMS Lexical
+NO LOCAL AXIOMS Sites
+NO LOCAL AXIOMS Split
+NO LOCAL AXIOMS Witness
+NO LOCAL AXIOMS Boundary
+NO LOCAL AXIOMS Live
+NO LOCAL AXIOMS Release
+NO LOCAL AXIOMS Gate
+NO LOCAL AXIOMS Publish
+NO LOCAL AXIOMS Drive
+NO LOCAL AXIOMS Optimize
+NO LOCAL AXIOMS Sharing
+NO LOCAL AXIOMS Identity
+NO LOCAL AXIOMS Choice
+NO LOCAL AXIOMS Agenda
+SEALED Front.frontend
+SEALED Front.universal_source
+SEALED CoreRead.read_pack
+SEALED CoreRead.table_read
+SEALED CoreRead.raw_entry
+SEALED Universal.universal_generation
+SEALED Universal.universal_clients
+SEALED Depth.deepen
+SEALED Depth.completion
+SEALED Depth.deterministic
+SEALED Lexical.pin_free
+SEALED Sites.ordered_table
+SEALED Witness.splitCompiler_emitted
+SEALED Witness.split_emitted
+SEALED Witness.sharedCompiler_emitted
+SEALED Witness.shared_emitted
+SEALED Boundary.online_counterexample
+SEALED Boundary.repaired_pipeline
+SEALED Boundary.repair_worlds
+SEALED Boundary.reject_split
+SEALED Boundary.certified_repair
+SEALED Sharing.helper_shared
+SEALED Sharing.fence_eval
+SEALED Identity.key_independent
+SEALED Identity.emitted_fence
+SEALED Identity.anchor_eval
+SEALED Identity.anchor_fresh
+SEALED Optimize.choose_ok
+SEALED Optimize.fold_ok
+SEALED Drive.drive_sound
+SEALED Drive.optimize_all
+SEALED Publish.specialize_sound
+SEALED Publish.closure_clients
+SEALED Publish.optimizing_projections
+SEALED Gate.publish_sound
+SEALED Gate.total_optimizing_release
+SEALED Gate.frontend_release
+SEALED Agenda.termination
+SEALED Agenda.visit_closed
+SEALED Choice.fallback_sound
+SEALED Choice.folded_example
+SEALED Choice.overflow_retained
+SEALED Choice.selected_compiler
+SEALED Choice.wrong_certificate_fallback
+SEALED Choice.checked_pipeline
+SEALED Live.live_artifacts
+SEALED Live.live_capture
+SEALED Release.generator_admitted
+SEALED Release.compiler_admitted
+SEALED Release.fast_1_admitted
+SEALED Release.fast_2_admitted
+SEALED Release.fast_3_admitted
+SEALED Release.compat_1_admitted
+SEALED Release.compat_2_admitted
+SEALED Release.compat_3_admitted
+SEALED Release.hosts_1_admitted
+SEALED Release.hosts_2_admitted
+SEALED Release.hosts_3_admitted
+SEALED Release.five_1_admitted
+SEALED Release.five_2_admitted
+SEALED Release.five_3_admitted
+SEALED Release.five_4_admitted
+SEALED Release.five_5_admitted
+SEALED Release.seven_1_admitted
+SEALED Release.seven_2_admitted
+SEALED Release.seven_3_admitted
+SEALED Release.seven_4_admitted
+SEALED Release.seven_5_admitted
+SEALED Release.seven_6_admitted
+SEALED Release.seven_7_admitted
+UNIVERSAL AUDIT PASS
+> 

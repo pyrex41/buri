@@ -1,0 +1,1 @@
+((main (s x) (cons (call mk (q 1)) (call mk (q 2)))) (mk (a) (call nova.site0)) (nova.site0 () (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (closure shared y y)))))))))))))))))))

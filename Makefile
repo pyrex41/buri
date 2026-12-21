@@ -1053,3 +1053,23 @@ hol-size-candidates:
 .PHONY: hol-fast-candidates
 hol-fast-candidates:
 	python3 scripts/check-installed.py --fast-candidates
+
+ATLAS_SPEC ?= atlas/examples/affine.atlas
+ATLAS_OUT ?= _build/atlas/generated
+.PHONY: atlas atlas-check atlas-test atlas-prove
+atlas:
+	@if test -e "$(ATLAS_OUT)"; then scripts/atlas check "$(ATLAS_SPEC)" "$(ATLAS_OUT)"; \
+	else scripts/atlas generate "$(ATLAS_SPEC)" "$(ATLAS_OUT)"; fi
+
+atlas-check:
+	scripts/atlas check "$(ATLAS_SPEC)" "$(ATLAS_OUT)"
+
+atlas-test:
+	python3 -B tests/atlas.py
+
+atlas-prove:
+ifeq ($(ATLAS_SPEC)|$(ATLAS_OUT),atlas/examples/affine.atlas|_build/atlas/generated)
+	timeout 1200 scripts/atlas-hol
+else
+	timeout 1200 scripts/atlas-hol "$(ATLAS_SPEC)" "$(ATLAS_OUT)"
+endif

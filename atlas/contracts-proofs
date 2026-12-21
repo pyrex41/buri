@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+"${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l contracts/language.shen -l contracts/search.shen -l contracts/arguments.shen -l contracts/tests.shen
+anvil=$(realpath "${ANVIL:-../anvil/build/anvil}")
+root=$PWD
+sourcefile=$root/contracts/laws.shen
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+"$anvil" verify --manifest "$work/laws.json" "$sourcefile"
+"$anvil" verify --check-manifest "$work/laws.json"
+sed 's/packet-head \[concrete/packet-tail [concrete/' "$sourcefile" >"$work/bad.shen"
+if "$anvil" verify "$work/bad.shen" >"$work/bad.log" 2>&1;then echo "accepted wrong projection";exit 1;fi
+grep -i 'known-head' "$work/bad.log" || { cat "$work/bad.log";exit 1; }
+cd "$work"
+"$anvil" prove "$root/contracts/intro.shen" |tee intro.log
+grep -qx true intro.log
+python3 "$root/hol/trace.py" prf.txt generated
+python3 "$root/hol/trace.py" "$root/results/contracts/intro.txt" archived
+cmp generated archived
+echo "PASS THORN call constructor trace and ANVIL laws"

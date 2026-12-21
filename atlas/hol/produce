@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../WorldBijectionScript.sml .
+{
+ echo 'open HolKernel Parse boolLib bossLib WitnessDataTheory DirectCertTheory AutoEscapeTheory DynDriveTheory CoreReadTheory LinkTheory; val _=new_theory "Producing";'
+ head -7 ../StageData.sml
+ sed 's/atlasOnline/onlineV2/g;s/"paths"/"wpaths"/' ../Unfold.sml
+ echo 'open RawTheory; Definition wcalls_def: wcalls i xs v ⇔ yields (λn. run onlineV2 n i xs unused) v End' | sed 's/; Definition/;\nDefinition/;s/ v End/ v\nEnd/'
+ sed 's/calls_def/wcalls_def/g' ../KeyRules.sml
+ sed -n '4,5p;27p;175p;211p' ../Raw.sml
+ sed -n '3p;102p;111,122p' ../Driving.sml|sed 's/calls/wcalls/g;s/lookup_run/wlookup_run/'
+ cat ../Producer.sml
+ echo 'val _=export_theory();'
+} >ProducingScript.sml
+Holmake -j1 ProducingTheory.uo > /tmp/producing 2>&1 || { tail -c800 /tmp/producing;exit 1; }
+tail -c240 /tmp/producing

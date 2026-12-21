@@ -1,0 +1,358 @@
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 38) t) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F y'
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE reachL (linkO p r d) T (Cell (Cell (Sym 38) t) Nil) ⇒
+lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 38) t) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 38) t) Nil)) P
+PRE acalls [F; T; T; T; F; T] [Sym 19; Cell (Cell (Sym 38) t) Nil] y'
+PRE y' ≠ Cell (Sym 19) (Cell (Cell (Sym 38) t) Nil)
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 19; Cell (Cell (Sym 38) t) Nil] unused = ret y'
+GOAL lowerK (linkO p r d) xs ps F y' (readO F (λx. 0) NodeO path env (Cell (Sym 19) (Cell a Nil)))
+  (readO T (labelsJ r) NodeO dest outer y') (opH y' P)
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 8) (Cell a' t)) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 19; Cell (Cell (Sym 8) (Cell a' t)) Nil] unused = ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 19; Cell (Cell (Sym 8) (Cell a' t)) Nil] (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) Nil)) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t (Prim HdK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) (Lit w) ⇒
+  probeE l (Prim HdK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) = SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 38) t) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F y'
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE reachL (linkO p r d) T (Cell (Cell (Sym 38) t) Nil) ⇒
+lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 38) t) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 38) t) Nil)) P
+PRE acalls [F; T; T; T; F; T] [Sym 20; Cell (Cell (Sym 38) t) Nil] y'
+PRE y' ≠ Cell (Sym 20) (Cell (Cell (Sym 38) t) Nil)
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 20; Cell (Cell (Sym 38) t) Nil] unused = ret y'
+GOAL lowerK (linkO p r d) xs ps F y' (readO F (λx. 0) NodeO path env (Cell (Sym 20) (Cell a Nil)))
+  (readO T (labelsJ r) NodeO dest outer y') (opH y' P)
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 8) (Cell a' t)) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 20; Cell (Cell (Sym 8) (Cell a' t)) Nil] unused = ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 20; Cell (Cell (Sym 8) (Cell a' t)) Nil] (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) Nil)) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t (Prim TlK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) (Lit w) ⇒
+  probeE l (Prim TlK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) = SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 38) t) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F y'
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE reachL (linkO p r d) T (Cell (Cell (Sym 38) t) Nil) ⇒
+lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 38) t) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 38) t) Nil)) P
+PRE acalls [F; T; T; T; F; T] [Sym 37; Cell (Cell (Sym 38) t) Nil] y'
+PRE y' ≠ Cell (Sym 37) (Cell (Cell (Sym 38) t) Nil)
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 37; Cell (Cell (Sym 38) t) Nil] unused = ret y'
+GOAL lowerK (linkO p r d) xs ps F y' (readO F (λx. 0) NodeO path env (Cell (Sym 37) (Cell a Nil)))
+  (readO T (labelsJ r) NodeO dest outer y') (opH y' P)
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 8) (Cell a' t)) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 37; Cell (Cell (Sym 8) (Cell a' t)) Nil] unused = ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 37; Cell (Cell (Sym 8) (Cell a' t)) Nil] (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) Nil)) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t (Prim PairK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) (Lit w) ⇒
+  probeE l (Prim PairK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) = SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a Nil) (formalsE xs) (enc ps) (enc hist) path (Cell (Cell (Sym 8) (Cell a' t)) Nil) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE checkedM (Sym 901) (Sym 902) T (Cell a Nil)
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 58; Cell (Cell (Sym 8) (Cell a' t)) Nil] unused = ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 58; Cell (Cell (Sym 8) (Cell a' t)) Nil] (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) Nil) (readO F (λx. 0) ArgsO path env (Cell a Nil))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) Nil)) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t (Prim NumK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) (Lit w) ⇒
+  probeE l (Prim NumK (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a) (Lit Nil))) = SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 7; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 7; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim ConsK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim ConsK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 16; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 16; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim LtK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim LtK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 17; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 17; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim EqK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim EqK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 29; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 29; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim AddK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim AddK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 62; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 62; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim SubK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim SubK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END
+BEGIN
+PRE publicO src = SOME p
+PRE specOnline p s r d
+PRE specWF p
+PRE p ≠ sourceL (Sym 901)
+PRE proofK (linkO p r d) T (Cell a (Cell b Nil)) (formalsE xs) (enc ps) (enc hist) path
+  (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)) c P
+PRE LENGTH xs = LENGTH ps
+PRE LIST_REL holds ps vs
+PRE EVERY (legal (signaturesE (defsE p))) hist
+PRE reachL (linkO p r d) F (Cell (Sym 8) (Cell w Nil))
+PRE ∀j. MEM j (prune ps xs) ⇒ MEM j outer
+PRE scopedI (defsE p) xs a
+PRE scopedI (defsE p) xs b
+PRE checkedM (Sym 901) (Sym 902) T (Cell a (Cell b Nil))
+PRE T
+PRE run onlineV3 n [F; T; T; T; F; T] [Sym 63; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)] unused =
+ret (Cell (Sym 8) (Cell w Nil))
+PRE acalls [F; T; T; T; F; T] [Sym 63; Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil)]
+  (Cell (Sym 8) (Cell w Nil))
+PRE lowerK (linkO p r d) xs ps T (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))
+  (readO F (λx. 0) ArgsO path env (Cell a (Cell b Nil)))
+  (readO T (labelsJ r) ArgsO dest outer (Cell (Cell (Sym 8) (Cell a' t)) (Cell (Cell (Sym 8) (Cell b' u)) Nil))) P
+GOAL ∀vs l t.
+  scopeJ xs ps vs l t
+    (Prim MulK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) (Lit w) ⇒
+  probeE l
+    (Prim MulK
+       (More (readO F (λx. 0) NodeO (Cell (Num 0) path) env a)
+          (More (readO F (λx. 0) NodeO (Cell (Num 0) (Cell (Num 1) path)) env b) (Lit Nil)))) =
+  SOME w
+END

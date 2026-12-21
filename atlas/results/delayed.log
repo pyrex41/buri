@@ -1,0 +1,12 @@
+==========================================
+reduce in DELAY : modelCheck(initial, [](localSafe /\ (complete /\ (
+    uniqueLeader /\ agreement)))) .
+rewrites: 31503427 in 7071ms cpu (7595ms real) (4454806 rewrites/second)
+result Bool: true
+==========================================
+search in DELAY : initial =>* O such that O |= agreement = false .
+
+No solution.
+states: 160634  rewrites: 12066706 in 5313ms cpu (5636ms real) (2270745
+    rewrites/second)
+Bye.

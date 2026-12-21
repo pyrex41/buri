@@ -1,0 +1,55 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, built Sun Dec 20 22:19:02 2026)]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+** Load path (see loadPath variable) now contains 10 entries
+** after consulting Holmakefiles and any holproject.toml
+
+> val it = (): unit
+PROVED worklist_produces_closed_graph
+PROVED unconditional_certificate_issuance
+REFUTED v14 #28 with specCheck
+⊢ ∀s. specWF (sourceL (Sym 901)) ∧ ¬allocationWF (sourceL (Sym 901)) ∧
+      specOnline (sourceL (Sym 901)) s (resultL (Sym 901) s)
+        (traceL (Sym 901)) ∧
+      ¬specCheck (sourceL (Sym 901)) s (resultL (Sym 901) s)
+        (traceL (Sym 901))
+PASS raw_counterexample
+⊢ ∀check.
+    (∀p s r d.
+       check p s r d ⇒
+       (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))) ⇒
+    ¬∀p s.
+      specWF p ⇒
+      ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ check p s r d
+PASS raw_incompatible_with_sound_check
+⊢ ∀p s.
+    specWF p ⇒
+    ∃r d.
+      (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specUniqueTargets r d ∧
+      specSitesResolved p r d ∧ specEntry p s r d ∧
+      ∃checks.
+        zipG r d = SOME (MAP FST checks) ∧
+        EVERY (issuedK (linkO p r d) p) checks
+PASS raw_structural_issuance
+⊢ ∀src p. publicO src = SOME p ⇒ allocationWF p
+PASS public_allocationWF
+⊢ ∀p s r d. allocationWF p ∧ specOnline p s r d ⇒ alignedRowsO p r d
+PASS allocation_alignment
+⊢ ∀p s r d.
+    specCheck p s r d ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS check_implies_closedBound
+⊢ ∀src p s.
+    publicO src = SOME p ⇒
+    ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d
+PASS public_certificate_issuance
+⊢ ∀p s.
+    allocationWF p ⇒
+    ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d
+PASS unconditional_certificate_issuance
+PASS ATLAS28
+> 

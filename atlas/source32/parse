@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+(cd buri32/upstream && sha256sum -c ../upstream.sha256)
+# Use exactly the upstream import procedure from the execution proof.
+sed -n '/^for src in /,/^done$/p' buri32/build | out="$out" bash -eu
+{
+ echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
+   buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory AtlasSourceTheory;
+ val _=new_theory "AtlasSourceParse";'
+ # Reuse the existing KL wire decoder, without the execution tower.
+ sed -n '/^val flushN=/,/^val codeN=/{ /^val codeN=/!p; }' replay32/native.sml
+ cat source32/parse.sml
+} >"$out/AtlasSourceParseScript.sml"
+cd "$out"
+Holmake --no_prereqs -j2 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasSourceParseTheory.uo >sourceparse.log 2>&1 || { tail -25 sourceparse.log;exit 1; }

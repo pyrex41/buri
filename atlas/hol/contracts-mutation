@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed 's/ProjectC T/ProjectC F/' saved.data >wrong.data
+sed 's/"ContractReplay"/"BadContract"/;s/"saved.data"/"wrong.data"/' ContractReplayScript.sml >BadContractScript.sml
+if Holmake -j1 BadContractTheory.uo >bad-contract.log 2>&1; then echo "wrong proof accepted";exit 1;fi
+grep -q 'Tactic failure proving "saved_bundle"' bad-contract.log || { tail bad-contract.log; exit 1; }
+echo 'PASS forged projection rejected by HOL4'

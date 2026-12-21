@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+"$jit" eval -l syntax.shen -l emit.shen -l stages.shen -l out/generator.shen -l raft/language.shen -l raft/f2.shen >out/raft-f2.log
+"$jit" eval -l emit.shen -l stages.shen -l effects.shen -l out/raft-compiler.shen -l raft/f1.shen >out/raft-f1.log
+grep -h '^STAGE' out/raft-f?.log
+"$jit" build node.shenmod --closed -o out/reducer
+erlc -Werror -o out raft/*.erl
+"$jit" eval -l syntax.shen -l emit.shen -l effects.shen -l raft/language.shen \
+  -e '(n.install (raft.language) main raft.baseline "out/raft-baseline")' > out/direct.log
+"$jit" build baseline.shenmod --closed -o out/baseline

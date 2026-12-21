@@ -1,0 +1,7 @@
+(defun ledger.run1381 (x) (ledger.run1382 (cons (cons add (cons 3 ())) (cons (cons cap (cons 100 ())) ())) (* x 2)))
+(defun ledger.run1382 (code x) (if (= code ()) x (if (= (hd (hd code)) add) (ledger.run1382 (tl code) (+ x (hd (tl (hd code))))) (if (= (hd (hd code)) times) (ledger.run1382 (tl code) (* x (hd (tl (hd code))))) (if (= (hd (hd code)) cap) (ledger.run1382 (tl code) (if (< x (hd (tl (hd code)))) x (hd (tl (hd code))))) (simple-error "unknown instruction"))))))
+(defun ledger.run1383 (code items total count) (if (= items ()) (cons count (cons total ())) (ledger.run1383 code (tl items) (+ total (ledger.run1382 code (hd items))) (+ count 1))))
+(defun ledger.run1384 (items total count) (if (= items ()) (cons count (cons total ())) (ledger.run1383 (cons (cons times (cons 2 ())) (cons (cons add (cons 3 ())) (cons (cons cap (cons 100 ())) ()))) (tl items) (+ total (ledger.run1382 (cons (cons times (cons 2 ())) (cons (cons add (cons 3 ())) (cons (cons cap (cons 100 ())) ()))) (hd items))) (+ count 1))))
+(defun ledger.run1385 (items total) (if (= items ()) (cons 1 (cons total ())) (ledger.run1384 (tl items) (+ total (ledger.run1381 (hd items))) 2)))
+(defun ledger.run1386 (items) (if (= items ()) (cons 0 (cons 0 ())) (ledger.run1385 (tl items) (+ 0 (ledger.run1381 (hd items))))))
+(defun ledger.run (items) (ledger.run1386 items))

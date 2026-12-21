@@ -1,0 +1,24 @@
+#!/bin/bash
+# Run from the directory containing the Lean and Erlang installations on PATH.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+lean --version | grep -F 'version 4.36.0'
+rev=0713aa301adb349e2d918c4e46120cb207f19f97
+mkdir -p .tools
+root=$PWD/.tools/lynx-$rev
+if [ ! -f "$root/.source" ]; then
+  file=$(mktemp)
+  trap 'rm -f "$file"' EXIT
+  curl --retry 3 -fsSL "https://codeload.github.com/josevalim/lynx/tar.gz/$rev" -o "$file"
+  # Git archive stores the commit in the first extended header.
+  actual=$(set +o pipefail; gzip -dc "$file" | git get-tar-commit-id)
+  test "$actual" = "$rev"
+  mkdir -p "$root"
+  tar xzf "$file" -C "$root" --strip-components=1
+  echo "$actual" >"$root/.source"
+fi
+cd "$root"
+mkdir -p ebin
+erlc +debug_info -o ebin src/*.erl
+elixirc --ignore-module-conflict -pa ebin -o ebin lib/*.ex lib/lynx/*.ex
+lake --dir Lean build Lynx Lynx.Runner

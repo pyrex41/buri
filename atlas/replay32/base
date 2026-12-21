@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+echo 'val goes=goesB_def and hops=hopsB_def and abi=abiB_def and wire=wireB_def and klEq=wire_equality and callB=call_two and litOK=literal_correct;'
+sed -n '/^val oneB=/,/^val goes=/{ /^val goes=/!p; }; /^val prep=/,/^val ifB=/{ /^val ifB=/!p; }; /^val varOK=/,/^val runB=/{ /^val runB=/!p; }' buri32/cek.sml

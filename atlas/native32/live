@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+{ echo '(define native.fixture -> ';tr '()' '[]' <results/allocation/out/split.core;echo ')'; } > "$work/prog.shen"
+# On improper lists the Shen library offers to trace map-h. Decline tracing.
+printf 'n\nn\n' | "$JIT_ROOT/build/shen-jit" eval \
+ -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen \
+ -l base/online.shen -l allocation/ir.shen -l check32/check.shen \
+ -l "$work/prog.shen" -l native32/malformed.shen >"$out/native-malformed.log" 2>&1
+for name in bad-head bad-tail atom empty-item later-bad-head invalid-key; do
+ grep -m1 -Fx "REJECT $name" "$out/native-malformed.log"
+done

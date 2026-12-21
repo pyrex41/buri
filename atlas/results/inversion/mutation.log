@@ -1,0 +1,1 @@
+PASS HOL rejected an embedded driver emitting Nil instead of the lexical closure path

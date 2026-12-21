@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p hol/build
+python3 hol/translate_search.py
+python3 hol/liveproofs.py
+cd hol/build
+cp -p ../{SearchA,ProverA,Arguments,Ordered,ProofWireA,SubstitutionA,SolveA,RestoreRun,WireReplayA}Script.sml .
+rm -f .hol/objs/{SearchA,ProverA,Arguments,Ordered,ProofWireA,SubstitutionA,ShenSearch,SolveA,RestoreRun,WireReplayA}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 RestoreRunTheory.uo SubstitutionATheory.uo WireReplayATheory.uo

@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Check Atlas import integrity and v18 statement pins
+        run: python3 -B tests/atlas.py --archive-only
       - name: Bootstrap pinned Shen and Rocq toolchains
         run: make bootstrap
       - name: Replay proofs, reject mutations, and compare native execution

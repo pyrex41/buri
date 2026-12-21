@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f11
+python3 hol/frontend-m.py --check
+python3 manifest/v12/check.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/m')
+rows=json.load(open('manifest/v12/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F12 PASS' in log
+for name in ['accumulatorM', 'emissionM', 'sourceCorrespondenceM', 'emittedAllocationM', 'primReadM', 'correspondenceM', 'frontendM', 'nameStepM', 'source0M', 'source1M', 'source2M', 'source3M', 'source4M', 'lower0M', 'lower1M', 'lower2M', 'lower3M', 'availableM', 'firstM', 'stepM', 'markerM_fresh', 'siteM_fresh', 'lexicalM', 'captureM', 'captureWitnessM', 'shadowM', 'nearestM', 'sourceAllocationM', 'scopedBodyM', 'noMarkerM', 'filterM', 'slotUsedM', 'lowerUsedM', 'freshAlignmentM', 'closedUsedM', 'sharedAlignmentM', 'slotLookupM', 'validScopeM', 'acceptedAllocationM', 'padCheckedM', 'padFreeM', 'scanM', 'bodyM', 'closureFreeM', 'lambdaM', 'operatorM', 'callWalkM', 'classifyM', 'defsCheckedM', 'checkedProgramM', 'appendM', 'reserveM', 'walkRangeM', 'defsRangeM', 'allocationM', 'readM']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v12 audit archive, 26 proved and six open')
+PY

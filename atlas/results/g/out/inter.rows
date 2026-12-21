@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((mixfx (hole (q 40) hole)) (a c) (cons a (cons (q 40) c)) (cons lookup (cons lookup lookup)) ()) ((main ((q 40) hole)) (x) (edge (mixfx (hole (q 40) hole)) ((perform x) (perform (q second))) drive) (dispatch (effect lookup) lookup (effect lit)) (((mixfx (hole (q 40) hole)) (shape hole (shape hole (q ()))))))))

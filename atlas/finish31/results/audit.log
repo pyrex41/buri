@@ -1,0 +1,58 @@
+PASS v18 pins and residual corrections at #31 and #32
+PASS v17 pins and sole statement migration at #30
+PASS v18 pins and residual corrections at #31 and #32
+PASS ledger replay of all 32 migrated manifest targets
+PROVED contract_synthesis_total
+PROVED contract_synthesis_correct
+PROVED proof_encoding_faithful
+PROVED proof_context_sound
+PROVED contract_world_monotone
+PROVED contract_guarded_step
+PROVED recursive_call_sound
+PROVED contract_fundamental
+PROVED legacy_certificate_embedding
+PROVED argument_shape_sound
+PROVED argument_reconstruction
+PROVED generalization_preserves_contract
+PROVED pruning_preserves_observations
+PROVED capture_environment_related
+PROVED allocation_world_extension
+PROVED site_mapping_complete
+PROVED closure_alias_preservation
+PROVED indirect_application_sound
+PROVED primitive_driving_sound
+PROVED branch_driving_sound
+PROVED inline_driving_sound
+PROVED fold_driving_sound
+PROVED drive_produces_derivation
+PROVED current_driver_productivity
+PROVED frontier_complete
+PROVED worklist_preserves_invariant
+PROVED worklist_produces_closed_graph
+PROVED unconditional_certificate_issuance
+PROVED universal_supercompiler_correctness
+PROVED futamura_first
+PROVED futamura_second
+PROVED futamura_third
+REFUTED v17 #31
+REFUTED v17 #32
+PASS self31_machine
+PASS specSelf_def
+PASS emits31_def
+PASS specProduces_def
+PASS self_accepted
+PASS self_admitted
+PASS self_static_input
+PASS self_execution
+PASS driver_bundle_execution
+PASS specialized_bundle_execution
+PASS unique_returned_artifacts
+PASS exact_certified_production
+PASS second_all_data
+PASS self_residual_disjoint
+PASS old_second_false
+PASS old_third_false
+PASS futamura_second
+PASS futamura_third
+PASS three_projections
+PASS ATLAS31

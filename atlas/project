@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l base/effects.shen -l out/system-compiler.shen -l system/project.shen -l "$1" >out/f1.log
+grep -E '^(STAGE|PASS)' out/f1.log
+python3 proof/check.py "$1" out

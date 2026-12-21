@@ -1,0 +1,100 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, built Sun Dec 20 22:19:02 2026)]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+** Load path (see loadPath variable) now contains 10 entries
+** after consulting Holmakefiles and any holproject.toml
+
+> val it = (): unit
+PROVED worklist_produces_closed_graph
+PROVED unconditional_certificate_issuance
+PROVED universal_supercompiler_correctness
+REFUTED v15 #29
+⊢ ∀prog args.
+    specRun prog args =
+    if LENGTH args = 1 then
+      (let
+         q = dstJ (targetO prog) prog
+       in
+         (q,(λn. goK q (labelsJ prog (entry29 prog)) args n initial)))
+    else (let p = srcJ sourceO prog in (p,(λn. goK p 2 args n initial)))
+PASS specRun_def
+⊢ ∀p X q Y.
+    specObsEq (p,X) (q,Y) ⇔
+    (∀ks out. replay p X ks out ⇔ replay q Y ks out) ∧
+    ∀ks out pref. prefix29 p X [] ks out pref ⇔ prefix29 q Y [] ks out pref
+PASS specObsEq_def
+⊢ (∀p X log out pref.
+     prefix29 p X log [] out pref ⇔ log = out ∧ seen29 X pref) ∧
+  ∀p X log ask ks out pref.
+    prefix29 p X log (ask::ks) out pref ⇔
+    ∃n. FST (X n) ≠ Timeout ∧
+        (let
+           hist = observeK (X n)::log;
+           cmd = ask hist
+         in
+           prefix29 p
+             (λk. evalK p k [] (Enter (FST cmd) (SND cmd)) (SND (X n))) hist
+             ks out pref)
+PASS prefix29_def
+⊢ ∀X pref. seen29 X pref ⇔ ∃n z. (SND (X n)).events = pref ⧺ z
+PASS seen29_def
+⊢ ∀p n l e w. post29 w (evalK p n l e w)
+PASS execution_appends_events
+⊢ ∀q p N.
+    closedBound p q N ⇒
+    ∀n. (∀l a r b.
+           certBound p q N l a r b ⇒ timedT (certBound p q N) p q n l a r b) ∧
+        reentryT (certBound p q N) p q n
+PASS guarded_trace_bound
+⊢ ∀w t r q p l b a N.
+    closedBound p q N ∧ certBound p q N l a r b ∧
+    worlds (certBound p q N) w t ⇒
+    ∀ks out pref.
+      prefix29 p (λk. evalK p k l a w) [] ks out pref ⇔
+      prefix29 q (λk. evalK q k r b t) [] ks out pref
+PASS bounded_prefix_clients
+⊢ ∀p s r d. specWF p ∧ specOnline p s r d ⇒ entry29 r = rootKey s
+PASS residual_entry
+⊢ ∀p s r d x.
+    specWF p ∧ specOnline p s r d ⇒
+    (let
+       k = linkO p r d
+     in
+       ∃u v a b.
+         netH k [(u,s); (v,x)] a [(v,x)] b ∧
+         specRun p [s; x] =
+         (k.srcH,(λn. evalK k.srcH n [(u,s); (v,x)] a initial)) ∧
+         specRun r [x] = (k.dstH,(λn. evalK k.dstH n [(v,x)] b initial)))
+PASS entry_execution
+⊢ ∀p s r d.
+    specWF p ∧ specOnline p s r d ∧ specCheck p s r d ⇒
+    ∀x. specObsEq (specRun p [s; x]) (specRun r [x])
+PASS checked_preservation
+⊢ ∀p q X Y.
+    specObsEq (p,X) (q,Y) ⇒
+    ((∀n. FST (X n) = Timeout) ⇔ ∀n. FST (Y n) = Timeout)
+PASS divergence_preserved
+⊢ ∀src p s.
+    publicO src = SOME p ⇒
+    ∃r d.
+      (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧
+      ∀x. specObsEq (specRun p [s; x]) (specRun r [x])
+PASS public_observational_preservation
+⊢ ¬∀p s.
+    specWF p ⇒
+    ∃r d.
+      (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧
+      ∀x. specObsEq (specRun p [s; x]) (specRun r [x])
+PASS raw_correctness_false
+⊢ ∀p s.
+    allocationWF p ⇒
+    ∃r d.
+      (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧
+      ∀x. specObsEq (specRun p [s; x]) (specRun r [x])
+PASS universal_supercompiler_correctness
+PASS ATLAS29
+> 

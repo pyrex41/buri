@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+cmp ../results/allocation/out/online.core ../results/v4/out/online.core
+./e-theories
+cd build
+cp -p ../{ExampleE,LocalE,ChoiceE,CallE,ColumnsE,ScopeE,DriveE}Script.sml .
+rm -f .hol/objs/{ExampleE,LocalE,ChoiceE,CallE,ColumnsE,HelpersE,RulesE,TotalE,ScopeE,DriveE}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 ExampleETheory.uo ChoiceETheory.uo CallETheory.uo DriveETheory.uo

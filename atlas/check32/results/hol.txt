@@ -1,0 +1,81 @@
+BEGIN walk_simulation
+⊢ ∀p. specWF p ⇒
+      ∀todo ds out.
+        visit (nextF p) todo ds out ⇒
+        ALL_DISTINCT (MAP FST out) ∧ set out ⊆ domainF p ⇒
+        set ds ⊆ set out ∧
+        walk32 (recordsD (formF p) (bodyF p) out) todo ds out
+PASS walk_simulation
+BEGIN recover_tape
+⊢ ∀ws p.
+    ALL_DISTINCT (MAP FST ws) ⇒
+    MAP (λ(k,v,y). (k,ALOOKUP ws k))
+      (MAP splitJ (argsK (recordsD (formF p) (bodyF p) ws))) =
+    MAP (λ(k,h). (k,SOME h)) ws
+PASS recover_tape
+BEGIN automatic_sound
+⊢ ∀p s r d. allocationWF p ∧ auto32 p s r d ⇒ specCheck p s r d
+PASS automatic_sound
+BEGIN automatic_complete
+⊢ ∀p s r d. allocationWF p ∧ specOnline p s r d ⇒ auto32 p s r d
+PASS automatic_complete
+BEGIN structural_equivalence
+⊢ ∀p s r d.
+    allocationWF p ⇒
+    (specCheck p s r d ⇔ specEntry p s r d ∧ specUniqueTargets r d)
+PASS structural_equivalence
+BEGIN arbitrary_graph_alignment
+⊢ ∀p s r d.
+    allocationWF p ∧ specEntry p s r d ∧ specUniqueTargets r d ⇒
+    alignedRowsO p r d
+PASS arbitrary_graph_alignment
+BEGIN check_characterization
+⊢ ∀p s r d.
+    allocationWF p ⇒
+    (specCheck p s r d ⇔ ∃out. tape32 p s r d out ∧ closed32 p out)
+PASS check_characterization
+BEGIN clocked_check_sound
+⊢ ∀p s r d ws n. allocationWF p ∧ checkExec p s r d ws n ⇒ specCheck p s r d
+PASS clocked_check_sound
+BEGIN clocked_check_complete
+⊢ ∀p s r d.
+    allocationWF p ∧ specCheck p s r d ⇒
+    ∃ws b. ∀n. b ≤ n ⇒ checkExec p s r d ws n
+PASS clocked_check_complete
+BEGIN clocked_equivalence
+⊢ ∀p s r d.
+    allocationWF p ⇒ (specCheck p s r d ⇔ ∃ws n. checkExec p s r d ws n)
+PASS clocked_equivalence
+BEGIN row_replay
+⊢ ∀y v p keys k h c.
+    specWF p ⇒
+    (ccRow p keys k h v y c ⇔
+     (k,h) ∈ domainF p ∧ v = formF p k h ∧ y = bodyF p k h ∧
+     c = proofF p k h ∧ set (nextF p k h) ⊆ set keys)
+PASS row_replay
+BEGIN rows_replay
+⊢ ∀root p keys.
+    specWF p ⇒
+    ∀ws r d seen.
+      ccRows p root keys r d ws seen ⇔
+      (seen ∨ MEM (root,[]) ws) ∧ EVERY (λz. z ∈ domainF p) ws ∧
+      r = recordsD (formF p) (bodyF p) ws ∧ d = certs5 (proofF p) ws ∧
+      ∀k h. MEM (k,h) ws ⇒ set (nextF p k h) ⊆ set keys
+PASS rows_replay
+BEGIN verifier_exact
+⊢ ∀p s r d ws.
+    allocationWF p ⇒
+    (verify32 p s r d ws ⇔ tape32 p s r d ws ∧ closed32 p ws)
+PASS verifier_exact
+BEGIN verifier_equivalence
+⊢ ∀p s r d. allocationWF p ⇒ (specCheck p s r d ⇔ ∃ws. verify32 p s r d ws)
+PASS verifier_equivalence
+BEGIN verifier_closedBound
+⊢ ∀p s r d ws.
+    allocationWF p ∧ verify32 p s r d ws ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS verifier_closedBound
+BEGIN driver_has_witness
+⊢ ∀p s r d. allocationWF p ∧ specOnline p s r d ⇒ ∃ws. verify32 p s r d ws
+PASS driver_has_witness
+PASS AtlasCheck

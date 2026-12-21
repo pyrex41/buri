@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+root=$PWD
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+mkdir out
+mkdir fixtures
+for f in "$root"/results/allocation/out/{free,dead,split,pool,twins}.{ir,core,proof};do tr "()" "[]" <"$f" >"fixtures/${f##*/}";done
+{ echo "(define cc.read";for f in fixtures/*;do printf "  \"%s\" -> " "${f##*/}";cat "$f";echo;done;echo ")"; } > read.shen
+"$jit" eval -l "$root/base/syntax.shen" -l "$root/base/emit.shen" -l "$root/base/stages.shen" -l "$root/proof/stages.shen" -l "$root/base/online.shen" -l "$root/allocation/ir.shen" -l "$root/check32/check.shen" -l read.shen -l "$root/check32/tests.shen" -l "$root/results/allocation/out/generator.shen" -l "$root/results/allocation/out/split-compiler.shen" -l "$root/check32/projections.shen"

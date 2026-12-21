@@ -1,0 +1,10 @@
+(((main (tree x) (call interp tree x))
+  (interp (tree x)
+    (if (= (hd tree) (q const)) (hd (tl tree))
+      (if (= (hd tree) (q arg)) x
+        (if (= (hd tree) (q add))
+          (+ (call interp (hd (tl tree)) x) (call interp (hd (tl (tl tree))) x))
+          (if (= (hd tree) (q mul))
+            (* (call interp (hd (tl tree)) x) (call interp (hd (tl (tl tree))) x))
+            (simple-error (q invalid))))))))
+ (add (mul (const 3) (arg)) (const 2)))

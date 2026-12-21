@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+w=$(mktemp -d hol/build/stress.XXXXXX)
+mkdir "$w/out"
+cp -r base proof witness "$w/"
+cp hol/build/evidence/out/generator.shen "$w/out/"
+cd "$w"
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l out/generator.shen -l witness/stress.shen >test.log
+grep -x 'WIDE 16385' test.log
+grep -x 'RECURSIVE 13008' test.log
+grep -x 'FOLDED exact' test.log

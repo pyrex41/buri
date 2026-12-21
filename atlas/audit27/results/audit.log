@@ -1,0 +1,3 @@
+PASS 32 frozen statements, acyclic dependencies
+PASS #27 conditional reduction; 13 open goals; no theorem of unconditional alignment
+PASS 10 literal folds and 3 view operations remain open

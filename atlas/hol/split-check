@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p hol/build
+"${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l out/generator.shen -l base/effects.shen -l hol/universal.shen -l hol/sites.shen >hol/build/split.log
+grep -E '^(SITE|SHARED|SAFE|EQUAL)' hol/build/split.log
+test "$(grep -c '^SITE ' hol/build/split.log)" = 8
+grep -qx 'SHARED true' hol/build/split.log
+echo '(output "RELOAD ~A~%" (fixed.dst 11))' >hol/build/reload.shen
+"${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l hol/build/shared.shen -l hol/build/reload.shen >hol/build/reload.log
+grep -x 'RELOAD true' hol/build/reload.log
+python3 hol/split.py
+cd hol/build
+{
+ echo 'open HolKernel Parse boolLib bossLib; val _=new_theory "Split";'
+ cat ../StageData.sml ../Unfold.sml ../Execute.sml ../Decode.sml ../Resolve.sml ../Split.sml
+} >SplitScript.sml
+Holmake -j1 SplitTheory.uo

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p out
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+stage() {
+  name=$1
+  shift
+  "$jit" eval -l syntax.shen -l emit.shen -l stages.shen "$@" -l "$name.shen" > "out/$name.log"
+  grep '^STAGE' "out/$name.log"
+}
+stage f3 -l online.shen
+stage f2 -l out/generator.shen -l apps/languages.shen
+stage f1 -l out/gate-compiler.shen -l out/quote-compiler.shen -l out/stack-compiler.shen -l apps/plans.shen
+"$jit" build quote.shenmod --closed -o out/quote
+"$jit" build gate.shenmod --closed -o out/gate

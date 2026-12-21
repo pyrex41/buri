@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed 's/"Inter6"/"Reversed6"/;s/dst6 = Named 188 (More (eff6 (Var 36)) (More (eff6 (Lit (Sym 189)))/dst6 = Named 188 (More (eff6 (Lit (Sym 189))) (More (eff6 (Var 36))/' Inter6Script.sml >Reversed6Script.sml
+if Holmake -j1 Reversed6Theory.uo >reverse6.log 2>&1;then echo 'mutation accepted';exit 1;fi
+grep -q 'Tactic failure proving "inter_closed6"' reverse6.log || { tail reverse6.log;exit 1; }
+echo 'PASS inter_closed6 rejects swapped effects'

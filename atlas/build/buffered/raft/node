@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p "$3"
+exec flock --no-fork -n "$3/lock" erl +S 2:2 +A 2 -noshell -pa out -s nova_sup boot -extra "$1" "$2" "$3"

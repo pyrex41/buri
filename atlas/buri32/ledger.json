@@ -1,0 +1,80 @@
+{
+  "parent": "import32/ledger.json",
+  "theory": "AtlasBuri",
+  "upstream": "a6e7fa782e41fea384046ccdb55ce948fa251121",
+  "proved": {
+    "tape_roundtrip": "⊢ ∀ws. readTapeB (tasks ws) = ws",
+    "raw_verdict": "⊢ ∀n p s r d w. specWF p ⇒ (exec_verify n p s r d w ⇔ w = tasks (readTapeB w) ∧ exec_verify n p s r d (tasks (readTapeB w)))",
+    "raw_execution": "⊢ ∀P st n p s w r d. abiB P st ∧ specWF p ⇒ ∃b. ∀fuel. runB P fuel (entryB st n p s w r d) = if fuel < b then VExhausted [] else VDone [] (Normal (VBool (exec_verify n p s r d w)))",
+    "buri_specCheck": "⊢ ∀P st p s r d. abiB P st ∧ allocationWF p ⇒ (specCheck p s r d ⇔ ∃w n fuel. run P (λw q. (REof,())) (λw. NONE) I fuel <|ctl := Eval (inputsB r d) (bodyB n p s w); kont := []; mem := st|> () = VDone [] (Normal (VBool T)))",
+    "buri_closedBound": "⊢ ∀P st p s r d w n fuel. abiB P st ∧ allocationWF p ∧ run P (λw q. (REof,())) (λw. NONE) I fuel <|ctl := Eval (inputsB r d) (bodyB n p s w); kont := []; mem := st|> () = VDone [] (Normal (VBool T)) ⇒ preparedB n p (readTapeB w) ∧ w = tasks (readTapeB w) ∧ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))",
+    "wire_equality": "⊢ ∀y x h P. kl_eq P h (wireB x) (wireB y) = SOME (x = y)",
+    "call_two": "⊢ ∀z y x s g env b a P. abiB P s ∧ goesB P s env a x ∧ goesB P s env b y ∧ (∀k. call_named P g [x; y] k s = MTau <|ctl := Ret z; kont := k; mem := s|>) ⇒ goesB P s env (ECall g [a; b]) z",
+    "literal_correct": "⊢ ∀s env P. abiB P s ⇒ ∀x. goesB P s env (litB x) (wireB x)",
+    "silent_path_run": "⊢ ∀v P c d. hopsB P c d ⇒ doneB P d v ⇒ doneB P c v",
+    "covers_targets": "⊢ ∀z keys. denB (coverB z keys) (sc_cover z keys)",
+    "replay_inversion": "⊢ ∀root p n keys ws r d seen. exec_rows n p root keys r d (tasks ws) seen ⇔ okB n p root keys ws seen ∧ r = rawB n p ws ∧ d = proofB n p ws",
+    "loop_correct": "⊢ ∀root p n keys ws e b. denB e b ⇒ denB (loopB n p root keys ws e) (okB n p root keys ws b)",
+    "checker_cek": "⊢ ∀P st n p s ws r d. abiB P st ⇒ goesB P st (inputsB r d) (checkerB n p s ws) (VBool (exec_verify n p s r d (tasks ws)))",
+    "checker_run": "⊢ ∀P st n p s ws r d. abiB P st ⇒ ∃b. ∀fuel. runB P fuel (startB st n p s ws r d) = if fuel < b then VExhausted [] else VDone [] (Normal (VBool (exec_verify n p s r d (tasks ws))))",
+    "abi_inhabited": "⊢ ∀P. abiB (P with stack_limit := NONE) storeB",
+    "fixed_clock": "⊢ ∀P st n p s ws r d. abiB P st ⇒ (exec_verify n p s r d (tasks ws) ⇔ ∃fuel. acceptB P st fuel n p s ws r d)",
+    "acceptance_prepared": "⊢ ∀P st fuel n p s ws r d. abiB P st ∧ acceptB P st fuel n p s ws r d ⇒ preparedB n p ws",
+    "witness_equivalence": "⊢ ∀P st p s ws r d. abiB P st ∧ specWF p ⇒ (verify32 p s r d ws ⇔ ∃n fuel. acceptB P st fuel n p s ws r d)",
+    "specCheck_equivalence": "⊢ ∀P st p s r d. abiB P st ∧ allocationWF p ⇒ (specCheck p s r d ⇔ ∃ws n fuel. acceptB P st fuel n p s ws r d)",
+    "accepted_closedBound": "⊢ ∀P st p s r d ws n fuel. abiB P st ∧ allocationWF p ∧ acceptB P st fuel n p s ws r d ⇒ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))",
+    "sufficient_clocks": "⊢ ∀P st p s ws r d. abiB P st ∧ specWF p ∧ verify32 p s r d ws ⇒ ∃bound. ∀n. bound ≤ n ⇒ preparedB n p ws ∧ ∃b. ∀fuel. b ≤ fuel ⇒ acceptB P st fuel n p s ws r d",
+    "online_acceptance": "⊢ ∀P st p s r d. abiB P st ∧ allocationWF p ∧ specOnline p s r d ⇒ ∃hist ws. walk32 r [(rootKey s,[])] [] hist ∧ MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) = MAP (λ(k,h). (k,SOME h)) ws ∧ ∃bound. ∀n. bound ≤ n ⇒ preparedB n p ws ∧ ∃b. ∀fuel. b ≤ fuel ⇒ acceptB P st fuel n p s ws r d"
+  },
+  "runtime_tests": {
+    "buri-allocation.log": [
+      "PASS live allocation projections and artifact comparison"
+    ],
+    "buri-contracts.log": [
+      "PASS 63 bundles, 10467 paired rows, 18710 dispatch claims",
+      "PASS contract projections and byte comparisons"
+    ],
+    "buri-live.log": [
+      "PASS 49 programs 147 comparisons"
+    ],
+    "atlascheck-live.log": [
+      "ROWS f3 3240",
+      "ROWS f2 136",
+      "ROWS f1 3",
+      "PASS PROJECTIONS"
+    ]
+  },
+  "requirements": [
+    "allocationWF p for specCheck",
+    "abiB P st (unlimited stack, cons and equality)",
+    "closed execution without asynchronous interruption"
+  ],
+  "outside": [
+    "Importer and native Shen-JIT correspondence",
+    "Selector and collector staging in Atlas",
+    "Symbol and procedure IDs are encoded as inert wire data",
+    "Physical resource limits"
+  ],
+  "sha256": {
+    "audit27/open.sml": "59a6104f3baf34b3290b1c604baf968a593c5977dc8b98e834cde9f4fae4549f",
+    "buri32/audit.sml": "6ff3cd781f473f86c23e078d00b0a99eb4f472e5773048700941512c9c9a8d1b",
+    "buri32/build": "b603f030c7d58796d883fbe6d95b9250e6a818a9bd80194fdcfa9633ddee67a2",
+    "buri32/cek.sml": "5d74d6b9d4bdeb58bb5f50324731a633c895a41222486d0ed396ea69d624820b",
+    "buri32/compile.sml": "398dd50207a28b8ac924613d7a2224279abc3c6543516b0a1e0cf71fe061b400",
+    "buri32/export.sml": "58be0661f16d87a11262d4e6801fbb1c2a417e0e566127ad92e2282e3c7ac338",
+    "buri32/final.sml": "f890e45de0c8a685813294b946b30c545f820ac5e14d2e326d45e9cc2d9a5ea1",
+    "buri32/guards.sml": "59c26b163634845b6e1fe9872f5cd1a60daaa75ac9322222b52c622d0251ad29",
+    "buri32/ledger.py": "4319b18d7f4bf8d94d3e2bf0afd697ffff638f21fbf2b39c13f33a25290d43c1",
+    "buri32/pin.json": "23bc6b93f242dcec06165f10dce38b4c182f5e8f5c6fa74591df419039d8dcf5",
+    "buri32/plan.sml": "6e6e8d1b6a845f98e0669ad049dc7b07a9153a551d162b926226980f80ba3ebb",
+    "buri32/reload": "7c4bb6f23be149782e3d0a82d6185f617b6e91bbe4f17eedeca74bf047b98650",
+    "buri32/run": "15d78b52528d69be8611b93477ede03b31142305510e0bba1369e6f65c4a7ba1",
+    "buri32/setup": "0cb3c3a386ca802ef2d48d4cb2f004b2c7970e9e94f380aa0068c459145435f0",
+    "buri32/upstream.sha256": "a4340d22b725c224dff09e56cd9d48330a3fc858f03cb54edd87b9baa8641211",
+    "buri32/wire.sml": "5db63e49b6f49c28e6c52360048d8f5cfe76fabf76a7944e1a2c2d3025352106",
+    "check32/check.shen": "7c1d1f61d5861e2e2e79923e0865233ae5bf8fcf2bdb098608b929f4f103a227",
+    "import32/ledger.json": "1fc718abcc9976b8d83ac703c53a7f50e755159921991ed281353fde130b0b8f",
+    "import32/source.sml": "f9d436fc731958faf40c2edcb888569027bf45e3578e87b660bf23ce46165c79",
+    "manifest/v18/ledger.json": "436da093d700236d565502b3968805aba72a4c3721f1105e311fac0ab89b298c"
+  }
+}

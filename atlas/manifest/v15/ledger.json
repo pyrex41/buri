@@ -1,0 +1,73 @@
+{
+  "version": 15,
+  "manifest_sha256": "b2f8ae58f083eed586c8243f59c7b66dec1c8257665e699f031213a07e2b7838",
+  "migration": {
+    "id": 28,
+    "previous": "∀p s. specWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d",
+    "to": "∀p s. allocationWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d",
+    "refutation": "Atlas28.raw_issuance_false",
+    "reason": "A lexically capturing lambda marked shared passes specWF. Its unique output fails closedBound under linkO. Requiring the existing checkedM allocation policy rules excludes this invalid input. Every publicO success satisfies allocationWF."
+  },
+  "proved": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "rechecked": [
+    27,
+    28
+  ],
+  "open": [
+    29,
+    30,
+    31,
+    32
+  ],
+  "supporting_theorems": [
+    "Atlas28.raw_counterexample",
+    "Atlas28.raw_incompatible_with_sound_check",
+    "Atlas28.raw_structural_issuance",
+    "Atlas28.public_allocationWF",
+    "Atlas28.allocation_alignment",
+    "Atlas28.check_implies_closedBound",
+    "Atlas28.public_certificate_issuance",
+    "Atlas28.unconditional_certificate_issuance"
+  ],
+  "remaining_interfaces": [
+    "Shen runtime execution of alloc.source",
+    "Shen backend correspondence to linkO",
+    "specRun",
+    "specObsEq",
+    "specS",
+    "specProduces"
+  ],
+  "limits": [
+    "Executable decision procedure for specCheck is not established.",
+    "Target 29 retains the raw domain problem."
+  ]
+}

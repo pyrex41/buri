@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+"$JIT_ROOT/build/shen-jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l allocation/ir.shen -e '(set *maximum-print-sequence-size* 10000)' -e "(write-to-file \"$out/native.online\" (make-string \"~R~%\" (alloc.online)))" >/dev/null
+cmp results/allocation/out/online.core "$out/native.online"
+cp replay32/names "$out/replay.names"

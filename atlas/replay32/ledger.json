@@ -1,0 +1,108 @@
+{
+  "parent": "buri32/ledger.json",
+  "theory": "AtlasKLReplay",
+  "upstream": "a6e7fa782e41fea384046ccdb55ce948fa251121",
+  "proved": {
+    "fragment_simulation": "⊢ ∀prog ks P. P.stack_limit = NONE ∧ okR prog ⇒ ∀n ps xs e w v t. LENGTH ps = LENGTH (argsK xs) ∧ safeR e ∧ evalK prog n (ZIP (ps,argsK xs)) e w = (OK v,t) ⇒ goesB P (installR ks prog) [([0],wireB xs)] (emitR ps e) (wireB v)",
+    "driver_supported": "⊢ okR (srcJ sourceO specSelf)",
+    "lookup_compiled": "⊢ ∀ps ks f b prog. ALOOKUP prog f = SOME (ps,b) ⇒ lookup [10; f] (installR ks prog).gfuns = SOME (FUser [[0]] (emitR ps b))",
+    "selector_execution": "⊢ ∀rho p ks k h P. P.stack_limit = NONE ∧ specWF p ∧ (k,h) ∈ domainF p ⇒ goesB P (installR ks (srcJ sourceO specSelf)) rho (selR p k h) (wireB (item k (formF p k h) (bodyF p k h) (proofF p k h)))",
+    "collector_execution": "⊢ ∀y rho ks es e P. P.stack_limit = NONE ∧ scan F y es ∧ goesB P (installR ks (srcJ sourceO specSelf)) rho e (wireB y) ⇒ goesB P (installR ks (srcJ sourceO specSelf)) rho (colR e) (wireB (pushes Nil es Nil))",
+    "coverage_execution": "⊢ ∀prog ks P. P.stack_limit = NONE ⇒ ∀es. goesB P (installR ks prog) [([0],wireB (pushes Nil es Nil))] (checkEdgesR ks) (VBool (EVERY (λx. MEM x ks) es))",
+    "rows_execution": "⊢ ∀rho p ks P. P.stack_limit = NONE ∧ specWF p ⇒ ∀ws. EVERY (λz. z ∈ domainF p) ws ⇒ goesB P (installR ks (srcJ sourceO specSelf)) rho (expectR p rowR ws) (wireB (recordsD (formF p) (bodyF p) ws)) ∧ goesB P (installR ks (srcJ sourceO specSelf)) rho (expectR p proofR ws) (wireB (certs5 (proofF p) ws)) ∧ goesB P (installR ks (srcJ sourceO specSelf)) rho (auditR p ws) (VBool (closedR p ks ws))",
+    "admission_equivalence": "⊢ ∀ws s p. specWF p ⇒ (admitR p s ws ⇔ ALL_DISTINCT (MAP FST ws) ∧ MEM (rootKey s,[]) ws ∧ EVERY (λz. z ∈ domainF p) ws)",
+    "tape_equivalence": "⊢ ∀ws s r p d. allocationWF p ⇒ (verify32 p s r d ws ⇔ admitR p s ws ∧ closedR p (MAP FST ws) ws ∧ r = recordsD (formF p) (bodyF p) ws ∧ d = certs5 (proofF p) ws)",
+    "verifier_execution": "⊢ ∀P p s ws r d. P.stack_limit = NONE ∧ allocationWF p ⇒ goesB P (runtimeR ws) (inputsB r d) (checkR p s ws) (VBool (verify32 p s r d ws))",
+    "raw_execution_replay": "⊢ ∀P p s w r d. P.stack_limit = NONE ∧ allocationWF p ⇒ goesB P (runtimeR (readTapeB w)) (inputsB r d) (rawR p s w) (VBool (sc_verify p s r d w))",
+    "fuel_threshold": "⊢ ∀P p s w r d. P.stack_limit = NONE ∧ allocationWF p ⇒ ∃b. ∀fuel. runB P fuel (initialR p s w r d) = if fuel < b then VExhausted [] else VDone [] (Normal (VBool (sc_verify p s r d w)))",
+    "witness_acceptance": "⊢ ∀P p s w r d. P.stack_limit = NONE ∧ allocationWF p ⇒ (sc_verify p s r d w ⇔ ∃fuel. runB P fuel (initialR p s w r d) = VDone [] (Normal (VBool T)))",
+    "replay_specCheck": "⊢ ∀P p s r d. P.stack_limit = NONE ∧ allocationWF p ⇒ (specCheck p s r d ⇔ ∃w fuel. run P (λw q. (REof,())) (λw. NONE) I fuel <|ctl := Eval (inputsB r d) (rawR p s w); kont := []; mem := runtimeR (readTapeB w)|> () = VDone [] (Normal (VBool T)))",
+    "replay_closedBound": "⊢ ∀P p s w r d fuel. P.stack_limit = NONE ∧ allocationWF p ∧ runB P fuel (initialR p s w r d) = VDone [] (Normal (VBool T)) ⇒ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))",
+    "online_replay": "⊢ ∀P p s r d. P.stack_limit = NONE ∧ allocationWF p ∧ specOnline p s r d ⇒ ∃hist ws. walk32 r [(rootKey s,[])] [] hist ∧ MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) = MAP (λ(k,h). (k,SOME h)) ws ∧ ∃fuel. runB P fuel (initialR p s (tasks ws) r d) = VDone [] (Normal (VBool T))",
+    "decode_online": "⊢ parseR driverBytesR = SOME specSelf",
+    "source_specCheck": "⊢ ∀P p s r d. P.stack_limit = NONE ∧ allocationWF p ⇒ (specCheck p s r d ⇔ ∃w st fuel. launchR driverBytesR (readTapeB w) = SOME st ∧ runB P fuel <|ctl := Eval (inputsB r d) (rawR p s w); kont := []; mem := st|> = VDone [] (Normal (VBool T)))",
+    "native_signatures": "⊢ OPTION_MAP (MAP (λ(f,ps,e). (f,LENGTH ps))) checkerN = SOME (MAP (λ(f,n). (of_string f,n)) [(\"cc.pattern\",1); (\"cc.pats\",2); (\"cc.key\",2); (\"cc.history\",2); (\"cc.path\",3); (\"cc.edges\",1); (\"cc.cover\",2); (\"cc.rows\",7); (\"cc.distinct\",1); (\"cc.verify\",5)])",
+    "native_install": "⊢ ∃ds. checkerN = SOME ds ∧ ∀P rho k s f ps e. MEM (f,ps,e) ds ⇒ next P <|ctl := Eval rho (EDefun f ps e); kont := k; mem := s|> = MTau <|ctl := Ret (VSym f); kont := k; mem := install_fun s f ps e|>",
+    "native_edges_body": "⊢ OPTION_MAP (EL 5) checkerN = SOME (of_string \"cc.edges\",[of_string \"V2148\"], EApp (EApp (EApp (ECall (of_string \"fn\") [ESym (of_string \"cc.collect\")]) [EVar (of_string \"V2148\")]) [ENil]) [ENil])",
+    "curried_call": "⊢ ∀z y x v s rho l j i h g d c b a P. P.stack_limit = NONE ∧ lookup g s.gfuns = SOME (FUser [i; j; l] b) ∧ goesB P s rho h (VPartial g []) ∧ goesB P s rho a x ∧ goesB P s rho c y ∧ goesB P s rho d z ∧ goesB P s [(i,x); (j,y); (l,z)] b v ⇒ goesB P s rho (EApp (EApp (EApp h [a]) [c]) [d]) v",
+    "native_edges_execution": "⊢ ∀P s x i j l b v f ps e. P.stack_limit = NONE ∧ OPTION_MAP (EL 5) checkerN = SOME (f,ps,e) ∧ lookup (of_string \"cc.collect\") s.gfuns = SOME (FUser [i; j; l] b) ∧ goesB P s (ZIP (ps,[x])) (ECall (of_string \"fn\") [ESym (of_string \"cc.collect\")]) (VPartial (of_string \"cc.collect\") []) ∧ goesB P s [(i,x); (j,VNil); (l,VNil)] b v ⇒ goesB P s (ZIP (ps,[x])) e v"
+  },
+  "runtime_tests": {
+    "buri-allocation.log": [
+      "PASS live allocation projections and artifact comparison"
+    ],
+    "buri-contracts.log": [
+      "PASS 63 bundles, 10467 paired rows, 18710 dispatch claims",
+      "PASS contract projections and byte comparisons"
+    ],
+    "buri-live.log": [
+      "PASS 49 programs 147 comparisons"
+    ],
+    "atlascheck-live.log": [
+      "ROWS f3 3240",
+      "ROWS f2 136",
+      "ROWS f1 3",
+      "PASS PROJECTIONS"
+    ]
+  },
+  "requirements": [
+    "allocationWF p",
+    "unlimited stack",
+    "closed execution without asynchronous interruption",
+    "explicit history witness for arbitrary graphs"
+  ],
+  "discharged": [
+    "online.core bytes decode to specSelf",
+    "all 56 functions satisfy safeR",
+    "successful fragment evaluation is simulated",
+    "selector and collector execute inside Buri",
+    "one machine fuel threshold for each raw tape",
+    "ten native definitions parse and install"
+  ],
+  "remaining": [
+    "Shen source to ps output correspondence",
+    "native fn and external bindings",
+    "native cc.verify execution equals sc_verify",
+    "staged tape checks and code generation on the host",
+    "native JIT and physical resource limits"
+  ],
+  "sha256": {
+    "allocation/ir.shen": "503dab0cf98605a73b1966a1888a86e7c84d5bef56c9fca121957e50a792239d",
+    "audit27/open.sml": "59a6104f3baf34b3290b1c604baf968a593c5977dc8b98e834cde9f4fae4549f",
+    "base/online.shen": "25849215b83b186dac7ae28b1468ac4c296b7d55a7437a72152cea93ac7d40d7",
+    "buri32/cek.sml": "5d74d6b9d4bdeb58bb5f50324731a633c895a41222486d0ed396ea69d624820b",
+    "buri32/ledger.json": "47fa7c0cd8d0a58e42cebea82d6ff2aa6835dbf4772d2cfe3e11a3a5dbc4cc46",
+    "buri32/pin.json": "23bc6b93f242dcec06165f10dce38b4c182f5e8f5c6fa74591df419039d8dcf5",
+    "buri32/setup": "0cb3c3a386ca802ef2d48d4cb2f004b2c7970e9e94f380aa0068c459145435f0",
+    "check32/check.shen": "7c1d1f61d5861e2e2e79923e0865233ae5bf8fcf2bdb098608b929f4f103a227",
+    "check32/engine.sml": "80224dbf5a1b5fd6a1051fd8944f39c46ce2112b7955d7ea0cb053a177415994",
+    "import32/keys": "f6427c1d45626790d51b1b031b0a58af800e199a0dfc0fa29a4c07bca2ee83a9",
+    "import32/source.sml": "f9d436fc731958faf40c2edcb888569027bf45e3578e87b660bf23ce46165c79",
+    "manifest/v18/ledger.json": "436da093d700236d565502b3968805aba72a4c3721f1105e311fac0ab89b298c",
+    "replay32/apply.sml": "fa9fc3ea0e049ddd20b944047c4d18a0d901e88f2c57b2d84d8bea8cd8d0a826",
+    "replay32/audit.sml": "ebf09b47d4e3aea3e41ead3a5946548d91f673200e205c67359a9a482011de2a",
+    "replay32/base": "69d938fda11009d5f6d04005211fc3f4fcc00bb82654ea1b8bb0f50f96ddcbed",
+    "replay32/build": "041132a4248d2b550f5c4557ae1ba5ac33ad2f5819fcc3a54c51f3254dfd180f",
+    "replay32/calls.sml": "e9c85b7e3f091aade4858d45e14c06fce719328f6bb32238a7d54e579dc67190",
+    "replay32/capture": "279ca5383a34786311db4172d49eb051c56013d88785327a5e7c6a06a073cca1",
+    "replay32/checker.kl": "2e58f066d81273fbf3dd1651a73986784083204fd064e6ad7360c91ee24d1502",
+    "replay32/checker.sml": "c7ab36b57f72af940101f5a3438d571a81b44000f34b7b6bede8f593c3eb6b8f",
+    "replay32/compare": "7ee04c6aa6e40d271a8de4dde5153c96100bb8fcf32abcf62624f611f64f7e71",
+    "replay32/compile.sml": "f8c65053cb2e999bda15f748d224f0ef0c6ce62c16ae17fcecdab37cf91616e1",
+    "replay32/edges.sml": "c387a0c5c28f60cf680df94630db6292150a877589e256e67621f8fde3ae91c0",
+    "replay32/export.sml": "6ef5568061cfc45c7fde9a92f371e0cb1e52ce7101b33c4ed100d68faf6e1b27",
+    "replay32/ledger.py": "5a4409f269bdec8b9b70663a8cbb9b4ca9e001a26060cf0bece04f7dcc13a6b8",
+    "replay32/lower.sml": "2c526c1ad89a026fc007a22b4d991c3476085d56bcdcc14cfccc6581867b1263",
+    "replay32/names": "58f2e8b846185cf53fa488ba153e618deb8ba9cd3a9085a793a83249c417cf82",
+    "replay32/native": "864c24b0a6ab719c87b1278ebd76148927233155addc2c14250b34d434a3a58a",
+    "replay32/native.sml": "949697fb04027b68496853a197acf925d09f96e25b126ed755b87cd70374b2cf",
+    "replay32/parse.sml": "cfb261216eb2a2a181c12e660f4b6e74cf7cf6a58a7999765c84a4eede953d7f",
+    "replay32/reload": "940497fc7eb5328cc1ee6d6b42e8490112d7900d046e2b908a39312b086ce408",
+    "replay32/rows.sml": "271f31442c3a92d97c865e5f77d911d2acd1b64d3c41a12790e6625f4a2412b9",
+    "replay32/run": "f74bf8ffdf53ed8ea35527c42a68d1a7e23b8674cf994a0b929d31bcefa6fd6c",
+    "replay32/setup": "eea1c0dd8f2038bbe1424a745eca06266bd76fbddf8f523cb2470e80d5f27fc2",
+    "replay32/sim.sml": "97b58004599cda4610639e836d0ea8450f56879cda6a0e0fe1fc0e20afcb25f3",
+    "replay32/support.sml": "6592c217de55ec1326d6f413c6148f8535096b21193a45d2e6704154471eb280",
+    "results/allocation/out/online.core": "70454c0f11a7ae9450ef33f609a7a9a7e619ada35593f671997926b0daeb878b"
+  }
+}

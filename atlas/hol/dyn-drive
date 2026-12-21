@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+{
+ echo 'open HolKernel Parse boolLib bossLib; val _=new_theory "DynDrive";'
+ cat ../StageData.sml ../Unfold.sml ../KeyRules.sml ../DynDrive.sml
+ echo 'val _=export_theory();'
+} >DynDriveScript.sml
+Holmake -j1 DynDriveTheory.uo

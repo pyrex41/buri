@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Full release proof from source, including F3->F2->F1 executions.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+unset PYTHONOPTIMIZE
+./stage-check
+./productivity-check
+./hol/extra-run
+./hol/named-run
+./hol/higher-run
+./hol/higher-audit
+python3 hol/inventory.py

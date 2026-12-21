@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+buri=$(realpath "${1:?Path to Buri checkout}")
+cd "$(dirname "$0")/.."
+(cd buri32/upstream && sha256sum -c ../upstream.sha256)
+for f in buri32/upstream/*.sml; do
+ cmp "$f" "$buri/hol4/${f##*/}"
+done
+echo "PASS Buri HOL dependencies match"

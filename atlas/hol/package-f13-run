@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+python3 "$(dirname "$0")/../manifest/v13/check.py"
+python3 "$(dirname "$0")/../manifest/v13/ledger.py"
+cd "$(dirname "$0")/build"
+cp -p ../{InvariantN,ProvenanceN}Script.sml .
+rm -f .hol/objs/{InvariantN,ProvenanceN}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 InvariantNTheory.uo ProvenanceNTheory.uo

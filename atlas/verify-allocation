@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/results/allocation"
+python3 ../../allocation/replay.py

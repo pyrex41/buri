@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+"$JIT_ROOT/build/shen-jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l allocation/ir.shen -l check32/check.shen \
+ -e '(set *maximum-print-sequence-size* 10000)' \
+ -e "(write-to-file \"$out/checker.kl\" (make-string \"~R~%\" (map (/. X (ps X)) [cc.pattern cc.pats cc.key cc.history cc.path cc.edges cc.cover cc.rows cc.distinct cc.verify])))" >/dev/null
+cmp replay32/checker.kl "$out/checker.kl"

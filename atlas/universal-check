@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+unset PYTHONOPTIMIZE
+sha256sum --quiet -c proof/inputs.sha256
+if [[ ! -f hol/build/.hol/objs/BridgeTheory.uo ]]; then ./clock-check; fi
+cp -p hol/{Generate,Link,Order,Pipeline,Heap,CoreRead,Universal,Depth,Front,Lexical,Sites,Sharing,Identity,Agenda,Optimize,Drive,Publish,Gate,Boundary}Script.sml hol/build/
+# External data are not tracked by Holmake. Force a replay on fresh JIT output.
+cp hol/Release.sml hol/build/ReleaseScript.sml
+rm -f hol/build/.hol/objs/{Live,Split,Witness,Boundary,Release}Theory.{uo,ui,dat,cachekey}
+(cd hol/build && Holmake -j1 SitesTheory.uo LexicalTheory.uo PipelineTheory.uo IdentityTheory.uo ReleaseTheory.uo AgendaTheory.uo)
+./hol/choice
+./hol/split-check
+./hol/online-proof
+./hol/witness
+cp hol/Live.sml hol/build/LiveScript.sml
+cd hol/build
+Holmake -j1 BoundaryTheory.uo LiveTheory.uo
+hol <../audit-universal.sml >universal-audit.log 2>&1
+cat universal-audit.log
+! grep -Eq 'Exception-|Static Errors|error:' universal-audit.log || exit 1
+grep -qx 'UNIVERSAL AUDIT PASS' universal-audit.log

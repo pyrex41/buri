@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./package-f10-check
+./hol/package-f11-run
+./hol/package-f11-audit
+./verify-f11

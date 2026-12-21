@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l base/effects.shen -l out/generator.shen -l hol/closures.shen >out/closures.log
+grep -E '^(CLOSURE|STAGE|IDENTITY|RECURSIVE)' out/closures.log
+python3 - <<'PY'
+from proof.check import *
+src=one(Path('out/closure.core'))
+validate(one(Path('out/online.core')),src,Path('out/closure-compiler'),'clo.compiler')
+validate(src,7,Path('out/closure'),'clo.run')
+src=one(Path("out/identity.core"))
+validate(one(Path("out/online.core")),src,Path("out/identity-compiler"),"id.compiler")
+validate(src,7,Path("out/identity"),"id.run")
+src=one(Path("out/recursive.core"))
+validate(one(Path("out/online.core")),src,Path("out/recursive-compiler"),"loop.compiler")
+validate(src,7,Path("out/recursive"),"loop.run")
+PY

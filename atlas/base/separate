@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+rm -f out/ledger-compiler-data.shen out/ledger-data.shen
+"$jit" build generate.shenmod --closed -o out/generate
+./out/generate
+"$jit" eval -l emit.shen -l stages.shen -l out/ledger-compiler-data.shen \
+ -e '(stage.build (ledger.compiler-data) ledger.compiler "ledger-compiler" true)' >out/closed2.log
+"$jit" build compile.shenmod --closed -o out/compile
+./out/compile
+"$jit" eval -l emit.shen -l stages.shen -l out/ledger-data.shen \
+ -e '(stage.recursive (ledger.data) ledger.run "ledger")' >out/closed1.log
+"$jit" build ledger.shenmod --closed -o out/ledger
+grep -h '^STAGE' out/closed?.log | uniq
+./out/ledger 2 3 60

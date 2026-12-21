@@ -1,0 +1,289 @@
+PASS 32 frozen statements, acyclic dependencies
+Holmake: Building 8 theory files
+Holmake: [0/8] NamesM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/NamesMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "NamesM">>
+Saved definition ____ "distinctM_def"
+Saved definition ____ "nextM_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in NamesM)>>
+Saved theorem _______ "availableM"
+Saved theorem _______ "firstM"
+Saved theorem _______ "stepM"
+Saved definition ____ "markerM_def"
+Saved theorem _______ "markerM_fresh"
+Saved theorem _______ "siteM_fresh"
+<<HOL message: mk_functional: 
+  pattern completion has added 30 clauses to the original specification.>>
+Saved definition ____ "freeM_def"
+Saved induction _____ "freeM_ind"
+Saved definition ____ "capturesM_def"
+Saved definition ____ "tagM_def"
+<<HOL message: Generalising variable "x" in clause #0 (87:8-87:33)>>
+<<HOL message: Generalising variable "v" in clause #1 (88:8-88:41)>>
+<<HOL message: Generalising variables "a", "b", "site", "x" in clause #2 (89:8-89:81)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "g", "h" in clause #3 (90:7-91:43)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #4 (92:8-92:86)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #5 (93:10-93:90)>>
+<<HOL message: Generalising variables "args", "b", "opn" in clause #6 (94:9-94:118)>>
+<<HOL message: Generalising variables "args", "b", "f" in clause #7 (95:9-95:87)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #9 (97:9-97:78)>>
+Saved theorem _______ "surfaceM_rules"
+Saved theorem _______ "surfaceM_ind"
+Saved theorem _______ "surfaceM_strongind"
+Saved theorem _______ "surfaceM_cases"
+Saved theorem _______ "surfaceM_var"
+Saved theorem _______ "surfaceM_lit"
+Saved theorem _______ "surfaceM_lam"
+Saved theorem _______ "surfaceM_if"
+Saved theorem _______ "surfaceM_seq"
+Saved theorem _______ "surfaceM_apply"
+Saved theorem _______ "surfaceM_prim"
+Saved theorem _______ "surfaceM_call"
+Saved theorem _______ "surfaceM_nil"
+Saved theorem _______ "surfaceM_cons"
+Saved theorem _______ "lexicalM"
+Saved theorem _______ "captureM"
+Saved theorem _______ "captureWitnessM"
+Saved theorem _______ "shadowM"
+Saved theorem _______ "nearestM"
+Saved theorem _______ "sourceAllocationM"
+Exporting theory "NamesM" ... done.
+Theory "NamesM" took 2.0s to build
+Holmake: [1/8] NamesM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/SlotsMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "SlotsM">>
+Saved definition ____ "slotM_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 6 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in SlotsM)>>
+Saved definition ____ "lowerM_def"
+Saved induction _____ "lowerM_ind"
+Saved definition ____ "withinM_def"
+Saved theorem _______ "scopedBodyM"
+Saved theorem _______ "noMarkerM"
+Saved theorem _______ "filterM"
+Saved theorem _______ "slotUsedM"
+Saved theorem _______ "lowerUsedM"
+Saved theorem _______ "freshAlignmentM"
+Saved theorem _______ "closedUsedM"
+Saved theorem _______ "sharedAlignmentM"
+Saved theorem _______ "slotLookupM"
+Exporting theory "SlotsM" ... done.
+Theory "SlotsM" took 0.52755s to build
+Holmake: [2/8] SlotsM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/WalkMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "WalkM">>
+Saved theorem _______ "padM_compute"
+Saved definition ____ "padM_def"
+Saved definition ____ "closureM_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 26 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in WalkM)>>
+Saved definition ____ "walkM_def"
+Saved induction _____ "walkM_ind"
+<<HOL message: Generalising variable "i" in clause #0 (46:8-46:23)>>
+<<HOL message: Generalising variable "z" in clause #1 (47:8-47:31)>>
+<<HOL message: Generalising variables "b", "i" in clause #2 (48:7-48:52)>>
+<<HOL message: Generalising variables "args", "i" in clause #3 (49:9-49:69)>>
+<<HOL message: Generalising variables "args", "j" in clause #4 (50:7-50:103)>>
+<<HOL message: Generalising variables "x", "xs" in clause #6 (52:9-52:59)>>
+Saved theorem _______ "inputM_rules"
+Saved theorem _______ "inputM_ind"
+Saved theorem _______ "inputM_strongind"
+Saved theorem _______ "inputM_cases"
+Saved theorem _______ "inputM_var"
+Saved theorem _______ "inputM_lit"
+Saved theorem _______ "inputM_fn"
+Saved theorem _______ "inputM_call"
+Saved theorem _______ "inputM_op"
+Saved theorem _______ "inputM_nil"
+Saved theorem _______ "inputM_more"
+<<HOL message: mk_functional: 
+  pattern completion has added 34 clauses to the original specification.>>
+Saved definition ____ "occursM_def"
+Saved induction _____ "occursM_ind"
+<<HOL message: Treating "sh", "fr" as schematic variables>>
+<<HOL message: Generalising variable "i" in clause #0 (64:8-64:31)>>
+<<HOL message: Generalising variable "z" in clause #1 (65:8-65:39)>>
+<<HOL message: Generalising variables "b", "i", "pol" in clause #2 (66:7-67:35)>>
+<<HOL message: Generalising variables "args", "i" in clause #3 (68:9-68:85)>>
+<<HOL message: Generalising variables "args", "j" in clause #4 (69:7-69:119)>>
+<<HOL message: Generalising variables "a", "b" in clause #6 (71:9-71:81)>>
+Saved theorem _______ "checkedM_rules"
+Saved theorem _______ "checkedM_ind"
+Saved theorem _______ "checkedM_strongind"
+Saved theorem _______ "checkedM_cases"
+Saved theorem _______ "checkedM_var"
+Saved theorem _______ "checkedM_lit"
+Saved theorem _______ "checkedM_fn"
+Saved theorem _______ "checkedM_call"
+Saved theorem _______ "checkedM_op"
+Saved theorem _______ "checkedM_nil"
+Saved theorem _______ "checkedM_more"
+Saved definition ____ "liftedM_def"
+Saved definition ____ "goodM_def"
+Saved theorem _______ "padCheckedM"
+Saved theorem _______ "padFreeM"
+Saved theorem _______ "scanM"
+Saved theorem _______ "bodyM"
+Saved theorem _______ "closureFreeM"
+Saved theorem _______ "lambdaM"
+Saved theorem _______ "operatorM"
+Saved theorem _______ "callWalkM"
+Saved theorem _______ "classifyM"
+Saved definition ____ "defsM_def"
+Saved induction _____ "defsM_ind"
+Saved definition ____ "programM_def"
+Saved definition ____ "scopedM_def"
+Saved definition ____ "rowM_def"
+Saved theorem _______ "defsCheckedM"
+Saved theorem _______ "checkedProgramM"
+Saved definition ____ "rangeM_def"
+Saved theorem _______ "appendM"
+Saved theorem _______ "reserveM"
+Saved theorem _______ "walkRangeM"
+Saved theorem _______ "defsRangeM"
+Saved theorem _______ "allocationM"
+Exporting theory "WalkM" ... done.
+Theory "WalkM" took 5.5s to build
+Holmake: [3/8] WalkM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/ValidMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "ValidM">>
+Saved definition ____ "arityM_def"
+Saved definition ____ "opArityM_def"
+<<HOL message: Treating "ds" as schematic variable>>
+<<HOL message: Generalising variables "i", "vs" in clause #0 (29:8-29:42)>>
+<<HOL message: Generalising variables "v", "vs" in clause #1 (30:8-30:37)>>
+<<HOL message: Generalising variables "a", "i", "vs" in clause #2 (31:8-31:70)>>
+<<HOL message: Generalising variables "a", "f", "vs" in clause #3 (32:9-33:46)>>
+<<HOL message: Generalising variables "a", "j", "vs" in clause #4 (34:7-34:92)>>
+<<HOL message: Generalising variable "vs" in clause #5 (35:8-35:25)>>
+<<HOL message: Generalising variables "a", "b", "vs" in clause #6 (36:9-36:75)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in ValidM)>>
+Saved theorem _______ "validM_rules"
+Saved theorem _______ "validM_ind"
+Saved theorem _______ "validM_strongind"
+Saved theorem _______ "validM_cases"
+Saved theorem _______ "validM_var"
+Saved theorem _______ "validM_lit"
+Saved theorem _______ "validM_lam"
+Saved theorem _______ "validM_call"
+Saved theorem _______ "validM_op"
+Saved theorem _______ "validM_nil"
+Saved theorem _______ "validM_more"
+Saved theorem _______ "validScopeM"
+Saved definition ____ "acceptedM_def"
+Saved theorem _______ "acceptedAllocationM"
+Exporting theory "ValidM" ... done.
+Theory "ValidM" took 4.1s to build
+Holmake: [4/8] ValidM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/AccumMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "AccumM">>
+<<HOL message: mk_functional: 
+  pattern completion has added 26 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in AccumM)>>
+Saved definition ____ "accumM_def"
+Saved induction _____ "accumM_ind"
+Saved definition ____ "pushM_def"
+Saved theorem _______ "accumulatorM"
+Saved definition ____ "emitM_def"
+Saved induction _____ "emitM_ind"
+Saved theorem _______ "emissionM"
+Saved theorem _______ "sourceCorrespondenceM"
+Saved theorem _______ "emittedAllocationM"
+Exporting theory "AccumM" ... done.
+Theory "AccumM" took 5.1s to build
+Holmake: [5/8] AccumM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/WireMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "WireM">>
+Saved definition ____ "headerM_def"
+Saved definition ____ "policyM_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 58 clauses to the original specification.>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in WireM)>>
+Saved definition ____ "wireLowerM_def"
+Saved induction _____ "wireLowerM_ind"
+Saved theorem _______ "readM"
+Exporting theory "WireM" ... done.
+Theory "WireM" took 8.9s to build
+Holmake: [6/8] WireM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/DecodeMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "DecodeM">>
+<<HOL message: Treating "idx", "site", "fresh", "sh", "fr" as schematic variables>>
+<<HOL message: Generalising variable "x" in clause #0 (22:8-22:53)>>
+<<HOL message: Generalising variable "v" in clause #1 (23:8-23:61)>>
+<<HOL message: Generalising variables "a", "b", "u", "v", "x" in clause #2 (24:8-26:34)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "g", "h" in clause #3 (27:7-28:63)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #4 (29:8-29:146)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #5 (30:10-30:150)>>
+<<HOL message: Generalising variables "args", "b", "opn" in clause #6 (31:9-31:158)>>
+<<HOL message: Generalising variables "args", "b", "key", "why" in clause #7 (32:9-32:127)>>
+<<HOL message: Generalising variables "a", "b", "p" in clause #8 (33:9-33:105)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #10 (35:9-35:138)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in DecodeM)>>
+Saved theorem _______ "beforeM_rules"
+Saved theorem _______ "beforeM_ind"
+Saved theorem _______ "beforeM_strongind"
+Saved theorem _______ "beforeM_cases"
+Saved theorem _______ "beforeM_var"
+Saved theorem _______ "beforeM_lit"
+Saved theorem _______ "beforeM_lam"
+Saved theorem _______ "beforeM_if"
+Saved theorem _______ "beforeM_seq"
+Saved theorem _______ "beforeM_apply"
+Saved theorem _______ "beforeM_prim"
+Saved theorem _______ "beforeM_edge"
+Saved theorem _______ "beforeM_view"
+Saved theorem _______ "beforeM_nil"
+Saved theorem _______ "beforeM_cons"
+<<HOL message: Treating "idx" as schematic variable>>
+<<HOL message: Generalising variable "x" in clause #0 (38:8-38:35)>>
+<<HOL message: Generalising variable "v" in clause #1 (39:8-39:43)>>
+<<HOL message: Generalising variables "a", "b", "site", "x" in clause #2 (40:8-40:85)>>
+<<HOL message: Generalising variables "a", "b", "z" in clause #3 (41:9-41:91)>>
+<<HOL message: Generalising variables "a", "b", "c", "d", "g", "h" in clause #4 (42:7-43:45)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #5 (44:8-44:92)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #6 (45:10-45:96)>>
+<<HOL message: Generalising variables "args", "b", "opn" in clause #7 (46:9-46:122)>>
+<<HOL message: Generalising variables "args", "b", "key", "why" in clause #8 (47:9-47:91)>>
+<<HOL message: Generalising variables "a", "b", "p" in clause #9 (48:9-48:69)>>
+<<HOL message: Generalising variables "a", "b", "c", "d" in clause #11 (50:9-50:84)>>
+Saved theorem _______ "afterM_rules"
+Saved theorem _______ "afterM_ind"
+Saved theorem _______ "afterM_strongind"
+Saved theorem _______ "afterM_cases"
+Saved theorem _______ "afterM_var"
+Saved theorem _______ "afterM_lit"
+Saved theorem _______ "afterM_lam"
+Saved theorem _______ "afterM_slot"
+Saved theorem _______ "afterM_if"
+Saved theorem _______ "afterM_seq"
+Saved theorem _______ "afterM_apply"
+Saved theorem _______ "afterM_prim"
+Saved theorem _______ "afterM_edge"
+Saved theorem _______ "afterM_view"
+Saved theorem _______ "afterM_nil"
+Saved theorem _______ "afterM_cons"
+Saved theorem _______ "primReadM"
+Saved theorem _______ "correspondenceM"
+Saved theorem _______ "frontendM"
+Exporting theory "DecodeM" ... done.
+Theory "DecodeM" took 1.2s to build
+Holmake: [7/8] DecodeM
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LiveMScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LiveM">>
+Saved definition ____ "numNameM_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LiveM)>>
+Saved theorem _______ "nameStepM"
+Saved theorem _______ "source0M"
+Saved theorem _______ "source1M"
+Saved theorem _______ "source2M"
+Saved theorem _______ "source3M"
+Saved theorem _______ "source4M"
+Saved theorem _______ "lower0M"
+Saved theorem _______ "lower1M"
+Saved theorem _______ "lower2M"
+Saved theorem _______ "lower3M"
+Exporting theory "LiveM" ... done.
+Theory "LiveM" took 0.33633s to build
+Holmake: [8/8] LiveM

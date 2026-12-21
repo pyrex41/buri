@@ -1,0 +1,19 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/CaptureJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "CaptureJ">>
+Saved definition ____ "visibleJ_def"
+Saved definition ____ "scopeJ_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in CaptureJ)>>
+Saved theorem _______ "root_scopeJ"
+Saved theorem _______ "sub_scopeJ"
+Saved theorem _______ "lam_visibleJ"
+Saved theorem _______ "slot_visibleJ"
+Saved theorem _______ "lam_scopeJ"
+Saved theorem _______ "slot_scopeJ"
+Saved theorem _______ "emit_uniqueJ"
+Saved theorem _______ "scoped_variableJ"
+Saved theorem _______ "fresh_bodyJ"
+Saved theorem _______ "shared_bodyJ"
+Exporting theory "CaptureJ" ... done.
+Theory "CaptureJ" took 1.1s to build
+Holmake: [1/1] CaptureJ

@@ -1,0 +1,1 @@
+(atlas-v1 routing.dst ((routing.dst100137 (rightfx ((q 40) (q false))) (routing.dst100138)) (routing.dst100138 (leftfx ((q 40) hole)) (routing.dst100137)) (routing.dst (main ((q 40) hole)) (routing.dst100138))))

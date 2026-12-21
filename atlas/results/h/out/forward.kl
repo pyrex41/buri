@@ -1,0 +1,3 @@
+(defun forward.dst100158 (y) 40)
+(defun forward.dst100159 (a x) (forward.dst100158 (cons a (nova.perform x))))
+(defun forward.dst (x) (forward.dst100159 (cons 40 x) x))

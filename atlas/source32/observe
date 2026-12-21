@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+mkdir -p "$out"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp check32/check.shen "$tmp/check.shen"
+prelude=(-l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l allocation/ir.shen)
+names='[cc.pattern cc.pats cc.key cc.history cc.path cc.edges cc.cover cc.rows cc.distinct cc.verify]'
+dump() { printf '(write-to-file "%s" (make-string "~R~%%" %s))' "$tmp/$1" "$2"; }
+jit="$JIT_ROOT/build/shen-jit"
+"$jit" eval "${prelude[@]}" -l "$tmp/check.shen" \
+ -e '(set *maximum-print-sequence-size* 10000)' \
+ -e "$(dump stock.kl "(map (/. X (ps X)) $names)")" \
+ -e "$(dump lowered.kl "(map (/. X (shen-jit.compiled-kl (ps X) (get X shen-jit.factorised) (shen-jit.lower.annotated? X))) $names)")" >"$out/stock.log"
+"$jit" eval "${prelude[@]}" \
+ -e '(set *maximum-print-sequence-size* 10000)' \
+ -e '(eval-kl (hd (read-file "source32/observe.kl")))' \
+ -e "(set atlas.observed (atlas.observe (read-file \"$tmp/check.shen\")))" \
+ -e "(set atlas.core (reverse (tl (tl (tl (tl (tl (reverse (tl (tl (value atlas.observed)))))))))))" \
+ -e "$(dump observed.kl '(map (fn hd) (value atlas.core))')" \
+ -e "$(dump registered.kl "(map (/. X (ps X)) $names)")" \
+ -e "$(dump installed.kl '(map (fn tl) (value atlas.core))')" \
+ -e '(cc.verify [] false [] [] [])' >"$out/observer.log"
+for f in stock.kl registered.kl observed.kl;do cmp "$tmp/$f" replay32/checker.kl;done
+cp "$tmp/"{stock.kl,observed.kl,registered.kl,installed.kl,lowered.kl,check.shen} "$out/"
+echo 'PASS frontend output = controlled ps = stock ps = pinned checker'

@@ -1,0 +1,4 @@
+(defun pool.dst40601 () (pool.dst40602))
+(defun pool.dst40602 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda y y))))))))))))))))))
+(defun pool.dst40603 () (pool.dst40602))
+(defun pool.dst (x) (cons (pool.dst40601) (pool.dst40603)))

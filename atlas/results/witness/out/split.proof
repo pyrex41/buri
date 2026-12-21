@@ -1,0 +1,1 @@
+(atlas-v2 (main ((q false) hole)) ((origin (mk) (+ lookup lookup)) (origin (mk) (+ lookup lookup)) (cons (dispatch lit lookup) (dispatch lit lookup))))

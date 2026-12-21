@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/AtlasCheckTheory.uo" ]]; then ./check32/build; fi
+./import32/read > "$out/check-import.sml"
+cmp "$out/check-import.sml" import32/source.sml
+{
+ ./import32/setup
+ cat "$out/check-import.sml" import32/bridge.sml
+ ./import32/runtime
+ ./import32/keys
+ cat import32/{clock,finish,export}.sml
+} > "$out/AtlasShenScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 AtlasShenTheory.uo >atlasshen.log 2>&1 || { tail -30 atlasshen.log; exit 1; }

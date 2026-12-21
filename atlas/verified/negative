@@ -1,0 +1,19 @@
+#!/bin/bash
+# Run only against disposable source copies. A build failure alone is insufficient.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LYNX_ROOT=${LYNX_ROOT:-"$PWD/.tools/lynx-0713aa301adb349e2d918c4e46120cb207f19f97"}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp -r verified system "$tmp/"
+cd "$tmp"
+export LYNX_ROOT=${LYNX_ROOT:-"$PWD/.tools/lynx-0713aa301adb349e2d918c4e46120cb207f19f97"}
+sed -i 's/when is_integer(N),N>=0,N<32/when is_integer(N),N>=0,N<33/' system/atlas_effects.erl
+if verified/lynx/run >out 2>&1; then echo "mutated queue admitted"; exit 1; fi
+grep -q 'Erlang.atlas_effects ok' out
+grep -q 'Erlang.atlas_laws._laws error' out
+echo 'REJECT queue threshold 33 (Lynx)'
+sed -i 's/if x < y then y::ins x ys/if y < x then y::ins x ys/' verified/lean/Refinement.lean
+if lean verified/lean/Refinement.lean >out 2>&1; then echo "reversed sort admitted"; exit 1; fi
+grep -q 'error:' out
+echo 'REJECT reversed insert order (Lean)'

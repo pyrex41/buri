@@ -1,0 +1,108 @@
+(fn ct.lookup)
+(fn ct.post)
+(fn ct.project)
+(fn ct.prove)
+(fn ct.code)
+(fn ct.check)
+(fn ct.quiet)
+(fn ct.uses)
+(fn ct.covered)
+(fn ct.close)
+(fn ct.edge)
+(fn ct.specialize)
+(fn ct.issue)
+
+run time: 0.021492999999999998 secs
+(fn ct.choices)
+(fn ct.cross)
+(fn ct.select)
+(fn ct.projections)
+(fn ct.fetch)
+(fn ct.search)
+(fn ct.pick)
+(fn ct.solve)
+(fn ct.require)
+(fn ct.synth)
+
+run time: 0.0007399999999999976 secs
+(fn ct.fits)
+(fn ct.retain)
+(fn ct.restore)
+
+run time: 0.0003720000000000008 secs
+(fn ct.test)
+PASS nested product, weakening, forged claims, effect deletion and origin rejection
+"PASS nested product, weakening, forged claims, effect deletion and origin rejection
+"
+pass
+pass
+PASS shadowing and unused capture rejection
+"PASS shadowing and unused capture rejection
+"
+PASS nested weakening, quiet flag, first binding, malformed projection
+"PASS nested weakening, quiet flag, first binding, malformed projection
+"
+(fn ct.wide)
+pass
+pass
+pass
+pass
+pass
+pass
+pass
+PASS 384 mixed arguments, empty and static lists, malformed keys and arities
+"PASS 384 mixed arguments, empty and static lists, malformed keys and arities
+"
+
+run time: 0.0013659999999999992 secs
+payload
+evidence
+descriptor
+(fn concrete)
+(fn pattern-of)
+(fn packet-head)
+(fn packet-tail)
+(fn materialize)
+[ANVIL] Verified reconstruct
+true
+[ANVIL] Verified known-head
+true
+suspension
+(fn force-packet)
+(fn promised)
+[ANVIL] Verified capture-reconstruction
+true
+
+run time: 0.012403 secs
+[ANVIL] Wrote manifest /tmp/tmp.Fg4CHMJUq5/laws.json
+payload
+evidence
+descriptor
+(fn concrete)
+(fn pattern-of)
+(fn packet-head)
+(fn packet-tail)
+(fn materialize)
+[ANVIL] Verified reconstruct
+true
+[ANVIL] Verified known-head
+true
+suspension
+(fn force-packet)
+(fn promised)
+[ANVIL] Verified capture-reconstruction
+true
+
+run time: 0.012007 secs
+[ANVIL] Manifest verified: /tmp/tmp.Fg4CHMJUq5/laws.json (sha256:1db9f90cb225a76c0665b8b236102a98b72a8ae05f41080058966a2194e9066b)
+shen-jit: uncaught error: [ANVIL] Verification failed for known-head: [all x [all e [[packet-tail [concrete [paired [fixed x] e]]] = x]]]
+set
+compiled
+
+run time: 0.003154999999999998 secs
+200 inferences, equality = false
+depth = 20, complexity = -1, timeout = 1000000 secs
+true
+
+run time: 0.030103 secs
+PASS THORN call constructor trace and ANVIL laws

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+cat finish28/{check,raw}.sml
+sed -n '/^val row27=/,/^ simp .*REWRITE_TAC/p' audit27/root.sml | sed 's/row27=/row28=/;s/publicIssueO/rawIssue28/'
+sed -n '/^val finish27=/,/^ simp .*seed/p' audit27/root.sml | sed 's/finish27=row27/finish28=row28/;s/admission27/admission28/'
+echo 'val fact27=fact27_def and arguments27=arguments27_def and chainRules27=chain27_rules and chainCases27=chain27_cases and chainInd27=chain27_ind;'
+echo "val generatedFacts27=Q.SPECL [‘k’,‘ds’] Atlas27Theory.generatedFacts27;"
+sed -n '/^val chainScan27=/,/^val fact27=/{ /^val fact27=/!p; }; /^val material27=/,/^val arguments27=/{ /^val arguments27=/!p; }; /^val visibleProbe27=/,$p' finish27/views.sml
+sed -n '/^val nodeFacts27=/,$p' finish27/induction.sml
+cat finish27/close.sml

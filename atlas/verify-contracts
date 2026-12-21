@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-shape
+(cd results/contracts;python3 ../../contracts/replay.py)
+mkdir -p hol/build
+python3 hol/contractdata.py
+python3 hol/trace.py results/contracts/intro.txt hol/build/contracts.trace

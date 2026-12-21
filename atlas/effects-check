@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./graph-check
+./effects-live
+./hol/effects-run
+./hol/effects-audit
+./hol/effects-mutation

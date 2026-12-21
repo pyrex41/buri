@@ -1,0 +1,66 @@
+1000000
+(fn n.list)
+(fn n.expand)
+(fn n.def)
+(fn n.core-source)
+(fn n.unique)
+(fn n.arity)
+(fn n.valid-all)
+(fn n.valid)
+(fn n.well)
+(fn n.free-in)
+(fn n.free-args)
+(fn n.exposed)
+(fn n.exposed-args)
+(fn n.keep-capture)
+(fn n.signature)
+(fn n.pin-args)
+(fn n.pin)
+(fn n.pin-def)
+(fn n.site-name)
+(fn n.captures)
+(fn n.site-body)
+(fn n.branching)
+(fn n.anchor)
+(fn n.share-expr)
+(fn n.share-args)
+(fn n.share-defs)
+(fn n.source)
+
+run time: 0.010675 secs
+1000000
+(fn n.get)
+(fn n.const)
+(fn n.emit)
+(fn n.kl)
+[]
+(fn n.next-name)
+(fn n.name)
+(fn n.lines)
+(fn n.install)
+(fn n.link)
+
+run time: 0.0012700000000000003 secs
+(fn stage.kind)
+(fn stage.events)
+(fn stage.trace)
+(fn stage.build)
+(fn stage.self-edge)
+(fn stage.cycle)
+(fn stage.recursive)
+
+run time: 0.0005229999999999992 secs
+(fn n.control)
+(fn n.drive)
+(fn n.general)
+(fn n.online)
+(fn n.boot)
+(fn n.shapes)
+
+run time: 0.0021119999999999993 secs
+45
+STAGE nova.gen definitions=1709 generalizations=178 folds=156
+"STAGE nova.gen definitions=1709 generalizations=178 folds=156
+"
+
+run time: 0.216455 secs

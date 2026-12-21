@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./native32/setup
+echo 'val captured=EVAL “checkerN”;'
+./native32/base
+cat native32/lib.sml
+./native32/lower
+cat native32/{rules,derived,logic,engine,cond,pure,library,helpers,path,adapter}.sml
+./import32/keys
+cat native32/{choices,rows,rowproof,close}.sml

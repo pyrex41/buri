@@ -1,0 +1,1 @@
+simp [«suffix_ok/2», atlas_log.«suffix/3», lists.«nthtail/2», lists.«nth/2», lists.«nth_1/2», lists.«split/2», lists.«split/3», Lynx.Term.list, erlang.«and/2», Lynx.Except.tryWith, erlang.«++/2», lists.«reverse/2»]

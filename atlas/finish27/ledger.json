@@ -1,0 +1,45 @@
+{
+  "manifest_sha256": "4f477ffaa1ddd7fab4aa8c16901cde66b05957edccad1558e40f2da325cf7250",
+  "target": 27,
+  "statement": "∀src p s r d. publicO src = SOME p ∧ specOnline p s r d ⇒ alignedRowsO p r d ∧ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k) ∧ specUniqueTargets r d ∧ specSitesResolved p r d ∧ specEntry p s r d)",
+  "theorem": "Atlas27Theory.worklist_produces_closed_graph",
+  "status": "proved",
+  "hypotheses": [],
+  "inputs": {
+    "audit27/open.sml": "59a6104f3baf34b3290b1c604baf968a593c5977dc8b98e834cde9f4fae4549f",
+    "audit27/root.sml": "b3fbc1841bbdbe3b11369ec8c5295d089f5cefd421e9214ff71de8fe35ba495a",
+    "audit27/tail.sml": "eef83152215df44efdbb3244e73540d466e7883ad8711c6b01da9fd865222e5c",
+    "audit27/prim.sml": "1effc4487e70c88489ae4b984771285a8032e6ad85c933f4e8cfe32bb6bf40be",
+    "audit27/invert.sml": "67aa6be03a4a2c99d2293b396b80a7923fc733df387714032cedb09c69fdb9a0",
+    "audit27/rules.sml": "eb99ed183851c6da4d507c5510c8cb6b258910762cbc1423d93232b52a9a5a19",
+    "finish27/close.sml": "7246ac12d30e97563500ea8637252c0415ea316a7668959ced199c1e90fb516f",
+    "finish27/execution.sml": "2fe4cc23354539dcbf08f031770db0428b8e5f42083031a08af80dafc15053b7",
+    "finish27/induction.sml": "a65be669f2c2b73c8f6ac563c01610d92c2ac552e4e2bd8e24505bc1f6fa5c8f",
+    "finish27/result.sml": "fca9bc2e04f5ab23890e28e574a3ec32855cf074773f26791e3ccdb01789c765",
+    "finish27/views.sml": "e49c50e6483bb8ae46397d82f3fa2cfbef21b69dcc0bb754ce6f2dc45b70cde6"
+  },
+  "previous_audit": "9b9718060de47ab48964b06088af46c72ea83bdd25198cb122327cc2fcb8fef0",
+  "remaining_targets": [
+    {
+      "id": 28,
+      "name": "unconditional_certificate_issuance"
+    },
+    {
+      "id": 29,
+      "name": "universal_supercompiler_correctness"
+    },
+    {
+      "id": 30,
+      "name": "futamura_first"
+    },
+    {
+      "id": 31,
+      "name": "futamura_second"
+    },
+    {
+      "id": 32,
+      "name": "futamura_third"
+    }
+  ],
+  "scope": "The parsed publicO boundary, successful specOnline executions and the modeled linkO. The result does not imply total issuance or execution of the emitted Shen backend."
+}

@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+unset PYTHONOPTIMIZE
+cd "$(dirname "$0")"
+export LYNX_ROOT=${LYNX_ROOT:-"$PWD/.tools/lynx-0713aa301adb349e2d918c4e46120cb207f19f97"}
+: "${MAUDE:=$PWD/.tools/maude/maude}"
+export MAUDE
+lean --version | grep -F 'version 4.36.0'
+./verify
+sha256sum --quiet -c verified/source.sha256
+for d in build/{fast,compat,hosts,five,seven}; do
+  for f in atlas_effects.erl atlas_log.erl nova_member.erl storage.hrl transport.hrl; do
+    cmp "system/$f" "$d/$f"
+  done
+done
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+(
+  cd verified/lean
+  lean -o "$tmp/Refinement.olean" Refinement.lean | tee "$tmp/audit"
+  python3 - "$tmp/audit" <<'PY'
+import re,sys
+s=open(sys.argv[1]).read()
+rows=re.findall(r"'Atlas\.(\w+)' depends on axioms: \[(.*?)\]",s)
+if {n for n,_ in rows}!={'local_simulation','infinite_simulation','unbounded','shen_prefix','history_prefix'} or any(set(a.split(', '))-{'propext','Classical.choice','Quot.sound'} for _,a in rows):
+    raise SystemExit('failed axiom audit')
+PY
+)
+LEAN_PATH="$tmp" python3 verified/cross.py
+verified/lynx/run

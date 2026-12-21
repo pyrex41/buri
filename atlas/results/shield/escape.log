@@ -1,0 +1,25 @@
+STAGE raw.comp definitions=61 generalizations=5 folds=18
+STAGE raw.dst definitions=1 generalizations=0 folds=0
+STAGE safe.comp definitions=102 generalizations=5 folds=18
+STAGE safe.dst definitions=1 generalizations=0 folds=0
+PASS separate escaping closures across two calls
+STAGE nested.comp definitions=184 generalizations=96 folds=22
+STAGE nested.dst definitions=2 generalizations=0 folds=0
+PASS nested captured site inside closed helper
+STAGE old.comp definitions=184 generalizations=96 folds=22
+STAGE old.dst definitions=2 generalizations=0 folds=0
+STAGE pinned.comp definitions=120 generalizations=5 folds=18
+STAGE pinned.dst definitions=1 generalizations=0 folds=0
+PASS pinned static slot and indirect clients
+PASS out/safe-compiler 102 equations {'constant': 328, 'branch': 109, 'call': 153}
+PASS out/safe 1 equations {'lambda': 4, 'apply': 2}
+PASS out/nested-compiler 184 equations {'constant': 528, 'branch': 222, 'call': 336}
+PASS out/nested 2 equations {'lambda': 3, 'branch': 1, 'then': 17, 'apply': 1, 'call': 1}
+PASS out/pinned-compiler 120 equations {'constant': 383, 'branch': 147, 'call': 188}
+PASS out/pinned 1 equations {'lambda': 2, 'branch': 1, 'apply': 2, 'then': 1}
+PASS out/raw-compiler 61 equations {'constant': 152, 'branch': 39, 'call': 96}
+REJECT raw closure allocation class changed in raw.dst
+PASS out/old-compiler 184 equations {'constant': 528, 'branch': 222, 'call': 336}
+REJECT old closure allocation class changed in old.dst30528
+PASS both source and residual helper shapes
+PASS pinned body and actual static argument elimination

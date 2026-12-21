@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+# Delete the retaining branch. The local packing proof must break.
+sed 's/"CallE"/"DropAllE"/;s/spine5 (prune ps (MAP k.childE es))/spine5 (TAKE 0 (prune ps (MAP k.childE es)))/' CallEScript.sml >DropAllEScript.sml
+# Force a direct computation of a counterexample before any search tactics.
+sed -i '/^Theorem packedE:/,$d' DropAllEScript.sml
+cat >>DropAllEScript.sml <<'END'
+Theorem retain_eventE:
+ packE k [Sym 9] [Prim PerformK a] = More (k.childE (Prim PerformK a)) (Lit Nil)
+Proof simp [packE_def,staticD_def,quoteD_def,prune_def,spine5_def]
+QED
+val _=export_theory();
+END
+# Check the identical proof on the unmodified definition first.
+{ sed '/^Theorem packedE:/,$d;s/"CallE"/"ControlE"/' CallEScript.sml
+  sed -n '/^Theorem retain_eventE:/,$p' DropAllEScript.sml
+} >ControlEScript.sml
+Holmake -j1 ControlETheory.uo >control.log 2>&1 || { tail -12 control.log;exit 1; }
+echo 'PASS original packing retains dynamic event'
+if Holmake -j1 DropAllETheory.uo >drop-all.log 2>&1; then echo "dropped event accepted";exit 1;fi
+grep -q 'Tactic failure proving "retain_eventE"' drop-all.log || { tail -12 drop-all.log;exit 1; }
+echo 'PASS dropped dynamic event rejected by HOL'
+sed '/|drive_produces_derivation|/s/specExactEdges p k r d edges/specExactEdges p k d r edges/' targets-e.txt >swapped-e.txt
+sed 's/targets-e.txt/swapped-e.txt/' ../audit-package-e.sml | hol >swapped-e.log 2>&1
+grep -q 'statement mismatch drive_produces_derivation' swapped-e.log || { tail -12 swapped-e.log;exit 1; }
+if grep -qx 'PACKAGE E PASS' swapped-e.log; then exit 1;fi
+echo 'PASS evidence/residual exchange rejected by manifest audit'

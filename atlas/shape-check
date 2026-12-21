@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./effects-check
+./shape-live
+./shape-proofs
+./hol/shape-run
+./hol/shape-audit
+./hol/shape-mutation

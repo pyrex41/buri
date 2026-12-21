@@ -1,0 +1,18 @@
+STAGE clo.compiler definitions=194 generalizations=5 folds=43
+STAGE clo.run definitions=3 generalizations=0 folds=0
+CLOSURE -11 (-11 10)
+CLOSURE 0 (0 10)
+CLOSURE 2 (2 10)
+CLOSURE 100 (100 10)
+STAGE id.compiler definitions=107 generalizations=5 folds=39
+STAGE id.run definitions=2 generalizations=0 folds=0
+IDENTITY fresh
+STAGE loop.compiler definitions=184 generalizations=5 folds=39
+STAGE loop.run definitions=2 generalizations=0 folds=1
+RECURSIVE callback pass
+PASS out/closure-compiler 194 equations {'constant': 603, 'branch': 258, 'call': 315}
+PASS out/closure 3 equations {'lambda': 4, 'perform': 1, 'then': 1, 'apply': 4, 'call': 2}
+PASS out/identity-compiler 107 equations {'constant': 251, 'branch': 99, 'call': 183}
+PASS out/identity 2 equations {'lambda': 2, 'apply': 1, 'call': 1}
+PASS out/recursive-compiler 184 equations {'constant': 590, 'branch': 268, 'call': 299}
+PASS out/recursive 2 equations {'apply': 2, 'call': 2, 'lambda': 2, 'perform': 1, 'then': 1}

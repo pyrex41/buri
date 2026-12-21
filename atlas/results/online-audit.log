@@ -1,0 +1,52 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val it = (): unit
+SEALED Agenda.finite_agenda
+SEALED Agenda.termination
+SEALED Agenda.visit_closed
+SEALED Raw.empty_work
+SEALED Raw.skip_work
+SEALED Raw.expand_work
+SEALED Raw.push_work
+SEALED Raw.room_run
+SEALED Raw.seen_run
+SEALED Raw.start_run
+SEALED Raw.main_run
+SEALED Raw.holes_run
+SEALED Raw.actuals_run
+SEALED Raw.frontier
+SEALED Raw.visit_run
+SEALED Raw.online_termination
+SEALED Raw.literal_terminates
+SEALED Raw.scan_run
+SEALED Raw.collect_run
+SEALED Raw.lookup_run
+SEALED Raw.drive_lookup
+SEALED Raw.driving_run
+SEALED Raw.dynamic_enter
+SEALED Raw.parameter_run
+SEALED Raw.select_run
+SEALED Raw.driver
+SEALED Raw.recursive_fold
+SEALED Raw.recursive_generation
+SEALED Recursive.generated_loop
+SEALED Recursive.loop_link
+SEALED Recursive.loop_timeout
+SEALED Recursive.recursive_equivalence
+SEALED Recursive.result
+SEALED Recursive.actual_recursive_specialization
+SEALED Online.graph_accepts
+SEALED Online.graph_correct
+SEALED Online.emission
+SEALED Online.total_stage
+SEALED Online.correct_stage
+SEALED Online.F3
+SEALED Online.F2
+ONLINE AUDIT PASS
+> 

@@ -1,0 +1,71 @@
+STAGE nova.gen definitions=2100 generalizations=6 folds=198
+STAGE sys.compiler definitions=1958 generalizations=8 folds=122
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+{'members': [1, 2, 3], 'majority': 2, 'replication': 'suffix', 'storage': 'journal', 'wire': 'etf', 'handler': 'stream', 'deployment': ['hosts', 18400, 100, 450, 450, [[127, 0, 0, 2], [127, 0, 0, 3], [127, 0, 0, 4]]]}
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=46 generalizations=0 folds=5
+STAGE sys.member2 definitions=46 generalizations=0 folds=5
+STAGE sys.member3 definitions=46 generalizations=0 folds=5
+STAGE sys.member4 definitions=46 generalizations=0 folds=5
+STAGE sys.member5 definitions=46 generalizations=0 folds=5
+PASS member projection
+{'members': [1, 2, 3, 4, 5], 'majority': 3, 'replication': 'suffix', 'storage': 'journal', 'wire': 'etf', 'handler': 'stream', 'deployment': ['local', 18500, 100, 450, 450]}
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+{'members': [1, 2, 3], 'majority': 2, 'replication': 'full', 'storage': 'replace', 'wire': 'json', 'handler': 'oneshot', 'deployment': ['local', 18600, 100, 450, 450]}
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+{'members': [1, 2, 3], 'majority': 2, 'replication': 'suffix', 'storage': 'journal', 'wire': 'etf', 'handler': 'stream', 'deployment': ['local', 18400, 100, 450, 450]}
+PASS direct F1 and F2 agreement
+PASS 20000 events, 19371 differential transitions, 629 restarts, 121 leaders, 175 committed entries incl no-ops
+elected 2 {1: [1, 1, 2, 0, 2, 1, 0, False], 2: [2, 1, 2, 2, 2, 1, 1, False], 3: [3, 1, 2, 0, 2, 1, 0, False]}
+minority uncommitted [1, 1, 5] majority leader 1
+overwritten minority proposal, converged 7
+OTP replaced failed Shen port in live VM 2
+leader kill, failover and catch-up 12
+restart and further writes, converged 31
+PASS raft {1: [1, 5, 1, 2, 1, 31, 31, False], 2: [2, 5, 1, 0, 1, 31, 31, False], 3: [3, 5, 1, 0, 1, 31, 31, False]}
+elected 2 {1: [1, 1, 2, 0, 2, 1, 0, False], 2: [2, 1, 2, 2, 2, 1, 1, False], 3: [3, 1, 2, 0, 2, 1, 0, False]}
+minority uncommitted [1, 1, 5] majority leader 3
+overwritten minority proposal, converged 7
+OTP replaced failed Shen port in live VM 1
+leader kill, failover and catch-up 12
+restart and further writes, converged 31
+PASS raft {1: [1, 4, 2, 0, 2, 31, 31, False], 2: [2, 4, 2, 2, 2, 31, 31, False], 3: [3, 4, 2, 0, 2, 31, 31, False]}
+elected 2 {1: [1, 1, 2, 0, 2, 1, 0, False], 2: [2, 1, 2, 2, 2, 1, 1, False], 3: [3, 1, 2, 0, 2, 1, 0, False]}
+minority uncommitted [1, 1, 5] majority leader 1
+overwritten minority proposal, converged 7
+OTP replaced failed Shen port in live VM 2
+leader kill, failover and catch-up 12
+restart and further writes, converged 31
+PASS raft {1: [1, 5, 3, 0, 3, 31, 31, False], 2: [2, 5, 3, 0, 3, 31, 31, False], 3: [3, 5, 3, 2, 3, 31, 31, False]}
+PASS 2/5 cannot commit after repeated acknowledgements 1 3
+PASS 3/5 committed and repaired both divergent logs
+PASS all five replayed WAL with torn tails {1: [1, 3, 3, 0, 3, 6, 6, False], 2: [2, 3, 3, 0, 3, 6, 6, False], 3: [3, 3, 3, 2, 3, 6, 6, False], 4: [4, 3, 3, 0, 3, 6, 6, False], 5: [5, 3, 3, 0, 3, 6, 6, False]}
+STAGE sys.member1 definitions=51 generalizations=0 folds=5
+STAGE sys.member2 definitions=51 generalizations=0 folds=5
+STAGE sys.member3 definitions=51 generalizations=0 folds=5
+STAGE sys.member4 definitions=51 generalizations=0 folds=5
+STAGE sys.member5 definitions=51 generalizations=0 folds=5
+STAGE sys.member6 definitions=51 generalizations=0 folds=5
+STAGE sys.member7 definitions=51 generalizations=0 folds=5
+PASS member projection
+{'members': [1, 2, 3, 4, 5, 6, 7], 'majority': 4, 'replication': 'suffix', 'storage': 'journal', 'wire': 'json', 'handler': 'stream', 'deployment': ['local', 18700, 100, 450, 450]}
+PASS direct F1 and F2 agreement
+PASS fast 3 identities, term reset, distinct votes and quorum index
+PASS five 5 identities, term reset, distinct votes and quorum index
+PASS seven 7 identities, term reset, distinct votes and quorum index
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement

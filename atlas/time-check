@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+sha256sum --quiet -c proof/inputs.sha256
+./hol/retime-live
+./productivity-check
+./hol/dyn-drive
+./hol/time-run
+./hol/time-audit

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-shape.sml >shape-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' shape-audit.log || ! grep -qx 'SHAPE AUDIT PASS' shape-audit.log; then
+  cat shape-audit.log
+  exit 1
+fi
+grep -E '^(PASS |SHAPE AUDIT)' shape-audit.log

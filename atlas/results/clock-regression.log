@@ -1,0 +1,77 @@
+STAGE nova.gen definitions=2100 generalizations=6 folds=198
+STAGE sys.compiler definitions=1958 generalizations=8 folds=122
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=46 generalizations=0 folds=5
+STAGE sys.member2 definitions=46 generalizations=0 folds=5
+STAGE sys.member3 definitions=46 generalizations=0 folds=5
+STAGE sys.member4 definitions=46 generalizations=0 folds=5
+STAGE sys.member5 definitions=46 generalizations=0 folds=5
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=51 generalizations=0 folds=5
+STAGE sys.member2 definitions=51 generalizations=0 folds=5
+STAGE sys.member3 definitions=51 generalizations=0 folds=5
+STAGE sys.member4 definitions=51 generalizations=0 folds=5
+STAGE sys.member5 definitions=51 generalizations=0 folds=5
+STAGE sys.member6 definitions=51 generalizations=0 folds=5
+STAGE sys.member7 definitions=51 generalizations=0 folds=5
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS direct F1 and F2 agreement
+REJECT changed effect code mismatch in sys.member11663 (finish)
+REJECT changed comparison code mismatch in sys.member11657 (mark)
+REJECT wrong deployment code mismatch in sys.member11654 (plan)
+REJECT wrapper only Shen wrapper differs
+REJECT wrong static input wrong root assumptions
+REJECT unjustified assumption code mismatch in sys.member11655 (lookup)
+REJECT unknown target wrong entry
+REJECT wrong recursive specialization unused definitions
+REJECT false edge premise unjustified specialization sys.member11657 -> sys.member11656
+'Atlas.local_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.infinite_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.shen_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Atlas.history_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Shen -> Lean concrete -> Lean abstract -> Maude 3159 cases {0: 338, 3: 474, 6: 356, 5: 735, 1: 377, 10: 105, 4: 248, 2: 264, 7: 262}
+Erlang.atlas_effects ok
+Erlang.lists ok
+Erlang.atlas_log ok
+Erlang.atlas_laws ok
+Erlang.atlas_laws._laws ok
+PASS 20000 events, 19371 differential transitions, 629 restarts, 121 leaders, 175 committed entries incl no-ops
+REJECT changed effect code mismatch in sys.member11663 (finish)
+REJECT changed comparison code mismatch in sys.member11657 (mark)
+REJECT wrong deployment code mismatch in sys.member11654 (plan)
+REJECT wrapper only Shen wrapper differs
+REJECT wrong static input wrong root assumptions
+REJECT unjustified assumption code mismatch in sys.member11655 (lookup)
+REJECT unknown target wrong entry
+REJECT wrong recursive specialization unused definitions
+REJECT false edge premise unjustified specialization sys.member11657 -> sys.member11656
+REJECT badEffect row 9
+REJECT badCompare row 3
+REJECT badPort row 0
+REJECT badFold row 3
+ELECTION ((1 1 1 0 0 () 0) (0 0))
+EFFECTS ((2 1 1 0 () 0) (0) (1 0 (2 1 1 0 0)))
+CONTRACTS 23
+HOL4 decoded 5487 definitions across 29 programs
+HEAP identity accepted
+HEAP recursive accepted
+HEAP closure accepted
+REFUTED lost_capture
+REFUTED wrong_body
+HEAP AUDIT PASS

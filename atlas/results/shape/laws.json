@@ -1,0 +1,16 @@
+{
+  "anvil_version": "0.3.0",
+  "shen_version": "43.9",
+  "mode": "verify",
+  "source": "shape/anvil/contract.shen",
+  "source_digest": "sha256:18978bcec793fe452af499b42c02cbff3f4ee509ebf5cca8eec31d9d3538ed2d",
+  "target": "",
+  "entry": "",
+  "closed": false,
+  "fuzz_checks": [],
+  "defverified": ["concrete", "pattern-of", "packet-head", "packet-tail", "materialize"],
+  "verified_laws": ["reconstruct", "known-head"],
+  "egraph_rule_count": 3,
+  "targets": [],
+  "profile_ms": {"load": 11.659999999999998, "total": 11.659999999999998}
+}

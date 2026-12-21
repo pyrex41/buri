@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v8/check.py
+cd hol/build
+hol <../audit-package-f8.sml >package-f8.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-f8.log || ! grep -qx 'PACKAGE F8 PASS' package-f8.log; then
+ tail -22 package-f8.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE F8 PASS)' package-f8.log
+python3 ../../manifest/v8/check.py --audit

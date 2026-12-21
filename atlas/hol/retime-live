@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+t=hol/build/trial
+mkdir -p "$t/out"
+cp -r base proof "$t/"
+cp out/generator.shen "$t/out/"
+cp hol/retime.shen "$t/"
+src="$PWD/hol/fixtures"
+cd "$t"
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l base/effects.shen -l out/generator.shen -l proof/release.shen -e '(n.boot)' -l retime.shen >live.log
+grep -q '^REENTRY PASS' live.log
+grep -q '^MULTI CAPTURE PASS' live.log
+grep -E '^(STAGE|MATCH|REENTRY|MULTI)' live.log
+for n in depth renumber retime; do
+  for ext in core kl ir; do cmp "out/$n.$ext" "$src/$n.$ext"; done
+done
+echo 'MATCH all nine replay inputs'

@@ -1,0 +1,9 @@
+PASS nested product, weakening, forged claims, effect deletion and origin rejection
+PASS shadowing and unused capture rejection
+[ANVIL] Verified reconstruct
+[ANVIL] Verified known-head
+[ANVIL] Verified capture-reconstruction
+[ANVIL] Verified reconstruct
+[ANVIL] Verified known-head
+[ANVIL] Verified capture-reconstruction
+PASS THORN call constructor trace and ANVIL laws

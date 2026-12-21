@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+python3 "$(dirname "$0")/../manifest/v12/check.py"
+python3 "$(dirname "$0")/frontend-m.py" --check
+cd "$(dirname "$0")/build"
+cp -p ../{NamesM,SlotsM,WalkM,ValidM,AccumM,WireM,DecodeM,LiveM}Script.sml .
+rm -f .hol/objs/{NamesM,SlotsM,WalkM,ValidM,AccumM,WireM,DecodeM,LiveM}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 AccumMTheory.uo DecodeMTheory.uo LiveMTheory.uo

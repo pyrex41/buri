@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-d
+cmp results/allocation/out/online.core results/v4/out/online.core
+python3 manifest/v4/check.py

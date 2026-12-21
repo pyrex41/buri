@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-inversion
+python3 manifest/v5/check.py
+./hol/e-theories
+for t in HelpersE RulesE TotalE; do
+  cmp "hol/generated-e/${t}Script.sml" "hol/build/${t}Script.sml"
+done

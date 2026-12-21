@@ -1,0 +1,29 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/EscapeOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "EscapeO">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in EscapeO)>>
+Saved theorem _______ "keptBindingO"
+Saved theorem _______ "keptVarO"
+Saved theorem _______ "liveVarsO"
+Saved theorem _______ "liftO"
+Saved theorem _______ "underO"
+<<HOL message: Generalising variables "e", "xs" in clause #0 (61:9-61:37)>>
+<<HOL message: Generalising variables "e", "i", "xs" in clause #1 (62:8-64:41)>>
+Saved theorem _______ "chainO_rules"
+Saved theorem _______ "chainO_ind"
+Saved theorem _______ "chainO_strongind"
+Saved theorem _______ "chainO_cases"
+Saved theorem _______ "chainO_base"
+Saved theorem _______ "chainO_abs"
+Saved theorem _______ "baseO"
+Saved theorem _______ "invertO"
+Saved theorem _______ "chainLowerO"
+Saved definition ____ "chainRowO_def"
+Saved theorem _______ "alignChainO"
+Saved theorem _______ "outstandingO"
+Saved theorem _______ "chainGraphO"
+Saved theorem _______ "chainRunO"
+Saved theorem _______ "escapeRunO"
+Exporting theory "EscapeO" ... done.
+Theory "EscapeO" took 1.0s to build
+Holmake: [1/1] EscapeO

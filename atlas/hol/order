@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../OrderScript.sml .
+{
+ echo 'open HolKernel Parse boolLib bossLib MachineTheory OrderTheory BridgeTheory;'
+ echo 'val _=new_theory "Labels";'
+ echo 'fun order name d = ignore(save_thm(name^"_ordered",EQT_ELIM(CONV_RULE (RAND_CONV EVAL) (AP_TERM “ordered” d))));'
+ for f in compiler.raw generator.raw {fast,compat,hosts,five,seven}_*.raw; do
+    s=${f%.raw}
+    [[ $s =~ ^(generator|compiler|(fast|compat|hosts|five|seven)_[1-7])$ ]]
+    echo "val _=order \"$s\" ${s}_KL_def;"
+ done
+ echo 'val _=export_theory();'
+} >LabelsScript.sml
+rm -f .hol/objs/LabelsTheory.{uo,ui,dat,cachekey}
+Holmake -j1 LabelsTheory.uo 2>&1 | tee labels.log

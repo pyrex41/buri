@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../InlineTestScript.sml .
+Holmake -j1 InlineTestTheory.uo
+hol < ../audit-clock.sml >clock-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' clock-audit.log || ! grep -qx 'CLOCK AUDIT PASS' clock-audit.log; then
+  cat clock-audit.log
+  exit 1
+fi
+grep -E '^(NO LOCAL AXIOMS|RELOADED|CLOCK AUDIT PASS)' clock-audit.log

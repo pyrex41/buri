@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1
+command -v Holmake >/dev/null
+./verify
+members=()
+for p in fast compat hosts five seven; do
+  for f in build/"$p"/out/member*.cert; do
+    n=${f##*member}
+    members+=("${p}_${n%.cert}")
+  done
+done
+[[ ${#members[@]} == 21 ]]
+mkdir -p hol/build
+python3 hol/importer.py generator system-compiler "${members[@]}"
+python3 hol/mutations.py
+cd hol/build
+cp ../SpecializeScript.sml .
+{
+  echo 'open HolKernel Parse boolLib bossLib SpecializeTheory;'
+  echo 'val _ = new_theory "AtlasReplay";'
+  cat ../Replay.sml
+  echo 'val gen = check "atlasOnline" "generator" "generator.data";'
+  echo 'val comp = check "atlasOnline" "compiler" "system-compiler.data";'
+  for m in "${members[@]}"; do
+    [[ $m =~ ^[a-z]+_[1-7]$ ]]
+    echo "val _ = save_thm(\"${m}_projections\",triple gen comp (check \"atlasLang\" \"$m\" \"$m.data\"));"
+  done
+  for m in badEffect badCompare badPort badFold; do
+    echo "val _ = reject \"$m\" \"$m.data\";"
+  done
+  echo 'val _ = export_theory();'
+} > AtlasReplayScript.sml
+# The data files are runtime dependencies. Force a new proof on every invocation.
+rm -f .hol/objs/{AtlasReplay,Specialize}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 AtlasReplayTheory.uo 2>&1 | tee replay.log
+grep -E '^(CHECKED|REJECT) ' replay.log > summary
+[[ $(grep -c '^CHECKED ' summary) == 23 && $(grep -c '^REJECT ' summary) == 4 ]]
+awk '/^CHECKED /{n+=$3} END{print "HOL4 checked",n,"equations"; exit n!=4395}' summary

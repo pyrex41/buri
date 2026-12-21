@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v2/check.py
+cd hol/build
+hol <../audit-ac.sml >ac.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' ac.log || ! grep -qx 'AC PASS' ac.log; then
+ tail -22 ac.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |AC PASS)' ac.log
+python3 ../../manifest/v2/check.py --audit

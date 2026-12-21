@@ -1,0 +1,1 @@
+((main (s x) (call f x s)) (f (a b) (cons a b)))

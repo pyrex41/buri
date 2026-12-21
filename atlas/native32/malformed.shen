@@ -1,0 +1,10 @@
+(define native.reject
+ Name Tape -> (if (cc.verify (native.fixture) false [] [] Tape)
+                  (simple-error (make-string "Accepted ~A" Name))
+                  (output "~%REJECT ~A~%" Name)))
+(native.reject bad-head [bad])
+(native.reject bad-tail [[k []] | bad])
+(native.reject atom bad)
+(native.reject empty-item [[]])
+(native.reject later-bad-head [[k []] []])
+(native.reject invalid-key [[k []]])

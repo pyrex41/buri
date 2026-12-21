@@ -1,0 +1,17 @@
+STAGE nova.gen definitions=1709 generalizations=178 folds=156
+STAGE gate.compiler definitions=270 generalizations=5 folds=39
+STAGE quote.compiler definitions=208 generalizations=5 folds=39
+STAGE stack.compiler definitions=136 generalizations=5 folds=39
+STAGE gate.run definitions=4 generalizations=2 folds=0
+STAGE quote.run definitions=4 generalizations=2 folds=0
+STAGE stack.run definitions=4 generalizations=3 folds=0
+STAGE ledger.run definitions=7 generalizations=9 folds=0
+STAGE ledger.compiler definitions=254 generalizations=5 folds=43
+3 entries    adjusted total 116
+PASS 3215 assertions
+STAGE raft.one definitions=27 generalizations=0 folds=2
+STAGE raft.two definitions=27 generalizations=0 folds=2
+STAGE raft.three definitions=27 generalizations=0 folds=2
+STAGE raft.compiler definitions=1341 generalizations=85 folds=91
+PASS 3215 assertions
+PASS including effects and Raft projections 3237

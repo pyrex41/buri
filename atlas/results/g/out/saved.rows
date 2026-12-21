@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((savefx ((shape (q 40) hole))) (a) (closure (q (fresh (savefx))) z (q 40)) (origin (savefx) fresh (hd lookup)) ()) ((main ((q 40) hole)) (x) (edge (savefx ((shape (q 40) hole))) ((cons (q 40) (perform x))) drive) (dispatch (cons lookup (effect lookup))) (((savefx ((shape (q 40) hole))) (shape (shape (q 40) hole) (q ())))))))

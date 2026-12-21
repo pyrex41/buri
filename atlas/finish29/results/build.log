@@ -1,0 +1,30 @@
+Holmake: Scanned 10 directories
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/dev/Atlas29Script.uo to produce theory-builder executable
+<<HOL message: Created theory "Atlas29">>
+Saved definition ____ "entry29_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Atlas29)>>
+Saved definition ____ "specRun_def"
+Saved definition ____ "extends29_def"
+Saved definition ____ "post29_def"
+Saved definition ____ "traceF_def"
+Saved definition ____ "vecT_def"
+Saved definition ____ "tracksT_def"
+Saved definition ____ "timedT_def"
+Saved definition ____ "reentryT_def"
+Saved definition ____ "seen29_def"
+Saved definition ____ "prefix29_def"
+Saved definition ____ "specObsEq_def"
+Saved theorem _______ "universal_supercompiler_correctness"
+Saved theorem _______ "public_observational_preservation"
+Saved theorem _______ "raw_correctness_false"
+Saved theorem _______ "checked_preservation"
+Saved theorem _______ "entry_execution"
+Saved theorem _______ "residual_entry"
+Saved theorem _______ "divergence_preserved"
+Saved theorem _______ "bounded_prefix_clients"
+Saved theorem _______ "guarded_trace_bound"
+Saved theorem _______ "execution_appends_events"
+Exporting theory "Atlas29" ... done.
+Theory "Atlas29" took 6.3s to build
+Holmake: [1/1] Atlas29

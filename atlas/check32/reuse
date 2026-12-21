@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cat check32/routes.sml
+cat audit27/{root,tail,prim,invert,rules}.sml | sed 's/drule_all routingL/drule_all routingL32/'
+echo 'val admissible28=allocationWF_def;'
+sed -n '/^val admission28=/,$p' finish28/raw.sml
+./finish28/reuse | sed -n '/^val row28=/,$p' | sed 's/drule_all rawIssue28/drule_all entryFacts/;s/specOnline p s (linkO p r d)/specUniqueTargets (linkO p r d)/;s/completeL/complete32/g;s/reduceL/reduce32/g'
+sed -n '/^val align28=/,/closeView27/p' finish28/issue.sml | sed 's/align28/align32/;s/specOnline p s r d/specEntry p s r d ∧ specUniqueTargets r d/'

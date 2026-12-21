@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root=$PWD
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+mkdir -p hol/build
+work=$(mktemp -d hol/build/frontend.XXXXXX)
+echo "$work"
+mkdir "$work/out"
+cd "$work"
+"$jit" eval -l "$root/base/syntax.shen" -l "$root/v4/ir.shen" -l "$root/contracts/public.shen" >log 2>&1 || { tail -c900 log; exit 1; }
+grep '^PASS public Shen' log
+for f in public.source; do cmp "out/$f" "$root/results/o/$f"; done

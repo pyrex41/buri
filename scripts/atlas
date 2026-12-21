@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Run the Shen specializer in isolation and publish deterministic bundles."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ATLAS = ROOT / "atlas"
+SOURCES = ("base/syntax", "base/emit", "base/stages", "proof/stages", "base/online",
+           "allocation/ir", "check32/check", "data", "specialize")
+FILES = ("input.atlas", "program.core", "program.ir", "program.proof", "program.tape",
+         "program.cert", "program.kl", "program.shen")
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def generate(spec, work):
+    jit = Path(os.environ.get("JIT_ROOT", ROOT / "_build/jit26-v021")).resolve() / "build/shen-jit"
+    if not jit.is_file():
+        raise SystemExit("Set JIT_ROOT to a Shen-JIT v0.21 checkout containing build/shen-jit")
+    version = subprocess.check_output([jit, "--version"], text=True, timeout=10).strip()
+    if '("shen-jit" "0.21")' not in version:
+        raise SystemExit("Atlas requires Shen-JIT v0.21")
+    if not spec.is_file() or spec.stat().st_size > 65536:
+        raise SystemExit("Expected an Atlas specification of at most 64 KiB")
+    shutil.copyfile(spec, work / "input.atlas")
+    (work / "out").mkdir()
+    cmd = [jit, "eval"]
+    inputs = [ATLAS / (s + ".shen") for s in SOURCES]
+    for path in inputs:
+        cmd.extend(("-l", path))
+    with (work / "driver.log").open("wb") as log:
+        proc = subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, stdout=log,
+                              stderr=subprocess.STDOUT, timeout=120)
+    output = (work / "driver.log").read_text(errors="replace")
+    if proc.returncode or not any(line.startswith("ATLAS_CHECKED_ROWS ") for line in output.splitlines()):
+        raise SystemExit("Atlas generation failed\n" + output[-1200:])
+    receipt = dict(format="buri-atlas-1", host=version, jit_sha256=digest(jit),
+                   sources={str(p.relative_to(ROOT)): digest(p) for p in inputs},
+                   files={name: digest(work / name) for name in FILES},
+                   evidence="shen_row_check", hol4="UNKNOWN", native="UNKNOWN")
+    (work / "manifest.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("generate", "check"))
+    parser.add_argument("spec", type=Path)
+    parser.add_argument("bundle", type=Path)
+    args = parser.parse_args()
+    dst = args.bundle.absolute()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dst.parent) as tmp:
+        work = Path(tmp)
+        generate(args.spec, work)
+        names = (*FILES, "manifest.json")
+        if args.mode == "check":
+            if dst.is_symlink() or not dst.is_dir() or {p.name for p in dst.iterdir()} != set(names):
+                raise SystemExit("Atlas bundle file set mismatch")
+            for name in names:
+                path = dst / name
+                if path.is_symlink() or not path.is_file() or digest(path) != digest(work / name):
+                    raise SystemExit("Atlas bundle mismatch in " + name)
+        else:
+            if dst.exists():
+                raise SystemExit("Output already exists. Use check or choose a new directory.")
+            bundle = work / "bundle"
+            bundle.mkdir()
+            for name in names:
+                (work / name).rename(bundle / name)
+            bundle.rename(dst)
+    print(f"Atlas {args.mode} passed for {dst} (Shen row check, HOL4 and native UNKNOWN)")
+
+
+if __name__ == "__main__":
+    main()

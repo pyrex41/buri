@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+python3 manifest/v14/check.py
+if [[ $out != hol/build ]]; then cp hol/build/targets-o.txt "$out/"; fi
+{
+ cat audit27/open.sml
+ echo 'open Atlas27Theory; val _=new_theory "Atlas28";'
+ cat audit27/{root,tail,prim,invert,rules}.sml
+ ./finish28/reuse
+ cat finish28/{issue,export}.sml
+} > "$out/Atlas28Script.sml"
+cd "$out"
+Holmake --no_prereqs -j1 Atlas28Theory.uo >atlas28.log 2>&1 || { tail -30 atlas28.log; exit 1; }

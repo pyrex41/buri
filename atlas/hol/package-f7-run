@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{RowsG,SynthG,GapG,EntryG,RetainedG,ClosureG}Script.sml .
+rm -f .hol/objs/{RowsG,SynthG,GapG,EntryG,RetainedG,ClosureG}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 ClosureGTheory.uo

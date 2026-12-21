@@ -1,0 +1,12 @@
+"""Independent replay of the additional graphs from classified source to KL."""
+from pathlib import Path
+import sys
+root=Path(__file__).resolve().parents[1]
+sys.path[1:1]=[str(root/d) for d in ('proof','witness','allocation')]
+from check import one,validate
+out=Path('out')
+online=one(root/'results/v4/out/online.core' if (root/'results').exists() else out/'online.core')
+for name,static in [('same',40),('tail',40),('grow',1)]:
+    src=one(out/f'{name}.core')
+    validate(online,src,out/(name+'-compiler'),name+'.comp',evidence=True,allocation=4)
+    validate(src,static,out/name,name+'.dst',evidence=True,allocation=4)

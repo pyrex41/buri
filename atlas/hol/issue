@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../WorldBijectionScript.sml .
+{
+ echo 'open ProducingTheory FlexRowsTheory DialogTheory HeapTheory HolKernel Parse boolLib bossLib WitnessDataTheory DirectCertTheory AutoEscapeTheory DynDriveTheory CoreReadTheory LinkTheory; val _=new_theory "Issued";'
+ head -7 ../StageData.sml
+ sed 's/atlasOnline/onlineV2/g;s/"paths"/"wpaths"/' ../Unfold.sml
+ sed 's/calls_def/wcalls_def/g' ../KeyRules.sml
+ sed -n '4,5p;27p;175p;211p' ../Raw.sml
+ sed -n '14,18p;34,40p;82,85p;231,245p;268,$p' ../Raw.sml|sed 's/calls/wcalls/g;s/^Theorem /Theorem w_/'
+ sed -n '8,14p' ../KeySoundScript.sml|sed 's/calls/wcalls/g;s/^Theorem /Theorem w_/'
+ cat ../Issue.sml
+ echo 'val _=export_theory();'
+} >IssuedScript.sml
+Holmake -j1 IssuedTheory.uo >/tmp/issued 2>&1 || { tail -c620 /tmp/issued;exit 1; }
+tail -c240 /tmp/issued

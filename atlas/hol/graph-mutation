@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+# Change only the constant hoisted into the generalized recursive edge.
+sed '2s/(Lit (Num 2))/(Lit (Num 3))/' grow5.data >wrong5.data
+if cmp -s grow5.data wrong5.data; then exit 1; fi
+sed 's/"Grow5"/"Wrong5"/;s/grow5.data/wrong5.data/' Grow5Script.sml >Wrong5Script.sml
+if Holmake -j1 Wrong5Theory.uo >wrong5.log 2>&1;then echo 'mutation accepted';exit 1;fi
+grep -q 'Tactic failure proving "growing_graph"' wrong5.log || { tail wrong5.log;exit 1; }
+echo 'PASS growing_graph rejects 3 in place of 2 on the generalized edge'

@@ -1,0 +1,1 @@
+(atlas-v1 fixed.dst ((fixed.dst2016 (mark ((q 1))) (fixed.dst2017)) (fixed.dst2017 (nova.site0 ()) ()) (fixed.dst2018 (mark ((q 2))) (fixed.dst2017)) (fixed.dst (main ((q 7) hole)) (fixed.dst2016 fixed.dst2018))))

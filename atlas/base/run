@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p out
+exec "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit" eval -l syntax.shen -l emit.shen -l online.shen "$@"

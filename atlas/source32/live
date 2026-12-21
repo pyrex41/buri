@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p "${ATLAS_HOL_BUILD:-hol/build}"
+out=$(realpath "${ATLAS_HOL_BUILD:-hol/build}")
+./source32/observe
+./check32/live >"$out/source-stock.log"
+for stage in observed installed;do
+ # Shen reads a parenthesized sequence of applications as a curried call.
+ # Strip only the outer envelope, then require byte-exact round trip.
+ export ATLAS_STAGE="$out/$stage.defs" ATLAS_ECHO="$out/$stage.echo"
+ sed -E 's/^\(//;s/\)$//' "$out/$stage.kl" >"$ATLAS_STAGE"
+ rm -f "$ATLAS_ECHO"
+ export ATLAS_LOAD='(let Ds (read-file "'$ATLAS_STAGE'") (do (write-to-file "'$ATLAS_ECHO'" (make-string "~R~%" Ds)) (map (/. D (eval-kl D)) Ds)))'
+ # Inject immediately before the existing fixtures, keeping their assertions.
+ sed 's|cd "$(dirname "$0")/.."|:|;s@-l read.shen@-e "$ATLAS_LOAD" -l read.shen@' check32/live |
+ bash >"$out/source-$stage.log"
+ cmp "$out/$stage.kl" "$ATLAS_ECHO"
+done
+for stage in stock observed installed;do
+ for result in CHECKER PROJECTIONS;do
+  grep -q "PASS $result" "$out/source-$stage.log"
+ done
+ echo "PASS $stage checker + F3/F2/F1"
+done

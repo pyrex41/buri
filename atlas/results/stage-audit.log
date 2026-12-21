@@ -1,0 +1,77 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val it = (): unit
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS AtlasRows
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS Certified
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS Generate
+NO LOCAL AXIOMS Link
+NO LOCAL AXIOMS Pipeline
+NO LOCAL AXIOMS Integrity
+NO LOCAL AXIOMS Resolved
+NO LOCAL AXIOMS Order
+NO LOCAL AXIOMS Labels
+NO LOCAL AXIOMS PrintStage
+NO LOCAL AXIOMS StageFiles
+NO LOCAL AXIOMS Try
+NO LOCAL AXIOMS MemberValues
+NO LOCAL AXIOMS CompilerRun
+NO LOCAL AXIOMS MemberRuns
+NO LOCAL AXIOMS Chain
+BYTES generator 191341 208431
+BYTES compiler 197966 215536
+BYTES fast_1 10713 11093
+RELOADED fast_1
+BYTES fast_2 10713 11093
+RELOADED fast_2
+BYTES fast_3 10713 11093
+RELOADED fast_3
+BYTES compat_1 10713 11093
+RELOADED compat_1
+BYTES compat_2 10713 11093
+RELOADED compat_2
+BYTES compat_3 10713 11093
+RELOADED compat_3
+BYTES hosts_1 10867 11247
+RELOADED hosts_1
+BYTES hosts_2 10867 11247
+RELOADED hosts_2
+BYTES hosts_3 10867 11247
+RELOADED hosts_3
+BYTES five_1 11651 12111
+RELOADED five_1
+BYTES five_2 11651 12111
+RELOADED five_2
+BYTES five_3 11651 12111
+RELOADED five_3
+BYTES five_4 11651 12111
+RELOADED five_4
+BYTES five_5 11651 12111
+RELOADED five_5
+BYTES seven_1 12341 12851
+RELOADED seven_1
+BYTES seven_2 12341 12851
+RELOADED seven_2
+BYTES seven_3 12341 12851
+RELOADED seven_3
+BYTES seven_4 12341 12851
+RELOADED seven_4
+BYTES seven_5 12341 12851
+RELOADED seven_5
+BYTES seven_6 12341 12851
+RELOADED seven_6
+BYTES seven_7 12341 12851
+RELOADED seven_7
+STAGE AUDIT PASS
+> 

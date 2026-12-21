@@ -1,0 +1,4 @@
+(whistle-generalize charge (dynamic dynamic dynamic))
+(whistle-generalize charge (dynamic dynamic dynamic))
+(drive charge (fixed fixed dynamic))
+(drive charge (fixed fixed dynamic))

@@ -1,0 +1,60 @@
+Saved theorem _______ "shape_derivation"
+Saved theorem _______ "shape_sealed"
+Saved theorem _______ "symbolic_row"
+Saved theorem _______ "indirect_call"
+Saved theorem _______ "same_handle"
+Saved theorem _______ "alias_preserved"
+Saved theorem _______ "adaptive_row"
+Saved theorem _______ "fields_sound"
+Saved theorem _______ "schema_sound"
+Saved theorem _______ "higher_generated"
+Saved theorem _______ "higher_root"
+Saved theorem _______ "higher_clients"
+Saved theorem _______ "identity_schema_0"
+Saved theorem _______ "identity_key_0"
+Saved theorem _______ "identity_schema_1"
+Saved theorem _______ "identity_key_1"
+HEAP identity accepted
+Saved theorem _______ "recursive_schema_0"
+Saved theorem _______ "recursive_key_0"
+Saved theorem _______ "recursive_schema_1"
+Saved theorem _______ "recursive_key_1"
+HEAP recursive accepted
+Saved theorem _______ "closure_schema_0"
+Saved theorem _______ "closure_key_0"
+Saved theorem _______ "closure_schema_1"
+Saved theorem _______ "closure_key_1"
+Saved theorem _______ "closure_schema_2"
+Saved theorem _______ "closure_key_2"
+HEAP closure accepted
+Saved theorem _______ "factory_schema_0"
+Saved theorem _______ "factory_key_0"
+Saved theorem _______ "factory_schema_1"
+Saved theorem _______ "factory_key_1"
+Saved theorem _______ "factory_schema_2"
+Saved theorem _______ "factory_key_2"
+Saved theorem _______ "factory_schema_3"
+Saved theorem _______ "factory_key_3"
+HEAP factory accepted
+REFUTED lost_capture
+REFUTED wrong_body
+CERTIFIED identityF2 108
+CERTIFIED closureF2 195
+CERTIFIED recursiveF2 185
+CERTIFIED factoryF2 162
+ROW identity_row_0 1 heap
+ROW identity_row_1 0 heap
+ROW closure_row_0 1 heap
+ROW closure_row_1 2 heap
+ROW closure_row_2 0 heap
+ROW recursive_row_0 1 heap
+ROW recursive_row_1 0 heap
+ROW factory_row_0 1 heap
+ROW factory_row_1 2 heap
+ROW factory_row_2 1 heap
+ROW factory_row_3 0 heap
+HIGHER AUDIT PASS
+NAMED AUDIT PASS
+AUDITED 5056 rows in 31 artifacts {'normal': 4919, 'callback': 126, 'heap': 11}
+STAGE AUDIT PASS
+CLOCK AUDIT PASS

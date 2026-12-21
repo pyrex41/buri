@@ -1,0 +1,5 @@
+(set n.*serial* 20000)
+(alloc.boot)
+(write-to-file "out/online.core" (make-string "~R~%" (alloc.online)))
+(set n.*serial* 1655)
+(alloc.build (nova.sc (alloc.online) (alloc.online)) nova.gen "generator" true)

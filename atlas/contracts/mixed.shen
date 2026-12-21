@@ -1,0 +1,16 @@
+\\ One retained shaped argument and one pruned exact argument.
+(set n.*serial* 100000)
+(let Code (alloc.source [[main [s x] [call mixedpick [cons s [perform x]] s]]
+                         [mixedpick [a b] [hd a]]])
+     _ (write-to-file "out/mixed.core" (make-string "~R~%" Code))
+     _ (alloc.build (nova.gen Code) mixed.comp "mixed-compiler" false)
+     Artifact (mixed.comp 40)
+     _ (if (= Artifact (nova.sc Code 40)) pass (simple-error "mixed projection mismatch"))
+  (alloc.build Artifact mixed.dst "mixed" false))
+(set mixed.*events* [])
+(define mixed.log X -> (do (set mixed.*events* [X | (value mixed.*events*)]) 0))
+(let A (nova.handle (fn mixed.log) (freeze (mixed.dst alpha)))
+     B (nova.handle (fn mixed.log) (freeze (mixed.dst beta)))
+ (if (= [A B (value mixed.*events*)] [40 40 [beta alpha]])
+    (output "PASS mixed shape and pruning preserve both events~%")
+    (simple-error "mixed call regression")))

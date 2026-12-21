@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+./source32/observe
+cp replay32/checker.kl "$out/"
+cat source32/{reader,pattern,body,compile,proof,rename}.sml >"$out/AtlasSourceScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 -I "$HOLDIR/src/string" AtlasSourceTheory.uo >atlassource.log 2>&1 || { tail -25 atlassource.log;exit 1; }

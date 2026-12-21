@@ -1,0 +1,137 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+val it = (): unit
+SEALED Measure.stable_bind
+SEALED Measure.stable_branch
+SEALED Progress.split_down
+SEALED Progress.seen_settles
+SEALED Progress.select_settles
+SEALED Progress.params_settles
+SEALED Progress.collect_settles
+SEALED Progress.gather_settles
+SEALED Progress.drive_settles
+SEALED Progress.variable_settles
+SEALED Progress.args_settles
+SEALED Progress.known_settles
+SEALED Progress.branch_settles
+SEALED Progress.primitive_settles
+SEALED Progress.unary_settles
+SEALED Progress.small_settles
+SEALED Progress.binary_settles
+SEALED Progress.arithmetic_settles
+SEALED Progress.enter_settles
+SEALED Progress.holes_settles
+SEALED Progress.room_settles
+SEALED Progress.pattern_settles
+SEALED Progress.decide_settles
+SEALED Progress.matches_settles
+SEALED Progress.instance_settles
+SEALED Progress.whistle_settles
+SEALED Progress.embeds_settles
+SEALED Progress.clamp_weight_settles
+SEALED Progress.weight_settles
+SEALED Progress.embed_settles
+SEALED Progress.widen_settles
+SEALED Progress.generalize_settles
+SEALED Progress.fold_settles
+SEALED Progress.actuals_settles
+SEALED Progress.shapeof_settles
+SEALED Progress.material_settles
+SEALED Progress.project_settles
+SEALED Progress.split_settles
+SEALED Progress.accept_settles
+SEALED Progress.agree_settles
+SEALED Progress.msg_settles
+SEALED Progress.couple_settles
+SEALED Progress.growing_settles
+SEALED Progress.rising_settles
+SEALED Keys.join_ok
+SEALED Keys.generalization
+SEALED Keys.accepts_value
+SEALED Keys.instance_ok
+SEALED Keys.cap_mono
+SEALED Keys.capped_children
+SEALED Keys.weight_ok
+SEALED Keys.embed_ok
+SEALED Keys.growing_ok
+SEALED Keys.embeds_ok
+SEALED Search.whistle_ok
+SEALED Search.matches_ok
+SEALED Search.actuals_ok
+SEALED Search.fold_ok
+SEALED Search.decide_ok
+SEALED Search.pattern_ok
+SEALED Search.enter_ok
+SEALED KeySound.enter_all
+SEALED KeySound.selected_key
+SEALED KeySound.strict_arguments
+SEALED KeySound.enter_preservation
+SEALED Productive.productive
+SEALED Productive.drive_success
+SEALED Productive.enabled_row
+SEALED Productive.online_success
+SEALED Embedding.home_size
+SEALED Embedding.filter_exact
+SEALED Embedding.atom_exact
+SEALED Embedding.embed_exact
+SEALED Embedding.literal_shape
+SEALED Embedding.overflow_regression
+SEALED SyntaxRows.fixed_sound
+SEALED SyntaxRows.syntax_sound
+SEALED SyntaxRows.derive_rows
+SEALED SyntaxRows.syntax_all_keys
+SEALED SyntaxRows.syntax_root
+SEALED SymbolicRows.realize_zip
+SEALED SymbolicRows.known_fixed
+SEALED SymbolicRows.template_sound
+SEALED SymbolicRows.checked_syntax
+SEALED SymbolicRows.checked_keys
+SEALED SymbolicRows.checked_entry
+SEALED SymbolicRows.checked_heap
+SEALED SymbolicRows.reject_unlisted
+SEALED SymbolicRows.reject_wrong_target
+SEALED SymbolicRows.reject_erased_perform
+SEALED RowMachine.values_args
+SEALED RowMachine.operate_prim
+SEALED RowMachine.literal_model
+SEALED RowMachine.spine_length
+SEALED RowMachine.named_model
+SEALED RowMachine.expression_model
+SEALED RowMachine.machine_rows
+SEALED RowMachine.generated_heap
+SEALED LoopMachine.source_index
+SEALED LoopMachine.target_index
+SEALED LoopMachine.recursive_by_syntax
+SEALED EffectRows.one_row
+SEALED EffectRows.send_generated
+SEALED EffectRows.send_table
+SEALED EffectRows.send_entry
+SEALED EffectRows.send_effect
+SEALED EffectRows.send_index
+SEALED EffectRows.send_observation
+SEALED EffectRows.send_source_index
+SEALED EffectRows.send_by_syntax
+SEALED LoopRows.loop_generated
+SEALED LoopRows.loop_scanned
+SEALED LoopRows.loop_template
+SEALED LoopRows.loop_table
+SEALED LoopRows.actual_loop
+SEALED AllKeys.deriv_sound
+SEALED AllKeys.selected_edge
+SEALED AllKeys.all_keys
+SEALED AllKeys.every_key_heap
+SEALED AllKeys.root_agreement
+PRODUCTIVITY AUDIT PASS
+> 

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed '2s/Num 40/Num 41/' recur4.data >mut4.data
+if cmp -s recur4.data mut4.data; then exit 1; fi
+sed 's/"Recur4"/"Mut4"/;s/recur4.data/mut4.data/' Recur4Script.sml >Mut4Script.sml
+if Holmake -j1 Mut4Theory.uo >mut4.log 2>&1;then echo 'mutation accepted';exit 1;fi
+grep -q 'Tactic failure proving "tables4"' mut4.log || { tail mut4.log;exit 1; }
+echo 'PASS tables4 fails on replacement of 40 with 41 in the residual nested closure'

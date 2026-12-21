@@ -1,0 +1,33 @@
+Holmake: Scanned 10 directories
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/dev/Atlas31Script.uo to produce theory-builder executable
+<<HOL message: Created theory "Atlas31">>
+Saved definition ____ "parsedSelf31_def"
+Saved definition ____ "selfTable31_def"
+Saved definition ____ "specSelf_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in Atlas31)>>
+Saved definition ____ "bootInput31_def"
+LINKED self31 56
+ROW self31 0
+Saved theorem _______ "self31_machine"
+BRIDGED self31 56
+Saved definition ____ "emits31_def"
+Saved definition ____ "specProduces_def"
+Saved theorem _______ "self_accepted"
+Saved theorem _______ "self_admitted"
+Saved theorem _______ "self_static_input"
+Saved theorem _______ "self_execution"
+Saved theorem _______ "driver_bundle_execution"
+Saved theorem _______ "specialized_bundle_execution"
+Saved theorem _______ "unique_returned_artifacts"
+Saved theorem _______ "exact_certified_production"
+Saved theorem _______ "second_all_data"
+Saved theorem _______ "self_residual_disjoint"
+Saved theorem _______ "old_second_false"
+Saved theorem _______ "old_third_false"
+Saved theorem _______ "futamura_second"
+Saved theorem _______ "futamura_third"
+Saved theorem _______ "three_projections"
+Exporting theory "Atlas31" ... done.
+Theory "Atlas31" took 6.6s to build
+Holmake: [1/1] Atlas31

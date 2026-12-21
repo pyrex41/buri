@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+mkdir -p build/buffered/raft build/buffered/out
+cp base/out/{reducer,nova_sup.beam} build/buffered/out/
+cp base/raft/{kv,node} build/buffered/raft/
+sed '/{ok,PL}=gen_tcp:listen/s/{packet,line},/{packet,line},{buffer,65536},/' base/raft/nova_member.erl >build/buffered/nova_member.erl
+erlc -Werror -o build/buffered/out build/buffered/nova_member.erl

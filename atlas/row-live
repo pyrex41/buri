@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export JIT_ROOT="$(realpath "${JIT_ROOT:-.tools/shen-jit}")"
+export PYTHONDONTWRITEBYTECODE=1
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+mkdir "$t/hol"
+cp -r prepare project proof base system profiles "$t/"
+cp hol/{closure-run,closures.shen} "$t/hol/"
+compare() {
+  local name=$1 saved=$2 ext
+  for ext in cert ir kl shen; do
+    cmp "$saved.$ext" "$t/out/$name.$ext"
+  done
+  echo "MATCH $saved"
+}
+"$t/prepare"
+for name in generator system-compiler; do compare "$name" "out/$name"; done
+"$t/hol/closure-run"
+for name in {identity,closure,recursive}{,-compiler}; do compare "$name" "out/$name"; done
+for p in fast compat hosts five seven; do
+  "$t/project" "profiles/$p.shen"
+  for file in build/"$p"/out/member*.cert; do
+    path=${file%.cert}
+    compare "${path##*/}" "$path"
+  done
+done

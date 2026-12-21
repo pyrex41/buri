@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f13
+python3 manifest/v14/ledger.py
+python3 manifest/v14/check.py
+python3 hol/public-o.py --check
+python3 - <<'PY'
+from pathlib import Path
+import json
+d=json.load(open('manifest/v14/targets.json'))
+root=Path('results/o')
+log=(root/'audit.log').read_text().splitlines()
+assert 'PACKAGE F14 PASS' in log
+assert [s[7:] for s in log if s.startswith('PROVED ')]==[r['name'] for r in d['targets'] if r['theory']]
+assert json.load(open(root/'status.json'))=={r['name']:('proved' if r['theory'] else 'open') for r in d['targets']}
+for name in d['ledger']['statements']:assert 'PASS '+name in log,name
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+assert 'PASS THORN call constructor trace and ANVIL laws' in (root/'proofs.log').read_text()
+assert 'PASS raw shared aliases' in (root/'counter.log').read_text()
+assert 'PASS public Shen source' in (root/'public-live.log').read_text()
+print('PASS public boundary, row proofs and projection replay audit')
+PY

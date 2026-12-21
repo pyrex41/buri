@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{Machine,Clock,Inline}Script.sml .
+{
+  echo 'open HolKernel Parse boolLib bossLib SpecializeTheory MachineTheory;'
+  echo 'val _ = new_theory "Bridge";'
+  cat ../Decode.sml ../Bridge.sml
+  echo 'val online = bridge "online" (coreFile "coreOnline" "online.coreast") atlasOnline_def;'
+  echo 'val system = bridge "system" (coreFile "coreSystem" "system.coreast") atlasLang_def;'
+  for file in generator system-compiler {fast,compat,hosts,five,seven}_*.ast; do
+    file=${file%.ast}
+    label=${file#system-}
+    [[ $label =~ ^(generator|compiler|(fast|compat|hosts|five|seven)_[1-7])$ ]]
+    echo "val _ = bridge \"$label\" (decodeFile \"$label\" \"$file.ast\") ${label}_out_def;"
+  done
+  echo 'val _ = export_theory();'
+} >BridgeScript.sml
+rm -f .hol/objs/BridgeTheory.{uo,ui,dat,cachekey}
+Holmake -j1 BridgeTheory.uo 2>&1 | tee bridge.log

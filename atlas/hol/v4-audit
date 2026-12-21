@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-v4.sml >v4-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' v4-audit.log || ! grep -qx 'V4 AUDIT PASS' v4-audit.log; then
+  cat v4-audit.log
+  exit 1
+fi
+grep -E '^(PASS |V4 AUDIT)' v4-audit.log

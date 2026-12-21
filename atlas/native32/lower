@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+echo 'val supported=safeR_def;'
+{ sed '/^val supported=/,/^ (safeR _/d;s/ESym \[i\]/ESym (symU i)/;s/((\[11\].*::tableR prog)/(libU ++ (defsU ++ tableR prog))/;s/installR ks/installR (ks:num)/g;s/(installR (ks:num)/(installR ks/g;s/simp \[install,primitives/simp [install,library,expanded,of_string_def,primitives/;/^val safeTable=/,$d' replay32/lower.sml
+sed -n '/^val okBody=/,/^val allSafe=/{ /^val allSafe=/!p; }' replay32/lower.sml
+echo 'val allSafe=driver_supported;'
+sed 's/ESym \[1\]/ESym (symU 1)/g' replay32/sim.sml
+sed -n '/^val entryR=/p' replay32/edges.sml
+} |sed 's/ESym \[1\]/ESym (symU 1)/g;s/getR/getU/g;s/emitR/emitU/g;s/emitPrimR/emitPrimU/g;s/litB/litU/g;s/wireB/wireU/g;s/tableR/tableU/g;s/installR/installU/g;s/safeTable/safeR_def_REPLACE/g;s/safeR_def_REPLACE/okR_def/g'

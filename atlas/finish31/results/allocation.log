@@ -1,0 +1,80 @@
+STAGE nova.gen definitions=3240 generalizations=230 folds=198
+STAGE sys.compiler definitions=3525 generalizations=105 folds=125
+STAGE free.comp definitions=61 generalizations=5 folds=18
+STAGE free.dst definitions=1 generalizations=0 folds=0
+STAGE dead.comp definitions=184 generalizations=96 folds=22
+STAGE dead.dst definitions=2 generalizations=0 folds=0
+STAGE split.comp definitions=136 generalizations=5 folds=41
+STAGE split.dst definitions=3 generalizations=0 folds=0
+STAGE pool.comp definitions=221 generalizations=96 folds=26
+STAGE pool.dst definitions=4 generalizations=0 folds=0
+STAGE twins.comp definitions=210 generalizations=96 folds=26
+STAGE twins.dst definitions=3 generalizations=0 folds=0
+PASS static capture eliminated
+PASS dead capture eliminated
+PASS same fresh origin in two keys
+PASS shared reuse across keys and distinct identical sites
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+STAGE sys.member1 definitions=46 generalizations=0 folds=5
+STAGE sys.member2 definitions=46 generalizations=0 folds=5
+STAGE sys.member3 definitions=46 generalizations=0 folds=5
+STAGE sys.member4 definitions=46 generalizations=0 folds=5
+STAGE sys.member5 definitions=46 generalizations=0 folds=5
+PASS member projection
+STAGE sys.member1 definitions=51 generalizations=0 folds=5
+STAGE sys.member2 definitions=51 generalizations=0 folds=5
+STAGE sys.member3 definitions=51 generalizations=0 folds=5
+STAGE sys.member4 definitions=51 generalizations=0 folds=5
+STAGE sys.member5 definitions=51 generalizations=0 folds=5
+STAGE sys.member6 definitions=51 generalizations=0 folds=5
+STAGE sys.member7 definitions=51 generalizations=0 folds=5
+PASS member projection
+STAGE sys.member1 definitions=38 generalizations=0 folds=3
+STAGE sys.member2 definitions=38 generalizations=0 folds=3
+STAGE sys.member3 definitions=38 generalizations=0 folds=3
+PASS member projection
+PASS out/generator 3240 equations {'constant': 13540, 'branch': 5452, 'call': 6215}
+PASS out/system-compiler 3525 equations {'constant': 16893, 'branch': 7161, 'call': 6378}
+PASS out/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS compat/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member1 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member2 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS hosts/member3 38 equations {'constant': 70, 'branch': 16, 'fresh': 11, 'call': 59, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member1 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member2 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member3 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member4 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS five/member5 46 equations {'constant': 86, 'branch': 22, 'fresh': 11, 'call': 69, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member1 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member2 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member3 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member4 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member5 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member6 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS seven/member7 51 equations {'constant': 100, 'branch': 27, 'fresh': 11, 'call': 74, 'apply': 10, 'perform': 18, 'then': 19}
+PASS out/free-compiler 61 equations {'constant': 180, 'branch': 39, 'call': 96}
+PASS out/free 1 equations {'fresh': 2}
+PASS out/dead-compiler 184 equations {'constant': 528, 'branch': 222, 'call': 336}
+PASS out/dead 2 equations {'shared': 1, 'fresh': 1, 'branch': 1, 'then': 16, 'call': 1}
+PASS out/split-compiler 136 equations {'constant': 346, 'branch': 129, 'call': 230}
+PASS out/split 3 equations {'fresh': 2, 'call': 2}
+PASS out/pool-compiler 221 equations {'constant': 678, 'branch': 281, 'call': 403}
+PASS out/pool 4 equations {'call': 4, 'shared': 1, 'then': 16}
+PASS out/twins-compiler 210 equations {'constant': 629, 'branch': 261, 'call': 386}
+PASS out/twins 3 equations {'shared': 2, 'then': 32, 'call': 2}
+REJECT .ir fresh shared allocation header mismatch
+REJECT .ir (0 main) (main) allocation header mismatch
+REJECT .proof fresh shared bad derivation in free.dst
+REJECT .ir closure lambda missing allocation policy
+PASS live allocation projections and artifact comparison

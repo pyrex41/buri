@@ -1,0 +1,98 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, built Sun Dec 20 22:19:02 2026)]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+** Load path (see loadPath variable) now contains 10 entries
+** after consulting Holmakefiles and any holproject.toml
+
+> val it = (): unit
+PROVED worklist_produces_closed_graph
+PROVED unconditional_certificate_issuance
+PROVED universal_supercompiler_correctness
+PROVED futamura_first
+REFUTED v16 #30
+⊢ ∀i. specInterpreter i ⇔ allocationWF i
+PASS specInterpreter_def
+⊢ ∀i p.
+    specAdmissible i p ⇔
+    ∃u v a.
+      u ≠ v ∧ ALOOKUP (srcJ sourceO i) 2 = SOME ([u; v],a) ∧
+      ∀x n.
+        goK (srcJ sourceO i) 2 [p; x] n initial =
+        evalK (srcJ sourceO i) n [(u,p); (v,x)] a initial
+PASS specAdmissible_def
+⊢ ∀i p. specS i p = @r. ∃d. specOnline i p r d
+PASS specS_def
+⊢ ∀k v y c.
+    shape30 (k,v,y,c) ⇔
+    ∃i ps vs seed.
+      k = enc [Sym i; enc ps] ∧ LIST_REL holds ps seed ∧
+      LENGTH vs = LENGTH ps ∧ ALL_DISTINCT vs ∧ v = formalsE (prune ps vs)
+PASS shape30_def
+⊢ ∀r. residualWF r ⇔
+      ∃rs.
+        r = bodiesI rs ∧ ALL_DISTINCT (MAP FST rs) ∧ EVERY shape30 rs ∧
+        (∀k v y c.
+           MEM (k,v,y,c) rs ⇒ ∃xs. scan F y xs ∧ set xs ⊆ set (MAP FST rs)) ∧
+        MEM (entry29 r) (MAP FST rs) ∧
+        ALL_DISTINCT (MAP FST (dstJ (targetO r) r)) ∧
+        ∃v b.
+          ALOOKUP (dstJ (targetO r) r) (labelsJ r (entry29 r)) = SOME ([v],b)
+PASS residualWF_def
+⊢ ∀i p. specInterpreter i ⇒ specAdmissible i p
+PASS interpreter_admissibility
+⊢ ∀i p.
+    specInterpreter i ⇒
+    ∃d. (∀a b. specOnline i p a b ⇔ a = specS i p ∧ b = d) ∧
+        specCheck i p (specS i p) d ∧
+        ∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p; x])
+PASS specialization_exact
+⊢ ∀r p i d.
+    specWF i ∧ specOnline i p r d ⇒
+    ∃v b. ALOOKUP (dstJ (targetO r) r) (labelsJ r (entry29 r)) = SOME ([v],b)
+PASS unary_entry
+⊢ ∀i p r d. specWF i ∧ specOnline i p r d ⇒ residualWF r
+PASS residual_well_formed
+⊢ ∀i p r d. specWF i ∧ specOnline i p r d ⇒ ¬specWF r
+PASS residual_disjoint
+⊢ ¬∀i p.
+    specInterpreter i ∧ specAdmissible i p ⇒
+    specWF (specS i p) ∧
+    ∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p; x])
+PASS source_target_false
+⊢ publicO pathSource = SOME pathCode
+PASS path_public
+⊢ ∀bs x n.
+    goK (srcJ sourceO pathCode) 2 [encodePath bs; x] (2 * LENGTH bs + 6 + n)
+      initial =
+    (selectPath bs x,initial)
+PASS path_interpreter_correct
+⊢ ∀i p x s m.
+    specInterpreter i ∧ s ≠ Timeout ∧
+    (∀n. SND (specRun i [p; x]) (m + n) = (s,initial)) ⇒
+    outcome30 (specRun (specS i p) [x]) s
+PASS pure_interpreter_transfer
+⊢ ∀bs x.
+    outcome30 (specRun (specS pathCode (encodePath bs)) [x])
+      (selectPath bs x)
+PASS path_compilation_correct
+⊢ ∀src i p.
+    publicO src = SOME i ⇒
+    specInterpreter i ∧ specAdmissible i p ∧ residualWF (specS i p) ∧
+    ∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p; x])
+PASS public_first
+⊢ ∀i p.
+    specInterpreter i ⇒
+    specAdmissible i p ∧ residualWF (specS i p) ∧
+    ∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p; x])
+PASS all_programs_first
+⊢ ∀i p.
+    specInterpreter i ∧ specAdmissible i p ⇒
+    residualWF (specS i p) ∧
+    ∀x. specObsEq (specRun (specS i p) [x]) (specRun i [p; x])
+PASS futamura_first
+PASS ATLAS30
+> 

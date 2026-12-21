@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../AtlasRowsScript.sml .
+{
+  echo 'open HolKernel Parse boolLib bossLib; val _ = new_theory "Certified";'
+  cat ../Certify.sml
+  for s in generator compiler; do
+    echo "val ${s}Proof = certify \"$s\" online_machine ${s}_machine ${s}_accepted ${s}_rel_def;"
+  done
+  for file in {fast,compat,hosts,five,seven}_*.ast; do
+    s=${file%.ast}
+    [[ $s =~ ^(fast|compat|hosts|five|seven)_[1-7]$ ]]
+    echo "val _ = projections \"$s\" generatorProof compilerProof (certify \"$s\" system_machine ${s}_machine ${s}_accepted ${s}_rel_def);"
+  done
+  echo 'val _ = export_theory();'
+} >CertifiedScript.sml
+rm -f .hol/objs/CertifiedTheory.{uo,ui,dat,cachekey}
+Holmake -j1 CertifiedTheory.uo 2>&1 | tee certified.log
+awk '/^CERTIFIED /{n+=$3;c++} END{print "HOL4 certified",n,"heap equations across",c,"stages";exit (n!=4395 || c!=23)}' certified.log

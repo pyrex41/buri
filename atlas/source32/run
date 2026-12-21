@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export JIT_ROOT=${JIT_ROOT:-$PWD/.tools/shen-jit}
+out=${ATLAS_HOL_BUILD:-hol/build}
+./source32/live
+./source32/build
+./source32/parse
+./source32/execution
+./source32/reload
+python3 -B source32/mutations.py
+if [[ ! -s "$out/.hol/objs/AtlasNativeTheory.uo" ]]; then
+ ./native32/build
+fi
+./native32/reload
+./source32/link
+python3 -B source32/ledger.py

@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((pickfx ((shape (q 40) hole))) (a) (q 40) (hd lookup) ()) ((main ((q 40) hole)) (x) (edge (pickfx ((shape (q 40) hole))) ((cons (q 40) (perform x))) drive) (dispatch (cons lookup (effect lookup))) (((pickfx ((shape (q 40) hole))) (shape (shape (q 40) hole) (q ())))))))

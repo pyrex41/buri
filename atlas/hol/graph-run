@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cmp results/v4/out/online.core results/allocation/out/online.core
+python3 hol/graphdata.py
+python3 hol/grow5.py
+cd hol/build
+cp -p ../{GraphBoundary,Issue5,Pure5,Checked5,Selection5,Dispatch5,Examples5,Sites5,Grow5}Script.sml .
+# Program data are read from files outside Holmake's dependency graph.
+rm -f .hol/objs/{Issue5,Grow5}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 Issue5Theory.uo Examples5Theory.uo Dispatch5Theory.uo Sites5Theory.uo Grow5Theory.uo

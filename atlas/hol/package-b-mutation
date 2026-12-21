@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+sed 's/"ContractCycle"/"MissingRow"/;s/(a = rowB pickBody 0 d ∧ b = rowB (Lit s) 0 d)/F/' ContractCycleScript.sml >MissingRowScript.sml
+if Holmake -j1 MissingRowTheory.uo >missing-row.log 2>&1;then echo "missing row accepted";exit 1;fi
+grep -q 'Tactic failure proving "cycle_closed"' missing-row.log || { tail missing-row.log;exit 1; }
+echo "PASS missing recursive callee rejected"
+sed '/|contract_fundamental|/s/closedB p q N ⇒/F ⇒/' targets.txt >drift.txt
+sed 's/"targets.txt"/"drift.txt"/' ../audit-package-b.sml | hol >drift.log 2>&1
+grep -q 'statement mismatch contract_fundamental' drift.log || { tail drift.log; exit 1; }
+if grep -qx 'PACKAGE B PASS' drift.log; then exit 1; fi
+echo "PASS weakened fundamental theorem rejected"

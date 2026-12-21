@@ -1,0 +1,22 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LiveOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LiveO">>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LiveO)>>
+Saved theorem _______ "siteStepO"
+Saved theorem _______ "public0O"
+Saved theorem _______ "public1O"
+Saved theorem _______ "public2O"
+Saved theorem _______ "public3O"
+Saved theorem _______ "public4O"
+Saved theorem _______ "public5O"
+Saved theorem _______ "public6O"
+Saved theorem _______ "public7O"
+Saved theorem _______ "public8O"
+Saved theorem _______ "public9O"
+Saved theorem _______ "public10O"
+Saved theorem _______ "public11O"
+Saved theorem _______ "public12O"
+Saved theorem _______ "public13O"
+Exporting theory "LiveO" ... done.
+Theory "LiveO" took 0.30001s to build
+Holmake: [1/1] LiveO

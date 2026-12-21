@@ -1,0 +1,115 @@
+Holmake: Building 5 theory files
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/FreshJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "FreshJ">>
+Saved definition ____ "absJ_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in FreshJ)>>
+Saved theorem _______ "abstractionJ"
+Exporting theory "FreshJ" ... done.
+Theory "FreshJ" took 0.18913s to build
+Holmake: [1/5] FreshJ
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/DriverJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "DriverJ">>
+Saved definition ____ "termJ_def"
+<<HOL message: Treating "p", "q", "N", "l", "r" as schematic variables>>
+<<HOL message: Generalising variables "a", "b", "u", "v", "y", "ys" in clause #1 (20:9-21:49)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in DriverJ)>>
+Saved theorem _______ "argsJ_rules"
+Saved theorem _______ "argsJ_ind"
+Saved theorem _______ "argsJ_strongind"
+Saved theorem _______ "argsJ_cases"
+Saved theorem _______ "argsJ_nil"
+Saved theorem _______ "argsJ_cons"
+Saved theorem _______ "args_certJ"
+Saved theorem _______ "args_planJ"
+Saved theorem _______ "dispatchJ"
+Saved definition ____ "callJ_def"
+<<HOL message: Treating "k" as schematic variable>>
+<<HOL message: Generalising variables "h", "p", "ps", "vs", "z" in clause #0 (68:10-68:118)>>
+<<HOL message: Generalising variables "h", "i", "p", "ps", "vs", "y" in clause #1 (69:13-69:193)>>
+<<HOL message: Generalising variables "P", "c", "e", "h", "p", "pol", "ps", "vs", "x", "y" in clause #2 (70:11-71:120)>>
+<<HOL message: Generalising variables "P", "c", "e", "h", "p", "ps", "vs", "y" in clause #3 (72:12-73:195)>>
+<<HOL message: Generalising variables "P", "Q", "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #4 (74:8-76:152)>>
+<<HOL message: Generalising variables "P", "Q", "c", "e", "g", "gc", "h", "p", "ps", "t", "vs", "y" in clause #5 (77:7-79:152)>>
+<<HOL message: Generalising variables "P", "Q", "R", "c", "d", "e", "g", "gc", "guard", "h", "p", "ps", "t", "vs", "y", "z" in clause #6 (80:9-83:201)>>
+<<HOL message: Generalising variables "P", "args", "cs", "h", "name", "p", "ps", "vs", "xs", "y" in clause #7 (84:10-85:98)>>
+<<HOL message: Generalising variables "P", "args", "cs", "h", "p", "ps", "tag", "vs", "xs", "y" in clause #8 (86:9-88:62)>>
+<<HOL message: Generalising variables "h", "p", "ps", "vs" in clause #9 (89:8-89:90)>>
+<<HOL message: Generalising variables "P", "Q", "args", "c", "cs", "h", "p", "ps", "vs", "x", "xs", "y" in clause #10 (90:9-91:151)>>
+Saved theorem _______ "proofJ_rules"
+Saved theorem _______ "proofJ_ind"
+Saved theorem _______ "proofJ_strongind"
+Saved theorem _______ "proofJ_cases"
+Saved theorem _______ "proofJ_quote"
+Saved theorem _______ "proofJ_variable"
+Saved theorem _______ "proofJ_lambda"
+Saved theorem _______ "proofJ_perform"
+Saved theorem _______ "proofJ_yes"
+Saved theorem _______ "proofJ_no"
+Saved theorem _______ "proofJ_open"
+Saved theorem _______ "proofJ_enter"
+Saved theorem _______ "proofJ_prim"
+Saved theorem _______ "proofJ_nil"
+Saved theorem _______ "proofJ_cons"
+Saved theorem _______ "synthJ"
+Saved theorem _______ "doubleJ"
+Saved theorem _______ "inductJ"
+Saved definition ____ "issuedJ_def"
+Saved definition ____ "localJ_def"
+Saved theorem _______ "buildJ"
+Saved theorem _______ "closeJ"
+Saved theorem _______ "driverJ"
+Exporting theory "DriverJ" ... done.
+Theory "DriverJ" took 1.5s to build
+Holmake: [2/5] DriverJ
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/TablesJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "TablesJ">>
+Saved definition ____ "rankJ_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in TablesJ)>>
+Saved theorem _______ "injectJ"
+<<HOL message: mk_functional: 
+  pattern completion has added 3 clauses to the original specification.>>
+Saved definition ____ "unsymJ_def"
+Saved induction _____ "unsymJ_ind"
+Saved definition ____ "formJ_def"
+Saved definition ____ "srcJ_def"
+<<HOL message: mk_functional: 
+  pattern completion has added 15 clauses to the original specification.>>
+Saved definition ____ "splitJ_def"
+Saved induction _____ "splitJ_ind"
+Saved definition ____ "labelsJ_def"
+Saved definition ____ "dstJ_def"
+Saved definition ____ "linkJ_def"
+Saved theorem _______ "formalsJ"
+Saved theorem _______ "prunedJ"
+Saved theorem _______ "sourceJ"
+Saved theorem _______ "ranksJ"
+Saved definition ____ "entriesJ_def"
+Saved theorem _______ "entries_eqJ"
+Saved theorem _______ "uniqueJ"
+Saved theorem _______ "targetJ"
+Exporting theory "TablesJ" ... done.
+Theory "TablesJ" took 0.67126s to build
+Holmake: [3/5] TablesJ
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/CoverageJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "CoverageJ">>
+Saved definition ____ "coveredJ_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in CoverageJ)>>
+Saved theorem _______ "oneJ"
+Saved theorem _______ "coverageJ"
+Saved theorem _______ "root_coverageJ"
+Saved theorem _______ "full_driverJ"
+Exporting theory "CoverageJ" ... done.
+Theory "CoverageJ" took 0.38045s to build
+Holmake: [4/5] CoverageJ
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/LocalJScript.uo to produce theory-builder executable
+<<HOL message: Created theory "LocalJ">>
+Saved definition ____ "emitVarJ_def"
+Saved definition ____ "variableOKJ_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in LocalJ)>>
+Saved theorem _______ "bindingJ"
+Saved theorem _______ "variable_resultJ"
+Saved theorem _______ "edge_readyJ"
+Saved theorem _______ "generated_callJ"
+Exporting theory "LocalJ" ... done.
+Theory "LocalJ" took 0.75897s to build
+Holmake: [5/5] LocalJ

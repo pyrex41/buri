@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./proof-live
+./witness-stress
+./time-check
+./hol/v2-run
+./hol/v2-profiles
+cp -p hol/{WorldBijection,OriginWorld}Script.sml hol/build/
+(cd hol/build && Holmake -j1 OriginWorldTheory.uo)
+./hol/produce
+./hol/issue
+./hol/work-proof
+./hol/derive
+./hol/witness-audit

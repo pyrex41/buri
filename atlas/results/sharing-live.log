@@ -1,0 +1,13 @@
+EQUAL false false
+SAFE true
+SHARED true
+SITE shared true
+SITE shared-source true
+SITE unique true
+SITE sites 6
+SITE quoted [q [lambda z z]]
+SITE distinct false
+SITE lost-branch false
+SITE nested true
+RELOAD true
+PASS hol/build/shared 4 equations {'call': 4, 'lambda': 1, 'then': 16}

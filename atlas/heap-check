@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1
+command -v Holmake >/dev/null
+mkdir -p hol/build/heap
+if [[ ${LIVE:-0} == 1 ]]; then ./hol/closure-run; fi
+python3 hol/rows.py
+cd hol/build/heap
+cp ../../{Specialize,Machine,Heap,ClosureRows,Surface}Script.sml .
+for name in identity recursive closure; do
+  cp "../$name".{rows,checks,root,coreast,ast,names} "../../../out/$name".{core,kl} .
+done
+{
+  echo 'open HolKernel Parse boolLib bossLib SpecializeTheory MachineTheory HeapTheory SurfaceTheory;'
+  echo 'val _ = new_theory "HeapReplay";'
+  cat ../../Decode.sml ../../Bytes.sml ../../HeapReplay.sml
+  echo 'val _ = app heapProof ["identity","recursive","closure"];'
+  cat ../../Refute.sml
+  echo 'val _ = export_theory();'
+} >HeapReplayScript.sml
+rm -f .hol/objs/{HeapReplay,Surface,Heap,Machine,Specialize}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 HeapReplayTheory.uo 2>&1 | tee heap.log
+grep -E '^(HEAP |REFUTED |Saved theorem _______ "(heap_|guarded_induction|client_sim|allocate_sim|enter_step|derive_step|fixed_step|primitive_sim|trap_step))' heap.log >summary
+[[ $(grep -c '^HEAP ' summary) == 3 && $(grep -c '^REFUTED ' summary) == 2 ]]
+hol < ../../audit-heap.sml > audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' audit.log || ! grep -qx 'HEAP AUDIT PASS' audit.log; then
+  cat audit.log
+  exit 1
+fi
+grep -E '^(NO LOCAL AXIOMS|HEAP AUDIT PASS)' audit.log

@@ -1,0 +1,2 @@
+(defun nested.dst30344 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda z (nova.invoke (lambda z (lambda y (do z true))) z)))))))))))))))))))
+(defun nested.dst (x) (nested.dst30344))

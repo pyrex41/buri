@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=$(realpath "${JIT_ROOT:-.tools/shen-jit}/build/shen-jit")
+root=$PWD
+work=hol/build/evidence
+mkdir -p "$work"
+work=$(mktemp -d "$work/run.XXXXXX")
+mkdir "$work/out"
+cp -r base system proof profiles witness "$work/"
+cd "$work"
+runstage() {
+ local name=$1
+ shift
+ "$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen "$@" >"out/$name.log" 2>&1 || { tail -c600 "out/$name.log"; exit 1; }
+ grep -E '^(STAGE|MATCH|PASS)' "out/$name.log"
+}
+runstage strict -l witness/strict.shen
+test ! -e out/forbidden.ir
+runstage f3 -l base/online.shen -l witness/f3.shen
+runstage f2 -l out/generator.shen -l base/raft/language.shen -l system/system.shen -e '(write-to-file "out/system.core" (make-string "~R~%" (sys.language)))' -l system/f2.shen
+cmp out/system.core "$root/out/system.core"
+for profile in compat hosts five seven fast; do
+ runstage "$profile" -l base/effects.shen -l out/system-compiler.shen -l system/project.shen -l "profiles/$profile.shen"
+ for f in out/member*.{kl,shen,ir,cert}; do cmp "$f" "$root/build/$profile/$f"; done
+ if [ "$profile" != fast ]; then mkdir "$profile"; mv out/member* out/plan* "$profile/"; fi
+done
+runstage demos -l base/online.shen -l base/effects.shen -l out/generator.shen -l witness/examples.shen
+python3 witness/replay.py
+for d in out compat hosts five seven; do
+ for f in "$d"/*.{ir,kl,cert,shen,proof};do cmp "$f" "$root/results/witness/$f"; done
+done
+cmp out/online.core "$root/results/witness/out/online.core"
+cd "$root/hol/build/evidence"
+for d in out compat hosts five seven;do
+ if [ -d "${work##*/}/$d" ]; then
+  mkdir -p "$d"; cp "${work##*/}/$d/"* "$d/"
+ fi
+done
+rm -rf -- "${work##*/}"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-stage.sml >stage-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' stage-audit.log || ! grep -qx 'STAGE AUDIT PASS' stage-audit.log;then
+  cat stage-audit.log
+  exit 1
+fi
+grep -E '^(NO LOCAL AXIOMS|BYTES|RELOADED|STAGE AUDIT PASS)' stage-audit.log

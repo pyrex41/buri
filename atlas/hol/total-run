@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+for n in ActiveKeys ActiveSearch Ready Numbers FoldTotal Projection Frontier Primitives Grammar DriveTotal EveryRow Totality; do
+  ./total-theory "$n"
+done
+cp -p {Front,Relabel,RelabelFacts,RelabelOps,Equivariance,Escaping,CaptureBoundary,Protected,ProtectedIssue,CoreTotal}Script.sml build/
+cd build
+Holmake -j1 CoreTotalTheory.uo ProtectedIssueTheory.uo CaptureBoundaryTheory.uo

@@ -1,0 +1,49 @@
+=============================
+Step 1
+
+? (all s (all x (matches (product (product (exact s) wild) (exact empty)) (duo (duo s x) empty))))
+
+
+> revsk
+=============================
+Step 2
+
+? (matches (product (product (exact c16649) wild) (exact empty)) (duo (duo c16649 c16648) empty))
+
+
+> hypdisj
+=============================
+Step 3
+
+? (matches (product (product (exact c16649) wild) (exact empty)) (duo (duo c16649 c16648) empty))
+
+
+> ((matches (product X Z) (duo Y W)) <-- (matches X Y) (matches Z W))
+|=============================
+|Step 4
+|
+|? (matches (product (exact c16649) wild) (duo c16649 c16648))
+|
+|
+|> ((matches (product X Z) (duo Y W)) <-- (matches X Y) (matches Z W))
+||=============================
+||Step 5
+||
+||? (matches (exact c16649) c16649)
+||
+||
+||> ((matches (exact X) X) <--)
+|=============================
+|Step 6
+|
+|? (matches wild c16648)
+|
+|
+|> ((matches wild X) <--)
+=============================
+Step 7
+
+? (matches (exact empty) empty)
+
+
+> ((matches (exact X) X) <--)

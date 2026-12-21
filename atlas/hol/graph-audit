@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-graph.sml >graph-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' graph-audit.log || ! grep -qx 'GRAPH AUDIT PASS' graph-audit.log; then
+  cat graph-audit.log
+  exit 1
+fi
+grep -E '^(PASS |GRAPH AUDIT)' graph-audit.log

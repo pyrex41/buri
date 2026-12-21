@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sed -n '1,14p;53,$p' check32/engine.sml |sed 's/\[pick32,/[pick32_def,/;s/\[collect32\]/[collect32_def]/'

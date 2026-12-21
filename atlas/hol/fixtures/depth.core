@@ -1,0 +1,1 @@
+((main (s x) (lambda y (if s (apply x y) (q 0)))))

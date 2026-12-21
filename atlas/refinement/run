@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for profile in fast compat; do
+  (
+    cd "build/$profile"
+    echo "Testing $profile"
+    export TEST_ROOT="$tmp/$profile" ERL_CRASH_DUMP="$tmp/crash.dump"
+    mkdir -p "$TEST_ROOT"
+    for f in atlas_log.erl atlas_effects.erl nova_member.erl transport.hrl storage.hrl; do
+      cmp "$root/system/$f" "$f"
+      cp "$f" "$TEST_ROOT"
+    done
+    cp profile.hrl "$TEST_ROOT"
+    # Interpose only on sync in the journal test build. Other calls use the real OTP file API.
+    if [ "$profile" = fast ]; then
+      sed -i 's/file:sync(F)/probe_sync(F)/g' "$TEST_ROOT/storage.hrl"
+    fi
+    cat "$root/refinement/handlers.hrl" >>"$TEST_ROOT/nova_member.erl"
+    (cd "$TEST_ROOT"; erlc -Werror +export_all nova_member.erl atlas_log.erl atlas_effects.erl)
+    erl +S 2:2 -noshell -pa "$TEST_ROOT" -eval 'ok=nova_member:check_all(),halt().'
+  )
+done

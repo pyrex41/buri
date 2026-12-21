@@ -1,0 +1,32 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/PublicOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "PublicO">>
+Saved definition ____ "typedO_def"
+Saved definition ____ "spineO_def"
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in PublicO)>>
+Saved theorem _______ "nilO"
+Saved theorem _______ "consO"
+Saved theorem _______ "legalArgsO"
+Saved theorem _______ "lenO"
+Saved theorem _______ "opO"
+Saved definition ____ "signatureO_def"
+Saved definition ____ "coversO_def"
+Saved definition ____ "helperO_def"
+Saved definition ____ "okO_def"
+Saved theorem _______ "callO"
+Saved theorem _______ "padO"
+Saved theorem _______ "lamO"
+Saved theorem _______ "containsO"
+Saved theorem _______ "lambdaWalkO"
+Saved theorem _______ "opSafeO"
+Saved theorem _______ "walkO"
+Saved definition ____ "wellO_def"
+Saved theorem _______ "defsSigO"
+Saved theorem _______ "programSigO"
+Saved theorem _______ "rowO"
+Saved theorem _______ "defsO"
+Saved theorem _______ "wfO"
+Saved theorem _______ "classifiedO"
+Exporting theory "PublicO" ... done.
+Theory "PublicO" took 4.3s to build
+Holmake: [1/1] PublicO

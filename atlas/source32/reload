@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+{ echo 'load "AtlasSourceExecutionTheory";load "stringSyntax";';cat source32/audit.sml; } |
+ (cd "$out";hol) >"$out/source-check.log" 2>&1
+grep -q '^PASS AtlasSource$' "$out/source-check.log" || { tail -22 "$out/source-check.log";exit 1; }

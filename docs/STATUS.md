@@ -3,6 +3,15 @@
 This status describes the committed source, not a prediction of future work.
 Run `make report` for evidence from your own image and toolchain.
 
+## Atlas program generation
+
+[Atlas](ATLAS.md) emits Shen and KLambda from a binary interpreter and
+static data. The affine instance has a HOL4 proof for every mathematical
+integer input under Búri's KLambda model. The recursive expression example
+has sampled execution evidence. The checker source proof covers ten fixed
+definitions. General emission, host execution and native refinement remain
+open. These results close no production RV64GC obligations.
+
 ## Shen-JIT v0.21 on RV64GC
 
 The allocator-size packet has 14 independently reviewed HOL4 statements.

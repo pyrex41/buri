@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 hol/contractdata.py
+python3 hol/trace.py results/contracts/intro.txt hol/build/contracts.trace
+cd hol/build
+cp -p ../{Contract,ContractCall,ContractCapture,ContractDriver,OnlineContract,IssuedContract,ContractReplay,GenerateContract}Script.sml .
+rm -f .hol/objs/{Contract,ContractCall,ContractCapture,ContractDriver,OnlineContract,IssuedContract,ContractReplay,GenerateContract}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 ContractReplayTheory.uo GenerateContractTheory.uo

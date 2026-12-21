@@ -1,0 +1,2 @@
+PASS two ordered effects around a removed argument
+PASS distinct handler results retained in their original positions

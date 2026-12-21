@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 manifest/v5/check.py
+cd hol/build
+hol <../audit-package-e.sml >package-e.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' package-e.log || ! grep -qx 'PACKAGE E PASS' package-e.log; then
+ tail -22 package-e.log
+ exit 1
+fi
+grep -E '^(PROVED |PASS |PACKAGE E PASS)' package-e.log
+python3 ../../manifest/v5/check.py --audit

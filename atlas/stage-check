@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1
+./clock-check
+rm -f hol/build/{fast,compat,hosts,five,seven}_*.raw
+python3 hol/stage.py
+./hol/evaluate F3
+./hol/evaluate F2
+./hol/lift F3
+./hol/lift F2
+./hol/resolve
+./hol/print-stages
+./hol/order
+./hol/chain
+./hol/stage-audit

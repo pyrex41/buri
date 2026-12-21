@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+./hol/closure-run
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen \
+  -l proof/release-stages.shen -l out/generator.shen -l base/effects.shen \
+  -l proof/shared-compiler.shen >out/shared-compiler.log
+./verify

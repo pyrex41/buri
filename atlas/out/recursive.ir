@@ -1,0 +1,1 @@
+((main ((q 7) hole)) (((walk (hole hole)) (f xs) (if (cons? xs) (cons (apply f (hd xs)) (edge (walk (hole hole)) (f (tl xs)) fold)) (q ()))) ((main ((q 7) hole)) (xs) (edge (walk (hole hole)) ((apply (lambda bias (lambda x (then (perform x) (+ x bias)))) (q 7)) xs) drive))))

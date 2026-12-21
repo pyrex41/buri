@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{AgendaF,MixedF,RepairF,WitnessF}Script.sml .
+rm -f .hol/objs/{AgendaF,MixedF,RepairF,WitnessF}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 WitnessFTheory.uo

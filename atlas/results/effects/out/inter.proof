@@ -1,0 +1,1 @@
+(atlas-v4 (main ((q 40) hole)) ((cons lookup (cons lookup lookup)) (dispatch (effect lookup) lookup (effect lit))))

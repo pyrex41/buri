@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+cp source32/execution.sml "$out/AtlasSourceExecutionScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasSourceExecutionTheory.uo >sourceexec.log 2>&1 || { tail -25 sourceexec.log;exit 1; }

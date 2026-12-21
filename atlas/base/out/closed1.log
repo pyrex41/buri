@@ -1,0 +1,28 @@
+1000000
+(fn n.get)
+(fn n.const)
+(fn n.emit)
+(fn n.kl)
+[]
+(fn n.next-name)
+(fn n.name)
+(fn n.lines)
+(fn n.install)
+(fn n.link)
+
+run time: 0.008848 secs
+(fn stage.kind)
+(fn stage.events)
+(fn stage.trace)
+(fn stage.build)
+(fn stage.self-edge)
+(fn stage.cycle)
+(fn stage.recursive)
+
+run time: 0.0007139999999999994 secs
+(fn ledger.data)
+
+run time: 0.0006020000000000001 secs
+STAGE ledger.run definitions=7 generalizations=9 folds=0
+STAGE ledger.run definitions=7 generalizations=9 folds=0
+

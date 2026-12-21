@@ -12,3 +12,5 @@ __pycache__/
 /result-*
 ci-extra-ca.crt
 .nia.cache
+
+/atlas-source-verify.zip

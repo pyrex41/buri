@@ -1,0 +1,104 @@
+BEGIN binder_freshness
+⊢ freshS (block shenFile)
+PASS binder_freshness
+BEGIN checker_compilation
+⊢ compileS (block shenFile) = SOME psFile
+PASS checker_compilation
+BEGIN capture_fidelity
+⊢ compileS (block shenFile) = SOME observedFile ∧
+  observedFile = registeredFile ∧ registeredFile = stockFile ∧
+  stockFile = psFile
+PASS capture_fidelity
+BEGIN installed_capture
+⊢ compareS actualFile lowerFile
+PASS installed_capture
+BEGIN entry_unchanged
+⊢ ∃xs ys.
+    readS psFile = SOME [L F xs] ∧ readS actualFile = SOME [L F ys] ∧
+    LENGTH xs = 10 ∧ LENGTH ys = 10 ∧ xs❲9❳ = ys❲9❳ ∧ xs ≠ ys
+PASS entry_unchanged
+BEGIN source_parse
+⊢ fromShen = decodeS psFile ∧ fromShen = decodeS observedFile ∧
+  fromShen = decodeS registeredFile ∧ fromShen = decodeS stockFile
+PASS source_parse
+BEGIN parsed_bindings
+⊢ closedDefsS fromShen ∧ closedDefsS (decodeS actualFile)
+PASS parsed_bindings
+BEGIN parsed_entry
+⊢ IS_SOME fromShen ∧ IS_SOME (decodeS actualFile) ∧
+  OPTION_MAP (EL 9) fromShen = OPTION_MAP (EL 9) (decodeS actualFile)
+PASS parsed_entry
+BEGIN source_signatures
+⊢ OPTION_MAP (MAP (λ(f,ps,e). (f,LENGTH ps))) fromShen =
+  SOME
+    (MAP (λ(f,n). (of_string f,n))
+       [("cc.pattern",1); ("cc.pats",2); ("cc.key",2); ("cc.history",2);
+        ("cc.path",3); ("cc.edges",1); ("cc.cover",2); ("cc.rows",7);
+        ("cc.distinct",1); ("cc.verify",5)])
+PASS source_signatures
+BEGIN install_steps
+⊢ ∀ds s P rho k.
+    EVERY (λ(f,ps,e). nodupb ps) ds ⇒
+    installsS P rho k s ds (installedS s ds)
+PASS install_steps
+BEGIN source_install
+⊢ ∃ds.
+    fromShen = SOME ds ∧ LENGTH ds = 10 ∧
+    ∀s P rho k. installsS P rho k s ds (installedS s ds)
+PASS source_install
+BEGIN source_run
+⊢ ∃ds.
+    fromShen = SOME ds ∧ LENGTH ds = 10 ∧
+    ∀pre s rho k P respond pending tick fuel w.
+      runDefsS ds pre s rho k P respond pending tick fuel w =
+      runDefsS (THE (decodeS psFile)) pre s rho k P respond pending tick fuel
+        w
+PASS source_run
+BEGIN installed_order
+⊢ ∀ds s.
+    installedS s (REVERSE ds) =
+    s with gfuns := MAP (λ(f,ps,e). (f,FUser ps e)) ds ⧺ s.gfuns
+PASS installed_order
+BEGIN source_table
+⊢ ∃ds.
+    fromShen = SOME ds ∧ LENGTH ds = 10 ∧
+    ∀s P rho k.
+      installsS P rho k s (REVERSE ds)
+        (s with gfuns := MAP (λ(f,ps,e). (f,FUser ps e)) ds ⧺ s.gfuns)
+PASS source_table
+PASS AtlasSource
+BEGIN checker_bytes
+⊢ psFile = checkerBytesN
+PASS checker_bytes
+BEGIN compiled_definitions
+⊢ compiledDefs shenFile = checkerN
+PASS compiled_definitions
+BEGIN compiled_store
+⊢ sourceStore shenFile = SOME machineU
+PASS compiled_store
+BEGIN source_execution
+⊢ ∀P p s r d w.
+    P.stack_limit = NONE ∧ specWF p ⇒
+    ∃m b.
+      sourceStore shenFile = SOME m ∧
+      ∀fuel.
+        runB P fuel
+          <|ctl := Eval (inputU p s r d w) invokeU; kont := []; mem := m|> =
+        if fuel < b then VExhausted []
+        else VDone [] (Normal (VBool (sc_verify p s r d w)))
+PASS source_execution
+BEGIN source_acceptance
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔
+     ∃m w fuel.
+       sourceStore shenFile = SOME m ∧
+       run P (λw q. (REof,())) (λw. NONE) I fuel
+         <|ctl :=
+             Eval (inputU p s r d w)
+               (ECall (of_string "cc.verify")
+                  [EVar [0]; EVar [1]; EVar [2]; EVar [3]; EVar [4]]);
+           kont := []; mem := m|> () =
+       VDone [] (Normal (VBool T)))
+PASS source_acceptance
+PASS AtlasSourceLink

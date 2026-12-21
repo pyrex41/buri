@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+exec ./raft/node 3 18500 "${DATA_ROOT:-raft-data}/3"

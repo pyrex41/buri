@@ -1,0 +1,1 @@
+((main (s x) (call even s x)) (even (s n) (if (= n (q 0)) (closure fresh k (closure fresh y (+ s (+ k y)))) (call odd s (- n (q 1))))) (odd (s n) (if (= n (q 0)) (closure fresh k (closure fresh y (- (+ s k) y))) (call even s (- n (q 1))))))

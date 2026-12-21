@@ -1,0 +1,1 @@
+((main (s x) (then (apply (lambda z s) x) (apply (lambda x (lambda y x)) x))))

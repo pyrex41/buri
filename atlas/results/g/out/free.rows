@@ -1,0 +1,1 @@
+((main ((q true) hole)) (((main ((q true) hole)) (x) (closure (q (fresh (main))) z (closure (q (fresh (0 main))) y (q true))) (origin (main) fresh (origin (0 main) fresh lookup)) ())))

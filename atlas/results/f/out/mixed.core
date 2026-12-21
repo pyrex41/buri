@@ -1,0 +1,1 @@
+((main (s x) (call mixedpick (cons s (perform x)) s)) (mixedpick (a b) (hd a)))

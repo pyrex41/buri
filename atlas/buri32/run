@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+./import32/run
+./buri32/build
+./buri32/reload
+./allocation-live >"$out/buri-allocation.log" 2>&1
+./contracts-live >"$out/buri-contracts.log" 2>&1
+python3 audit27/live.py >"$out/buri-live.log" 2>&1
+python3 -B buri32/ledger.py "$@"

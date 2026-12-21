@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{PolicyL,LinksL,BoundaryL}Script.sml .
+rm -f .hol/objs/{PolicyL,LinksL,BoundaryL}Theory.{uo,ui,dat,cachekey}
+Holmake -j1 BoundaryLTheory.uo

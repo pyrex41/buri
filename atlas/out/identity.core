@@ -1,0 +1,1 @@
+((main (a b) (call make a)) (make (a) (apply (lambda a (lambda x (+ x a))) a)))

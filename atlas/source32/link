@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+{ ./native32/setup |sed '/new_theory/s/val _=new_theory.*//'; cat source32/link.sml; } >"$out/AtlasSourceLinkScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasSourceLinkTheory.uo >sourcelink.log 2>&1 || { tail -25 sourcelink.log;exit 1; }
+cd - >/dev/null
+{ echo 'load "AtlasSourceLinkTheory";'; ./native32/setup |sed 's/val _=new_theory.*//';cat source32/linkaudit.sml; } |
+ (cd "$out";hol) >"$out/source-link-check.log" 2>&1
+grep -q '^PASS AtlasSourceLink$' "$out/source-link-check.log" || { tail -20 "$out/source-link-check.log";exit 1; }

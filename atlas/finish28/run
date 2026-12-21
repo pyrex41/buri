@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/Atlas27Theory.uo" ]]; then ./finish27/run; fi
+python3 manifest/v15/check.py
+./finish28/build
+(
+ cd "$out"
+ { echo 'load "Atlas28Theory";';cat ../../audit27/open.sml ../../finish28/audit.sml; } | hol >atlas28-check.log 2>&1
+)
+python3 manifest/v15/check.py "${1:---audit}"
+grep -E '^(PASS |PROVED |REFUTED )' "$out/atlas28-check.log"

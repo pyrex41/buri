@@ -1,0 +1,3 @@
+(defun safe.res (x) (safe.res1720 7 x))
+(defun safe.res1720 (s x) (= (safe.res1721 1) (safe.res1721 2)))
+(defun safe.res1721 (v) (lambda z z))

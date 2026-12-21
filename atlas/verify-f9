@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f8
+(cd hol; python3 generate-j.py --check)
+python3 manifest/v9/check.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/j')
+rows=json.load(open('manifest/v9/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F9 PASS' in log
+for name in 'root_scopeJ sub_scopeJ lam_visibleJ slot_visibleJ lam_scopeJ slot_scopeJ emit_uniqueJ scoped_variableJ fresh_bodyJ shared_bodyJ'.split()+['abstractionJ', 'literalJ', 'opaqueJ', 'variableJ', 'viewJ', 'consJ', 'recoverJ', 'enterJ', 'stepEnv', 'guardedEnv', 'clientsEnv', 'embedPlus_Env', 'closed_embeddingEnv', 'oneJ', 'coverageJ', 'root_coverageJ', 'full_driverJ', 'args_certJ', 'args_planJ', 'dispatchJ', 'synthJ', 'doubleJ', 'inductJ', 'buildJ', 'closeJ', 'driverJ', 'bindingJ', 'variable_resultJ', 'edge_readyJ', 'generated_callJ', 'injectJ', 'formalsJ', 'prunedJ', 'sourceJ', 'ranksJ', 'entries_eqJ', 'uniqueJ', 'targetJ', 'keysJ', 'nestedJ', 'membersJ', 'relayJ', 'entryJ', 'closedJ', 'recoveredJ', 'replayJ']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v9 audit archive, 26 proved and six open')
+PY

@@ -1,0 +1,1 @@
+((main (bias x) (call use (hd (call pack bias)) x)) (pack (n) (cons (apply (lambda n (lambda y (apply (lambda y (lambda z (then (perform y) (cons y (cons (+ n z) (q ())))))) y))) n) (q ()))) (use (f x) (apply (apply f x) (q 3))))

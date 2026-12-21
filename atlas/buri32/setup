@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+cat audit27/open.sml
+echo 'open Atlas27Theory Atlas28Theory Atlas29Theory Atlas30Theory Atlas31Theory AtlasCheckTheory AtlasShenTheory;
+open buriObservationTheory buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory buriKLPrimitivesTheory buriKLControlTheory buriKLMetatheoryTheory;
+val _=new_theory "AtlasBuri";'

@@ -1,0 +1,7 @@
+red modelCheck(start, [] uniqueLeader) .
+red modelCheck(start, [] agreement) .
+red modelCheck(start, [] complete) .
+red modelCheck(start, [] localSafe) .
+red modelCheck(start, [] (~ done)) .
+red modelCheck(start, [] (~ lostLeader)) .
+search start =>* Z:State such that Z:State |= agreement = false .

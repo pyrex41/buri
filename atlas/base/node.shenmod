@@ -1,0 +1,2 @@
+(shen.module (version 1) (name node) (main port.main)
+ (sources tc- "effects.shen" "out/raft1.shen" "out/raft2.shen" "out/raft3.shen" "raft/port.shen"))

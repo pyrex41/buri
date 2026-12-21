@@ -1,0 +1,3 @@
+(defun routing.dst100137 () (routing.dst100138 false))
+(defun routing.dst100138 (b) (if b (routing.dst100137) (nova.perform 40)))
+(defun routing.dst (x) (routing.dst100138 x))

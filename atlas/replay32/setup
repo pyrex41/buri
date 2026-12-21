@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+./buri32/setup |sed '/new_theory/d'
+echo 'open AtlasBuriTheory relationTheory;'
+echo 'val _=new_theory "AtlasKLReplay";'

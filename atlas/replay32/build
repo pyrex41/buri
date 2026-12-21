@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/AtlasBuriTheory.uo" ]]; then ./buri32/build; fi
+./replay32/capture
+./replay32/native
+{ ./replay32/setup;./replay32/base;cat replay32/{calls,compile,support,lower,sim,edges,rows}.sml
+  ./import32/keys;cat replay32/{checker,parse,native,apply,export}.sml; } >"$out/AtlasKLReplayScript.sml"
+cd "$out"
+Holmake --no_prereqs -j1 -I "$HOLDIR/src/integer" -I "$HOLDIR/src/n-bit" -I "$HOLDIR/src/finite_maps" AtlasKLReplayTheory.uo >atlasreplay.log 2>&1 || { tail -30 atlasreplay.log;exit 1; }

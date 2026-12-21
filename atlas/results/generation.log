@@ -1,0 +1,178 @@
+EXECUTING compiler
+WORK 100
+WORK 200
+CALLS 50000 gather
+WORK 300
+WORK 400
+WORK 500
+CALLS 100000 select
+WORK 600
+WORK 700
+WORK 800
+WORK 900
+CALLS 150000 branch
+WORK 1000
+WORK 1100
+CALLS 200000 whistle
+WORK 1200
+WORK 1300
+WORK 1400
+WORK 1500
+CALLS 250000 matches
+WORK 1600
+WORK 1700
+WORK 1800
+CALLS 300000 whistle
+WORK 1900
+WORK 2000
+WORK 2100
+WORK 2200
+WORK 2300
+CALLS 350000 matches
+WORK 2400
+WORK 2500
+WORK 2600
+CALLS 400000 gather
+WORK 2700
+WORK 2800
+WORK 2900
+WORK 3000
+WORK 3100
+CALLS 450000 embeds
+WORK 3200
+RETURNED compiler
+EXECUTING fast_1
+RETURNED fast_1
+EXECUTING fast_2
+RETURNED fast_2
+EXECUTING fast_3
+RETURNED fast_3
+EXECUTING compat_1
+CALLS 50000 primitive
+RETURNED compat_1
+EXECUTING compat_2
+RETURNED compat_2
+EXECUTING compat_3
+RETURNED compat_3
+EXECUTING hosts_1
+RETURNED hosts_1
+EXECUTING hosts_2
+CALLS 100000 collect
+RETURNED hosts_2
+EXECUTING hosts_3
+RETURNED hosts_3
+EXECUTING five_1
+RETURNED five_1
+EXECUTING five_2
+RETURNED five_2
+EXECUTING five_3
+CALLS 150000 gather
+RETURNED five_3
+EXECUTING five_4
+RETURNED five_4
+EXECUTING five_5
+RETURNED five_5
+EXECUTING seven_1
+RETURNED seven_1
+EXECUTING seven_2
+CALLS 200000 gather
+RETURNED seven_2
+EXECUTING seven_3
+RETURNED seven_3
+EXECUTING seven_4
+RETURNED seven_4
+EXECUTING seven_5
+CALLS 250000 embeds
+RETURNED seven_5
+EXECUTING seven_6
+RETURNED seven_6
+EXECUTING seven_7
+RETURNED seven_7
+EMITTED compiler
+EMITTED fast_1
+EMITTED fast_2
+EMITTED fast_3
+EMITTED compat_1
+EMITTED compat_2
+EMITTED compat_3
+EMITTED hosts_1
+EMITTED hosts_2
+EMITTED hosts_3
+EMITTED five_1
+EMITTED five_2
+EMITTED five_3
+EMITTED five_4
+EMITTED five_5
+EMITTED seven_1
+EMITTED seven_2
+EMITTED seven_3
+EMITTED seven_4
+EMITTED seven_5
+EMITTED seven_6
+EMITTED seven_7
+LINKED fast_1
+LINKED compiler
+LINKED fast_2
+LINKED fast_3
+LINKED compat_1
+LINKED compat_2
+LINKED compat_3
+LINKED hosts_1
+LINKED hosts_2
+LINKED hosts_3
+LINKED five_1
+LINKED five_2
+LINKED five_3
+LINKED five_4
+LINKED five_5
+LINKED seven_1
+LINKED seven_2
+LINKED seven_3
+LINKED seven_4
+LINKED seven_5
+LINKED seven_6
+LINKED seven_7
+EXACT fast_1 38 definitions
+EXACT fast_2 38 definitions
+EXACT fast_3 38 definitions
+EXACT compat_1 38 definitions
+EXACT compat_2 38 definitions
+EXACT compat_3 38 definitions
+EXACT hosts_1 38 definitions
+EXACT hosts_2 38 definitions
+EXACT hosts_3 38 definitions
+EXACT five_1 46 definitions
+EXACT five_2 46 definitions
+EXACT five_3 46 definitions
+EXACT five_4 46 definitions
+EXACT five_5 46 definitions
+EXACT seven_1 51 definitions
+EXACT seven_2 51 definitions
+EXACT seven_3 51 definitions
+EXACT seven_4 51 definitions
+EXACT seven_5 51 definitions
+EXACT seven_6 51 definitions
+EXACT seven_7 51 definitions
+EXACT compiler 1729 definitions
+EXACT generator 1689 definitions
+PIPELINE fast_1
+PIPELINE fast_2
+PIPELINE fast_3
+PIPELINE compat_1
+PIPELINE compat_2
+PIPELINE compat_3
+PIPELINE hosts_1
+PIPELINE hosts_2
+PIPELINE hosts_3
+PIPELINE five_1
+PIPELINE five_2
+PIPELINE five_3
+PIPELINE five_4
+PIPELINE five_5
+PIPELINE seven_1
+PIPELINE seven_2
+PIPELINE seven_3
+PIPELINE seven_4
+PIPELINE seven_5
+PIPELINE seven_6
+PIPELINE seven_7

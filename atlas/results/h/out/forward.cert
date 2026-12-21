@@ -1,0 +1,1 @@
+(atlas-v1 forward.dst ((forward.dst100158 (pick ((shape (shape (q 40) hole) hole) (q 40))) ()) (forward.dst100159 (relay ((shape (q 40) hole) hole)) (forward.dst100158)) (forward.dst (main ((q 40) hole)) (forward.dst100159))))

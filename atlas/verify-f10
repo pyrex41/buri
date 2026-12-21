@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f9
+(cd hol; python3 generate-k.py --check)
+python3 manifest/v10/check.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/k')
+rows=json.load(open('manifest/v10/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F10 PASS' in log
+for name in ['component_soundK', 'project_boundK', 'bound_soundK', 'ansBoundK', 'liftBoundK', 'dispatchBoundK', 'defsK', 'pickerK', 'historiesK', 'mainRowK', 'relayRowK', 'allRowsK', 'issuedClosureK', 'literalK', 'opaqueK', 'variableK', 'viewK', 'consK', 'recoverK', 'enterK', 'projected_viewK', 'stepBound', 'guardedBound', 'clientsBound', 'embedEnv_Bound', 'closed_embeddingBound', 'abstractionK', 'args_certK', 'args_planK', 'dispatchK', 'synthK', 'doubleK', 'inductK', 'buildK', 'closeK', 'driverK', 'cons_colsK', 'columnsK', 'leafK', 'op_scopeK', 'op_shapeK', 'onlineK', 'keysK', 'membersK', 'checkRelayK', 'entryK', 'closedK', 'recoveredK', 'replayK', 'relay_memberK', 'blockedK', 'impossibleK', 'linkedK', 'no_dischargeK', 'badK', 'loseK', 'gapK', 'wfK', 'liveK', 'emptyK', 'spine_shapesK', 'route_readyK', 'simultaneousK', 'dischargeK', 'graphK']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v10 audit archive, 26 proved and six open')
+PY
+(cd results/k; python3 ../../contracts/replay.py --projected; python3 ../../contracts/rows.py out/projected*.rows)

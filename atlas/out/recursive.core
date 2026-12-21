@@ -1,0 +1,1 @@
+((main (bias xs) (call walk (apply (lambda bias (lambda x (then (perform x) (+ x bias)))) bias) xs)) (walk (f xs) (if (cons? xs) (cons (apply f (hd xs)) (call walk f (tl xs))) (q ()))))

@@ -1,0 +1,43 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val it = (): unit
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Clock
+NO LOCAL AXIOMS Inline
+NO LOCAL AXIOMS AtlasRows
+NO LOCAL AXIOMS InlineTest
+NO LOCAL AXIOMS AtlasReplay
+NO LOCAL AXIOMS Bridge
+NO LOCAL AXIOMS Certified
+RELOADED generator 1709 callback rows 0
+RELOADED compiler 1757 callback rows 0
+RELOADED fast_1 38 callback rows 6
+RELOADED fast_2 38 callback rows 6
+RELOADED fast_3 38 callback rows 6
+RELOADED compat_1 38 callback rows 6
+RELOADED compat_2 38 callback rows 6
+RELOADED compat_3 38 callback rows 6
+RELOADED hosts_1 38 callback rows 6
+RELOADED hosts_2 38 callback rows 6
+RELOADED hosts_3 38 callback rows 6
+RELOADED five_1 46 callback rows 6
+RELOADED five_2 46 callback rows 6
+RELOADED five_3 46 callback rows 6
+RELOADED five_4 46 callback rows 6
+RELOADED five_5 46 callback rows 6
+RELOADED seven_1 51 callback rows 6
+RELOADED seven_2 51 callback rows 6
+RELOADED seven_3 51 callback rows 6
+RELOADED seven_4 51 callback rows 6
+RELOADED seven_5 51 callback rows 6
+RELOADED seven_6 51 callback rows 6
+RELOADED seven_7 51 callback rows 6
+CLOCK AUDIT PASS
+> 

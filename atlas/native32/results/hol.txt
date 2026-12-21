@@ -1,0 +1,175 @@
+BEGIN symbol_injective
+⊢ ∀i j. symU i = symU j ⇔ i = j
+PASS symbol_injective
+BEGIN encoded_equality
+⊢ ∀y x h P. kl_eq P h (wireU x) (wireU y) = SOME (x = y)
+PASS encoded_equality
+BEGIN driver_execution
+⊢ ∀prog ks P.
+    P.stack_limit = NONE ∧ okR prog ⇒
+    ∀n ps xs e w v t.
+      LENGTH ps = LENGTH (argsK xs) ∧ safeR e ∧
+      evalK prog n (ZIP (ps,argsK xs)) e w = (OK v,t) ⇒
+      goesB P (installU ks prog) [([0],wireU xs)] (emitU ps e) (wireU v)
+PASS driver_execution
+BEGIN driver_binding
+⊢ ∀ps ks f b prog.
+    ALOOKUP prog f = SOME (ps,b) ⇒
+    lookup [10; f] (installU ks prog).gfuns = SOME (FUser [[0]] (emitU ps b))
+PASS driver_binding
+BEGIN call_arguments
+⊢ ∀ys y v rho f es e P.
+    evU P rho e y ∧ argsU P rho f [y] es ys ∧ callU P f (y::ys) v ⇒
+    evU P rho (ECall f (e::es)) v
+PASS call_arguments
+BEGIN user_dispatch
+⊢ ∀xs v ps f b P.
+    lookup f machineU.gfuns = SOME (FUser ps b) ∧ LENGTH xs = LENGTH ps ∧
+    evU P (ZIP (ps,xs)) b v ⇒
+    callU P f xs v
+PASS user_dispatch
+BEGIN pattern_execution
+⊢ ∀P x. callU P (of_string "cc.pattern") [wireU x] (VBool (sc_pattern x))
+PASS pattern_execution
+BEGIN patterns_execution
+⊢ ∀P a b.
+    callU P (of_string "cc.pats") [wireU a; wireU b] (VBool (sc_pats a b))
+PASS patterns_execution
+BEGIN key_execution
+⊢ ∀P a b.
+    callU P (of_string "cc.key") [wireU a; wireU b] (VBool (sc_key a b))
+PASS key_execution
+BEGIN history_execution
+⊢ ∀P a b.
+    callU P (of_string "cc.history") [wireU a; wireU b]
+      (VBool (sc_history a b))
+PASS history_execution
+BEGIN path_execution
+⊢ ∀P a b c.
+    callU P (of_string "cc.path") [wireU a; wireU b; wireU c]
+      (wireU (sc_path a b c))
+PASS path_execution
+BEGIN coverage_execution
+⊢ ∀P a b.
+    callU P (of_string "cc.cover") [wireU a; wireU b] (VBool (sc_cover a b))
+PASS coverage_execution
+BEGIN distinct_execution
+⊢ ∀P xs.
+    callU P (of_string "cc.distinct") [wireU (enc xs)]
+      (VBool (sc_distinct (enc xs)))
+PASS distinct_execution
+BEGIN fn_binding
+⊢ ∀P g.
+    g = of_string "cc.collect" ∨ g = of_string "cc.select" ⇒
+    callU P (of_string "fn") [VSym g] (VPartial g [])
+PASS fn_binding
+BEGIN curried_adapter
+⊢ ∀z y x v rho n g fnc f c b a P.
+    (g = of_string "cc.collect" ∨ g = of_string "cc.select") ∧
+    lookup g machineU.gfuns = SOME (FUser [[0]; [1]; [2]] (packU f)) ∧
+    normal n (srcJ sourceO specSelf) f 3 fnc ∧ fnc [x; y; z] unused = ret v ∧
+    evU P rho a (wireU x) ∧ evU P rho b (wireU y) ∧ evU P rho c (wireU z) ⇒
+    evU P rho (appU g a b c) (wireU v)
+PASS curried_adapter
+BEGIN native_selector
+⊢ ∀v rho p k h c b a P.
+    acalls [F; F; F; T; T; F] [p; k; h] v ∧ evU P rho a (wireU p) ∧
+    evU P rho b (wireU k) ∧ evU P rho c (wireU h) ⇒
+    evU P rho (appU (of_string "cc.select") a b c) (wireU v)
+PASS native_selector
+BEGIN native_collector
+⊢ ∀y v P. sc_edges y v ⇒ callU P (of_string "cc.edges") [wireU y] (wireU v)
+PASS native_collector
+BEGIN rows_execution
+⊢ ∀P p root keys r d w seen.
+    specWF p ⇒
+    callU P (of_string "cc.rows")
+      [wireU p; wireU root; wireU keys; wireU r; wireU d; wireU w;
+       VBool seen] (VBool (sc_rows p root keys r d w seen))
+PASS rows_execution
+BEGIN map_execution
+⊢ ∀i env P w.
+    exitU P [([0],funU i env); ([1],wireU w)] mapU
+      (if tapeU w then Ret (wireU (enc (MAP shHead (argsK w)))) else badHdU)
+PASS map_execution
+BEGIN member_execution
+⊢ ∀a P b.
+    callU P (of_string "element?") [wireU a; wireU b]
+      (VBool (MEM a (argsK b)))
+PASS member_execution
+BEGIN length_execution
+⊢ ∀P a.
+    callU P (of_string "length") [wireU a] (VNum (NInt (&LENGTH (argsK a))))
+PASS length_execution
+BEGIN not_execution
+⊢ ∀x P. callU P (of_string "not") [VBool x] (VBool (¬x))
+PASS not_execution
+BEGIN head_error
+⊢ ∀i env P x.
+    exitU P ((i,wireU x)::env) (ECall (of_string "hd") [EVar i])
+      (if pairU x then Ret (wireU (shHead x)) else badHdU)
+PASS head_error
+BEGIN trap_error
+⊢ ∀rho j i ex b a P.
+    exitU P rho a (Throw ex) ⇒
+    evU P rho (ETrap (ELet i a b) (ELam j (EBool F))) (VBool F)
+PASS trap_error
+BEGIN bad_map_rejected
+⊢ ∀w s r p d. specWF p ∧ ¬tapeU w ⇒ ¬sc_verify p s r d w
+PASS bad_map_rejected
+BEGIN native_verify
+⊢ ∀P p s r d w.
+    specWF p ⇒
+    callU P (of_string "cc.verify")
+      [wireU p; wireU s; wireU r; wireU d; wireU w]
+      (VBool (sc_verify p s r d w))
+PASS native_verify
+BEGIN verify_execution
+⊢ ∀P p s r d w.
+    P.stack_limit = NONE ∧ specWF p ⇒
+    goesB P machineU (inputU p s r d w) invokeU (VBool (sc_verify p s r d w))
+PASS verify_execution
+BEGIN verify_threshold
+⊢ ∀P p s r d w.
+    P.stack_limit = NONE ∧ specWF p ⇒
+    ∃b. ∀fuel.
+      runB P fuel (startU p s r d w) =
+      if fuel < b then VExhausted []
+      else VDone [] (Normal (VBool (sc_verify p s r d w)))
+PASS verify_threshold
+BEGIN verify_witness
+⊢ ∀P p s r d w.
+    P.stack_limit = NONE ∧ specWF p ⇒
+    (sc_verify p s r d w ⇔
+     ∃fuel. runB P fuel (startU p s r d w) = VDone [] (Normal (VBool T)))
+PASS verify_witness
+BEGIN native_specCheck
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ⇒
+    (specCheck p s r d ⇔
+     ∃w fuel.
+       run P (λw q. (REof,())) (λw. NONE) I fuel
+         <|ctl :=
+             Eval (inputU p s r d w)
+               (ECall (of_string "cc.verify")
+                  [EVar [0]; EVar [1]; EVar [2]; EVar [3]; EVar [4]]);
+           kont := []; mem := machineU|> () =
+       VDone [] (Normal (VBool T)))
+PASS native_specCheck
+BEGIN native_closedBound
+⊢ ∀P p s r d w fuel.
+    P.stack_limit = NONE ∧ allocationWF p ∧
+    runB P fuel (startU p s r d w) = VDone [] (Normal (VBool T)) ⇒
+    (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))
+PASS native_closedBound
+BEGIN native_online
+⊢ ∀P p s r d.
+    P.stack_limit = NONE ∧ allocationWF p ∧ specOnline p s r d ⇒
+    ∃hist ws.
+      walk32 r [(rootKey s,[])] [] hist ∧
+      MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) =
+      MAP (λ(k,h). (k,SOME h)) ws ∧
+      ∃fuel.
+        runB P fuel (startU p s r d (tasks ws)) = VDone [] (Normal (VBool T))
+PASS native_online
+PASS AtlasNative

@@ -1,0 +1,3 @@
+(defun fixed.orig (s x) (= (fixed.orig2025 1) (fixed.orig2025 2)))
+(defun fixed.orig2025 (v) (fixed.orig2026))
+(defun fixed.orig2026 () (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (do 0 (lambda z z))))))))))))))))))

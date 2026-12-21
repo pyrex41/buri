@@ -1,0 +1,129 @@
+{
+  "parent": "replay32/ledger.json",
+  "theory": "AtlasNative",
+  "upstream": "a6e7fa782e41fea384046ccdb55ce948fa251121",
+  "proved": {
+    "symbol_injective": "⊢ ∀i j. symU i = symU j ⇔ i = j",
+    "encoded_equality": "⊢ ∀y x h P. kl_eq P h (wireU x) (wireU y) = SOME (x = y)",
+    "driver_execution": "⊢ ∀prog ks P. P.stack_limit = NONE ∧ okR prog ⇒ ∀n ps xs e w v t. LENGTH ps = LENGTH (argsK xs) ∧ safeR e ∧ evalK prog n (ZIP (ps,argsK xs)) e w = (OK v,t) ⇒ goesB P (installU ks prog) [([0],wireU xs)] (emitU ps e) (wireU v)",
+    "driver_binding": "⊢ ∀ps ks f b prog. ALOOKUP prog f = SOME (ps,b) ⇒ lookup [10; f] (installU ks prog).gfuns = SOME (FUser [[0]] (emitU ps b))",
+    "call_arguments": "⊢ ∀ys y v rho f es e P. evU P rho e y ∧ argsU P rho f [y] es ys ∧ callU P f (y::ys) v ⇒ evU P rho (ECall f (e::es)) v",
+    "user_dispatch": "⊢ ∀xs v ps f b P. lookup f machineU.gfuns = SOME (FUser ps b) ∧ LENGTH xs = LENGTH ps ∧ evU P (ZIP (ps,xs)) b v ⇒ callU P f xs v",
+    "pattern_execution": "⊢ ∀P x. callU P (of_string \"cc.pattern\") [wireU x] (VBool (sc_pattern x))",
+    "patterns_execution": "⊢ ∀P a b. callU P (of_string \"cc.pats\") [wireU a; wireU b] (VBool (sc_pats a b))",
+    "key_execution": "⊢ ∀P a b. callU P (of_string \"cc.key\") [wireU a; wireU b] (VBool (sc_key a b))",
+    "history_execution": "⊢ ∀P a b. callU P (of_string \"cc.history\") [wireU a; wireU b] (VBool (sc_history a b))",
+    "path_execution": "⊢ ∀P a b c. callU P (of_string \"cc.path\") [wireU a; wireU b; wireU c] (wireU (sc_path a b c))",
+    "coverage_execution": "⊢ ∀P a b. callU P (of_string \"cc.cover\") [wireU a; wireU b] (VBool (sc_cover a b))",
+    "distinct_execution": "⊢ ∀P xs. callU P (of_string \"cc.distinct\") [wireU (enc xs)] (VBool (sc_distinct (enc xs)))",
+    "fn_binding": "⊢ ∀P g. g = of_string \"cc.collect\" ∨ g = of_string \"cc.select\" ⇒ callU P (of_string \"fn\") [VSym g] (VPartial g [])",
+    "curried_adapter": "⊢ ∀z y x v rho n g fnc f c b a P. (g = of_string \"cc.collect\" ∨ g = of_string \"cc.select\") ∧ lookup g machineU.gfuns = SOME (FUser [[0]; [1]; [2]] (packU f)) ∧ normal n (srcJ sourceO specSelf) f 3 fnc ∧ fnc [x; y; z] unused = ret v ∧ evU P rho a (wireU x) ∧ evU P rho b (wireU y) ∧ evU P rho c (wireU z) ⇒ evU P rho (appU g a b c) (wireU v)",
+    "native_selector": "⊢ ∀v rho p k h c b a P. acalls [F; F; F; T; T; F] [p; k; h] v ∧ evU P rho a (wireU p) ∧ evU P rho b (wireU k) ∧ evU P rho c (wireU h) ⇒ evU P rho (appU (of_string \"cc.select\") a b c) (wireU v)",
+    "native_collector": "⊢ ∀y v P. sc_edges y v ⇒ callU P (of_string \"cc.edges\") [wireU y] (wireU v)",
+    "rows_execution": "⊢ ∀P p root keys r d w seen. specWF p ⇒ callU P (of_string \"cc.rows\") [wireU p; wireU root; wireU keys; wireU r; wireU d; wireU w; VBool seen] (VBool (sc_rows p root keys r d w seen))",
+    "map_execution": "⊢ ∀i env P w. exitU P [([0],funU i env); ([1],wireU w)] mapU (if tapeU w then Ret (wireU (enc (MAP shHead (argsK w)))) else badHdU)",
+    "member_execution": "⊢ ∀a P b. callU P (of_string \"element?\") [wireU a; wireU b] (VBool (MEM a (argsK b)))",
+    "length_execution": "⊢ ∀P a. callU P (of_string \"length\") [wireU a] (VNum (NInt (&LENGTH (argsK a))))",
+    "not_execution": "⊢ ∀x P. callU P (of_string \"not\") [VBool x] (VBool (¬x))",
+    "head_error": "⊢ ∀i env P x. exitU P ((i,wireU x)::env) (ECall (of_string \"hd\") [EVar i]) (if pairU x then Ret (wireU (shHead x)) else badHdU)",
+    "trap_error": "⊢ ∀rho j i ex b a P. exitU P rho a (Throw ex) ⇒ evU P rho (ETrap (ELet i a b) (ELam j (EBool F))) (VBool F)",
+    "bad_map_rejected": "⊢ ∀w s r p d. specWF p ∧ ¬tapeU w ⇒ ¬sc_verify p s r d w",
+    "native_verify": "⊢ ∀P p s r d w. specWF p ⇒ callU P (of_string \"cc.verify\") [wireU p; wireU s; wireU r; wireU d; wireU w] (VBool (sc_verify p s r d w))",
+    "verify_execution": "⊢ ∀P p s r d w. P.stack_limit = NONE ∧ specWF p ⇒ goesB P machineU (inputU p s r d w) invokeU (VBool (sc_verify p s r d w))",
+    "verify_threshold": "⊢ ∀P p s r d w. P.stack_limit = NONE ∧ specWF p ⇒ ∃b. ∀fuel. runB P fuel (startU p s r d w) = if fuel < b then VExhausted [] else VDone [] (Normal (VBool (sc_verify p s r d w)))",
+    "verify_witness": "⊢ ∀P p s r d w. P.stack_limit = NONE ∧ specWF p ⇒ (sc_verify p s r d w ⇔ ∃fuel. runB P fuel (startU p s r d w) = VDone [] (Normal (VBool T)))",
+    "native_specCheck": "⊢ ∀P p s r d. P.stack_limit = NONE ∧ allocationWF p ⇒ (specCheck p s r d ⇔ ∃w fuel. run P (λw q. (REof,())) (λw. NONE) I fuel <|ctl := Eval (inputU p s r d w) (ECall (of_string \"cc.verify\") [EVar [0]; EVar [1]; EVar [2]; EVar [3]; EVar [4]]); kont := []; mem := machineU|> () = VDone [] (Normal (VBool T)))",
+    "native_closedBound": "⊢ ∀P p s r d w fuel. P.stack_limit = NONE ∧ allocationWF p ∧ runB P fuel (startU p s r d w) = VDone [] (Normal (VBool T)) ⇒ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))",
+    "native_online": "⊢ ∀P p s r d. P.stack_limit = NONE ∧ allocationWF p ∧ specOnline p s r d ⇒ ∃hist ws. walk32 r [(rootKey s,[])] [] hist ∧ MAP (λ(k,v,y). (k,ALOOKUP hist k)) (MAP splitJ (argsK r)) = MAP (λ(k,h). (k,SOME h)) ws ∧ ∃fuel. runB P fuel (startU p s r d (tasks ws)) = VDone [] (Normal (VBool T))"
+  },
+  "runtime_tests": {
+    "buri-allocation.log": [
+      "PASS live allocation projections and artifact comparison"
+    ],
+    "buri-contracts.log": [
+      "PASS 63 bundles, 10467 paired rows, 18710 dispatch claims",
+      "PASS contract projections and byte comparisons"
+    ],
+    "buri-live.log": [
+      "PASS 49 programs 147 comparisons"
+    ],
+    "atlascheck-live.log": [
+      "ROWS f3 3240",
+      "ROWS f2 136",
+      "ROWS f1 3",
+      "PASS PROJECTIONS"
+    ],
+    "native-malformed.log": [
+      "REJECT bad-head",
+      "REJECT bad-tail",
+      "REJECT atom",
+      "REJECT empty-item",
+      "REJECT later-bad-head",
+      "REJECT invalid-key"
+    ]
+  },
+  "requirements": [
+    "specWF p for the pointwise execution theorem",
+    "allocationWF p for specCheck",
+    "unlimited stack and no external interruptions",
+    "inputs encoded by wireU",
+    "explicit history witness for arbitrary graphs"
+  ],
+  "discharged": [
+    "fn dispatch for cc.select and cc.collect",
+    "both curried services linked to the compiled driver",
+    "library operations used by the captured checker",
+    "malformed witness exception and trap",
+    "all ten checker functions",
+    "cc.verify KLambda execution equals sc_verify",
+    "fixed machineU with five runtime inputs and no host tape staging",
+    "accepted executions imply closedBound",
+    "online graph walk witness"
+  ],
+  "remaining": [
+    "Shen source compiler and ps capture fidelity",
+    "agreement of the supplied KLambda library with all native Shen library implementations",
+    "native machine code, physical resource limits and file wrappers"
+  ],
+  "sha256": {
+    "buri32/pin.json": "23bc6b93f242dcec06165f10dce38b4c182f5e8f5c6fa74591df419039d8dcf5",
+    "check32/check.shen": "7c1d1f61d5861e2e2e79923e0865233ae5bf8fcf2bdb098608b929f4f103a227",
+    "import32/source.sml": "f9d436fc731958faf40c2edcb888569027bf45e3578e87b660bf23ce46165c79",
+    "manifest/v18/ledger.json": "436da093d700236d565502b3968805aba72a4c3721f1105e311fac0ab89b298c",
+    "native32/adapter.sml": "2bffa87531bac121faaf558cca93f8e4635e2e988bf29659a9a9661398307c43",
+    "native32/audit.sml": "c1d63c471bf62b61ac1206a9b9e356aa274889a223f57b981e3b287b38dd1915",
+    "native32/base": "20cf1f0bbfdeb8efe421edb1715ba0e983efc94fe7008d60e7273ccfc7780b40",
+    "native32/build": "29656fd8ffd018ff1d9bbae58c1ca486c3e33a6c97db44dfd3185bfec95ac739",
+    "native32/choices.sml": "1cbeb574d1f17710a3f2024267e12572136fc9f49e759a51e368b2d1758689fc",
+    "native32/close.sml": "f5c112aff1e563a728d7be49fbc2f95e6bfa10e187d7360ff7b70e45ffc55556",
+    "native32/cond.sml": "bbdf704856158a15a742a0119a151b02b2b4a9d8aa8bc9eb6942afd955d5ea00",
+    "native32/derived.sml": "7879a1f84f8d9c7944647d898b2b31481bcb87c936b159c93cd2a6f73400211b",
+    "native32/engine.sml": "f05c53024e3b9ca75861f126a3ef5ce318c8900c4e06e249b4a87f820b958d52",
+    "native32/exceptions.sml": "0f484611cc43328787d94970fb638f838811dafb8b932af8741afda13d19ea33",
+    "native32/export.sml": "948a912a20155377ac379dd315b248536abf55142e14157c71f4ab0945c5a5a0",
+    "native32/helpers.sml": "468d8e00e0e4d649d993d7ff739be5402ee33b8fbdab96e6b672035609d64c80",
+    "native32/ledger.py": "c9015edc06be7d2a811de54338c5c6a248daf0eda33e2aeef159908d8420657f",
+    "native32/lib.sml": "2d9073f8d7c50e3223d331dc1a4f97418fb49da21e5cd75cd534f8bdfe50f484",
+    "native32/library.sml": "66f6676f1ae0275700be265b7aadf137500b7c9989ae447975104c363056850e",
+    "native32/live": "1c21ccd7ef159ba77295f42dc0a756ef7e2a389cb64bfe4ae4578ac4b8981fb0",
+    "native32/logic.sml": "e804fd87068752008d018bfcb5b49721f832fd5f0481085ea70523c98b59d2b9",
+    "native32/lower": "19b6a8cb3bc099c813738f24c45b6ffe2e7669861a0649122441f2ec9d5d0e09",
+    "native32/malformed.shen": "6df4310de7c250e874a154ba1462a898afbbe734a58b556212f6e07fe174aa50",
+    "native32/map.sml": "04c50a7c76a7927d918e1fdb9b8508684b8bf63da2abe3442e25c184b8967c4c",
+    "native32/path.sml": "1682a43df1f4643ead8eec53dca4b31b909b6b6c06b1073ce418d0f3888370f2",
+    "native32/prefix": "fe3c083f5177fcfdb0558a1aa5dabf7f0c0b92f99cd949946d8faec4812e8c50",
+    "native32/pure.sml": "9259b84cef7953172a84ed44c2c3d4f18a827d61133258535b0e02684ea40e07",
+    "native32/reload": "69bbcc793f92c328e5d2d5e8f92d3deccc771be02ffbfcca7e2612e6443af9b6",
+    "native32/rowproof.sml": "926651703b6ef840f701ef5b03fd444ca8f5c4434bdd3466ff8fe042fea1c8a6",
+    "native32/rows.sml": "ea58a2e0d4b6e7bbc6a0c8086ee95db09d50e471eae90214bbd8595e3fbe9b1e",
+    "native32/rules.sml": "0ae7d7a977081cc8070af4db8de21a339db8f5c8908388c49311b5df30563da3",
+    "native32/run": "92dd7937078fea6ab18b8574ebd63c8ad3352f63a5adb58d5ab78d3463ac74fb",
+    "native32/run.sml": "d7dfc78087c8a7e70751420cc3da2e66f9ecbb35505f3d746b3cbb5d6185162e",
+    "native32/setup": "11533c1b23badfa28859382c53f9f0ccc1835fbdb8e326a2cf45fbcfc13a84c7",
+    "native32/strict.sml": "47b6b73e5e3f36861cb15eb32f6a9d06477ce0c174a19bb501dc891da64e16e3",
+    "native32/trap.sml": "04765b110ca64dbd078f0096071c09a7d803a721d868bc3ee051a7e70cf15310",
+    "native32/verify.sml": "f82bfd80a88ec726e2d86d52b431d6ae7c7b1c0fcab8640bd3cc8342427806bb",
+    "replay32/checker.kl": "2e58f066d81273fbf3dd1651a73986784083204fd064e6ad7360c91ee24d1502",
+    "replay32/ledger.json": "137f09c496d68f147a474879d280fe24735915b0affbbb9435e57e1dd17f5a9f"
+  }
+}

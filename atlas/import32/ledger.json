@@ -1,0 +1,61 @@
+{
+  "parent": "check32/ledger.json",
+  "theory": "AtlasShen",
+  "proved": {
+    "pattern_equivalence": "⊢ ∀x. sc_pattern x ⇔ pat32 x",
+    "parameters_equivalence": "⊢ ∀ns ps. sc_pats (enc ns) ps ⇔ ps = enc (argsK ps) ∧ LENGTH (argsK ps) = LENGTH ns ∧ EVERY pat32 (argsK ps)",
+    "source_key_equivalence": "⊢ ∀p. specWF p ⇒ ∀k. sc_key p k ⇔ key32 (sig32 p) k",
+    "history_equivalence": "⊢ ∀p. specWF p ⇒ ∀h. sc_history p (enc h) ⇔ EVERY (key32 (sig32 p)) h",
+    "path_equivalence": "⊢ ∀p k h. sc_path p k (enc h) = enc (if LENGTH h < LENGTH (argsK p) then k::h else [])",
+    "edges_equivalence": "⊢ ∀y keys. (∃res. sc_edges y res ∧ sc_cover res (enc keys)) ⇔ ∃es. acalls [F; F; T; F; F] [y; Nil; Nil] (pushes Nil es Nil) ∧ EVERY (λa. MEM a keys) es",
+    "distinct_equivalence": "⊢ ∀keys. sc_distinct (enc keys) ⇔ ALL_DISTINCT keys",
+    "wire_inversion": "⊢ ∀p root keys r d w seen. sc_rows p root keys r d w seen ⇒ ∃ws. w = tasks ws",
+    "rows_equivalence": "⊢ ∀root p keys. specWF p ⇒ ∀ws r d seen. sc_rows p root (enc keys) r d (tasks ws) seen ⇔ ccRows p root keys r d ws seen",
+    "verify_equivalence": "⊢ ∀p s r d ws. specWF p ⇒ (sc_verify p s r d (tasks ws) ⇔ verify32 p s r d ws)",
+    "raw_verify_equivalence": "⊢ ∀p s r d w. specWF p ⇒ (sc_verify p s r d w ⇔ ∃ws. w = tasks ws ∧ verify32 p s r d ws)",
+    "spec_equivalence": "⊢ ∀p s r d. allocationWF p ⇒ (specCheck p s r d ⇔ ∃w. sc_verify p s r d w)",
+    "finite_row_calls": "⊢ ∀y v res p n k h c. specWF p ∧ sc_key p k ∧ sc_history p h ∧ run onlineV3 n [F; F; F; T; T; F] [p; k; sc_path p k h] unused = ret (item k v y c) ∧ exec_edges n y = ret res ⇒ acalls [F; F; F; T; T; F] [p; k; sc_path p k h] (item k v y c) ∧ sc_edges y res",
+    "finite_sound": "⊢ ∀n p s r d w. specWF p ∧ exec_verify n p s r d w ⇒ sc_verify p s r d w",
+    "eventual_acceptance": "⊢ ∀p s r d w. sc_verify p s r d w ⇒ ∃b. ∀n. b ≤ n ⇒ exec_verify n p s r d w",
+    "execution_correspondence": "⊢ ∀p s r d w. specWF p ⇒ ∃b. ∀n. b ≤ n ⇒ (exec_verify n p s r d w ⇔ ∃ws. w = tasks ws ∧ verify32 p s r d ws)",
+    "execution_specCheck": "⊢ ∀p s r d. allocationWF p ⇒ (specCheck p s r d ⇔ ∃w n. exec_verify n p s r d w)",
+    "execution_closedBound": "⊢ ∀p s r d w n. allocationWF p ∧ exec_verify n p s r d w ⇒ (let k = linkO p r d in closedBound k.srcH k.dstH (netH k))",
+    "driver_acceptance": "⊢ ∀p s r d. allocationWF p ∧ specOnline p s r d ⇒ ∃w b. ∀n. b ≤ n ⇒ exec_verify n p s r d w"
+  },
+  "source": "check32/check.shen",
+  "entry": "cc.verify",
+  "tests": [
+    "PASS symbol and external call ABI",
+    "PASS 14 source mutations changed the generated equations"
+  ],
+  "limits": [
+    "Trusted restricted importer and Shen reader normalization.",
+    "The runtime theorem concerns HOL run onlineV3 and imported checker equations.",
+    "Native compilation, JIT, boot bindings and parsing are outside HOL.",
+    "General specCheck equivalence still quantifies the raw history witness."
+  ],
+  "sha256": {
+    "check32/check.shen": "7c1d1f61d5861e2e2e79923e0865233ae5bf8fcf2bdb098608b929f4f103a227",
+    "check32/engine.sml": "80224dbf5a1b5fd6a1051fd8944f39c46ce2112b7955d7ea0cb053a177415994",
+    "check32/ledger.json": "cb7c5a63124800779d4933286cda2fe57437c7a7afc620740e6630e4e16d654c",
+    "hol/importer.py": "13ce1ab9220a488d19f39c1fec9ca00aac60147413429222cc17026806ba4743",
+    "hol/vocabulary": "1dfe215448b7d25f897b9a65c7a796f1b3368732d30e4e5174fe74f9ad430c98",
+    "import32/audit.sml": "ed51fee2ec27a655023c979179add2146eabf78db48e2687997d82f93d878a68",
+    "import32/bridge.sml": "921966e2b0c690a42c0185a5b2734b45bedbc8a7ee9d0b1a8df48d2cc55d979c",
+    "import32/build": "adacba98d341461bfc9e91f1f1d384e77488d6816dcd21e18b2b50d4cc15bc59",
+    "import32/clock.sml": "3a3a102a10491c0f363722595a11ba457d9badec2f1737c97c73e3a0bfe9a709",
+    "import32/export.sml": "decfd9663acc4782e3dd8cfb6e391cf6e0b801bae8f71377494c143baf3f0c96",
+    "import32/finish.sml": "b77b2153051e95ad7fac3687d92013d303e5a0ead2e055a6337359ed517e316a",
+    "import32/import.py": "eceba89c422e0a5f54d2a8ad254df905e2a0069e364a2b7ec921959776407e3c",
+    "import32/keys": "f6427c1d45626790d51b1b031b0a58af800e199a0dfc0fa29a4c07bca2ee83a9",
+    "import32/ledger.py": "43b78c5c50c5e12e5e251e644aa32a9d433ddfbbf9a21b89be9e3ea0e04f6665",
+    "import32/read": "e884481932bcaadfecf3b908f1ab5011092873730a68a69c5a862ee2a2b9e633",
+    "import32/reload": "cc13620b5e58c57221709a0d9b80c784f3d134eac9125b9dacf65d518ce6a685",
+    "import32/run": "7c9e244ffe108451ccc32b4de9ca38d2b96094edfe293c79155021f6b6db246d",
+    "import32/runtime": "64c4a23599e2dd5dd6feca7ed1078f199de64209dcc844298aaa6d21bc3dd496",
+    "import32/setup": "78711c27ad8c18db417d5bf7bea262e2f7e09e0d150ea80f04674a16ca57f3cf",
+    "import32/source.sml": "f9d436fc731958faf40c2edcb888569027bf45e3578e87b660bf23ce46165c79",
+    "import32/test.py": "ed9f9abb69f9d2eacee1550433899707c41f518f408a9bd8641dbbe3802acae6",
+    "results/allocation/out/online.core": "70454c0f11a7ae9450ef33f609a7a9a7e619ada35593f671997926b0daeb878b"
+  }
+}

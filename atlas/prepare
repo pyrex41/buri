@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+jit=${JIT_ROOT:-.tools/shen-jit}/build/shen-jit
+mkdir -p out
+"$jit" eval -l base/syntax.shen -l proof/release.shen -l base/raft/language.shen -l system/system.shen -l proof/inputs.shen >out/inputs.log
+sha256sum --quiet -c proof/inputs.sha256
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l proof/release.shen -l proof/f3.shen >out/f3.log
+python3 proof/check.py generator
+"$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/release-stages.shen -l out/generator.shen -l base/raft/language.shen -l system/system.shen -l system/f2.shen >out/f2.log
+python3 proof/check.py compiler
+grep -h '^STAGE' out/f3.log out/f2.log

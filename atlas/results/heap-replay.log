@@ -1,0 +1,17 @@
+Saved theorem _______ "primitive_sim"
+Saved theorem _______ "allocate_sim"
+Saved theorem _______ "enter_step"
+Saved theorem _______ "fixed_step"
+Saved theorem _______ "trap_step"
+Saved theorem _______ "derive_step"
+Saved theorem _______ "guarded_induction"
+Saved theorem _______ "heap_specialization_sound"
+Saved theorem _______ "client_sim"
+Saved theorem _______ "heap_client_sound"
+Saved theorem _______ "heap_three_projections"
+Saved theorem _______ "heap_all_observations"
+HEAP identity accepted
+HEAP recursive accepted
+HEAP closure accepted
+REFUTED lost_capture
+REFUTED wrong_body

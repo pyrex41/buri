@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+runstage() {
+ local name=$1
+ shift
+ "$jit" eval -l base/syntax.shen -l base/emit.shen -l base/stages.shen -l proof/stages.shen -l base/online.shen -l v4/ir.shen "$@" >"out/$name.log" 2>&1 || { tail -c640 "out/$name.log"; exit 1; }
+ grep -E '^(STAGE|PASS)' "out/$name.log"
+}
+runstage f3 -l v4/f3.shen
+runstage f2 -l out/generator.shen -l base/raft/language.shen -l system/system.shen -l v4/f2.shen
+runstage cases -l base/effects.shen -l out/generator.shen -l v4/cases.shen
+for profile in compat hosts five seven fast; do
+ runstage "$profile" -l base/effects.shen -l out/system-compiler.shen -l v4/project.shen -l "profiles/$profile.shen"
+ for f in out/plan*; do cmp "$f" "$root/build/$profile/$f"; done
+ if [ "$profile" != fast ]; then mkdir "$profile"; mv out/member* out/plan* "$profile/"; fi
+done

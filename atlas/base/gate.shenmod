@@ -1,0 +1,2 @@
+(shen.module (version 1) (name gate) (main gate.main)
+ (sources tc- "out/gate.shen" "apps/input.shen" "apps/gate.shen"))

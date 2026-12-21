@@ -1,0 +1,1 @@
+((main (s x) (call nova.site0)) (nova.site0 () (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (closure shared z (closure fresh y (if (q true) (q true) z)))))))))))))))))))))

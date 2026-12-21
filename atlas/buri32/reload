@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+{ echo 'load "AtlasBuriTheory";'; ./buri32/setup | sed '/new_theory/d';cat buri32/audit.sml; } |
+ (cd "$out";hol) >"$out/atlasburi-check.log" 2>&1
+grep -q '^PASS AtlasBuri$' "$out/atlasburi-check.log" || { tail -22 "$out/atlasburi-check.log";exit 1; }

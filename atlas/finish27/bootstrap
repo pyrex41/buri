@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Build the dependency slice of #27 from a fresh source archive.
+# Reuse the original source generators without running unrelated historical audits.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1
+command -v Holmake >/dev/null
+./verify-f14
+mkdir -p hol/build
+cp -p hol/*Script.sml hol/build/
+if ! test -e hol/build/evidence; then cp -r results/witness hol/build/evidence; fi
+tmp=$(mktemp .atlas27.XXXXXX)
+gen=$(mktemp hol/.atlas27.XXXXXX)
+trap 'rm -f "$tmp" "$gen"' EXIT
+sed -n '/^members=()/,/^} > AtlasReplayScript.sml/p' hol-check > "$tmp"
+bash -e "$tmp"
+sed -n '/^members=()/,/^python3 hol\/deep.py/p' clock-check > "$tmp"
+bash -e "$tmp"
+sed -n '/^cd hol\/build/,/^done$/p' productivity-check > "$tmp"
+bash -e "$tmp"
+for f in bridge-run online-proof v2-run allocation-run work-proof issue produce dyn-drive derive; do
+  sed '/^Holmake/,$d' "hol/$f" > "$gen"
+  bash "$gen"
+done
+bash hol/e-theories
+sed '/^Holmake/,$d' hol/total-theory > "$gen"
+for name in ActiveKeys ActiveSearch Ready Numbers FoldTotal Projection Frontier Primitives Grammar DriveTotal EveryRow Totality NoFold; do
+  bash "$gen" "$name"
+done
+for name in interdata graphdata grow5 recur4 contractdata shapedata liveproofs; do
+  python3 "hol/$name.py"
+done
+for name in shape contracts; do
+  python3 hol/trace.py "results/$name/intro.txt" "hol/build/$name.trace"
+done
+PYTHONPATH=hol python3 - <<'PY'
+from importer import paths,one,Path
+program=one(Path("out/online.core"))
+ix=paths([f for f,_,_ in program])
+Path("hol/build/paths").write_text(''.join(f'{f} {ix[f]} {len(ps)}\n' for f,ps,_ in program))
+PY
+(cd hol/build && Holmake -j "${JOBS:-3}" EscapeOTheory.uo LiveOTheory.uo)
+./finish27/run

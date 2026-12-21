@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+{ echo 'load "AtlasKLReplayTheory";load "stringSyntax";'; ./replay32/setup | sed '/new_theory/d';cat replay32/audit.sml; } |
+ (cd "$out";hol) >"$out/atlasreplay-check.log" 2>&1
+grep -q '^PASS AtlasKLReplay$' "$out/atlasreplay-check.log" || { tail -22 "$out/atlasreplay-check.log";exit 1; }

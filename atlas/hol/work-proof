@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../WorldBijectionScript.sml .
+{
+ echo 'open AgendaTheory IssuedTheory ProducingTheory FlexRowsTheory DialogTheory HeapTheory HolKernel Parse boolLib bossLib WitnessDataTheory DirectCertTheory AutoEscapeTheory DynDriveTheory CoreReadTheory LinkTheory; val _=new_theory "WorkProof";'
+ head -7 ../StageData.sml
+ sed 's/atlasOnline/onlineV2/g;s/"paths"/"wpaths"/' ../Unfold.sml
+ sed 's/calls_def/wcalls_def/g' ../KeyRules.sml
+ sed -n '4,5p;27p;175p;211p' ../Raw.sml
+ cat ../Work.sml
+ echo 'val _=export_theory();'
+} >WorkProofScript.sml
+Holmake -j1 WorkProofTheory.uo >/tmp/workproof 2>&1 || { tail -c620 /tmp/workproof;exit 1; }
+tail -c240 /tmp/workproof

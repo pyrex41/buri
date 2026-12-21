@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+if [[ ! -s "$out/.hol/objs/Atlas31Theory.uo" ]]; then ./finish31/run; fi
+python3 manifest/v18/check.py
+python3 manifest/v14/check.py
+if [[ $out != hol/build ]]; then cp hol/build/targets-o.txt "$out/"; fi
+{
+ cat audit27/open.sml
+ echo 'open Atlas27Theory Atlas28Theory Atlas29Theory Atlas30Theory Atlas31Theory ClockTheory AgendaTheory GenerateTheory HelpersETheory;'
+ cat check32/graph.sml
+ ./check32/reuse
+ cat check32/{tape,engine,check,result,verify,auto,export}.sml
+} > "$out/AtlasCheckScript.sml.tmp"
+if ! cmp -s "$out/AtlasCheckScript.sml.tmp" "$out/AtlasCheckScript.sml"; then mv "$out/AtlasCheckScript.sml.tmp" "$out/AtlasCheckScript.sml"; else rm "$out/AtlasCheckScript.sml.tmp"; fi
+cd "$out"
+Holmake --no_prereqs -j1 AtlasCheckTheory.uo >atlascheck.log 2>&1 || { tail -30 atlascheck.log; exit 1; }

@@ -1,0 +1,39 @@
+Holmake: Building 1 theory file
+Holmake: Linking /workspace/scratch/c3e9706dca8b/atlas/hol/build/RowsOScript.uo to produce theory-builder executable
+<<HOL message: Created theory "RowsO">>
+<<HOL message: Generalising variable "i" in clause #0 (21:8-21:22)>>
+<<HOL message: Generalising variable "v" in clause #1 (22:8-22:30)>>
+<<HOL message: Generalising variables "i", "pat" in clause #2 (23:9-23:40)>>
+<<HOL message: Generalising variable "a" in clause #3 (24:12-24:49)>>
+<<HOL message: Generalising variables "a", "b", "g" in clause #4 (25:11-25:80)>>
+<<HOL message: Generalising variables "args", "i" in clause #5 (26:9-26:67)>>
+<<HOL message: Generalising variables "args", "key", "why" in clause #6 (27:9-27:60)>>
+<<HOL message: Generalising variables "a", "args" in clause #8 (29:9-29:60)>>
+<<HOL warning: Context.snapshot: ambient context read while a proof was running (in RowsO)>>
+Saved theorem _______ "wireO_rules"
+Saved theorem _______ "wireO_ind"
+Saved theorem _______ "wireO_strongind"
+Saved theorem _______ "wireO_cases"
+Saved theorem _______ "wireO_var"
+Saved theorem _______ "wireO_lit"
+Saved theorem _______ "wireO_view"
+Saved theorem _______ "wireO_perform"
+Saved theorem _______ "wireO_branch"
+Saved theorem _______ "wireO_call"
+Saved theorem _______ "wireO_edge"
+Saved theorem _______ "wireO_nil"
+Saved theorem _______ "wireO_cons"
+Saved theorem _______ "decodeO"
+Saved theorem _______ "sourceWireO"
+Saved theorem _______ "pruneWireO"
+Saved theorem _______ "issuedWireO"
+Saved definition ____ "simpleO_def"
+Saved theorem _______ "readyO"
+Saved theorem _______ "plainRowO"
+Saved definition ____ "coveredO_def"
+Saved theorem _______ "coveredRowO"
+Saved theorem _______ "remainingO"
+Saved theorem _______ "plainGraphO"
+Exporting theory "RowsO" ... done.
+Theory "RowsO" took 1.4s to build
+Holmake: [1/1] RowsO

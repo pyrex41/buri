@@ -1,0 +1,24 @@
+PASS 32 frozen statements, acyclic dependencies
+PROVED contract_world_monotone
+PROVED contract_guarded_step
+PROVED recursive_call_sound
+PROVED contract_fundamental
+PROVED legacy_certificate_embedding
+PASS certB_rules
+PASS certB_ind
+PASS certB_cases
+PASS guardedB
+PASS clientsB
+PASS graph_observers
+PASS legacy_closed
+PASS extended_clients
+PASS send_proved
+PASS headB
+PASS row_stepB
+PASS cycle_closed
+PASS mutual_clients
+PASS cycle_result
+PASS two_effects
+PACKAGE B PASS
+PASS 32 frozen statements, acyclic dependencies
+PASS 5 exact HOL conclusions, 27 open interface schemas

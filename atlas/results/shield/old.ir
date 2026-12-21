@@ -1,0 +1,1 @@
+((main ((q true) hole)) (((nova.site0 ()) () (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (then (q 0) (lambda z (apply (lambda z (lambda y (q true))) z))))))))))))))))))) ((main ((q true) hole)) (x) (edge (nova.site0 ()) () drive))))

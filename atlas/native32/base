@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+echo 'val goes=goesB_def and hops=hopsB_def and abi=abiB_def;'
+cat <<'SML'
+val symbol=Define ‘symU (i:num) = if i=2 then [109;97;105;110] else if i=8 then [113] else
+ if i=9 then [104;111;108;101] else if i=86 then [115;104;97;112;101] else [0;i]’;
+val inj=prove(“∀i j. symU i=symU j ⇔ i=j”,rw [symbol] >> decide_tac);
+val textU=prove(“∀xs ys. text_eqb xs ys ⇔ xs=ys”,Induct >> rpt gen_tac >> Cases_on ‘ys’ >> simp [text_eqb_def]);
+SML
+sed -n '2,12p' buri32/cek.sml |sed 's/wireB/wireU/g;s/VSym \[i\]/VSym (symU i)/;s/,opaque_value_def/,opaque_value_def,inj,textU/'
+sed -n '/^val oneB=/,/^val goes=/{ /^val goes=/!p; }; /^val prep=/,/^val ifB=/{ /^val ifB=/!p; }; /^val literal=/,/^val runB=/{ /^val runB=/!p; }' buri32/cek.sml |sed 's/wireB/wireU/g;s/litB/litU/g;s/ESym \[i\]/ESym (symU i)/'
+echo 'val ops=primsR_def and primitives=builtinsR_def and env=readyR_def;'
+sed -n '5,$p' replay32/calls.sml |sed 's/wireB/wireU/g;s/ESym \[1\]/ESym (symU 1)/g;s/ESym \[0\]/ESym (symU 0)/g;s/asDataR/asDataU/g;s/oneR/oneU/g;s/twoR/twoU/g;/^val unaryOp=/cval unaryOp=unaryR_def and binaryOp=binaryR_def;
+ /^val binaryOp=/d'
+sed 's/wireB/wireU/g;s/oneR/oneU/g;s/twoR/twoU/g;s/emitPrimR/emitPrimU/g' replay32/compile.sml

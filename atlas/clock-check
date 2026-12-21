@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1
+./hol-check
+members=()
+for p in fast compat hosts five seven; do
+  for f in build/"$p"/out/member*.cert; do
+    i=${f##*member}
+    members+=("${p}_${i%.cert}")
+  done
+done
+[[ ${#members[@]} == 21 ]]
+rm -f hol/build/{fast,compat,hosts,five,seven}_*.ast
+python3 hol/deep.py generator system-compiler "${members[@]}" closure closure-compiler identity identity-compiler recursive recursive-compiler
+./hol/bridge-run
+./hol/certify-run
+./hol/clock-audit

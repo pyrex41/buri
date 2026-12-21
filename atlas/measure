@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+./buffered
+sha256sum {base,build/{buffered,fast,compat}}/out/{reducer,nova_member.beam,nova_sup.beam} >results/measured.sha256
+sha256sum build/{fast,compat}/out/{atlas_log,atlas_effects}.beam >>results/measured.sha256
+python3 benchmark.py 60 6
+python3 benchmark.py 300 6
+python3 report.py >results/REPORT.md

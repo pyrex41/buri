@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset NOVA_PEERS
+unset PYTHONOPTIMIZE
+(cd base && sha256sum --quiet -c out/SHA256SUMS)
+./prepare
+for p in hosts five seven compat fast; do
+  ./compile "$p"
+  ./verify-projections "profiles/$p.shen"
+done
+./verify
+python3 model/run.py
+python3 witness.py
+python3 symbolic.py
+python3 simulate.py
+./refinement/run
+python3 refinement/mutations.py
+python3 votes.py
+python3 replay.py
+for p in fast compat hosts; do
+  (cd "build/$p"
+   sed 's/22000,43000/24000,30000/' ../../base/raft/integration.py | python3 -u)
+done
+python3 -u quorum.py

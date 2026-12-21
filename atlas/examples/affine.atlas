@@ -1,0 +1,2 @@
+(((main (program x) (+ (* (hd program) x) (hd (tl program)))))
+ (3 2))

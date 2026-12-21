@@ -1,0 +1,1 @@
+(atlas-v4 (main ((q 40) hole)) ((no lookup (dispatch lookup lit)) (if lookup (dispatch lookup lit) (effect lookup)) (dispatch lookup lookup)))

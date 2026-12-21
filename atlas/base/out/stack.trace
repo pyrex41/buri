@@ -1,0 +1,4 @@
+(whistle-generalize repeat (dynamic dynamic dynamic))
+(whistle-generalize repeat (dynamic dynamic dynamic))
+(whistle-generalize repeat (fixed dynamic dynamic))
+(drive repeat (fixed dynamic fixed))

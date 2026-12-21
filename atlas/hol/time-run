@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../{Retiming,FlexRows,Dialog,AutoEscape,DirectCert,EscapeTests,Surface,Origin}Script.sml .
+mkdir -p fixtures
+cp ../fixtures/* fixtures/
+{
+ echo 'open HolKernel Parse boolLib bossLib HeapTheory; val _=new_theory "TimingReplay";'
+ cat ../Decode.sml ../Bytes.sml ../TimingReplay.sml
+ echo 'val _=export_theory();'
+} >TimingReplayScript.sml
+rm -f .hol/objs/TimingReplayTheory.{uo,ui,dat,cachekey}
+Holmake -j1 OriginTheory.uo TimingReplayTheory.uo 2>&1 | tee timing.log

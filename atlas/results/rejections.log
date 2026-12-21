@@ -1,0 +1,9 @@
+REJECT changed effect code mismatch in sys.member11535 (finish)
+REJECT changed comparison code mismatch in sys.member11529 (mark)
+REJECT wrong deployment code mismatch in sys.member11526 (plan)
+REJECT wrapper only Shen wrapper differs
+REJECT wrong static input wrong root assumptions
+REJECT unjustified assumption code mismatch in sys.member11527 (lookup)
+REJECT unknown target wrong entry
+REJECT wrong recursive specialization unused definitions
+REJECT false edge premise unjustified specialization sys.member11529 -> sys.member11528

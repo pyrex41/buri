@@ -1,0 +1,7 @@
+elected 3 {1: [1, 1, 3, 0, 3, 1, 0, False], 2: [2, 1, 3, 0, 3, 1, 0, False], 3: [3, 1, 3, 2, 3, 1, 1, False]}
+minority uncommitted [1, 1, 5] majority leader 1
+overwritten minority proposal, converged 7
+OTP replaced failed Shen port in live VM 2
+leader kill, failover and catch-up 12
+restart and further writes, converged 31
+PASS raft {1: [1, 4, 1, 2, 1, 31, 31, False], 2: [2, 4, 1, 0, 1, 31, 31, False], 3: [3, 4, 1, 0, 1, 31, 31, False]}

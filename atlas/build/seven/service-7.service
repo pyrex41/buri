@@ -1,0 +1,12 @@
+[Unit]
+Description=Atlas Raft 7
+After=network-online.target
+[Service]
+WorkingDirectory=/opt/atlas
+DynamicUser=yes
+StateDirectory=atlas-7
+Environment=DATA_ROOT=/var/lib/atlas-7
+ExecStart=/opt/atlas/launch-7
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

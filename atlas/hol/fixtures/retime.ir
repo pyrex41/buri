@@ -1,0 +1,1 @@
+((main ((q 7) hole)) (((main ((q 7) hole)) (x) (then (apply (apply (lambda s (lambda z s)) (q 7)) x) (apply (lambda x (lambda y x)) x)))))

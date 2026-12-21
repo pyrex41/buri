@@ -1,0 +1,2 @@
+(defun id.run2093 () (nova.invoke (lambda a (lambda x (+ x a))) 7))
+(defun id.run (b) (id.run2093))

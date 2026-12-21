@@ -1,0 +1,1 @@
+((main ((q 40) hole)) (((pick ((shape (shape (q 40) hole) hole) (q 40))) (y) (q 40)) ((relay ((shape (q 40) hole) hole)) (a x) (edge (pick ((shape (shape (q 40) hole) hole) (q 40))) ((cons (view (shape (q 40) hole) a) (perform x))) drive)) ((main ((q 40) hole)) (x) (edge (relay ((shape (q 40) hole) hole)) ((cons (q 40) x) x) drive))))

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-f10
+(cd hol; python3 generate-k.py --check)
+python3 manifest/v11/check.py
+python3 - <<'PY'
+import json
+from pathlib import Path
+root=Path('results/l')
+rows=json.load(open('manifest/v11/targets.json'))['targets']
+status={t['name']:('proved' if t['theory'] else 'open') for t in rows}
+assert json.load(open(root/'status.json'))==status
+log=(root/'audit.log').read_text().splitlines()
+assert [line[7:] for line in log if line.startswith('PROVED ')]==[k for k,v in status.items() if v=='proved']
+assert 'PACKAGE F11 PASS' in log
+for name in ['memberL', 'wrongL', 'noAlignmentL', 'fromBodyL', 'correctedL', 'policyGapL', 'policyFreshL', 'completeL', 'retainedL', 'edgeL', 'routingL', 'splitL', 'effectL', 'vectorL', 'keptL', 'lookupL', 'branchL', 'enterL', 'litReachL', 'generationL', 'exactL', 'reduceL', 'oneRowL', 'remainingL', 'alignmentL', 'closedL', 'onlineL', 'wfL']:
+    assert 'PASS '+name in log
+assert 'PASS contract projections and byte comparisons' in (root/'live.log').read_text()
+print('PASS v11 audit archive, 26 proved and six open')
+PY
+(cd results/l; python3 ../../contracts/replay.py --boundary; python3 ../../contracts/rows.py out/policy*.rows out/routing*.rows)

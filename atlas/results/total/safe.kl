@@ -1,0 +1,1 @@
+(defun safe.dst (x) (nova.invoke (lambda s (lambda z (nova.invoke (lambda s (lambda x s)) s))) true))

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+hol <../audit-effects.sml >effects-audit.log 2>&1
+if grep -Eq 'Exception-|Static Errors|error:' effects-audit.log || ! grep -qx 'EFFECTS AUDIT PASS' effects-audit.log; then
+  cat effects-audit.log
+  exit 1
+fi
+grep -E '^(PASS |EFFECTS AUDIT)' effects-audit.log

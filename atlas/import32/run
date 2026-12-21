@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${ATLAS_HOL_BUILD:-hol/build}
+./check32/run
+python3 -B import32/test.py | tee "$out/atlasshen-import.log"
+./import32/build
+./import32/reload
+python3 -B import32/ledger.py "$@"

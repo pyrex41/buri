@@ -1,0 +1,50 @@
+
+---------------------------------------------------------------------
+     HOL4 [Trindemossen 2 (stdknl, )]
+
+     For introductory HOL help, type: help "hol";
+     To exit type <Control>-D
+---------------------------------------------------------------------
+> val it = (): unit
+val theories = ["Specialize", "Machine", "Heap", "Surface", "HeapReplay"]:
+   string list
+NO LOCAL AXIOMS Specialize
+NO LOCAL AXIOMS Machine
+NO LOCAL AXIOMS Heap
+NO LOCAL AXIOMS Surface
+NO LOCAL AXIOMS HeapReplay
+⊢ ∀p q i j s C.
+    heapAccept p q i j s C ⇒
+    ∀n d w t.
+      worlds C w t ⇒ agrees C (entryK p i [s; d] n w) (entryK q j [d] n t)
+⊢ ∀p q i j s C.
+    heapAccept p q i j s C ⇒
+    ∀n d ks.
+      FST (interact p ks [] (entryK p i [s; d] n initial)) =
+      FST (interact q ks [] (entryK q j [d] n initial))
+⊢ ∀lang residual li ri config R1 mix compiler mi ci langCode R2 generator gi
+      mixCode R3.
+    heapAccept lang residual li ri config R1 ∧
+    heapAccept mix compiler mi ci langCode R2 ∧
+    heapAccept mix generator mi gi mixCode R3 ⇒
+    heapEquivalent lang residual li ri config ∧
+    heapEquivalent mix compiler mi ci langCode ∧
+    heapEquivalent mix generator mi gi mixCode
+⊢ ∀n d ks.
+    FST
+      (interact identity_src ks []
+         (entryK identity_src 0 [Num 7; d] n initial)) =
+    FST (interact identity_KL ks [] (entryK identity_KL 1 [d] n initial))
+⊢ ∀n d ks.
+    FST
+      (interact recursive_src ks []
+         (entryK recursive_src 0 [Num 7; d] n initial)) =
+    FST (interact recursive_KL ks [] (entryK recursive_KL 1 [d] n initial))
+⊢ ∀n d ks.
+    FST
+      (interact closure_src ks [] (entryK closure_src 0 [Num 7; d] n initial)) =
+    FST (interact closure_KL ks [] (entryK closure_KL 2 [d] n initial))
+⊢ ∀C. ¬heapAccept identity_src lostCapture 0 1 (Num 7) C
+⊢ ∀C. ¬heapAccept identity_src wrongBody 0 1 (Num 7) C
+HEAP AUDIT PASS
+> 

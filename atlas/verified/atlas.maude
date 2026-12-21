@@ -1,0 +1,122 @@
+--- Oldest-first logs. Each command is an opaque natural number.
+--- K is the number of required external votes minus one.
+mod ATLAS-UNBOUNDED is
+  protecting NAT .
+  sorts Log Marks Node Message Output Result Bag .
+  op nil : -> Log [ctor] .
+  op e : Nat Nat Log -> Log [ctor] .
+  op empty : -> Marks [ctor] .
+  op m : Nat Nat Marks -> Marks [ctor] .
+  op s : Nat Nat Nat Nat Log Nat Marks -> Node [ctor] .
+  ops timeout beat crash : -> Message [ctor] .
+  op client : Nat -> Message [ctor] .
+  op vote : Nat Nat Nat Nat -> Message [ctor] .
+  ops grant notice : Nat Nat -> Message [ctor] .
+  op app : Nat Nat Log Nat -> Message [ctor] .
+  op ack : Nat Nat Nat -> Message [ctor] .
+  op quiet : -> Output [ctor] .
+  op send : Nat Message -> Output [ctor] .
+  op ok : Node Output -> Result [ctor] .
+  op conflict : -> Result [ctor] .
+  vars I J K T U V R H N C X Y Z W D P B Q F : Nat .
+  vars L A : Log .
+  vars M G : Marks .
+  vars S S2 : Node .
+  var E : Message .
+  var O : Output .
+  op len : Log -> Nat .
+  eq len(nil) = 0 .
+  eq len(e(T,X,L)) = 1 + len(L) .
+  op last : Log -> Nat .
+  eq last(nil) = 0 .
+  eq last(e(T,X,L)) = if L == nil then T else last(L) fi .
+  op extend : Log Nat Nat -> Log .
+  eq extend(nil,T,X) = e(T,X,nil) .
+  eq extend(e(U,Y,L),T,X) = e(U,Y,extend(L,T,X)) .
+  op take : Nat Log -> Log .
+  eq take(0,L) = nil .
+  eq take(s N,nil) = nil .
+  eq take(s N,e(T,X,L)) = e(T,X,take(N,L)) .
+  op zero : Marks -> Marks .
+  eq zero(empty) = empty .
+  eq zero(m(I,X,M)) = m(I,0,zero(M)) .
+  op update : Marks Nat Nat -> Marks .
+  eq update(empty,I,X) = empty .
+  eq update(m(J,Y,M),I,X) = m(J,if I == J then max(X,Y) else Y fi,update(M,I,X)) .
+  op count : Marks Nat -> Nat .
+  eq count(empty,N) = 0 .
+  eq count(m(I,X,M),N) = (if X >= N then 1 else 0 fi) + count(M,N) .
+  op top : Marks -> Nat .
+  eq top(empty) = 0 .
+  eq top(m(I,X,M)) = max(X,top(M)) .
+  op scan : Marks Nat Nat -> Nat .
+  eq scan(M,K,0) = 0 .
+  eq scan(M,K,s N) = if count(M,s N) > K then s N else scan(M,K,N) fi .
+  op step : Nat Nat Node Message -> Result .
+  op rx : Nat Nat Node Nat Nat Message -> Result .
+  op route : Nat Nat Node Message -> Result .
+  op write : Nat Node Nat -> Result .
+  op voted : Nat Nat Node -> Result .
+  op commit : Node Nat -> Result .
+  eq step(I,K,s(T,V,R,H,L,C,M),timeout) =
+    ok(s(T + 1,I,1,0,L,C,zero(M)),send(0,vote(T + 1,I,len(L),last(L)))) .
+  eq step(I,K,s(T,V,R,H,L,C,M),crash) = ok(s(T,V,0,0,L,C,zero(M)),quiet) .
+  eq step(I,K,s(T,V,R,H,L,C,M),beat) =
+    ok(s(T,V,R,H,L,C,M),if R == 2 then send(0,app(T,I,L,C)) else quiet fi) .
+  eq step(I,K,s(T,V,R,H,L,C,M),client(X)) =
+    if R == 2 then write(I,s(T,V,R,H,L,C,M),X) else ok(s(T,V,R,H,L,C,M),quiet) fi .
+  eq write(I,s(T,V,R,H,L,C,M),X) =
+    ok(s(T,V,2,I,extend(L,T,X),C,M),send(0,app(T,I,extend(L,T,X),C))) .
+  eq step(I,K,S,vote(U,J,N,X)) = rx(I,K,S,U,J,vote(U,J,N,X)) .
+  eq step(I,K,S,grant(U,J)) = rx(I,K,S,U,J,grant(U,J)) .
+  eq step(I,K,S,app(U,J,A,D)) = rx(I,K,S,U,J,app(U,J,A,D)) .
+  eq step(I,K,S,ack(U,J,X)) = rx(I,K,S,U,J,ack(U,J,X)) .
+  eq step(I,K,S,notice(U,J)) = rx(I,K,S,U,J,notice(U,J)) .
+  eq rx(I,K,s(T,V,R,H,L,C,M),U,J,E) =
+    if T > U then ok(s(T,V,R,H,L,C,M),send(J,notice(T,I)))
+    else route(I,K,if T < U then s(U,0,0,0,L,C,zero(M)) else s(T,V,R,H,L,C,M) fi,E) fi .
+  eq route(I,K,S,notice(U,J)) = ok(S,quiet) .
+  eq route(I,K,s(T,V,R,H,L,C,M),vote(U,J,N,X)) =
+    if ((V == 0 or V == J) and (last(L) < X or (last(L) == X and len(L) <= N)))
+    then ok(s(T,J,0,0,L,C,zero(M)),send(J,grant(T,I)))
+    else ok(s(T,V,R,H,L,C,M),quiet) fi .
+  eq route(I,K,s(T,V,R,H,L,C,M),grant(U,J)) =
+    if R == 1 then voted(I,K,s(T,V,R,H,L,C,update(M,J,1)))
+    else ok(s(T,V,R,H,L,C,M),quiet) fi .
+  eq voted(I,K,s(T,V,R,H,L,C,M)) =
+    if count(M,1) > K then write(I,s(T,V,R,H,L,C,zero(M)),0)
+    else ok(s(T,V,R,H,L,C,M),quiet) fi .
+  eq route(I,K,s(T,V,R,H,L,C,M),app(U,J,A,D)) =
+    if (len(A) < len(L) and A == take(len(A),L))
+    then ok(s(T,V,0,J,L,max(C,D),zero(M)),send(J,ack(T,I,len(A))))
+    else if (C <= len(A) and take(C,A) == take(C,L))
+      then ok(s(T,V,0,J,A,max(C,D),zero(M)),send(J,ack(T,I,len(A))))
+      else conflict fi fi .
+  eq route(I,K,s(T,V,R,H,L,C,M),ack(U,J,X)) =
+    if R == 2 then commit(s(T,V,R,H,L,C,update(M,J,X)),scan(update(M,J,X),K,top(update(M,J,X))))
+    else ok(s(T,V,R,H,L,C,M),quiet) fi .
+  eq commit(s(T,V,R,H,L,C,M),Q) =
+    ok(s(T,V,R,H,L,if (C < Q and Q <= len(L) and T == last(take(Q,L))) then Q else C fi,M),quiet) .
+  --- One term is a cluster. A pending broadcast may reach multiple voters.
+  op none : -> Bag [ctor] .
+  op __ : Bag Bag -> Bag [ctor assoc comm id: none] .
+  op voter : Nat Nat Node -> Bag [ctor] .
+  op packet : Nat Message -> Bag [ctor] .
+  op local : Nat Message -> Bag [ctor] .
+  op release : Output -> Bag .
+  eq release(quiet) = none .
+  eq release(send(I,E)) = packet(I,E) .
+  op external : Message -> Bool .
+  eq external(timeout) = true .
+  eq external(beat) = true .
+  eq external(crash) = true .
+  eq external(client(X)) = true .
+  eq external(E) = false [owise] .
+  crl [local] : voter(I,K,S) local(I,E) => voter(I,K,S2) release(O)
+    if external(E) /\ ok(S2,O) := step(I,K,S,E) .
+  crl [deliver] : voter(I,K,S) packet(J,E) => voter(I,K,S2) release(O)
+    if (J == I or J == 0) /\ ok(S2,O) := step(I,K,S,E) .
+  crl [repeat] : voter(I,K,S) packet(J,E) => voter(I,K,S2) release(O) packet(J,E)
+    if (J == I or J == 0) /\ ok(S2,O) := step(I,K,S,E) .
+  rl [drop] : packet(J,E) => none .
+endm

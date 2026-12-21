@@ -1,0 +1,2 @@
+(shen.module (version 1) (name quote) (main quote.main)
+ (sources tc- "out/quote.shen" "apps/input.shen" "apps/quote.shen"))

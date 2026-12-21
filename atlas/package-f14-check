@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+python3 manifest/v14/check.py
+./package-f13-check
+./hol/package-f14-run
+./hol/package-f14-audit
+./verify-f14

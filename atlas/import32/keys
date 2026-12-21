@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+echo 'val pat32=pat32_def and key32=key32_def and sig32=sig32_def;'
+sed -n '20,29p;34,40p;42,46p' check32/engine.sml |sed 's/DB.fetch "-" "pat32_ind"/DB.fetch "AtlasCheck" "pat32_ind"/'

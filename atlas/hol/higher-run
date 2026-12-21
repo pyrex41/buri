@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 hol/rows.py
+cd hol/build
+cp -p ../{ClosureRows,IdentityRows,HigherKeys,Surface}Script.sml .
+cp ../../out/{identity,recursive,closure}.{core,kl} .
+cp ../../proof/shared/shared.src factory.core
+cp ../../proof/shared/shared.kl factory.kl
+{
+ echo 'open HolKernel Parse boolLib bossLib SpecializeTheory MachineTheory HeapTheory SurfaceTheory;'
+ echo 'val _ = new_theory "HigherReplay";'
+ cat ../Decode.sml ../Bytes.sml ../HeapReplay.sml ../Schemas.sml ../Refute.sml
+ echo 'val _ = export_theory();'
+} >HigherReplayScript.sml
+rm -f .hol/objs/HigherReplayTheory.{uo,ui,dat,cachekey}
+Holmake -j1 IdentityRowsTheory.uo HigherReplayTheory.uo 2>&1 | tee higher.log

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cmp results/v4/out/online.core results/allocation/out/online.core
+python3 hol/shapedata.py
+python3 hol/trace.py results/shape/intro.txt hol/build/shape.trace
+cd hol/build
+cp -p ../{ShapeDriver,ShapeGap,ShapeWire,ShapeReplay,LocalShape,RowsShape,GraphShape,CompleteShape,IssueShape,BridgeShape}Script.sml .
+rm -f .hol/objs/{ShapeDriver,ShapeWire,ShapeReplay}Theory.{uo,ui,dat,cachekey}
+Holmake -j2 ShapeReplayTheory.uo BridgeShapeTheory.uo

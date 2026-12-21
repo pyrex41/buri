@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./verify-effects
+cd results/shape
+python3 ../../shape/replay.py

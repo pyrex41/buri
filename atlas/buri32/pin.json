@@ -1,0 +1,15 @@
+{
+  "repo": "https://github.com/pyrex41/buri",
+  "commit": "a6e7fa782e41fea384046ccdb55ce948fa251121",
+  "date": "2026-12-20T01:30:21Z",
+  "tree": "5b7a202880835f7e99e69bf95e92ea7ce954d0cf",
+  "blobs": {
+    "buriKLControlScript.sml": "b4bbc9d9ad09b9c271a6f301c0839742a3ad9172",
+    "buriKLMetatheoryScript.sml": "6a5401329105d7cb208f73228e90700089fc4b0c",
+    "buriKLParseScript.sml": "66e139e5d728af3e480e65a6f97e50bbf2c3a900",
+    "buriKLPrimitivesScript.sml": "5d643f82e981ab9f299ceaedd52bfb0eb6b638f5",
+    "buriKLSyntaxScript.sml": "9f3e90c59faca409611f7aaa8d89d7b621d41965",
+    "buriKLValueScript.sml": "dbc035bba93cdbf0edfc94ef5305343ac5f6f64d",
+    "buriObservationScript.sml": "cbb36ceb555be815af4b9cd5b906f354ee362ffa"
+  }
+}

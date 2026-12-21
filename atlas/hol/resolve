@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/build"
+cp -p ../LinkScript.sml .
+{
+ echo 'open HolKernel Parse boolLib bossLib; val _=new_theory "Resolved";'
+  echo 'val _ = HOLFlags.set_bflag (Theory.include_html_docs,false);'
+ cat ../StageData.sml ../Resolve.sml
+ for f in fast_1.raw compiler.raw fast_[23].raw {compat,hosts,five,seven}_*.raw; do
+   s=${f%.raw}
+   [[ $s =~ ^(compiler|(fast|compat|hosts|five|seven)_[1-7])$ ]]
+   echo "val _=resolve \"$s\" ${s}_IR_def;"
+ done
+ echo 'val _=export_theory();'
+} >ResolvedScript.sml
+rm -f .hol/objs/ResolvedTheory.{uo,ui,dat,cachekey}
+Holmake -j1 ResolvedTheory.uo 2>&1 | tee resolved.log

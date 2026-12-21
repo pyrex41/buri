@@ -1,0 +1,78 @@
+{
+  "version": 16,
+  "manifest_sha256": "03ac411c60034e63d36c5c2cefd99b2de86e381644f05608ff22b8dd1012cf53",
+  "migration": {
+    "id": 29,
+    "previous": "∀p s. specWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧ (∀x. specObsEq (specRun p [s;x]) (specRun r [x]))",
+    "to": "∀p s. allocationWF p ⇒ ∃r d. (∀a b. specOnline p s a b ⇔ a = r ∧ b = d) ∧ specCheck p s r d ∧ (∀x. specObsEq (specRun p [s;x]) (specRun r [x]))",
+    "refutation": "Atlas29.raw_correctness_false",
+    "reason": "The issuance conjunct contradicts Atlas28.raw_issuance_false on raw specWF. Use exactly the allocationWF domain of #28, covering every publicO success."
+  },
+  "proved": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "rechecked": [
+    27,
+    28,
+    29
+  ],
+  "open": [
+    30,
+    31,
+    32
+  ],
+  "supporting_theorems": [
+    "Atlas29.specRun_def",
+    "Atlas29.specObsEq_def",
+    "Atlas29.prefix29_def",
+    "Atlas29.seen29_def",
+    "Atlas29.execution_appends_events",
+    "Atlas29.guarded_trace_bound",
+    "Atlas29.bounded_prefix_clients",
+    "Atlas29.residual_entry",
+    "Atlas29.entry_execution",
+    "Atlas29.checked_preservation",
+    "Atlas29.divergence_preserved",
+    "Atlas29.public_observational_preservation",
+    "Atlas29.raw_correctness_false",
+    "Atlas29.universal_supercompiler_correctness"
+  ],
+  "remaining_interfaces": [
+    "Shen runtime execution of alloc.source",
+    "Shen backend correspondence to linkO",
+    "specS",
+    "specProduces"
+  ],
+  "limits": [
+    "Executable decision procedure for specCheck is not established.",
+    "No host runtime correspondence or exact self-application result follows from #29."
+  ]
+}

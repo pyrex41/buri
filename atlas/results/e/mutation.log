@@ -1,0 +1,3 @@
+PASS original packing retains dynamic event
+PASS dropped dynamic event rejected by HOL
+PASS evidence/residual exchange rejected by manifest audit

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./v4-check
+./graph-live
+./hol/graph-run
+./hol/graph-audit
+./hol/graph-mutation
