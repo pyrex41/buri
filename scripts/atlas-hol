@@ -69,7 +69,17 @@ sed -e 's/Induct >- simp \[installedS_def\]/Induct >- simp [installedS_def,store
  if grep -qx 'PASS generated_program' negative.log; then exit 1; fi
  echo 'PASS changed program rejected'
 )
-python3 -B source32/mutations.py
+# K14 puts interactive prompts before the first marker. Preserve the
+# archived exact-line checks and suppress only the REPL prompts.
+export ATLAS_HOL_BIN=$(command -v hol)
+mkdir "$work/bin"
+cat >"$work/bin/hol" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+{ echo 'PolyML.Compiler.prompt1 := ""; PolyML.Compiler.prompt2 := "";'; cat; } | "$ATLAS_HOL_BIN" "$@"
+SH
+chmod +x "$work/bin/hol"
+PATH="$work/bin:$PATH" python3 -B source32/mutations.py
 cmp "$bundle/program.kl" "$work/program.kl"
 cmp "$spec" "$work/input.atlas"
 (cd "$work"; sha256sum input.atlas program.kl *Script.sml >replay.sha256)
