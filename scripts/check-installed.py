@@ -777,7 +777,7 @@ End
                 base, namespace = 'buriL3VmRootAllocatorSize021', 'AllocatorSize021.'
                 index, snapshot = 'migration/allocator-size-candidates.json', 'reviewed.tsv'
                 proof_paths = ['hol4/allocator/'+task+'/'+name+'.sml'
-                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore', 'ErrnoCall')]
+                               for name in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge', 'CodeFrame', 'ErrnoStore', 'Restore', 'ErrnoCall')]
             else:
                 task = 'vm-root-fast'
                 base, namespace = 'buriL3VMRootFast021', 'L3VMRootFast021.'
@@ -803,10 +803,11 @@ End
                                            'store/Agree','store/Mem')]
             else:
                 candidate_input('migration/rv64-errno.json')
-                parts += [candidate_input(path).decode() for path in proof_paths[:-2]]
+                split = proof_paths.index('hol4/allocator/'+task+'/ErrnoStore.sml')
+                parts += [candidate_input(path).decode() for path in proof_paths[:split]]
                 parts += [l3(n) for n in ('guard/Projections','guard/FetchFrame',
-                                           'guard/Interrupts','body/Registers')]
-                proof_paths = proof_paths[-2:]
+                                           'guard/Interrupts','body/Registers','body/Read','body/LD')]
+                proof_paths = proof_paths[split:]
             parts += [candidate_input(path).decode() for path in proof_paths]
             parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(parts))
