@@ -1044,6 +1044,12 @@ hol-allocator-candidates:
 hol-growth-candidates:
 	python3 scripts/check-installed.py --growth-candidates
 
+.PHONY: hol-size-candidates
+hol-size-candidates:
+	python3 tests/l3_preflight.py
+	python3 scripts/l3-work.py --ready >/dev/null
+	python3 scripts/check-installed.py --size-candidates
+
 .PHONY: hol-fast-candidates
 hol-fast-candidates:
 	python3 scripts/check-installed.py --fast-candidates

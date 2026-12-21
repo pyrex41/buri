@@ -149,6 +149,8 @@ class Wave(unittest.TestCase):
                     job = json.loads(archive.read('assignment.json'))
                     self.assertEqual(job['evidence'], 'reviewed_statement_only')
                     self.assertEqual(job['replay_scope'], 'registered_prerequisites_only')
+                    self.assertEqual(job['candidate_replay'], 'make hol-size-candidates')
+                    self.assertIn('hol4/allocator/vm-root-allocator-size/Arithmetic.sml', archive.namelist())
                     for key in ('id', 'goals', 'after', 'state'):
                         self.assertEqual(job['proof_shard'][key], shard[key])
                     assigned.extend(shard['goals'])
@@ -170,6 +172,10 @@ class Wave(unittest.TestCase):
             with ZipFile(packet) as archive:
                 job = json.loads(archive.read('assignment.json'))
                 self.assertEqual(job['evidence'], 'statement_draft_only')
+                unpacked = Path(tmp)/'unpacked'
+                archive.extractall(unpacked)
+                local = runpy.run_path(str(unpacked/'scripts/l3-work.py'))
+                self.assertEqual(local['inventory'](), (queue, manifest))
                 errno = archive.read('migration/rv64-errno.json')
                 self.assertEqual(hashlib.sha256(errno).hexdigest(), queue['errno_bytes_sha256'])
                 self.assertEqual(job['inputs']['migration/rv64-errno.json'], queue['errno_bytes_sha256'])
@@ -230,7 +236,7 @@ class Wave(unittest.TestCase):
             api['validate_errno_artifact'](altered, hashlib.sha256(altered).hexdigest(),
                                            lock, queue['release'])
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError, 'changed allocator bytes'):
+            with self.assertRaisesRegex(ValueError, 'changed size replay input'):
                 api['packet']('vm-root-allocator-size', rows, queue, manifest,
                               Path(tmp)/'size.zip', snapshot={path: (altered, False)})
 

@@ -81,6 +81,7 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--l3", action="store_true")
 mode.add_argument("--allocator-candidates", action="store_true")
 mode.add_argument("--growth-candidates", action="store_true")
+mode.add_argument("--size-candidates", action="store_true")
 mode.add_argument("--fast-candidates", action="store_true")
 args = parser.parse_args()
 
@@ -177,7 +178,7 @@ with tempfile.TemporaryDirectory(prefix='buri-installed-') as tmp:
         raise SystemExit('installed controls mismatch')
     print(json.dumps(dict(checked=registered, installation='UNKNOWN',
                           controls=record['controls']),sort_keys=True))
-    if args.l3 or args.allocator_candidates or args.growth_candidates or args.fast_candidates:
+    if args.l3 or args.allocator_candidates or args.growth_candidates or args.fast_candidates or args.size_candidates:
         isa = json.loads((DATA/'l3-021.json').read_bytes())
         for path in ['migration/installed-021.json', 'migration/l3-sources.json']:
             if digest((ROOT/path).read_bytes()) != isa['inputs'][path]:
@@ -768,45 +769,56 @@ End
                     print(json.dumps(dict(packet=task, checked=proved, pending=[],
                                           full_step_refinement='UNKNOWN'), sort_keys=True))
             results.update(typed)
-        if args.fast_candidates:
+        if args.fast_candidates or args.size_candidates:
             if results != isa['goals']:
-                raise SystemExit('L3 coverage drift before fast replay')
-            index = 'migration/fast-candidates.json'
-            raw = (ROOT/index).read_bytes()
-            if digest(raw) != isa['inputs'][index]:
-                raise SystemExit('fast index drift')
-            packet = json.loads(raw)
-            def fast_input(path):
+                raise SystemExit('L3 coverage drift before candidate replay')
+            if args.size_candidates:
+                task = 'vm-root-allocator-size'
+                base, namespace = 'buriL3VmRootAllocatorSize021', 'AllocatorSize021.'
+                index, snapshot = 'migration/allocator-size-candidates.json', 'reviewed.tsv'
+                proof_paths = ['hol4/allocator/'+task+'/'+name+'.sml'
+                               for name in ('Arithmetic', 'RequestBridge')]
+            else:
+                task = 'vm-root-fast'
+                base, namespace = 'buriL3VMRootFast021', 'L3VMRootFast021.'
+                index, snapshot = 'migration/fast-candidates.json', 'typed.tsv'
+                proof_paths = ['hol4/fast/'+n+'.sml' for n in ('Branch','Witness')]
+            packet = json.loads(pinned_input(index))
+
+            def candidate_input(path):
                 data = (ROOT/path).read_bytes()
                 if digest(data) != packet['inputs'][path]:
-                    raise SystemExit('fast source drift '+path)
+                    raise SystemExit('candidate source drift '+path)
                 return data
-            draft = 'migration/l3-drafts/vm-root-fast/'
-            base = 'buriL3VMRootFast021'
-            terms = fast_input(draft+'typed.tsv')
-            parts = [fast_input(draft+n+'.sml').decode() for n in ('Header','Contracts')]
-            parts += ['val _ = buriTerm.emit "L3VMRootFast021." goals;',
+
+            draft = 'migration/l3-drafts/'+task+'/'
+            terms = candidate_input(draft+snapshot)
+            parts = [candidate_input(draft+n+'.sml').decode() for n in ('Header','Contracts')]
+            parts += [f'val _ = buriTerm.emit "{namespace}" goals;',
                       f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
                       source('hol4/production/Replay.sml').decode()]
-            parts += [l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
-                                      'guard/Projections','body/Registers','store/SD',
-                                      'store/Agree','store/Mem')]
-            parts += [fast_input('hol4/fast/'+n+'.sml').decode() for n in ('Branch','Witness')]
+            if args.fast_candidates:
+                parts += [l3(n) for n in ('jal/Jump','guard/FetchFrame','guard/Interrupts',
+                                           'guard/Projections','body/Registers','store/SD',
+                                           'store/Agree','store/Mem')]
+            else:
+                candidate_input('migration/rv64-errno.json')
+            parts += [candidate_input(path).decode() for path in proof_paths]
             parts += ['val _ = writeChecked ();', 'val _ = export_theory();']
             (work/(base+'Script.sml')).write_text('\n'.join(parts))
             run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
                             '-j1',base+'Theory.uo'],cwd=work,timeout=420)
             typed_path = work/(base+'.typed')
             if typed_path.read_bytes() != terms:
-                raise SystemExit('fast typed statement drift')
+                raise SystemExit('typed statement drift '+task)
             typed = conclusions(typed_path)
             proved = conclusions(work/(base+'.terms'))
-            expected = {'Entry021.'+n: typed['L3VMRootFast021.'+n] for n in packet['expected']}
+            expected = {'Entry021.'+n: typed[namespace+n] for n in packet['expected']}
             names = packet['expected'] + packet['pending']
             if (not expected or proved != expected or len(names) != len(typed)
-                    or {'L3VMRootFast021.'+n for n in names} != set(typed)):
-                raise SystemExit('fast candidate mismatch')
-            print(json.dumps(dict(packet='vm-root-fast', checked=proved, pending=packet['pending'],
+                    or {namespace+n for n in names} != set(typed)):
+                raise SystemExit('candidate mismatch '+task)
+            print(json.dumps(dict(packet=task, checked=proved, pending=packet['pending'],
                                   full_step_refinement='UNKNOWN'), sort_keys=True))
             raise SystemExit(0)
         if args.allocator_candidates:

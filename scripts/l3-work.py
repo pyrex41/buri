@@ -302,6 +302,23 @@ def inventory():
             or not {queue['source'], queue['primitive_source']} <= installed['inputs'].keys()):
         raise ValueError('unbound sample source')
     validate_draft_dependencies(queue['tasks'])
+    size = next(t for t in queue['tasks'] if t['id'] == 'vm-root-allocator-size')
+    index = 'migration/allocator-size-candidates.json'
+    packet = json.loads((ROOT/index).read_bytes())
+    review = size['statement_review']
+    draft = 'migration/l3-drafts/vm-root-allocator-size/'
+    pins = {draft+k: v for k, v in review['sources'].items()}
+    pins[draft+'reviewed.tsv'] = review['terms_sha256']
+    pins['migration/rv64-errno.json'] = queue['errno_bytes_sha256']
+    for part in ('Arithmetic', 'RequestBridge'):
+        proof = 'hol4/allocator/vm-root-allocator-size/'+part+'.sml'
+        pins[proof] = hashlib.sha256((ROOT/proof).read_bytes()).hexdigest()
+    names = packet['expected'] + packet['pending']
+    labels = [label for shard in size['proof_shards'] for label in shard['goals']]
+    if (index not in manifest['inputs'] or packet['inputs'] != pins
+            or packet['reviewer'] != review['reviewer']
+            or sorted('AllocatorSize021.'+n for n in names) != sorted(labels)):
+        raise ValueError('allocator size proof inputs or goals drift')
     candidate_inputs(json.loads((data/'allocator-candidates.json').read_bytes()),
                      queue['tasks'], lambda path: (ROOT/path).read_bytes(), manifest)
     if not set(queue['prerequisites']) <= manifest['goals'].keys():
@@ -466,6 +483,21 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None, shard_id=None)
         }
     if name in ('vm-root-allocator-size', 'vm-root-allocator-effects'):
         paths.add('migration/rv64-errno.json')
+    index = 'migration/allocator-size-candidates.json'
+    raw = source(index)[0]
+    if hashlib.sha256(raw).hexdigest() != manifest['inputs'].get(index):
+        raise ValueError('changed size candidate index')
+    size_pins = json.loads(raw)['inputs']
+    paths.update(size_pins)
+    if name == 'vm-root-allocator-size':
+        # The size preflight checks the entire dependency queue offline.
+        for item in queue['tasks']:
+            directory = 'migration/l3-drafts/'+item['id']+'/'
+            for part, pin in item.get('draft', {}).items():
+                drafts[directory+part] = pin
+            for field, part in [('typed_snapshot', 'typed.tsv'), ('statement_review', 'reviewed.tsv')]:
+                if field in item:
+                    drafts[directory+part] = item[field]['terms_sha256']
     paths.update(drafts)
     paths.add('migration/rv64-primitives.json')
     if name == 'run-arity-connection':
@@ -477,6 +509,8 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None, shard_id=None)
     for group in (manifest, installed):
         if any(hashes[k] != v for k, v in group['inputs'].items()):
             raise ValueError('changed input while packaging')
+    if any(hashes[path] != pin for path, pin in size_pins.items()):
+        raise ValueError('changed size replay input while packaging')
     if any(hashes[path] != pin for path, pin in candidates.items()):
         raise ValueError('changed allocator candidate while packaging')
     if any(hashes[path] != digest for path, digest in drafts.items()):
@@ -508,6 +542,9 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None, shard_id=None)
     if name in ('vm-root-fast', 'overflow-root-handoff'):
         assignment['candidate_replay'] = 'make hol-fast-candidates'
         assignment['candidate_tasks'] = ['vm-root-fast']
+    elif name == 'vm-root-allocator-size':
+        assignment['candidate_replay'] = 'make hol-size-candidates'
+        assignment['candidate_tasks'] = [name]
     elif name in CANDIDATE_TASKS:
         growth = name == 'vm-root-growth-guard'
         assignment['candidate_replay'] = ('make hol-growth-candidates' if growth
