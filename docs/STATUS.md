@@ -35,7 +35,11 @@ and 35 for null backing. The null case also requires malloc stack safety.
 The proofs track every intermediate PC, restored registers and final
 memory. These imply strict received-word bounds for successful returns
 and the two corresponding request bounds under the bridge premises.
-Both successful allocation trace witnesses remain open. These implications
+For requests below the threshold, HOL4 preserves the full code after
+the stack saves and excludes a return through the comparison destination.
+A successful first-return trace from that state lifts to a wrapper trace
+with 17 or 18 additional instructions, respectively, provided the wrapper
+starts nonhalted. Both successful allocation trace witnesses remain open. These implications
 alone do not establish that allocation succeeds. The size packet is
 separate from the 304 registered L3 targets.
 

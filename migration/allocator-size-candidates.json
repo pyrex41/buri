@@ -21,7 +21,7 @@
     "hol4/allocator/vm-root-allocator-size/ErrnoMoves.sml": "629d6625e28aedeaedf464a079f3b721b8995c738a1c6d50a1cada671f2d6ad3",
     "hol4/allocator/vm-root-allocator-size/ErrnoStore.sml": "cc5fa6871aaf62cf7ee7f065244188b2de333b1b592cbd002bd701c51551abe1",
     "hol4/allocator/vm-root-allocator-size/Readback.sml": "9a9205cb72e61a4c22dfa8c4ed6491488c0ea173974b485a0d19344af4f38259",
-    "hol4/allocator/vm-root-allocator-size/Rejection.sml": "68b30b82e757564fb19cf1a2e78030beb80a4474626158ee7dd599aac959d03b",
+    "hol4/allocator/vm-root-allocator-size/Rejection.sml": "0f6801a50809e79316f8b679272d00fdd159211b8d0216f316a067a5fba32c57",
     "hol4/allocator/vm-root-allocator-size/RequestBridge.sml": "cb4c64fc55d9f7f84c052265941770114d8e2ef832cc022cf3e0ab54e30383b8",
     "hol4/allocator/vm-root-allocator-size/Restore.sml": "cfda0ee0aa33e2611302124ba80c9cbfa08ef097269ed43d943030b77a4df5fe",
     "hol4/allocator/vm-root-allocator-size/Suffix.sml": "b0fcdb38e96f120a37901520fa980666eecafe1c1367c672c83818ec9bd7d081",
