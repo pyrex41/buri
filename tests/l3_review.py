@@ -26,13 +26,13 @@ class L3ReviewTests(unittest.TestCase):
 
     def test_current_manifest(self):
         result = self.check()
-        self.assertEqual(result['records'], 11)
+        self.assertEqual(result['records'], 14)
         self.assertEqual(result['batches'], 4)
-        self.assertEqual(result['inventory_reviewed'], 286)
-        self.assertEqual(result['explicit_record_inventory_reviewed'], 53)
+        self.assertEqual(result['inventory_reviewed'], 302)
+        self.assertEqual(result['explicit_record_inventory_reviewed'], 69)
         self.assertEqual(result['batch_inventory_reviewed'], 233)
         self.assertEqual(result['post_proof_semantic_reviewed'], 223)
-        self.assertEqual(result['pre_proof_reviewed'], 44)
+        self.assertEqual(result['pre_proof_reviewed'], 60)
         self.assertEqual(result['draft_reviewed'], 3)
         self.assertEqual(result['historical_goals_unchanged'], 2)
         self.assertEqual(result['historical_goals_mismatched'], 0)
@@ -72,6 +72,99 @@ class L3ReviewTests(unittest.TestCase):
         self.assertEqual(set(record['model_sha256']), {
             'hol4/l3/vmrootgrowthargs/Header.sml',
             'hol4/l3/vmrootgrowthargs/Contracts.sml'})
+
+    def test_allocator_promotion_records_are_mandatory_and_exact(self):
+        promoted = {theory: checker.EXPECTED[theory] for theory in (
+            'L3AllocatorGuard021', 'L3MallocPrefix021', 'L3RootGrowthGuard021')}
+        self.assertEqual(set(promoted), {
+            'L3AllocatorGuard021', 'L3MallocPrefix021', 'L3RootGrowthGuard021'})
+        self.assertEqual(sum(len(candidate[4]) for candidate in promoted.values()), 16)
+        self.assertEqual(promoted['L3AllocatorGuard021'][0], 'image_advice63')
+        self.assertEqual(promoted['L3MallocPrefix021'][0], 'strategy63')
+        self.assertEqual(promoted['L3RootGrowthGuard021'][0], 'strategy63')
+        self.assertEqual(promoted['L3AllocatorGuard021'][4], {
+            'L3AllocatorGuard021.allocator_nonnull_prefix_to_size_guard',
+            'L3AllocatorGuard021.allocator_size_guard_two_way',
+            'L3AllocatorGuard021.allocator_null_delegation',
+            'L3AllocatorGuard021.allocator_guard_entry_witness',
+            'L3AllocatorGuard021.allocator_nonnull_prefix_reachability_witness',
+            'L3AllocatorGuard021.allocator_null_branch_witness',
+            'L3AllocatorGuard021.allocator_size_guard_taken_witness',
+            'L3AllocatorGuard021.allocator_size_guard_fallthrough_witness'})
+        self.assertEqual(promoted['L3MallocPrefix021'][4], {
+            'L3MallocPrefix021.allocator_malloc_prefix_to_size_compare',
+            'L3MallocPrefix021.allocator_malloc_size_comparison_step',
+            'L3MallocPrefix021.allocator_malloc_size_guard_512_witness',
+            'L3MallocPrefix021.allocator_malloc_size_guard_equality_witness'})
+        self.assertEqual(promoted['L3RootGrowthGuard021'][4], {
+            'L3RootGrowthGuard021.root_growth_nonnull_guard',
+            'L3RootGrowthGuard021.root_growth_zero_to_malloc',
+            'L3RootGrowthGuard021.root_growth_full_witnesses',
+            'L3RootGrowthGuard021.root_growth_zero_witness'})
+        for reviewer, stage, binding, _, _ in promoted.values():
+            self.assertEqual(stage, 'pre-proof-review')
+            self.assertEqual(binding, 'l3-021-inventory')
+            self.assertTrue(reviewer)
+        records = {r['theory']: r for r in self.doc['records']}
+        for theory, (reviewer, stage, binding, _, goals) in promoted.items():
+            record = records[theory]
+            self.assertEqual((record['reviewer'], record['review_stage'],
+                              record['binding_scope']), (reviewer, stage, binding))
+            self.assertEqual({g['id'] for g in record['goals']}, goals)
+            self.assertTrue(all(g['typed_term_sha256'] == g['conclusion_sha256']
+                                == self.inventory['goals'][g['id']]
+                                for g in record['goals']))
+
+    def test_allocator_candidate_model_bindings_are_header_and_contracts_only(self):
+        expected = {
+            'L3AllocatorGuard021': ('hol4/l3/allocatorguard', {
+                'Header.sml': 'd10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3',
+                'Contracts.sml': 'badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076'}),
+            'L3MallocPrefix021': ('hol4/l3/mallocprefix', {
+                'Header.sml': '158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96',
+                'Contracts.sml': '71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e'}),
+            'L3RootGrowthGuard021': ('hol4/l3/rootgrowthguard', {
+                'Header.sml': '460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87',
+                'Contracts.sml': 'e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6'}),
+        }
+        for theory, (relative, files) in expected.items():
+            self.assertEqual(checker.EXPECTED[theory][3], relative)
+            model_dir = ROOT / relative
+            self.assertEqual({path.name for path in model_dir.glob('*.sml')}, set(files))
+            self.assertEqual({path.name: checker.sha(path)
+                              for path in model_dir.glob('*.sml')}, files)
+
+    def test_all_allocator_addition_inputs_match_inventory_pins(self):
+        prefixes = (
+            'hol4/allocator/',
+            'hol4/l3/allocatorguard/',
+            'hol4/l3/mallocprefix/',
+            'hol4/l3/rootgrowthguard/',
+            'migration/l3-drafts/vm-root-allocator-guard/',
+            'migration/l3-drafts/vm-root-malloc-prefix/',
+            'migration/l3-drafts/vm-root-growth-guard/',
+        )
+        selected = {path: digest for path, digest in self.inventory['inputs'].items()
+                    if path.startswith(prefixes)}
+        self.assertEqual(len(selected), 20)
+        self.assertTrue(all((ROOT / path).is_file()
+                            and checker.sha(ROOT / path) == digest
+                            for path, digest in selected.items()))
+
+    def test_allocator_promotion_record_is_checked(self):
+        theory = 'L3AllocatorGuard021'
+        reviewer, stage, binding, model_dir, _ = checker.EXPECTED[theory]
+        model_sha256 = {str(path.relative_to(ROOT)): checker.sha(path)
+                        for path in (ROOT / model_dir).glob('*.sml')}
+        doc = copy.deepcopy(self.doc)
+        record = next(r for r in doc['records'] if r['theory'] == theory)
+        self.assertEqual(record['reviewer'], reviewer)
+        self.assertEqual(record['review_stage'], stage)
+        self.assertEqual(record['binding_scope'], binding)
+        self.assertEqual(record['model_sha256'], model_sha256)
+        record['reviewer'] += '-wrong'
+        with self.assertRaisesRegex(ValueError, 'reviewer or stage drift'):
+            self.check(doc)
 
     def test_legacy_scope_is_exact_and_unextended(self):
         legacy = self.doc['legacy']['review']

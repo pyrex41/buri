@@ -94,6 +94,28 @@ EXPECTED = {
                            'hol4/l3/overflowroot', {
         'L3OverflowRoot021.overflow_root_entry',
         'L3OverflowRoot021.overflow_root_entry_witness'}),
+    'L3AllocatorGuard021': ('image_advice63', 'pre-proof-review', 'l3-021-inventory',
+                            'hol4/l3/allocatorguard', {
+        'L3AllocatorGuard021.allocator_nonnull_prefix_to_size_guard',
+        'L3AllocatorGuard021.allocator_size_guard_two_way',
+        'L3AllocatorGuard021.allocator_null_delegation',
+        'L3AllocatorGuard021.allocator_guard_entry_witness',
+        'L3AllocatorGuard021.allocator_nonnull_prefix_reachability_witness',
+        'L3AllocatorGuard021.allocator_null_branch_witness',
+        'L3AllocatorGuard021.allocator_size_guard_taken_witness',
+        'L3AllocatorGuard021.allocator_size_guard_fallthrough_witness'}),
+    'L3MallocPrefix021': ('strategy63', 'pre-proof-review', 'l3-021-inventory',
+                          'hol4/l3/mallocprefix', {
+        'L3MallocPrefix021.allocator_malloc_prefix_to_size_compare',
+        'L3MallocPrefix021.allocator_malloc_size_comparison_step',
+        'L3MallocPrefix021.allocator_malloc_size_guard_512_witness',
+        'L3MallocPrefix021.allocator_malloc_size_guard_equality_witness'}),
+    'L3RootGrowthGuard021': ('strategy63', 'pre-proof-review', 'l3-021-inventory',
+                             'hol4/l3/rootgrowthguard', {
+        'L3RootGrowthGuard021.root_growth_nonnull_guard',
+        'L3RootGrowthGuard021.root_growth_zero_to_malloc',
+        'L3RootGrowthGuard021.root_growth_full_witnesses',
+        'L3RootGrowthGuard021.root_growth_zero_witness'}),
 }
 
 
@@ -262,9 +284,9 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
             errors.append(batch_id + ': duplicate goal attribution')
         all_recorded.update(selected)
         closure = batch.get('model_closure', {})
-        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules'
+        scope = ('all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules'
                  if expected['exclude_caller_bounds'] else
-                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules')
+                 'all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules')
         if closure.get('scope') != scope or closure.get('closure') != {
                 'file_count': expected['model_file_count'], 'sha256': expected['model_closure_sha256']}:
             errors.append(batch_id + ': model closure binding drift')
@@ -279,6 +301,13 @@ def check(manifest_path=MANIFEST, inventory_path=INVENTORY):
                             and 'hol4/l3/vmrootreallocfailure/' not in path
                             and 'hol4/l3/vmrootallocatorentry/' not in path
                             and 'hol4/l3/vmrootrequestbridge/' not in path
+                            and 'hol4/l3/allocatorguard/' not in path
+                            and 'hol4/l3/mallocprefix/' not in path
+                            and 'hol4/l3/rootgrowthguard/' not in path
+                            and 'hol4/allocator/' not in path
+                            and 'migration/l3-drafts/vm-root-allocator-guard/' not in path
+                            and 'migration/l3-drafts/vm-root-malloc-prefix/' not in path
+                            and 'migration/l3-drafts/vm-root-growth-guard/' not in path
                             and (not closure_key or 'hol4/l3/vmrootcallerbounds/' not in path)}
             model_digest = hashlib.sha256(json.dumps(model_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
             closure_ok = (len(model_inputs) == expected['model_file_count']

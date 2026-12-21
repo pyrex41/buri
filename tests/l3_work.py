@@ -77,8 +77,6 @@ class Wave(unittest.TestCase):
         queue, manifest = api['inventory']()
         name = 'vm-root-allocator-guard'
         task = next(t for t in queue['tasks'] if t['id'] == name)
-        # Recreate draft scheduling even after the packet is discharged.
-        task['state'] = 'UNKNOWN'
         rows = [dict(task, ready_for_statement=True)]
         with tempfile.TemporaryDirectory() as tmp:
             packet = Path(tmp)/'guard.zip'
@@ -96,17 +94,50 @@ class Wave(unittest.TestCase):
             snapshot = {'migration/l3-021.json': (json.dumps(missing).encode(), False)}
             with self.assertRaisesRegex(ValueError, 'changed candidate index'):
                 api['packet'](name, rows, queue, missing, packet, snapshot=snapshot)
-            api['packet'](name, rows, queue, manifest, packet)
-            with ZipFile(packet) as archive:
-                terms = archive.read('migration/l3-drafts/'+name+'/reviewed.tsv')
-                review = json.loads(archive.read('assignment.json'))['task']['statement_review']
-                self.assertEqual(hashlib.sha256(terms).hexdigest(), review['terms_sha256'])
-                self.assertEqual(len(terms.splitlines()), 8)
+            with self.assertRaisesRegex(ValueError, 'completed task has no draft packet'):
+                api['packet'](name, rows, queue, manifest, packet)
         for key, value in [('terms_sha256', '0'*64), ('sources', {}), ('goals', 7)]:
             changed = copy.deepcopy(task)
             changed['statement_review'][key] = value
             with self.assertRaises(ValueError):
                 api['validate_draft_dependencies']([changed])
+
+    def test_allocator_inventory_registered_and_size_ready(self):
+        queue, manifest = api['inventory']()
+        self.assertEqual(len(manifest['goals']), 304)
+        rows = {row['id']: row for row in api['assignments'](queue, manifest)}
+        expected = {'vm-root-allocator-guard': 8,
+                    'vm-root-malloc-prefix': 4,
+                    'vm-root-growth-guard': 4}
+        for name, count in expected.items():
+            task = rows[name]
+            self.assertEqual(task['state'], 'local_conditional')
+            self.assertEqual(len(task['theorems']), count)
+            self.assertTrue(all(label in manifest['goals'] for label in task['theorems']))
+        self.assertTrue(rows['vm-root-allocator-size']['ready_for_statement'])
+        self.assertEqual(rows['vm-root-allocator-size']['waiting_for'], [])
+
+        records = json.loads((api['ROOT']/'migration/allocator-candidates.json').read_bytes())
+        missing = copy.deepcopy(manifest)
+        del missing['goals'][rows['vm-root-malloc-prefix']['theorems'][0]]
+        with self.assertRaisesRegex(ValueError, 'unregistered allocator goal'):
+            api['candidate_inputs'](records, queue['tasks'],
+                                   lambda path: (api['ROOT']/path).read_bytes(), missing)
+
+    def test_allocator_size_replay_inputs(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        with tempfile.TemporaryDirectory() as tmp:
+            packet = Path(tmp)/'size.zip'
+            api['packet']('vm-root-allocator-size', rows, queue, manifest, packet)
+            with ZipFile(packet) as archive:
+                job = json.loads(archive.read('assignment.json'))
+                self.assertEqual(job['evidence'], 'statement_draft_only')
+                packets = json.loads(archive.read('migration/allocator-candidates.json'))
+                for record in packets.values():
+                    for path, digest in record['inputs'].items():
+                        self.assertEqual(hashlib.sha256(archive.read(path)).hexdigest(), digest)
+                        self.assertEqual(job['inputs'][path], digest)
 
     def test_allocator_guard_projection(self):
         root = Path(__file__).resolve().parents[1]
@@ -270,9 +301,6 @@ class Wave(unittest.TestCase):
             for name, target, tasks in [
                 ('vm-root-fast', 'fast', ['vm-root-fast']),
                 ('overflow-root-handoff', 'fast', ['vm-root-fast']),
-                ('vm-root-malloc-prefix', 'allocator', sorted(api['GUARD_PROJECTIONS'])),
-                ('vm-root-allocator-guard', 'allocator', sorted(api['GUARD_PROJECTIONS'])),
-                ('vm-root-growth-guard', 'growth', sorted(api['CANDIDATE_TASKS'])),
             ]:
                 task = next(t for t in queue['tasks'] if t['id'] == name)
                 rows = [dict(task, ready_for_statement=True)]
@@ -285,6 +313,19 @@ class Wave(unittest.TestCase):
                     self.assertEqual(job['candidate_tasks'], tasks)
                     self.assertIn('hol-'+target+'-candidates:', archive.read('Makefile').decode())
                     self.assertIn(job['candidate_replay'], archive.read('docs/BUILD.md').decode())
+
+    def test_completed_allocator_packets_are_rejected(self):
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ('vm-root-allocator-guard', 'vm-root-malloc-prefix',
+                         'vm-root-growth-guard'):
+                forged = [dict(next(row for row in rows if row['id'] == name),
+                               ready_for_statement=True)]
+                with self.subTest(task=name), self.assertRaisesRegex(
+                        ValueError, 'completed task has no draft packet'):
+                    api['packet'](name, forged, queue, manifest,
+                                  Path(tmp)/(name+'.zip'))
 
     def test_fast_candidate_snapshot(self):
         queue, manifest = api['inventory']()

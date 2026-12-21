@@ -401,7 +401,18 @@ End
                       'vm_root_request_positive_full_push_preserves_invariant',
                       'vm_root_request_guard_implies_allocator_arithmetic_bound',
                       'vm_root_request_restore_invariant','vm_root_request_zero_fallback',
-                      'vm_root_request_guard_alone_allows_wrap_witness'])]
+                      'vm_root_request_guard_alone_allows_wrap_witness']),
+                    ('L3AllocatorGuard021', 'allocatorguard/', ['Header','Contracts'],
+                     ['allocator_guard_entry_witness','allocator_nonnull_prefix_reachability_witness',
+                      'allocator_nonnull_prefix_to_size_guard','allocator_null_branch_witness',
+                      'allocator_null_delegation','allocator_size_guard_fallthrough_witness',
+                      'allocator_size_guard_taken_witness','allocator_size_guard_two_way']),
+                    ('L3MallocPrefix021', 'mallocprefix/', ['Header','Contracts'],
+                     ['allocator_malloc_prefix_to_size_compare','allocator_malloc_size_comparison_step',
+                      'allocator_malloc_size_guard_512_witness','allocator_malloc_size_guard_equality_witness']),
+                    ('L3RootGrowthGuard021', 'rootgrowthguard/', ['Header','Contracts'],
+                     ['root_growth_nonnull_guard','root_growth_zero_to_malloc',
+                      'root_growth_full_witnesses','root_growth_zero_witness'])]
         models = {f'hol4/l3/{folder}{name}.sml': isa['inputs'][f'hol4/l3/{folder}{name}.sml']
                   for _,folder,names,_ in theories for name in names}
         models['migration/l3-sources.json'] = isa['inputs']['migration/l3-sources.json']
@@ -414,10 +425,24 @@ End
             raise SystemExit('L3 scope or review drift')
         includes = stage(ROOT,work)
         results = {}
+        allocator_folders = {
+            'allocatorguard/': ('vm-root-allocator-guard', 'AllocatorGuard021'),
+            'mallocprefix/': ('vm-root-malloc-prefix', 'AllocatorMallocPrefix021'),
+            'rootgrowthguard/': ('vm-root-growth-guard', 'RootGrowthGuard021'),
+        }
+
+        def pinned_input(path):
+            data = (ROOT/path).read_bytes()
+            if digest(data) != isa['inputs'][path]:
+                raise SystemExit('allocator input drift '+path)
+            return data
+
+        packets = json.loads(pinned_input('migration/allocator-candidates.json'))
         if args.allocator_candidates:
             # Build prerequisites through Store. Only --l3 can report full coverage.
             stop = next(i for i, row in enumerate(theories) if row[0] == 'L3Store021')
-            selected = theories[:stop+1]
+            selected = theories[:stop+1] + [
+                row for row in theories if row[1] in ('allocatorguard/', 'mallocprefix/')]
         else:
             selected = theories
         for theory,folder,names,goals in selected:
@@ -690,6 +715,31 @@ End
                 proofs = ['Coverage','Compose','Witness','Finish']
             elif folder == 'guard/':
                 proofs = ['Fetch','Step','Witness']
+            elif folder in allocator_folders:
+                task, prefix = allocator_folders[folder]
+                packet = packets[task]
+                if packet['pending'] or sorted(packet['expected']) != sorted(goals):
+                    raise SystemExit('incomplete allocator packet '+task)
+
+                def fragment_bytes(path):
+                    data = pinned_input(path)
+                    if digest(data) != packet['inputs'][path]:
+                        raise SystemExit('allocator packet drift '+path)
+                    return data
+
+                draft = 'migration/l3-drafts/'+task+'/'
+                for name in names:
+                    if fragment_bytes(draft+name+'.sml').decode() != l3(folder+name):
+                        raise SystemExit('allocator model drift '+task)
+                reviewed = fragment_bytes(draft+'reviewed.tsv')
+                if folder != 'rootgrowthguard/':
+                    pieces += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
+                                               'guard/Interrupts','body/Registers')]
+                    pieces.append(fragment_bytes('hol4/allocator/StoreOrder.sml').decode())
+                if folder == 'allocatorguard/':
+                    pieces.append(fragment_bytes('hol4/allocator/'+task+'/SavedOrder.sml').decode())
+                pieces.append(fragment_bytes('hol4/allocator/'+task+'/Proof.sml').decode())
+                proofs = []
             else:
                 proofs = ['Proof']
             if folder == 'vmrootrequestbridge/':
@@ -709,6 +759,14 @@ End
             expected = {theory+'.'+g: isa['goals'][theory+'.'+g] for g in goals}
             if typed != expected or proved != {'Entry021.'+g: expected[theory+'.'+g] for g in goals}:
                 raise SystemExit('L3 theorem mismatch '+theory)
+            if folder in allocator_folders:
+                rows = (work/(base+'.typed')).read_bytes().splitlines(keepends=True)
+                original = b''.join(prefix.encode()+row[len(theory):] for row in rows)
+                if original != reviewed:
+                    raise SystemExit('allocator reviewed statement drift '+task)
+                if args.allocator_candidates or args.growth_candidates:
+                    print(json.dumps(dict(packet=task, checked=proved, pending=[],
+                                          full_step_refinement='UNKNOWN'), sort_keys=True))
             results.update(typed)
         if args.fast_candidates:
             if results != isa['goals']:
@@ -751,56 +809,7 @@ End
             print(json.dumps(dict(packet='vm-root-fast', checked=proved, pending=packet['pending'],
                                   full_step_refinement='UNKNOWN'), sort_keys=True))
             raise SystemExit(0)
-        if args.allocator_candidates or args.growth_candidates:
-            index = 'migration/allocator-candidates.json'
-            raw = (ROOT/index).read_bytes()
-            if digest(raw) != isa['inputs'][index]:
-                raise SystemExit('allocator candidate index drift')
-            packets = json.loads(raw)
-            candidates = [
-                    ('vm-root-allocator-guard', 'buriL3AllocatorGuard021', 'AllocatorGuard021'),
-                    ('vm-root-malloc-prefix', 'buriL3MallocPrefix021', 'AllocatorMallocPrefix021')]
-            if args.growth_candidates:
-                if results != isa['goals']:
-                    raise SystemExit('L3 coverage drift before growth replay')
-                candidates.append(('vm-root-growth-guard', 'buriL3RootGrowthGuard021',
-                                   'RootGrowthGuard021'))
-            for task, base, prefix in candidates:
-                packet = packets[task]
-                def pinned(path):
-                    data = (ROOT/path).read_bytes()
-                    if digest(data) != packet['inputs'][path]:
-                        raise SystemExit('allocator source drift '+path)
-                    return data
-                draft = 'migration/l3-drafts/'+task+'/'
-                reviewed = pinned(draft+'reviewed.tsv')
-                parts = [pinned(draft+n+'.sml').decode() for n in ('Header','Contracts')]
-                parts += [f'val _ = buriTerm.emit "{prefix}." goals;',
-                          f'val _ = OS.FileSys.rename {{old="{base}.terms",new="{base}.typed"}};',
-                          source('hol4/production/Replay.sml').decode()]
-                if task != 'vm-root-growth-guard':
-                    parts += [l3(n) for n in ('guard/FetchFrame','guard/Projections',
-                                              'guard/Interrupts','body/Registers')]
-                    parts.append(pinned('hol4/allocator/StoreOrder.sml').decode())
-                if task == 'vm-root-allocator-guard':
-                    parts.append(pinned('hol4/allocator/vm-root-allocator-guard/SavedOrder.sml').decode())
-                parts += [pinned('hol4/allocator/'+task+'/Proof.sml').decode(),
-                          'val _ = writeChecked ();', 'val _ = export_theory();']
-                (work/(base+'Script.sml')).write_text('\n'.join(parts))
-                run_holmake([ROOT/'scripts/hol4','--no_prereqs',*includes,
-                                '-j1',base+'Theory.uo'],cwd=work,timeout=420)
-                typed_path = work/(base+'.typed')
-                if typed_path.read_bytes() != reviewed:
-                    raise SystemExit('allocator statement drift '+task)
-                typed = conclusions(typed_path)
-                proved = conclusions(work/(base+'.terms'))
-                expected = {'Entry021.'+n: typed[prefix+'.'+n] for n in packet['expected']}
-                names = packet['expected'] + packet['pending']
-                if (not expected or proved != expected or len(names) != len(typed)
-                        or {prefix+'.'+n for n in names} != set(typed)):
-                    raise SystemExit('allocator candidate mismatch '+task)
-                print(json.dumps(dict(packet=task, checked=proved, pending=packet['pending'],
-                                      full_step_refinement='UNKNOWN'), sort_keys=True))
+        if args.allocator_candidates:
             raise SystemExit(0)
         if results != isa['goals']:
             raise SystemExit('L3 coverage drift')

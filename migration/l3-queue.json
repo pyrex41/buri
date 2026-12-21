@@ -490,19 +490,44 @@
       "goal": "Relate the mathematical growth request to the received RV64 word under the capacity invariant. Check restoration under the strict request limit, the 512-byte fallback and the wrap witness outside the invariant."
     },
     {
-      "id": "vm-root-allocator-guard", "after": ["vm-root-allocator-entry"], "state": "UNKNOWN",
+      "id": "vm-root-allocator-guard", "after": ["vm-root-allocator-entry"], "state": "local_conditional",
+      "replay": "make hol-l3-021",
+      "theorems": [
+        "L3AllocatorGuard021.allocator_nonnull_prefix_to_size_guard",
+        "L3AllocatorGuard021.allocator_size_guard_two_way",
+        "L3AllocatorGuard021.allocator_null_delegation",
+        "L3AllocatorGuard021.allocator_guard_entry_witness",
+        "L3AllocatorGuard021.allocator_nonnull_prefix_reachability_witness",
+        "L3AllocatorGuard021.allocator_null_branch_witness",
+        "L3AllocatorGuard021.allocator_size_guard_taken_witness",
+        "L3AllocatorGuard021.allocator_size_guard_fallthrough_witness"
+      ],
       "draft": {"Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076", "Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3"},
       "statement_review": {"goals": 8, "reviewer": "image_advice63", "sources": {"Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076", "Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3"}, "stage": "pre_proof", "terms_sha256": "82d8ab805b75b365fd4f3ac91baafd9a503989655b5df51b945c6a5dce8b5b89"},
       "goal": "Prove the actual __libc_realloc prefix from the installed entry bytes through the size guard and null-pointer delegation, with precise stack updates and entry witnesses."
     },
     {
-      "id": "vm-root-growth-guard", "after": ["vm-root-growth-args", "vm-root-request-bridge", "vm-root-allocator-entry", "vm-root-allocator-guard"], "state": "UNKNOWN",
+      "id": "vm-root-growth-guard", "after": ["vm-root-growth-args", "vm-root-request-bridge", "vm-root-allocator-entry", "vm-root-allocator-guard"], "state": "local_conditional",
+      "replay": "make hol-l3-021",
+      "theorems": [
+        "L3RootGrowthGuard021.root_growth_nonnull_guard",
+        "L3RootGrowthGuard021.root_growth_zero_to_malloc",
+        "L3RootGrowthGuard021.root_growth_full_witnesses",
+        "L3RootGrowthGuard021.root_growth_zero_witness"
+      ],
       "draft": {"Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6", "Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87"},
       "statement_review": {"goals": 4, "reviewer": "strategy63", "sources": {"Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6", "Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87"}, "stage": "pre_proof", "terms_sha256": "0a8540602fbb35ec02218969fa1f78039d49398df845728a55bbc63e0f9a236f"},
       "goal": "Compose growth, forwarding and the actual size comparison in one RV64 state. Prove the full positive nonnull path to both guard exits, the zero null path to malloc and compatible nonhalted entry witnesses. The arithmetic postcondition concerns a prospective push only."
     },
     {
-      "id": "vm-root-malloc-prefix", "after": ["vm-root-allocator-entry"], "state": "UNKNOWN",
+      "id": "vm-root-malloc-prefix", "after": ["vm-root-allocator-entry"], "state": "local_conditional",
+      "replay": "make hol-l3-021",
+      "theorems": [
+        "L3MallocPrefix021.allocator_malloc_prefix_to_size_compare",
+        "L3MallocPrefix021.allocator_malloc_size_comparison_step",
+        "L3MallocPrefix021.allocator_malloc_size_guard_512_witness",
+        "L3MallocPrefix021.allocator_malloc_size_guard_equality_witness"
+      ],
       "draft": {"Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e", "Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96"},
       "statement_review": {"goals": 4, "reviewer": "strategy63", "sources": {"Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e", "Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96"}, "stage": "pre_proof", "terms_sha256": "3f3c71ada9c559f66637826e5358708bceb62cbd9800f769c4b2cac335e2fff9"},
       "goal": "Prove the delegated malloc entry through seven saved registers and the actual unsigned size comparison. Include nonhalted 512-byte and threshold-equality witnesses from function entry. Allocation, error handling and return remain separate."

@@ -9,7 +9,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -49,7 +49,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -82,7 +82,7 @@
           "file_count": 401,
           "sha256": "33ebc2f96ef1b7e5560b5591586af41065bb6999ea1ba42185f45f6d0c37f548"
         },
-        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
+        "scope": "all SML entries in current l3-021 input closure including caller-bounds; excludes later resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules"
       },
       "review_reference": "46090680",
       "review_stage": "pre-proof-review",
@@ -100,7 +100,7 @@
           "file_count": 398,
           "sha256": "c770890192f9049bb7a4c51ec20cd28e858e82d8aa31e88572694262378ca609"
         },
-        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, and request-bridge modules"
+        "scope": "all SML entries in l3-021 inputs at baseline; excludes later caller-bounds, resource-discipline, growth-args, zero-init, realloc-success, realloc-failure, allocator-entry, request-bridge, allocator-guard, malloc-prefix, and root-growth-guard modules"
       },
       "review_stage": "post-proof-semantic-review",
       "reviewer": "strategy63",
@@ -586,6 +586,122 @@
       "review_stage": "pre-proof-review",
       "reviewer": "image_advice63",
       "theory": "L3VmRootZeroInit021"
+    },
+    {
+      "theory": "L3AllocatorGuard021",
+      "reviewer": "image_advice63",
+      "review_stage": "pre-proof-review",
+      "binding_scope": "l3-021-inventory",
+      "model_sha256": {
+        "hol4/l3/allocatorguard/Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3",
+        "hol4/l3/allocatorguard/Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076"
+      },
+      "goals": [
+        {
+          "id": "L3AllocatorGuard021.allocator_guard_entry_witness",
+          "typed_term_sha256": "53b9f1bf9dcd3856deef5b0d9dfae2f3c9e82db0c1551eb49d99cb5268080539",
+          "conclusion_sha256": "53b9f1bf9dcd3856deef5b0d9dfae2f3c9e82db0c1551eb49d99cb5268080539"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_nonnull_prefix_reachability_witness",
+          "typed_term_sha256": "96ca75d947bc9e198460d2f4bfab4e5463b540c94e0ad2d62fd3754050c398a0",
+          "conclusion_sha256": "96ca75d947bc9e198460d2f4bfab4e5463b540c94e0ad2d62fd3754050c398a0"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_nonnull_prefix_to_size_guard",
+          "typed_term_sha256": "a5181d09365c1ec748367e1d548959ee53c20e5bc71aee74a7e28d03ef614880",
+          "conclusion_sha256": "a5181d09365c1ec748367e1d548959ee53c20e5bc71aee74a7e28d03ef614880"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_null_branch_witness",
+          "typed_term_sha256": "7902aee5bbc9ec9d09b8d26354fa9a4606327b8c44ab58b045031fe28ddc5fb9",
+          "conclusion_sha256": "7902aee5bbc9ec9d09b8d26354fa9a4606327b8c44ab58b045031fe28ddc5fb9"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_null_delegation",
+          "typed_term_sha256": "87916c8e1d0f15b539c0be04b3cdd497ac3b640ddc115a3fa46b23be001710c9",
+          "conclusion_sha256": "87916c8e1d0f15b539c0be04b3cdd497ac3b640ddc115a3fa46b23be001710c9"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_size_guard_fallthrough_witness",
+          "typed_term_sha256": "b26ebd67385e4861ce6d103929e22f8da3089beb77ca0a81bf4862eb0e847870",
+          "conclusion_sha256": "b26ebd67385e4861ce6d103929e22f8da3089beb77ca0a81bf4862eb0e847870"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_size_guard_taken_witness",
+          "typed_term_sha256": "c31e03e354ac274837e26bc22b1a68fc362811a2b664cf1460b72b52ac5bfafa",
+          "conclusion_sha256": "c31e03e354ac274837e26bc22b1a68fc362811a2b664cf1460b72b52ac5bfafa"
+        },
+        {
+          "id": "L3AllocatorGuard021.allocator_size_guard_two_way",
+          "typed_term_sha256": "dab31d54ee44ada25ae09b652fc0f41fbb67d71b923030e811527f77a5764a42",
+          "conclusion_sha256": "dab31d54ee44ada25ae09b652fc0f41fbb67d71b923030e811527f77a5764a42"
+        }
+      ]
+    },
+    {
+      "theory": "L3MallocPrefix021",
+      "reviewer": "strategy63",
+      "review_stage": "pre-proof-review",
+      "binding_scope": "l3-021-inventory",
+      "model_sha256": {
+        "hol4/l3/mallocprefix/Header.sml": "158e5626d59fa401170fc597c1592b54febb61e135ff9328f9c6b6a6dae9fe96",
+        "hol4/l3/mallocprefix/Contracts.sml": "71f7f90dd26b8fe423011a44d33c58f54c80ca0e32233ac155ae12963e00348e"
+      },
+      "goals": [
+        {
+          "id": "L3MallocPrefix021.allocator_malloc_prefix_to_size_compare",
+          "typed_term_sha256": "abfc1d6efb578e0994ef0b15b9b2b6d380c390ec58a31aab23fe2a74cf263d4d",
+          "conclusion_sha256": "abfc1d6efb578e0994ef0b15b9b2b6d380c390ec58a31aab23fe2a74cf263d4d"
+        },
+        {
+          "id": "L3MallocPrefix021.allocator_malloc_size_comparison_step",
+          "typed_term_sha256": "ff14567a09122e9829e2d29efb854e6303cfb57ceb4ed0b087de81c7ce110fd6",
+          "conclusion_sha256": "ff14567a09122e9829e2d29efb854e6303cfb57ceb4ed0b087de81c7ce110fd6"
+        },
+        {
+          "id": "L3MallocPrefix021.allocator_malloc_size_guard_512_witness",
+          "typed_term_sha256": "0e87d2f395701d9a8f3756b89ab0f4f8f4e488c4c8e123f466a9024b12063478",
+          "conclusion_sha256": "0e87d2f395701d9a8f3756b89ab0f4f8f4e488c4c8e123f466a9024b12063478"
+        },
+        {
+          "id": "L3MallocPrefix021.allocator_malloc_size_guard_equality_witness",
+          "typed_term_sha256": "f8e171062e427d859d57fde731344075391e0eeb247ae2cfd69fe5a505031974",
+          "conclusion_sha256": "f8e171062e427d859d57fde731344075391e0eeb247ae2cfd69fe5a505031974"
+        }
+      ]
+    },
+    {
+      "theory": "L3RootGrowthGuard021",
+      "reviewer": "strategy63",
+      "review_stage": "pre-proof-review",
+      "binding_scope": "l3-021-inventory",
+      "model_sha256": {
+        "hol4/l3/rootgrowthguard/Header.sml": "460295773ac94ffe245d1c93faa0698976e7bb5833887fe59f362977f744de87",
+        "hol4/l3/rootgrowthguard/Contracts.sml": "e08056c4998f0970b15eebc828cde8329786dab06b651bcdd49914543656e8f6"
+      },
+      "goals": [
+        {
+          "id": "L3RootGrowthGuard021.root_growth_full_witnesses",
+          "typed_term_sha256": "01a97a7c862b1c7ae0109b4dc9eba83002a48bbcc236f222443542355c801ab9",
+          "conclusion_sha256": "01a97a7c862b1c7ae0109b4dc9eba83002a48bbcc236f222443542355c801ab9"
+        },
+        {
+          "id": "L3RootGrowthGuard021.root_growth_nonnull_guard",
+          "typed_term_sha256": "2f89e4a52d57ca8f83bdb9295956ec0f73627d1f35f429b28b79d38951d6e250",
+          "conclusion_sha256": "2f89e4a52d57ca8f83bdb9295956ec0f73627d1f35f429b28b79d38951d6e250"
+        },
+        {
+          "id": "L3RootGrowthGuard021.root_growth_zero_to_malloc",
+          "typed_term_sha256": "7590b3efdb64e126674b4d8e7853e9b451de7c26f7e7e3a2b13140c46fcdb42d",
+          "conclusion_sha256": "7590b3efdb64e126674b4d8e7853e9b451de7c26f7e7e3a2b13140c46fcdb42d"
+        },
+        {
+          "id": "L3RootGrowthGuard021.root_growth_zero_witness",
+          "typed_term_sha256": "aa12fcc203b02de5acf2f618ab45bc2aacce270643c56f00377d8df623431760",
+          "conclusion_sha256": "aa12fcc203b02de5acf2f618ab45bc2aacce270643c56f00377d8df623431760"
+        }
+      ]
     }
   ],
   "schema": "buri-l3-review-provenance-v1",

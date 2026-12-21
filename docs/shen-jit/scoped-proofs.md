@@ -111,19 +111,21 @@ checks only serialized statements. A worker can copy them without proving
 anything. Replay the proof sources independently in HOL4 before crediting
 any theorem.
 
-## Replaying partial allocator work
+## Replaying allocator proofs
 
-Run `make hol-allocator-candidates` from a trusted checkout or a verified
-allocator packet. It builds the installed model and L3 prerequisites through
-Store in a fresh directory. It compares each full typed statement set with
-the reviewed bytes, then checks the pinned proof sources using HOL4 and
-reports checked and pending names separately. The expected lists in
-`migration/allocator-candidates.json` are regression expectations only.
-A passing run leaves both packets open while any goals are pending.
-Use `make hol-l3-021` separately for the full registered inventory.
+Run `make hol-l3-021` for the full inventory. Its 304 L3 targets include
+eight allocator guard, four malloc prefix and four growth statements.
+The preflight checks the reviewed statement hashes against the registry.
+HOL4 then rebuilds each theory and checks the proofs. The checker compares
+the emitted typed statements with the original reviewed bytes after
+restoring their original namespace. Pending goals fail the replay.
 
-Run `make hol-growth-candidates` to include the growth packet. The
-guard theory proves `allocator_nonnull_prefix_to_size_guard` by composing
+For a shorter check, `make hol-allocator-candidates` builds prerequisites
+through Store and checks the guard and malloc prefix. It omits growth
+and cannot certify the full inventory. `make hol-growth-candidates`
+runs the full inventory and additionally reports each allocator packet.
+
+The guard theory proves `allocator_nonnull_prefix_to_size_guard` by composing
 two entry instructions, nine saves and three threshold instructions.
 The checker requires empty hypothesis lists on the store-order helpers
 as well as on the final theorems. The proof uses the actual disjointness

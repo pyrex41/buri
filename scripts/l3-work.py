@@ -173,13 +173,19 @@ def validate_allocator_artifact(raw, expected_digest, lock, release):
 
 
 CANDIDATE_TASKS = set(GUARD_PROJECTIONS) | {'vm-root-growth-guard'}
+REGISTERED_GOAL_THEORIES = {
+    'AllocatorGuard021': 'L3AllocatorGuard021',
+    'AllocatorMallocPrefix021': 'L3MallocPrefix021',
+    'RootGrowthGuard021': 'L3RootGrowthGuard021',
+}
 
 
-def candidate_inputs(records, tasks, read):
+def candidate_inputs(records, tasks, read, manifest=None):
     """Check packaging provenance and coverage only. HOL4 checks conclusions."""
     if set(records) != CANDIDATE_TASKS:
         raise ValueError('wrong allocator candidate set')
     reviews = {t['id']: t.get('statement_review') for t in tasks}
+    task_by_id = {t['id']: t for t in tasks}
     pins = {}
     for name, record in records.items():
         review = reviews.get(name)
@@ -209,6 +215,23 @@ def candidate_inputs(records, tasks, read):
         declared = record['expected'] + record['pending']
         if len(set(labels)) != len(labels) or sorted(declared) != sorted(labels):
             raise ValueError('incomplete or duplicate allocator goals '+name)
+        if manifest is not None:
+            reviewed = [line.split(b'\t', 1)[0].decode() for line in read(terms).splitlines()]
+            registered = []
+            for label in reviewed:
+                theory, sep, theorem = label.partition('.')
+                mapped = REGISTERED_GOAL_THEORIES.get(theory)
+                if not sep or not mapped:
+                    raise ValueError('unregistered allocator goal '+label)
+                registered.append(mapped+'.'+theorem)
+            if (len(set(registered)) != len(registered)
+                    or any(label not in manifest['goals'] for label in registered)):
+                raise ValueError('unregistered allocator goal '+name)
+            declared_theorems = task_by_id[name].get('theorems')
+            if task_by_id[name].get('state') in ('local_counterexample', 'local_conditional') and (
+                    not isinstance(declared_theorems, list)
+                    or sorted(declared_theorems) != sorted(registered)):
+                raise ValueError('allocator theorem inventory mismatch '+name)
         pins.update(inputs)
     return pins
 
@@ -239,7 +262,7 @@ def inventory():
         raise ValueError('unbound sample source')
     validate_draft_dependencies(queue['tasks'])
     candidate_inputs(json.loads((data/'allocator-candidates.json').read_bytes()),
-                     queue['tasks'], lambda path: (ROOT/path).read_bytes())
+                     queue['tasks'], lambda path: (ROOT/path).read_bytes(), manifest)
     if not set(queue['prerequisites']) <= manifest['goals'].keys():
         raise ValueError('unknown prerequisite')
     raw = (data / 'rv64-call-bytes.json').read_bytes()
@@ -295,7 +318,9 @@ def assignments(queue, manifest):
         task = tasks[name]
         waiting = sorted(set(task['after']) - available)
         if task['state'] in ('local_counterexample', 'local_conditional'):
-            if (waiting or task['theorem'] not in manifest['goals']
+            theorem_names = task.get('theorems', [task.get('theorem')])
+            if (waiting or not theorem_names
+                    or any(theorem not in manifest['goals'] for theorem in theorem_names)
                     or task['replay'] != 'make hol-l3-021'):
                 raise ValueError('unbound local result '+name)
             available.add(name)
@@ -365,8 +390,10 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         raw = source(index)[0]
         if hashlib.sha256(raw).hexdigest() != manifest['inputs'].get(index):
             raise ValueError('changed candidate index')
-        candidates = candidate_inputs(json.loads(raw), queue['tasks'], lambda path: source(path)[0])
+        candidates = candidate_inputs(json.loads(raw), queue['tasks'], lambda path: source(path)[0], manifest)
         paths.update(candidates)
+    if task['state'] != 'UNKNOWN':
+        raise ValueError('completed task has no draft packet: '+name)
     # Include source drafts for review only. They never enter the replay manifest.
     drafts = {}
     for part, digest in task.get('draft', {}).items():
