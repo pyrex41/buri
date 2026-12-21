@@ -6,7 +6,7 @@ Run `make report` for evidence from your own image and toolchain.
 ## Shen-JIT v0.21 on RV64GC
 
 The allocator-size packet has 14 independently reviewed HOL4 statements.
-Focused replay checks six. Starting from the same wrapper entry at
+Focused replay checks twelve. Starting from the same wrapper entry at
 0x4e1ee, the non-null path reaches its branch destination in 17 steps.
 The null path delegates to malloc and reaches its branch destination in
 18 steps. Both proofs track stack stores and the received request through
@@ -27,11 +27,16 @@ Separate readback lemmas show that the errno write leaves all nine
 realloc saves and all seven malloc saves readable. Prefix lemmas expose
 14 and 11 successive PCs respectively. Given the corresponding post-write
 memory, epilogue entry registers and full code, HOL4 derives the restored
-caller registers, zero result and exact return PC for both paths. Reaching
-those states from the wrapper and excluding earlier returns remain open.
+caller registers, zero result and exact return PC for both paths.
 
-These results leave the two first-return failure traces, both success
-bounds and the successful allocation witnesses open. The size packet is
+Under the full code and failure preconditions, requests at or above the
+threshold first return null after 38 instructions for existing backing
+and 35 for null backing. The null case also requires malloc stack safety.
+The proofs track every intermediate PC, restored registers and final
+memory. These imply strict received-word bounds for successful returns
+and the two corresponding request bounds under the bridge premises.
+Both successful allocation trace witnesses remain open. These implications
+alone do not establish that allocation succeeds. The size packet is
 separate from the 304 registered L3 targets.
 
 Focused HOL4 replay checks all eight [allocator guard statements](shen-jit/scoped-proofs.md)

@@ -79,3 +79,17 @@ in
      `K (0w:word64)`, `0x4e1eew`] state) >> qexists_tac `st` >> mp_tac mem >>
    simp [LET_THM,combinTheory.UPDATE_APPLY])
 end;
+
+(* Preserve intermediate states for the first-return proof. *)
+val _ = save_thm ("checked_allocator_realloc_entry_pcs", prove(
+ “!m ex regs st.
+   allocatorReallocEntryCode021 m ex /\ bareStateL3021 m regs 0x4e1eew st ==>
+   bareStateL3021 m ((6 =+ 0x4e1eew) regs) 0x4e1f2w (Next st) /\
+   bareStateL3021 m ((6 =+ 0x4e1eew) regs) 0x4e1f6w (Next (Next st))”,
+ (rpt gen_tac >> strip_tac >>
+  `bareStateL3021 m ((6 =+ 0x4e1eew) regs) 0x4e1f2w (Next st)` by
+    metis_tac [allocator_auipc] >>
+  `((6 =+ 0x4e1eew) regs) 6 = 0x4e1eew` by simp [combinTheory.UPDATE_APPLY] >>
+  `bareStateL3021 m ((6 =+ 0x4e1eew) regs) 0x4e1f6w (Next (Next st))` by
+    metis_tac [allocator_jalr] >>
+  simp [])));

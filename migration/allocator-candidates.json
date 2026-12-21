@@ -12,7 +12,7 @@
     ],
     "inputs": {
       "hol4/allocator/StoreOrder.sml": "55b72b3cb599b707b95ad7b35668e1aa51b1c82f2a10bcddddd0f9a8fce3c2d4",
-      "hol4/allocator/vm-root-allocator-guard/Proof.sml": "8781b9826ecc981e3d06d9da05bfa5e2890621a01b7e94fee5e6c57ce0a69120",
+      "hol4/allocator/vm-root-allocator-guard/Proof.sml": "0a797d9e7041b93ed7b51a60c615d2f0355e568c3da644da4003ee2ab4455fe6",
       "hol4/allocator/vm-root-allocator-guard/SavedOrder.sml": "4b7b40ec46fb2d2f60dc6c9cfecfa1d82f3d0bdafd51610638905398882b0bd3",
       "migration/l3-drafts/vm-root-allocator-guard/Contracts.sml": "badc7742c011b53979b57c9264492b2b1c2e9bdbe0f09718e50aa353cfec3076",
       "migration/l3-drafts/vm-root-allocator-guard/Header.sml": "d10dbd40365280807a917ec446914c9819b0569072771cfc8166b1bd9c0ae5a3",

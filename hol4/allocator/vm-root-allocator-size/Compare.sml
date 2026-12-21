@@ -24,7 +24,7 @@ local
         allocatorSizeLimitWord021_def,allocatorSizeLimit021_def,
         WORD_LO,combinTheory.UPDATE_APPLY]
 in
-  val _ = solve "allocator_size_nonnull_same_state_comparison"
+  val checked_allocator_size_nonnull_same_state_comparison = solve "allocator_size_nonnull_same_state_comparison"
    (forward >>
     mp_tac (Q.SPECL [`m`,`ex`,`(6 =+ 0x4e1eew) r`,`FUNPOW Next 2 st`]
       checked_allocator_nonnull_prefix_to_size_guard) >>
@@ -37,7 +37,7 @@ in
     finish “1 + (14 + 2)” allocatorGuardRegs021_def
       allocatorGuardSavedTotalMem021_def);
 
-  val _ = solve "allocator_size_null_same_state_comparison"
+  val checked_allocator_size_null_same_state_comparison = solve "allocator_size_null_same_state_comparison"
    (forward >>
     mp_tac (Q.SPECL [`m`,`ex`,`(6 =+ 0x4e1eew) r`,`FUNPOW Next 2 st`]
       checked_allocator_null_delegation) >>

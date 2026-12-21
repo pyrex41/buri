@@ -510,3 +510,27 @@ val _ = solve "allocator_size_guard_taken_witness"
  (ACCEPT_TAC (MP guard_taken_from_prefix checked_prefix));
 val _ = solve "allocator_size_guard_fallthrough_witness"
  (ACCEPT_TAC (MP guard_fallthrough_from_prefix checked_prefix));
+
+(* Preserve intermediate states for the first-return proof. *)
+val _ = save_thm ("checked_allocator_null_delegation_pcs", prove(
+ “!m ex regs st.
+   allocatorGuardCode021 m ex /\ regs 10 = 0w /\
+   bareStateL3021 m regs 0x4e1f6w st ==>
+   bareStateL3021 m regs 0x4e228w (Next st) /\
+   bareStateL3021 m ((10 =+ regs 11) regs) 0x4e22aw (Next (Next st)) /\
+   bareStateL3021 m ((6 =+ 0x4d22aw) ((10 =+ regs 11) regs)) 0x4e22ew
+     (Next (Next (Next st))) /\
+   bareStateL3021 m ((6 =+ 0x4d22aw) ((10 =+ regs 11) regs)) 0x4d64ew
+     (Next (Next (Next (Next st))))”,
+ (rpt gen_tac >> strip_tac >>
+  `bareStateL3021 m regs 0x4e228w (Next st)` by
+    metis_tac [allocator_null_branch] >>
+  `bareStateL3021 m ((10 =+ regs 11) regs) 0x4e22aw (Next (Next st))` by
+    metis_tac [allocator_null_move] >>
+  `bareStateL3021 m ((6 =+ 0x4d22aw) ((10 =+ regs 11) regs)) 0x4e22ew
+      (Next (Next (Next st)))` by metis_tac [allocator_null_auipc] >>
+  `((6 =+ 0x4d22aw) ((10 =+ regs 11) regs)) 6 = 0x4d22aw` by
+    simp [combinTheory.UPDATE_APPLY] >>
+  `bareStateL3021 m ((6 =+ 0x4d22aw) ((10 =+ regs 11) regs)) 0x4d64ew
+      (Next (Next (Next (Next st))))` by metis_tac [allocator_null_jump] >>
+  simp [])));

@@ -33,6 +33,7 @@ in
 val realloc_restore_bytes = project (extract 874 22 realloc)
 val malloc_restore_bytes = project (extract 40 18 malloc)
 val realloc_jump_bytes = project (extract 48 2 realloc)
+val errno_sequence_bytes = project (extract 40 8 realloc @ extract 34 6 malloc)
 val comparison_bytes = project (extract 0 32 realloc @ extract 50 10 realloc @ extract 0 26 malloc)
 val errno_call_bytes = project (extract 32 8 realloc @ extract 26 8 malloc)
 val errno_store_bytes = project (extract 46 2 realloc @ extract 36 2 malloc)

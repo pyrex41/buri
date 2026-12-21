@@ -169,13 +169,15 @@ class Wave(unittest.TestCase):
         expected = {'allocator_size_' + name for name in (
             'limit_word_projection', 'received_word_wrap_witness',
             'nonnull_same_state_comparison', 'null_same_state_comparison',
-            'nonnull_oversized_entry_witness', 'null_oversized_entry_witness')}
+            'nonnull_oversized_entry_witness', 'null_oversized_entry_witness',
+            'nonnull_oversize_returns_null', 'null_oversize_returns_null',
+            'existing_backing_success_bound', 'null_backing_success_bound',
+            'existing_growth_request_bound', 'null_fallback_or_growth_bound')}
         self.assertCountEqual(record['expected'], expected)
-        self.assertEqual(len(record['pending']), 8)
-        for name in ('existing_backing_success_bound', 'null_backing_success_bound',
-                     'existing_growth_request_bound', 'null_fallback_or_growth_bound'):
-            self.assertIn('allocator_size_' + name, record['pending'])
-        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'CodeFrame', 'ErrnoStore', 'Restore', 'Readback', 'ErrnoCall'):
+        self.assertCountEqual(record['pending'], [
+            'allocator_size_existing_success_trace_witness',
+            'allocator_size_small_success_trace_witness'])
+        for part in ('Compare', 'RequestBridge', 'Arithmetic', 'Witness', 'CodeFrame', 'ErrnoStore', 'Restore', 'Readback', 'ErrnoCall', 'ErrnoMoves', 'Suffix', 'Rejection'):
             path = 'hol4/allocator/vm-root-allocator-size/' + part + '.sml'
             self.assertEqual(record['inputs'][path], hashlib.sha256((root/path).read_bytes()).hexdigest())
 
