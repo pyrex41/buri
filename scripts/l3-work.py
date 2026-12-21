@@ -21,6 +21,21 @@ def draft_path(task_id, part, root=ROOT):
     return path
 
 
+def validate_shards(shards, terms):
+    labels = [line.split(b'\t', 1)[0].decode() for line in terms.splitlines()]
+    assigned, seen = [], set()
+    for shard in shards:
+        key = shard['id']
+        if (not key.isascii() or not key.replace('-', '').isalnum() or key in seen
+                or not shard['goals'] or shard['state'] != 'UNKNOWN'
+                or not set(shard['after']) <= seen):
+            raise ValueError('invalid proof shard or dependency order')
+        seen.add(key)
+        assigned.extend(shard['goals'])
+    if not labels or len(set(labels)) != len(labels) or sorted(assigned) != sorted(labels):
+        raise ValueError('proof shards must partition the reviewed labels')
+
+
 def validate_draft_dependencies(task_rows, root=ROOT):
     tasks = {task['id']: task for task in task_rows}
     if len(tasks) != len(task_rows):
@@ -72,6 +87,10 @@ def validate_draft_dependencies(task_rows, root=ROOT):
                     or not terms or len(terms.splitlines()) != review.get('goals')):
                 raise ValueError('changed reviewed terms for '+name)
 
+        if 'proof_shards' in task:
+            if 'statement_review' not in task:
+                raise ValueError('proof shards require reviewed statements')
+            validate_shards(task['proof_shards'], terms)
         dependencies = task.get('draft_dependencies', {})
         if not isinstance(dependencies, dict):
             raise ValueError('invalid draft dependencies for '+name)
@@ -115,6 +134,18 @@ GUARD_PROJECTIONS = {
 def validate_guard_bytes(raw, contracts, task_id):
     """Compare draft literal lists to the locked symbol before distributing it."""
     symbol_name, ranges = GUARD_PROJECTIONS[task_id]
+    validate_byte_ranges(raw, contracts, symbol_name, ranges)
+
+
+def validate_size_bytes(allocator, errno, header):
+    for raw, symbol, name, start, size in (
+            (allocator, '__libc_realloc', 'allocatorReallocBodyBytes021', 0x4e1f6, 896),
+            (allocator, '__libc_malloc_impl', 'allocatorMallocBodyBytes021', 0x4d64e, 734),
+            (errno, '__errno_location', 'allocatorSizeErrnoHelperBytes021', 0x4caa6, 8)):
+        validate_byte_ranges(raw, header, symbol, [(name, start, start + size)])
+
+
+def validate_byte_ranges(raw, contracts, symbol_name, ranges):
     symbol, = [s for s in json.loads(raw)['symbols'] if s['name'] == symbol_name]
     data = bytes.fromhex(symbol['data'])
     start = symbol['address']
@@ -130,14 +161,24 @@ def validate_guard_bytes(raw, contracts, task_id):
 
 
 def validate_allocator_artifact(raw, expected_digest, lock, release):
-    if hashlib.sha256(raw).hexdigest() != expected_digest:
-        raise ValueError('changed allocator bytes')
-    artifact = json.loads(raw)
     expected = {
         'realloc': (0x4e1ee, 8),
         '__libc_realloc': (0x4e1f6, 896),
         '__libc_malloc_impl': (0x4d64e, 734),
     }
+    validate_symbols(raw, expected_digest, lock, release, expected)
+
+
+def validate_errno_artifact(raw, expected_digest, lock, release):
+    validate_symbols(raw, expected_digest, lock, release, {'__errno_location': (0x4caa6, 8)})
+    if json.loads(raw)['symbols'][0]['data'] != '12851305c5f58280':
+        raise ValueError('errno helper bytes drift')
+
+
+def validate_symbols(raw, expected_digest, lock, release, expected):
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise ValueError('changed allocator bytes')
+    artifact = json.loads(raw)
     if (artifact.get('kind') != 'elf_symbol_bytes'
             or artifact.get('execution') != 'UNKNOWN'
             or artifact.get('release') != 'v0.21'
@@ -283,7 +324,12 @@ def inventory():
     allocator_raw = (data/'rv64-allocator.json').read_bytes()
     validate_allocator_artifact(allocator_raw, queue['allocator_bytes_sha256'],
                                 lock, queue['release'])
+    validate_errno_artifact((data/'rv64-errno.json').read_bytes(), queue['errno_bytes_sha256'],
+                            lock, queue['release'])
     for task in queue['tasks']:
+        if task['id'] == 'vm-root-allocator-size' and 'draft' in task:
+            validate_size_bytes(allocator_raw, (data/'rv64-errno.json').read_bytes(),
+                                draft_path(task['id'], 'Header.sml').read_text())
         if task['id'] in GUARD_PROJECTIONS:
             validate_guard_bytes(allocator_raw, draft_path(task['id'], 'Contracts.sml').read_text(), task['id'])
     for name, symbol, address, size in (('raise', 'raise_with', 0x1c500, 278),
@@ -331,7 +377,7 @@ def assignments(queue, manifest):
 
 
 
-def packet(name, rows, queue, manifest, output, *, snapshot=None):
+def packet(name, rows, queue, manifest, output, *, snapshot=None, shard_id=None):
     """Export a deterministic source packet. No agent response is loaded here."""
     validate_draft_dependencies(queue['tasks'])
     task = next((r for r in rows if r['id'] == name), None)
@@ -418,6 +464,8 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         draft_dependencies[dep_id] = {
             'kind': declaration['kind'], 'files': recorded,
         }
+    if name in ('vm-root-allocator-size', 'vm-root-allocator-effects'):
+        paths.add('migration/rv64-errno.json')
     paths.update(drafts)
     paths.add('migration/rv64-primitives.json')
     if name == 'run-arity-connection':
@@ -447,6 +495,9 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
     validate_allocator_artifact(files['migration/rv64-allocator.json'],
                                 queue['allocator_bytes_sha256'],
                                 json.loads(files['ports/shen-jit/v021.lock.json']), queue['release'])
+    if 'migration/rv64-errno.json' in files:
+        validate_errno_artifact(files['migration/rv64-errno.json'], queue['errno_bytes_sha256'],
+                                json.loads(files['ports/shen-jit/v021.lock.json']), queue['release'])
     trace = json.loads(files['migration/rv64-entry.json'])
     if hashes['tests/shen-jit/entry-v021.shen'] != trace['fixture_sha256']:
         raise ValueError('changed capture fixture while packaging')
@@ -462,6 +513,11 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
         assignment['candidate_replay'] = ('make hol-growth-candidates' if growth
                                           else 'make hol-allocator-candidates')
         assignment['candidate_tasks'] = sorted(CANDIDATE_TASKS if growth else GUARD_PROJECTIONS)
+    if shard_id is not None:
+        shard, = [item for item in original['proof_shards'] if item['id'] == shard_id]
+        assignment['proof_shard'] = shard
+        assignment['evidence'] = 'reviewed_statement_only'
+        assignment['replay_scope'] = 'registered_prerequisites_only'
     files['assignment.json'] = (json.dumps(assignment, sort_keys=True, indent=2)+'\n').encode()
     with ZipFile(output, 'x', compression=ZIP_DEFLATED) as archive:
         for path, data in files.items():
@@ -470,6 +526,26 @@ def packet(name, rows, queue, manifest, output, *, snapshot=None):
             executable = path != 'assignment.json' and source(path)[1]
             info.external_attr = (0o100755 if executable else 0o100644) << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+
+
+def proof_wave(name, directory, rows, queue, manifest):
+    """Export a reviewed proof graph. Dependent packets retain all prerequisites."""
+    row, = [r for r in rows if r['id'] == name]
+    original, = [t for t in queue['tasks'] if t['id'] == name]
+    shards = original.get('proof_shards', [])
+    if not row['ready_for_statement'] or not 1 <= len(shards) <= min(queue['workers']['wave_size'], 10):
+        raise ValueError('no bounded reviewed proof wave')
+    validate_draft_dependencies(queue['tasks'])
+    target = Path(directory)
+    target.mkdir()
+    snapshot, packets = {}, []
+    for shard in shards:
+        path = target / (shard['id'] + '.zip')
+        packet(name, rows, queue, manifest, path, snapshot=snapshot, shard_id=shard['id'])
+        packets.append(dict(**shard, archive=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    index = dict(task=name, review=row['statement_review'], workers=queue['workers'],
+                 packets=packets, evidence='reviewed_statement_only')
+    (target/'index.json').write_text(json.dumps(index, sort_keys=True, indent=2)+'\n')
 
 
 def wave(directory, rows, queue, manifest, prefix=''):
@@ -500,6 +576,7 @@ def main():
     parser.add_argument('--ready', action='store_true', help='limit to unblocked statement drafts')
     export = parser.add_mutually_exclusive_group()
     export.add_argument('--wave', metavar='NEW_DIR', help='package the next ready wave with worker settings')
+    export.add_argument('--proof-wave', nargs=2, metavar=('ID', 'NEW_DIR'))
     export.add_argument('--packet', nargs=2, metavar=('ID', 'NEW_ZIP'))
     parser.add_argument('--prefix', help='limit a wave to ready IDs beginning with this prefix')
     args = parser.parse_args()
@@ -507,6 +584,9 @@ def main():
         parser.error('--prefix requires --wave')
     queue, manifest = inventory()
     rows = list(assignments(queue, manifest))
+    if args.proof_wave:
+        proof_wave(*args.proof_wave, rows, queue, manifest)
+        return
     if args.wave:
         wave(args.wave, rows, queue, manifest, args.prefix or "")
         return

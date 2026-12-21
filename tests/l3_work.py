@@ -124,6 +124,43 @@ class Wave(unittest.TestCase):
             api['candidate_inputs'](records, queue['tasks'],
                                    lambda path: (api['ROOT']/path).read_bytes(), missing)
 
+    def test_size_wave_partitions_reviewed_goals(self):
+        name = 'vm-root-allocator-size'
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        task = next(t for t in rows if t['id'] == name)
+        review = task['statement_review']
+        path = 'migration/l3-drafts/' + name + '/reviewed.tsv'
+        terms = (api['ROOT']/path).read_bytes()
+        labels = [line.split(b'\t')[0].decode() for line in terms.splitlines()]
+        self.assertEqual(len(labels), 14)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)/'wave'
+            api['proof_wave'](name, target, rows, queue, manifest)
+            index = json.loads((target/'index.json').read_text())
+            self.assertEqual(index['review'], review)
+            self.assertEqual(len(index['packets']), 10)
+            assigned = []
+            for shard in index['packets']:
+                packet = target/shard['archive']
+                self.assertEqual(hashlib.sha256(packet.read_bytes()).hexdigest(), shard['sha256'])
+                with ZipFile(packet) as archive:
+                    self.assertEqual(archive.read(path), terms)
+                    job = json.loads(archive.read('assignment.json'))
+                    self.assertEqual(job['evidence'], 'reviewed_statement_only')
+                    self.assertEqual(job['replay_scope'], 'registered_prerequisites_only')
+                    for key in ('id', 'goals', 'after', 'state'):
+                        self.assertEqual(job['proof_shard'][key], shard[key])
+                    assigned.extend(shard['goals'])
+            self.assertCountEqual(assigned, labels)
+        for key, value in [('id', '../escape'), ('id', task['proof_shards'][1]['id']),
+                           ('after', ['word-limit']), ('goals', [labels[0]]),
+                           ('goals', [labels[0], labels[0]]), ('state', 'proved')]:
+            shards = copy.deepcopy(task['proof_shards'])
+            shards[0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                api['validate_shards'](shards, terms)
+
     def test_allocator_size_replay_inputs(self):
         queue, manifest = api['inventory']()
         rows = list(api['assignments'](queue, manifest))
@@ -133,6 +170,9 @@ class Wave(unittest.TestCase):
             with ZipFile(packet) as archive:
                 job = json.loads(archive.read('assignment.json'))
                 self.assertEqual(job['evidence'], 'statement_draft_only')
+                errno = archive.read('migration/rv64-errno.json')
+                self.assertEqual(hashlib.sha256(errno).hexdigest(), queue['errno_bytes_sha256'])
+                self.assertEqual(job['inputs']['migration/rv64-errno.json'], queue['errno_bytes_sha256'])
                 packets = json.loads(archive.read('migration/allocator-candidates.json'))
                 for record in packets.values():
                     for path, digest in record['inputs'].items():
@@ -159,6 +199,40 @@ class Wave(unittest.TestCase):
                            before + marker + f'{byte ^ 1:02x}' + after[2:]):
                 with self.subTest(pc=pc), self.assertRaises(ValueError):
                     validate(raw, mutant, name)
+
+    def test_size_model_symbol_projections(self):
+        root = api['ROOT'] / 'migration'
+        allocator = (root/'rv64-allocator.json').read_bytes()
+        errno = (root/'rv64-errno.json').read_bytes()
+        header = (root/'l3-drafts/vm-root-allocator-size/Header.sml').read_text()
+        validate = api['validate_size_bytes']
+        validate(allocator, errno, header)
+        for pc in (0x4e1f6, 0x4e575, 0x4d64e, 0x4d92b, 0x4caa6, 0x4caad):
+            marker = f'(0x{pc:x}w,0x'
+            before, after = header.split(marker)
+            for mutated in (before + marker + f'{int(after[:2], 16) ^ 1:02x}' + after[2:],
+                            before + '(0x0w,0x' + after):
+                with self.subTest(pc=pc), self.assertRaisesRegex(ValueError, 'projection drift'):
+                    validate(allocator, errno, mutated)
+
+    def test_errno_binding(self):
+        root = api['ROOT']
+        queue, manifest = api['inventory']()
+        rows = list(api['assignments'](queue, manifest))
+        lock = json.loads((root/'ports/shen-jit/v021.lock.json').read_bytes())
+        path = 'migration/rv64-errno.json'
+        artifact = json.loads((root/path).read_bytes())
+        symbol = artifact['symbols'][0]
+        symbol['data'] = '00' * 8
+        symbol['data_sha256'] = hashlib.sha256(bytes(8)).hexdigest()
+        altered = json.dumps(artifact).encode()
+        with self.assertRaisesRegex(ValueError, 'errno helper bytes drift'):
+            api['validate_errno_artifact'](altered, hashlib.sha256(altered).hexdigest(),
+                                           lock, queue['release'])
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'changed allocator bytes'):
+                api['packet']('vm-root-allocator-size', rows, queue, manifest,
+                              Path(tmp)/'size.zip', snapshot={path: (altered, False)})
 
     def test_allocator_artifact_mutations_rejected(self):
         root = Path(__file__).resolve().parents[1]

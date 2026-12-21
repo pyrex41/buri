@@ -14,6 +14,7 @@
   "source_kind": "empirical",
   "elf_bytes_sha256": "e580a28642318ab1746685cd154d8639ed80d7a21ac6fb13d8e02f466865f16f",
   "primitive_table_sha256": "d5875d61caf6c429d098255b3e5d64f9b6e33089bf32f871d307e453894e857b",
+  "errno_bytes_sha256": "c87b2cd4c0039a363c08c6bf9b41c35d92c4edf0ce279d9bc7a47f6c09c85647",
   "allocator_bytes_sha256": "85aa6f58c8862a5c14deb2113618416d96cfa23e7eeac8827937424f999fdf51",
   "root_bytes_sha256": "25b69f499b8605bd0e4e591059e8367ffa20570abf101a44efd3550b388e11e4",
   "raise_bytes_sha256": "9af9a831b5882bbadaf4ebf71c3112db991a75577467cecd886aef62ca252876",
@@ -534,6 +535,20 @@
     },
     {
       "id": "vm-root-allocator-size", "after": ["vm-root-malloc-prefix", "vm-root-growth-guard", "vm-root-request-bridge", "vm-root-allocator-guard", "vm-root-allocator-entry", "vm-root-resource-discipline"], "state": "UNKNOWN",
+      "draft": {"Contracts.sml": "eb2b99c0867e760aa0a571fa3e94817298cdafb50e2ed0b64fdc2dd292514aaf", "Header.sml": "ee853e1f2363d299c72bc495060d4a69f154d1cbfebde1a58166ce1b0aa41f77"},
+      "statement_review": {"stage": "pre_proof", "reviewer": "strategy63", "sources": {"Contracts.sml": "eb2b99c0867e760aa0a571fa3e94817298cdafb50e2ed0b64fdc2dd292514aaf", "Header.sml": "ee853e1f2363d299c72bc495060d4a69f154d1cbfebde1a58166ce1b0aa41f77"}, "terms_sha256": "bbbad999cb0d42e1f47d0731f107a9d3a1f30d2f64e3a8c6df0b1929f79ec3b7", "goals": 14},
+      "proof_shards": [
+        {"id": "word-limit", "after": [], "goals": ["AllocatorSize021.allocator_size_limit_word_projection", "AllocatorSize021.allocator_size_received_word_wrap_witness"], "state": "UNKNOWN"},
+        {"id": "realloc-compare", "after": [], "goals": ["AllocatorSize021.allocator_size_nonnull_same_state_comparison"], "state": "UNKNOWN"},
+        {"id": "malloc-compare", "after": [], "goals": ["AllocatorSize021.allocator_size_null_same_state_comparison"], "state": "UNKNOWN"},
+        {"id": "realloc-reject", "after": ["realloc-compare"], "goals": ["AllocatorSize021.allocator_size_nonnull_oversize_returns_null"], "state": "UNKNOWN"},
+        {"id": "malloc-reject", "after": ["malloc-compare"], "goals": ["AllocatorSize021.allocator_size_null_oversize_returns_null"], "state": "UNKNOWN"},
+        {"id": "success-bounds", "after": ["realloc-reject", "malloc-reject", "word-limit"], "goals": ["AllocatorSize021.allocator_size_existing_backing_success_bound", "AllocatorSize021.allocator_size_null_backing_success_bound"], "state": "UNKNOWN"},
+        {"id": "request-bridge", "after": ["success-bounds"], "goals": ["AllocatorSize021.allocator_size_existing_growth_request_bound", "AllocatorSize021.allocator_size_null_fallback_or_growth_bound"], "state": "UNKNOWN"},
+        {"id": "oversized-inputs", "after": [], "goals": ["AllocatorSize021.allocator_size_nonnull_oversized_entry_witness", "AllocatorSize021.allocator_size_null_oversized_entry_witness"], "state": "UNKNOWN"},
+        {"id": "malloc-success", "after": [], "goals": ["AllocatorSize021.allocator_size_small_success_trace_witness"], "state": "UNKNOWN"},
+        {"id": "realloc-success", "after": [], "goals": ["AllocatorSize021.allocator_size_existing_success_trace_witness"], "state": "UNKNOWN"}
+      ],
       "goal": "Establish the actual size limit on successful requests for both existing and null backing, including the delegated malloc path. Distinguish the received RV64 word from the mathematical request before encoding."
     },
     {

@@ -267,17 +267,34 @@ theorem total.
 
 ### Replaying the RV64 allocator proof packets
 
-From the repository or an exported allocator guard packet with HOL4
-provisioned, run `make hol-allocator-candidates` for the guard and malloc
-prefix. Run `make hol-growth-candidates` to rebuild the full L3 dependency
-chain and replay those packets together with the root growth proofs.
+Run `make hol-allocator-candidates` for the guard and malloc prefix with
+HOL4 provisioned. Run `make hol-growth-candidates` to rebuild the full L3
+inventory and print the individual allocator packet results. The regular
+`make hol-l3-021` target includes all 16 allocator statements.
 
-Each packet emits its complete typed statement set before loading proof
-scripts. The checker compares it byte for byte with the reviewed terms,
-then checks the HOL4 conclusions against the expected subset. Inspect
-both `checked` and `pending` in each packet result. A successful command
-can still have pending goals. Reaching malloc with a 512-byte request
-leaves allocation, return and the eventual root push open.
+Each theory emits its typed statements before loading proof scripts.
+The checker compares the original namespace and statement bytes against
+the review snapshot and requires every registered conclusion to replay.
+Any pending allocator goal fails the check. Reaching malloc with a 512-byte
+request leaves allocation, return and the eventual root push open.
+
+Export ten bounded assignments for the 14 reviewed allocator-size statements
+with `python3 scripts/l3-work.py --proof-wave vm-root-allocator-size size-wave`.
+Use `size-wave/index.json` to schedule packets with an empty `after` list
+first. A dependent assignment needs its predecessors' independently replayed
+lemmas. Each ZIP names its owned labels in `assignment.json` under
+`proof_shard.goals`. The included `make hol-l3-021` checks registered
+prerequisites only. No proof credit follows from exporting a packet or
+matching its reviewed statement bytes.
+
+For the combined task use
+`python3 scripts/l3-work.py --packet vm-root-allocator-size size.zip`.
+The packet includes the locked allocator symbols and the eight-byte
+`__errno_location` helper. Both oversized paths call this helper before
+storing 12 in the thread's errno slot. The packet checks byte provenance.
+HOL4 must still establish the execution, the first return to the caller,
+and the bounds on successful requests. A later visit to the caller after
+an earlier null return cannot establish allocation success.
 
 ### Root fast path
 
