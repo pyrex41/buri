@@ -1,7 +1,9 @@
 {
   "expected": [
     "allocator_size_limit_word_projection",
+    "allocator_size_nonnull_oversized_entry_witness",
     "allocator_size_nonnull_same_state_comparison",
+    "allocator_size_null_oversized_entry_witness",
     "allocator_size_null_same_state_comparison",
     "allocator_size_received_word_wrap_witness"
   ],
@@ -9,6 +11,7 @@
     "hol4/allocator/vm-root-allocator-size/Arithmetic.sml": "68c90c569225fcac3294164b2b2021b67afedeef017b704f570ec6e53fc51ab4",
     "hol4/allocator/vm-root-allocator-size/Compare.sml": "58f8bd14be4c7e74ade86ffb2b93d51ab1e6927daa1a1be5eeed89e7e78fffc8",
     "hol4/allocator/vm-root-allocator-size/RequestBridge.sml": "cb4c64fc55d9f7f84c052265941770114d8e2ef832cc022cf3e0ab54e30383b8",
+    "hol4/allocator/vm-root-allocator-size/Witness.sml": "41545dcc01cc079880420bc37839b8eea35b84f81da830bfaae623540ba0133e",
     "migration/l3-drafts/vm-root-allocator-size/Contracts.sml": "eb2b99c0867e760aa0a571fa3e94817298cdafb50e2ed0b64fdc2dd292514aaf",
     "migration/l3-drafts/vm-root-allocator-size/Header.sml": "ee853e1f2363d299c72bc495060d4a69f154d1cbfebde1a58166ce1b0aa41f77",
     "migration/l3-drafts/vm-root-allocator-size/reviewed.tsv": "bbbad999cb0d42e1f47d0731f107a9d3a1f30d2f64e3a8c6df0b1929f79ec3b7",
@@ -19,11 +22,9 @@
     "allocator_size_existing_growth_request_bound",
     "allocator_size_existing_success_trace_witness",
     "allocator_size_nonnull_oversize_returns_null",
-    "allocator_size_nonnull_oversized_entry_witness",
     "allocator_size_null_backing_success_bound",
     "allocator_size_null_fallback_or_growth_bound",
     "allocator_size_null_oversize_returns_null",
-    "allocator_size_null_oversized_entry_witness",
     "allocator_size_small_success_trace_witness"
   ],
   "reviewer": "strategy63"

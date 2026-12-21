@@ -310,7 +310,7 @@ def inventory():
     pins = {draft+k: v for k, v in review['sources'].items()}
     pins[draft+'reviewed.tsv'] = review['terms_sha256']
     pins['migration/rv64-errno.json'] = queue['errno_bytes_sha256']
-    for part in ('Arithmetic', 'Compare', 'RequestBridge'):
+    for part in ('Arithmetic', 'Compare', 'Witness', 'RequestBridge'):
         proof = 'hol4/allocator/vm-root-allocator-size/'+part+'.sml'
         pins[proof] = hashlib.sha256((ROOT/proof).read_bytes()).hexdigest()
     names = packet['expected'] + packet['pending']
