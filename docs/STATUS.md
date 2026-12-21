@@ -25,8 +25,10 @@ stack pointer and return to the saved link with bit zero cleared. These
 conditional results require aligned reads of the specified stack values.
 Separate readback lemmas show that the errno write leaves all nine
 realloc saves and all seven malloc saves readable. Prefix lemmas expose
-14 and 11 successive PCs respectively. Composing these results through
-the complete paths and excluding every earlier return remain open.
+14 and 11 successive PCs respectively. Given the corresponding post-write
+memory, epilogue entry registers and full code, HOL4 derives the restored
+caller registers, zero result and exact return PC for both paths. Reaching
+those states from the wrapper and excluding earlier returns remain open.
 
 These results leave the two first-return failure traces, both success
 bounds and the successful allocation witnesses open. The size packet is
