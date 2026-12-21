@@ -163,6 +163,21 @@ class Wave(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 api['validate_shards'](shards, terms)
 
+    def test_size_candidates_partition(self):
+        root = api['ROOT']
+        record = json.loads((root/'migration/allocator-size-candidates.json').read_bytes())
+        expected = {'allocator_size_' + name for name in (
+            'limit_word_projection', 'received_word_wrap_witness',
+            'nonnull_same_state_comparison', 'null_same_state_comparison')}
+        self.assertCountEqual(record['expected'], expected)
+        self.assertEqual(len(record['pending']), 10)
+        for name in ('existing_backing_success_bound', 'null_backing_success_bound',
+                     'existing_growth_request_bound', 'null_fallback_or_growth_bound'):
+            self.assertIn('allocator_size_' + name, record['pending'])
+        for part in ('Compare', 'RequestBridge', 'Arithmetic'):
+            path = 'hol4/allocator/vm-root-allocator-size/' + part + '.sml'
+            self.assertEqual(record['inputs'][path], hashlib.sha256((root/path).read_bytes()).hexdigest())
+
     def test_allocator_size_replay_inputs(self):
         queue, manifest = api['inventory']()
         rows = list(api['assignments'](queue, manifest))

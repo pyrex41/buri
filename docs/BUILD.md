@@ -291,8 +291,10 @@ Use `make hol-size-candidates` to rebuild the registered prerequisites
 and check the separate size candidates. This target requires exact agreement
 with all 14 reviewed statements. Read both `checked` and `pending`. A
 successful partial replay can still have outstanding proofs. The request
-bridge tests retain the corresponding raw success bound as their sole
-hypothesis and receive no completed-goal credit.
+bridge derives each mathematical bound under the exact received-word
+bound. The first-return lemma derives that received-word bound from
+the corresponding oversized failure theorem. Neither implication gives
+proof credit for an outstanding premise.
 
 For the combined task use
 `python3 scripts/l3-work.py --packet vm-root-allocator-size size.zip`.

@@ -6,7 +6,11 @@ Run `make report` for evidence from your own image and toolchain.
 ## Shen-JIT v0.21 on RV64GC
 
 The allocator-size packet has 14 independently reviewed HOL4 statements.
-Focused replay checks two. The unsigned threshold is 2^63 − 4097, and
+Focused replay checks four. Starting from the same wrapper entry at
+0x4e1ee, the non-null path reaches its branch destination in 17 steps.
+The null path delegates to malloc and reaches its branch destination in
+18 steps. Both proofs track stack stores and the received request through
+the unsigned comparison. The unsigned threshold is 2^63 − 4097, and
 a mathematical request of 2^64 encodes as zero in the received word.
 These results leave the two first-return failure traces, both success
 bounds and the successful allocation witnesses open. The size packet is
