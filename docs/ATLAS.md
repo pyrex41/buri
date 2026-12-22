@@ -24,9 +24,9 @@ make atlas-prove
 ```
 
 The first command generates `_build/atlas/generated` or checks it if it
-already exists. With default settings the last command generates its own fresh affine
-example. With a custom ATLAS_SPEC or ATLAS_OUT, it verifies the selected
-bundle in place. To generate a different program and run the trusted example:
+already exists. The proof command always rebuilds the affine and recursive examples.
+It also checks a candidate bundle. The default candidate is the recursive
+example. Supply ATLAS_SPEC and ATLAS_OUT together to select another. To generate a different program and run the trusted example:
 
 ```sh
 make atlas ATLAS_SPEC=atlas/examples/expression.atlas ATLAS_OUT=_build/tree
@@ -38,15 +38,17 @@ Expect `RESULT 17`. Loading generated Shen executes code. Only load output
 from trusted specifications. Generation reads data and installs the
 repository's Atlas tools, leaving emitted functions uninstalled.
 
-To attempt a proof for a different input, start with a new pair of
-coefficients. Use fresh paths for new artifacts.
+To try a new static input, keep the interpreter and change the arithmetic
+tree. This square example emits three functions. Use fresh paths for new
+artifacts.
 
 ```sh
 mkdir -p _build
-sed 's/(3 2)/(7 4)/' atlas/examples/affine.atlas >_build/seven.atlas
-scripts/atlas generate _build/seven.atlas _build/seven
-scripts/atlas check _build/seven.atlas _build/seven
-timeout 1200 scripts/atlas-hol _build/seven.atlas _build/seven
+sed 's/(add (mul (const 3) (arg)) (const 2))/(mul (arg) (arg))/' \
+  atlas/examples/expression.atlas >_build/square.atlas
+scripts/atlas generate _build/square.atlas _build/square
+scripts/atlas check _build/square.atlas _build/square
+timeout 1200 scripts/atlas-hol _build/square.atlas _build/square
 ```
 
 ## Input and outputs
@@ -77,30 +79,61 @@ establishes reproducibility and the Shen row check only.
 
 ## What HOL4 establishes
 
-Each proof run starts in a fresh `_build/atlas/replay.*` directory. Keep
-`build.log`, `source-check.log`, `audit.log`, `negative.log`,
-`source-mutations.log`, and `replay.sha256` with the exact inputs.
-The command rebuilds the [checker source proof](../atlas/source32/README.md)
-for ten fixed definitions, including their installation in Búri. It also
-checks live stock, observed and installed checker outputs on Shen-JIT.
-Two K14 tactic adjustments are applied to staged copies only.
+Each replay starts in a fresh `_build/atlas/replay.*` directory.
+The checker audit covers the fixed block of ten definitions in
+[check.shen](../atlas/check32/check.shen). A separate live comparison runs
+stock, observed and installed checkers on Shen-JIT. K14 needs two explicit
+tactic adjustments in the staged execution proof.
 
-[The program proof](../atlas/integration/AtlasAffineScript.sml) separately
-reads the literal specification and emitted KLambda bytes into HOL4.
-It interprets one source definition as a KLambda defun, passes a static
-pair of nonnegative decimal integers and a dynamic integer to main, and
-runs the single emitted defun on the same dynamic integer. Use spaces
-and newlines. This adapter supports the common KLambda syntax of the
-affine example. It does not implement Atlas sugar, general quotation or
-multi-definition programs. The expression example has execution tests only.
+The affine and [recursive expression proofs](../atlas/integration/AtlasTreeScript.sml)
+read literal specification and KLambda bytes. The recursive source reader
+distinguishes variables, quoted data and calls. The target reader parses
+every definition in order. It checks the expected names and arities, installs
+the five functions, then invokes atlas.main. Both examples return
+`3*x + 2` with an empty trace for every mathematical integer x. A separate
+mutation test checks reordering at input 5. Missing, duplicate and extra
+definitions fail the inventory check.
 
-For every mathematical integer input, the source must return a normal
-integer with an empty trace and the target must return exactly that result.
-The model uses Búri's P0, s0 and w0 with 100 source and 60 target steps,
-exact integers and no heap or stack limits. The default demonstration
-also proves the explicit result `3*x + 2`. A fresh HOL process checks the
-general equality theorem against both files and rejects a changed target.
-An unsupported program, exhausted budget or failed proof has no such guarantee.
+### How to verify another bundle
+
+1. [Shen](../atlas/integration/rows.shen) reads the input and artifacts as
+   data, reconstructs the allocation program and checks the supplied proof
+   and history tape with cc.verify. It also compares keys, ordered names,
+   parameters and helper calls.
+2. [AtlasRows](../atlas/integration/AtlasRowsScript.sml) reconstructs an
+   ordered list of function definitions from the IR and certificate.
+   Validation requires success and exact equality with the decoded KLambda
+   definitions. The theorem validated_execution covers every entry,
+   evaluator budget and model world for these installations.
+3. [AtlasProgram](../atlas/integration/AtlasProgramScript.sml) proves a
+   separate semantic obligation per candidate. Symbolic evaluation must
+   establish for every x that the specification returns a normal integer
+   with an empty trace and the reconstructed rows produce that same result.
+   The specialization_sound theorem transfers this proof to the emitted
+   KLambda. A new HOL process checks the instantiated conclusions against
+   the artifact bytes and checks for open hypotheses and free variables.
+
+The example evaluator uses P0, s0 and w0 with exact integers, no modeled
+stack or heap limits and a fixed step budget. The original affine proof
+uses 100 source and 60 target steps. The recursive and candidate proofs
+use 600 steps per side. Candidate support is limited to a binary main,
+an optional binary interp and the first-order operations in treeRead and
+rowExpr. Use spaces and newlines, nonnegative decimal literals of up to
+nine digits and lowercase identifiers. Dynamic inputs may be negative.
+Proof search may fail even for a valid program.
+
+HOL4 checks proof count, entry and tape key alignment. The full derivation,
+edge reasons and history semantics still rely on the separate Shen check.
+The instance proof establishes equivalence directly. It gives no general
+theorem that every cc.verify success is sound, no guarantee that every
+specification specializes, and no guarantee for the Shen loader or native
+execution.
+
+Keep the candidate directory and replay.sha256 with build.log,
+source-check.log, audit.log, tree-audit.log, rows-audit.log,
+program-audit.log, rows-shen.log, negative.log and source-mutations.log.
+The generation receipt remains unchanged. The [CI workflow](../.github/workflows/atlas.yml)
+builds the locked host, runs regressions and publishes separate replay logs.
 
 ## Import and remaining work
 
@@ -122,7 +155,7 @@ archive tree, so use a disposable checkout for historical reconstruction.
    and the links from the installed checker to its execution contract.
    Preserve the corrected obligations 31 and 32 and their original counterexamples.
 2. Prove the data reader, allocation and emission correspondence for the
-   supported Atlas language, including recursive multi-function output.
+   supported Atlas language, beyond the directly checked recursive instance.
    Connect each serialized certificate to the exact generated definitions.
 3. Compose with [production Shen-JIT verification](SHEN-MACHINE-CODE.md)
    for loading, runtime services, native code, bootstrap and resources.

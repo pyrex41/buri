@@ -1066,6 +1066,7 @@ atlas-check:
 
 atlas-test:
 	python3 -B tests/atlas.py
+	python3 -B tests/atlas_rows.py
 
 atlas-prove:
 ifeq ($(ATLAS_SPEC)|$(ATLAS_OUT),atlas/examples/affine.atlas|_build/atlas/generated)

@@ -1,0 +1,25 @@
+name: Atlas program clean replay
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  program-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned Nix
+        uses: cachix/install-nix-action@2126ae7fc54c9df00dd18f7f18754393182c73cd # v31.9.1
+      - name: Replay program proof and mutation checks
+        shell: bash
+        run: scripts/atlas-ci
+      - name: Publish replay inputs, theorem output, hashes, and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: atlas-program-replay
+          if-no-files-found: warn
+          path: _build/atlas-ci/

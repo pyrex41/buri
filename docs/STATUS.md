@@ -7,8 +7,12 @@ Use `make report` for historical evidence and `make atlas-prove` for Atlas.
 
 [Atlas](ATLAS.md) emits Shen and KLambda from a binary interpreter and
 static data. The affine instance has a HOL4 proof for every mathematical
-integer input under Búri's KLambda model. The recursive expression example
-has sampled execution evidence. The checker source proof covers ten fixed
+integer input under Búri's KLambda model. The recursive expression interpreter and its five emitted functions
+also have an all-integer HOL4 equality proof under a 600-step model.
+A further three-function square instance passed the candidate proof.
+The row validator compares decoded KLambda definitions with reconstructed
+IR bodies. HOL4 checks the derivation envelope, while Shen checks the
+derivation itself. The checker source proof covers ten fixed
 definitions. General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.
 
@@ -16,8 +20,8 @@ The 21 December 2026 clean K14 replay at `cb847da` checked 14 checker
 results and the generated program equality. Reload rejected changed
 KLambda bytes. The alpha, catch, scope and unbound mutations passed their
 respective expectations. The full imported v18 proof graph still needs
-independent replay. CI checks archive integrity and statement pins only
-for Atlas. See [replay instructions](ATLAS.md#what-hol4-establishes).
+independent replay. The Atlas CI job is separate from the archive pin check. A hosted run
+requires independent confirmation. See [replay instructions](ATLAS.md#what-hol4-establishes).
 
 ## Shen-JIT v0.21 on RV64GC
 

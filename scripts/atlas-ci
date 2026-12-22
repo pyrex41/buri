@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+evidence=${ATLAS_CI_EVIDENCE:-$root/_build/atlas-ci}
+mkdir -p "$root/_build" "$evidence"
+
+command -v nix >/dev/null
+command -v python3 >/dev/null
+command -v sha256sum >/dev/null
+command -v git >/dev/null
+command -v make >/dev/null
+command -v cc >/dev/null
+
+jit_root=$(mktemp -d "$root/_build/atlas-ci-jit.XXXXXXXX")
+v021_lock="$root/ports/shen-jit/v021.lock.json"
+jit_commit=$(python3 - "$v021_lock" <<'PY'
+import json, sys
+lock = json.load(open(sys.argv[1]))
+if lock.get('release') != 'v0.21':
+    raise SystemExit('Atlas CI requires the locked Shen-JIT v0.21 release')
+print(lock['commit'])
+PY
+)
+mkdir -p "$root/_build"
+git clone --no-checkout https://github.com/tizoc/shen-jit.git "$jit_root" >"$evidence/jit-build.log" 2>&1
+git -C "$jit_root" checkout --detach "$jit_commit" >>"$evidence/jit-build.log" 2>&1
+test "$(git -C "$jit_root" rev-parse HEAD)" = "$jit_commit"
+(cd "$jit_root" && make deps && make -j2 build/shen-jit) >>"$evidence/jit-build.log" 2>&1
+version=$("$jit_root/build/shen-jit" --version)
+[[ "$version" == *'("shen-jit" "0.21")'* ]]
+sha256sum "$jit_root/build/shen-jit" > "$evidence/shen-jit.sha256"
+printf '%s\n' "$version" > "$evidence/shen-jit.version"
+export JIT_ROOT="$jit_root"
+make atlas-test >"$evidence/test.log" 2>&1
+
+python3 - "$root" "$evidence" <<'PY'
+import hashlib, json, pathlib, sys
+root, out = map(pathlib.Path, sys.argv[1:])
+lock = json.loads((root / 'flake.lock').read_text())
+node = lock['nodes']['nixpkgs']['locked']
+manifest = {
+    'schema': 1,
+    'workflow': 'atlas-clean-replay',
+    'nixpkgs': {k: node.get(k) for k in ('owner', 'repo', 'rev', 'narHash')},
+    'inputs': {},
+    'conclusion': 'pending',
+}
+for name in ('atlas/examples/affine.atlas', 'atlas/integration/AtlasAffineScript.sml',
+             'atlas/integration/audit.sml', 'scripts/atlas-hol', 'atlas/source32/mutations.py',
+             'ports/shen-jit/v021.lock.json', 'atlas/examples/expression.atlas',
+             'atlas/integration/AtlasTreeScript.sml', 'atlas/integration/tree-audit.sml',
+             'atlas/integration/AtlasRowsScript.sml', 'atlas/integration/rows-audit.sml',
+             'atlas/integration/tree-mutations','atlas/integration/AtlasProgramScript.sml',
+             'atlas/integration/program-audit.sml'):
+    p = root / name
+    manifest['inputs'][name] = hashlib.sha256(p.read_bytes()).hexdigest()
+(out / 'manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+PY
+
+scripts/bootstrap-hol4 >"$evidence/hol4-bootstrap.log" 2>&1
+hol4=$(readlink -f .tools/hol4-k14)
+printf '%s\n' "$hol4" > "$evidence/hol4-store-path.txt"
+set +e
+timeout 1800 scripts/atlas-hol 2>&1 | tee "$evidence/replay.log"
+status=${PIPESTATUS[0]}
+set -e
+replay=$(sed -n 's/^Replay directory //p' "$evidence/replay.log" | head -n 1)
+if [[ -n "$replay" && -d "$replay" ]]; then
+  mkdir -p "$evidence/replay-work"
+  cp -R "$replay"/. "$evidence/replay-work/"
+fi
+if [[ $status -ne 0 ]]; then exit "$status"; fi
+grep -qx 'PASS tree audit' "$evidence/replay.log"
+grep -qx 'PASS candidate audit' "$evidence/replay.log"
+grep -qx 'PASS rows audit' "$evidence/replay.log"
+grep -qx 'PASS generated_program' "$evidence/replay.log"
+grep -qx 'PASS changed program rejected' "$evidence/replay.log"
+python3 - "$evidence/manifest.json" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1]); d = json.loads(p.read_text())
+d['conclusion'] = 'passed'
+p.write_text(json.dumps(d, indent=2, sort_keys=True) + '\n')
+PY
+echo "Atlas CI evidence: $evidence"

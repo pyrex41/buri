@@ -1,8 +1,8 @@
 # From executable specifications to verified execution
 
-The first milestone is a single command that takes the unchanged
+The first milestone now has a HOL4 proof. Run `make atlas-prove` to take the unchanged
 [recursive expression specification](../atlas/examples/expression.atlas),
-generates its program and proves in HOL4 that the emitted functions compute
+generate its program and prove in HOL4 that the emitted functions compute
 the specified result for every integer input. This exercises recursion,
 quotation, multiple definitions and installation order. The [affine replay](ATLAS.md)
 already covers the simpler single-function case.
@@ -18,7 +18,11 @@ production artifacts. Keep three questions separate throughout the project.
 
 ## First wave
 
-All packages below are open. Start A1–A5 independently. Assign each package
+Track progress in the [package queue](../migration/atlas.json).
+B2 has an all-integer instance proof. A2–A4 have partial implementations
+that support it. The [candidate checker](ATLAS.md#how-to-verify-another-bundle)
+proves the source-to-row obligation separately for each program. General
+derivation soundness remains open. Continue A1–A5 independently. Assign each package
 one writer in an isolated workspace and a separate semantic reviewer. Agree
 on types and statements before proof work. Apply [scoped G1](shen-jit/scoped-proofs.md)
 to local production dependencies and retain global G1 for historical discharge.

@@ -13,21 +13,40 @@ mkdir -p _build/atlas
 work=$(mktemp -d "$root/_build/atlas/replay.XXXXXXXX")
 export ATLAS_HOL_BUILD="$work"
 echo "Replay directory $work"
+scripts/atlas generate atlas/examples/affine.atlas "$work/artifact"
+scripts/atlas check atlas/examples/affine.atlas "$work/artifact"
+cp "$work/artifact/"{input.atlas,program.kl} "$work/"
+scripts/atlas generate atlas/examples/expression.atlas "$work/tree"
+scripts/atlas check atlas/examples/expression.atlas "$work/tree"
+cp "$work/tree/input.atlas" "$work/tree.atlas"
+cp "$work/tree/program.kl" "$work/tree.kl"
+cp "$work/tree/program.ir" "$work/tree.ir"
+cp "$work/tree/program.cert" "$work/tree.cert"
 if [[ $# == 0 ]]; then
- spec="$root/atlas/examples/affine.atlas"
- bundle="$work/artifact"
- scripts/atlas generate "$spec" "$bundle"
+ spec="$root/atlas/examples/expression.atlas"
+ bundle="$work/tree"
 fi
 scripts/atlas check "$spec" "$bundle"
-cp "$bundle/"{input.atlas,program.kl} "$work/"
-cmp "$spec" "$work/input.atlas"
+mkdir "$work/candidate" "$work/out"
+cp "$bundle/"{input.atlas,program.core,program.ir,program.cert,program.kl,program.proof,program.tape} "$work/candidate/"
+cmp "$spec" "$work/candidate/input.atlas"
+(
+ cd "$work"
+ args=()
+ for source in base/syntax base/emit base/stages proof/stages base/online allocation/ir check32/check data integration/rows; do
+   args+=(-l "$root/atlas/$source.shen")
+ done
+ "$JIT_ROOT/build/shen-jit" eval "${args[@]}" -e '(atlas.a4-assert "candidate")' >rows-shen.log 2>&1
+ grep -x ATLAS_A4_OK rows-shen.log
+)
+cp atlas/integration/AtlasProgramScript.sml atlas/integration/AtlasRowsScript.sml atlas/integration/AtlasTreeScript.sml "$work/"
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
 ./source32/live
 cp replay32/checker.kl "$work/"
 {
  sed '/^val _ = export_theory();/d' integration/AtlasAffineScript.sml
- if [[ $# == 0 ]]; then cat integration/demo.sml; fi
+ cat integration/demo.sml
  echo 'val _ = export_theory();'
 } >"$work/AtlasAffineScript.sml"
 cat source32/{reader,pattern,body,compile,proof,rename}.sml >"$work/AtlasSourceScript.sml"
@@ -55,11 +74,19 @@ mv "$work/obs" "$work/buriObservationScript.sml"
 sed -e 's/Induct >- simp \[installedS_def\]/Induct >- simp [installedS_def,store_component_equality]/' \
     -e 's/irule install_steps >> simp \[\]/irule install_steps >> fs [EVERY_MEM,MEM_REVERSE]/' \
     source32/execution.sml >"$work/AtlasSourceExecutionScript.sml"
-(cd "$work"; Holmake --no_prereqs -j1 AtlasSourceExecutionTheory.uo AtlasAffineTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+(cd "$work"; Holmake --no_prereqs -j1 AtlasSourceExecutionTheory.uo AtlasProgramTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
 ./source32/reload
 (cd "$work"
  hol <"$root/atlas/integration/audit.sml" >audit.log 2>&1
  grep -x 'PASS generated_program' audit.log
+ "$root/atlas/integration/tree-mutations"
+ hol <"$root/atlas/integration/tree-audit.sml" >tree-audit.log 2>&1
+ grep -x 'PASS tree audit' tree-audit.log
+ sed 's/atlas.main1 atlas.main1/atlas.main1 atlas.main2/' tree.cert >wrong.cert
+ hol <"$root/atlas/integration/rows-audit.sml" >rows-audit.log 2>&1
+ grep -x 'PASS rows audit' rows-audit.log
+ hol <"$root/atlas/integration/program-audit.sml" >program-audit.log 2>&1
+ grep -x 'PASS candidate audit' program-audit.log
  mv program.kl original.kl
  printf '(defun atlas.main (x) 0)\n' >program.kl
  if cmp -s program.kl original.kl; then echo >>program.kl; fi
@@ -80,7 +107,9 @@ set -euo pipefail
 SH
 chmod +x "$work/bin/hol"
 PATH="$work/bin:$PATH" python3 -B source32/mutations.py
-cmp "$bundle/program.kl" "$work/program.kl"
-cmp "$spec" "$work/input.atlas"
-(cd "$work"; sha256sum input.atlas program.kl *Script.sml >replay.sha256)
+for file in input.atlas program.core program.ir program.cert program.kl program.proof program.tape; do
+ cmp "$bundle/$file" "$work/candidate/$file"
+done
+cmp "$spec" "$work/candidate/input.atlas"
+(cd "$work"; sha256sum input.atlas program.kl tree.atlas tree.kl tree.ir tree.cert candidate/* *Script.sml >replay.sha256)
 echo "HOL4 replay passed for $bundle/program.kl"

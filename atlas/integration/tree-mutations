@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+sed 's/(+ (atlas.main2/(* (atlas.main2/' tree.kl >operator.kl
+sed 's/(x) 2)/(x) 8)/' tree.kl >helper.kl
+sed '3d' tree.kl >missing.kl
+cat tree.kl tree.kl >duplicate.kl
+{ cat tree.kl; echo '(defun unused (x) x)'; } >extra.kl
+{ sed -n '2,$p' tree.kl; head -1 tree.kl; } >reordered.kl
+sed 's/(call interp tree x)/(call interp tree y)/' tree.atlas >scope.atlas
+for file in operator helper missing duplicate extra reordered; do
+ if cmp -s "$file.kl" tree.kl; then exit 1; fi
+done

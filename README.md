@@ -5,8 +5,9 @@ Búri takes executable specifications, generates specialized programs with
 The long-term goal is to carry that proof through [Shen-JIT v0.21](ports/shen-jit/v021.lock.json)
 to actual RV64GC execution, including the runtime and bootstrap.
 
-**Today the strongest generated-program result covers one affine example
-in Búri’s KLambda model.** The end-to-end machine-code proof remains open.
+**HOL4 proves the affine and recursive expression examples for every
+mathematical integer input.** These results apply to Búri’s KLambda model.
+The end-to-end machine-code proof remains open.
 
 ## Generate and verify a program
 
@@ -23,13 +24,15 @@ With [Shen-JIT v0.21 and HOL4 K14 configured](docs/ATLAS.md#run-the-workflow), r
 make atlas        # generate _build/atlas/generated or check an existing bundle
 make atlas-check  # regenerate and compare every bundle file
 make atlas-test   # run examples and reject malformed inputs and changed artifacts
-make atlas-prove  # rebuild the affine proof in a fresh directory
+make atlas-prove  # replay both examples and verify the expression bundle
 ```
 
 HOL4 reads the exact specification and generated KLambda bytes and proves
 that both return `3*x + 2` for **every mathematical integer x** under the
 [model’s execution conditions](docs/ATLAS.md#what-hol4-establishes).
-The default proof run generates its own bundle. See the [Atlas guide](docs/ATLAS.md)
+The default proof run also verifies all five emitted functions from the
+[recursive interpreter](atlas/examples/expression.atlas). It checks the
+serialized residual rows against the complete decoded program. See the [Atlas guide](docs/ATLAS.md)
 to check a particular bundle or change the coefficients.
 
 ## Evidence by layer
@@ -37,7 +40,7 @@ to check a particular bundle or change the coefficients.
 | Layer | Established | Still open |
 | --- | --- | --- |
 | Atlas checker | 14 HOL4 results for a fixed block of ten definitions | Link the installed checker to the general certificate contract |
-| Generated programs | Affine proof and sampled execution of a [recursive interpreter](atlas/examples/expression.atlas) | General correspondence between the specification, certificate and emitted functions |
+| Generated programs | All-integer instance proofs and a reusable row-to-code check | General soundness of the serialized specialization derivation |
 | Production Shen-JIT | [Scoped RV64GC proofs](docs/STATUS.md#shen-jit-v021-on-rv64gc) tied to selected paths | Compiler coverage, runtime invariants, dynamic code and whole-system refinement |
 
 Start with the [Atlas proof packages](docs/ATLAS-PLAN.md).
