@@ -40,6 +40,7 @@ to check a particular bundle or change the coefficients.
 | Generated programs | Affine proof and sampled execution of a [recursive interpreter](atlas/examples/expression.atlas) | General correspondence between the specification, certificate and emitted functions |
 | Production Shen-JIT | [Scoped RV64GC proofs](docs/STATUS.md#shen-jit-v021-on-rv64gc) tied to selected paths | Compiler coverage, runtime invariants, dynamic code and whole-system refinement |
 
+Start with the [Atlas proof packages](docs/ATLAS-PLAN.md).
 Follow the [production campaign](docs/SHEN-JIT-GOAL.md) and
 [execution plan](docs/shen-jit/plan.md). The [earlier Phase 2 backlog](TODO.md)
 records historical work on the lowerer.

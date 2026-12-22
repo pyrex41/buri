@@ -104,6 +104,9 @@ An unsupported program, exhausted budget or failed proof has no such guarantee.
 
 ## Import and remaining work
 
+See the [proof package plan](ATLAS-PLAN.md) for dependencies, review criteria
+and the next recursive example.
+
 The imported archive had SHA-256
 `ea7e78eab1d87fa9366422c6f16d31e2425b17959748948a8f8866e54e17c147`.
 The original [checksums](../atlas/SHA256SUMS) include 37 prebuilt native
