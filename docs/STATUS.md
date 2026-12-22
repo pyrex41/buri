@@ -21,7 +21,8 @@ definitions. All five source links replayed. Under an unlimited stack
 and allocationWF, AtlasChecked.online_correct proves modeled checker
 acceptance and observational preservation for each specOnline output.
 AtlasBundle.candidate_bundle binds the seven candidate files and proves
-source, unchanged decoded core and KLambda agreement for the expression
+source, unchanged decoded core and KLambda agreement with exact
+residual parameter projection for the expression
 and helper fixtures. The helper fixture passed K14 replay with a three-argument function.
 General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.

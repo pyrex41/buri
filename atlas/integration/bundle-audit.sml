@@ -32,12 +32,23 @@ val _ = let
       ∀x. integerResult (interpretSpec src x) ∧
           invokeCore core (fixedInput src) x = interpretSpec src x ∧
           invokeRows (wireDefs dst) x = interpretSpec src x”
+  val _ = exact "parameters_exist"
+    “∀ds f pats args body rows.
+      projectedRows ds
+       (VCons (VCons (VCons f (VCons pats VNil)) (VCons args (VCons body VNil))) rows) ⇒
+      ∃names. sourceParams ds f = SOME names ∧ projected names pats = SOME args”
+  val _ = prove (“parameterCheck "((f (a b c) c))"
+        "(k (((f ((q v) (shape hole hole) hole)) (b c) c)))" ∧
+       ¬parameterCheck "((f (a b c) c))"
+        "(k (((f ((q v) (shape hole hole) hole)) (c b) c)))" ∧
+       ¬parameterCheck "((f (a b c) c))"
+        "(k (((f ((q v) (shape hole hole) hole)) (a c) c)))"”, EVAL_TAC)
   val _ = exact "candidate_bundle"
     “(canonicalForm ^src ∧ canonicalForm ^ir ∧ canonicalForm ^cert ∧
        canonicalForm ("(" ++ ^dst ++ ")") ∧ envelope ^ir ^pr ^tape) ∧
       argumentContract ^src ^ir ∧
       (keyCheck ^src ^tape ∧ historyCheck ^ir ^cert ^tape) ∧
-      sameCore ^src ^core ∧
+      parameterCheck ^core ^ir ∧ sameCore ^src ^core ∧
       ∀x. integerResult (interpretSpec ^src x) ∧
           invokeCore ^core (fixedInput ^src) x = interpretSpec ^src x ∧
           invokeRows (wireDefs ^dst) x = interpretSpec ^src x”

@@ -149,7 +149,11 @@ suffix. The root has an empty history. A mutation with unchanged row keys
 passes the older envelope check and fails the path check.
 
 [AtlasBundle](../atlas/integration/AtlasBundleScript.sml) binds the seven
-literal files in one conclusion. For first-order programs whose allocation
+literal files in one conclusion. For each row, the parameter check
+looks up the source function and removes precisely the quoted arguments
+from its formal list. Holes and shape patterns retain their parameters
+in source order. This checks the result of parameter selection. It does
+not establish that the selector produced each supplied pattern. For first-order programs whose allocation
 pass preserves decoded definitions, HOL4 checks `program.core` against the
 input and proves that invoking that core on the fixed datum agrees with
 the source and the generated program on every integer. If allocation
