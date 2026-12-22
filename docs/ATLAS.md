@@ -183,6 +183,30 @@ condition. This result applies to these two serialized inputs.
 Both jobs check the [same ten file hashes](../migration/atlas-wire.sha256).
 This ensures reproducible inputs. A proof relating the two decoders and
 connecting the archived semantics to emitted KLambda is still required.
+### Preservation from checker acceptance
+
+[AtlasSound](../atlas/integration/sound.sml) proves `serialized_sound` and
+`validated_observations` for arbitrary files in the archive decoder's
+domain. No premise says the online driver generated the residual.
+With unlimited stack, the validator requires all of the following.
+
+- The input decodes to the supplied core and static argument. The IR
+  and proof headers name that argument's root.
+- The core satisfies `allocationWF`.
+- The last residual row names the root. Reversing the recursive fixture
+  preserves membership but changes the entry, as `reversed_tree_entry` shows.
+- The modeled source checker returns true with the exact decoded tape.
+
+Under these conditions the source and residual have equal Atlas observations
+for every dynamic input. Both fixtures satisfy the validator. This is
+a sufficient condition. It does not say the unguarded checker verifies entry
+position or that the external Shen process implements this validator.
+
+K14's `replay_validated_semantics` exposes the same row payload in IR and
+reconstruction. Its emitted-program conclusion still assumes `specializes`,
+which includes semantic equality. The open B3 step is to derive the target
+semantics from the archive result and the emitted definitions.
+
 The instance proof establishes equivalence directly. It gives no general
 theorem that every cc.verify success is sound, no guarantee that every
 specification specializes, and no guarantee for the Shen loader or native

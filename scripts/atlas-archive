@@ -94,3 +94,18 @@ grep -x 'PASS checked specialization audit' "$work/link-audit.log"
 } | (cd hol/build && timeout 300 hol) >"$work/wire-audit.log" 2>&1
 grep -x 'PASS wire audit' "$work/wire-audit.log"
 (cd hol/build && sha256sum -c "$root/migration/atlas-wire.sha256")
+
+# Derive preservation from the guarded checker alone, without online generation.
+{
+ echo 'open AtlasWireTheory AtlasNativeTheory AtlasCheckedTheory AtlasSourceLinkTheory;'
+ ./native32/setup | sed 's/val _=new_theory.*//'
+ echo 'val _=new_theory "AtlasSound";'
+ cat "$root/atlas/integration/sound.sml"
+ echo 'val _=export_theory();'
+} >hol/build/AtlasSoundScript.sml
+(cd hol/build && timeout 300 Holmake --no_prereqs -j1 AtlasSoundTheory.uo) >"$work/sound.log" 2>&1
+{ echo 'load "AtlasSoundTheory";'
+  ./native32/setup | sed 's/val _=new_theory.*//'
+  cat "$root/atlas/integration/sound-audit.sml"
+} | (cd hol/build && timeout 300 hol) >"$work/sound-audit.log" 2>&1
+grep -x 'PASS guarded specialization audit' "$work/sound-audit.log"

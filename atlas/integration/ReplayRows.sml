@@ -103,3 +103,19 @@ Proof
  simp [packV_def,rebuildReplay_def] >>
  rpt gen_tac >> BasicProvers.EVERY_CASE_TAC >> fs [pairTheory.EXISTS_PROD] >> metis_tac []
 QED
+
+(* The validator row payload is the same value replayed from the tape. Keep
+   this exposed so downstream bundle proofs can consume the decoded rows
+   without reparsing or silently choosing a second row list. *)
+Theorem replayProof_rows:
+ ∀core ir proof tape.
+  replayProof core ir proof tape ⇒
+  ∃entry rows tag key proofs.
+    OPTION_MAP numbers (formsN ir) = SOME (VCons entry (VCons rows VNil)) ∧
+    OPTION_MAP numbers (formsN proof) =
+      SOME (VCons tag (VCons key (VCons proofs VNil))) ∧
+    tag = atomV "atlas-v3" ∧ key = entry ∧
+    reconstructed core tape rows proofs
+Proof
+ rw [replayProof_def] >> BasicProvers.EVERY_CASE_TAC >> fs [] >> metis_tac []
+QED

@@ -25,6 +25,16 @@ val _ = let
     end
   val _ = if null (DB.axioms "AtlasDerivation") then () else raise Fail "AtlasDerivation axioms"
 
+  val _ = exact "replay_validated_semantics" “∀src core ir proof tape cert dst.
+   replayProof core ir proof tape ∧ sameCore src core ∧
+   specializes src ir cert ∧ validatesRows ir cert dst ⇒
+   (∃entry rows tag key proofs.
+      OPTION_MAP numbers (formsN ir) = SOME (VCons entry (VCons rows VNil)) ∧
+      OPTION_MAP numbers (formsN proof) =
+        SOME (VCons tag (VCons key (VCons proofs VNil))) ∧
+      tag = atomV "atlas-v3" ∧ key = entry ∧
+      reconstructed core tape rows proofs) ∧
+   ∀x. invokeRows (wireDefs dst) x = interpretSpec src x”
   val _ = exact "reconstructed_unique" “∀core tape rs ps rs' ps'.
   reconstructed core tape rs ps ∧ reconstructed core tape rs' ps' ⇒
   rs = rs' ∧ ps = ps'”

@@ -31,6 +31,11 @@ AtlasBundle.candidate_bundle binds the seven candidate files and proves
 source, unchanged decoded core and KLambda agreement with exact
 residual parameter projection for the expression
 and helper fixtures. The helper fixture passed K14 replay with a three-argument function.
+AtlasSound.serialized_sound proves equal Atlas observations for every
+dynamic input given exact modeled checker success, allocationWF, matching
+decoded files, the last-row root guard and an unlimited stack. It does
+not assume online generation. Both fixtures pass the guard. K14 still
+requires a separate semantic premise for the emitted definitions.
 General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.
 
