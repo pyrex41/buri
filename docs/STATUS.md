@@ -81,6 +81,14 @@ starts nonhalted.
 From 0x4e232, a 16-byte-aligned pointer and a zero byte at pointer
 minus four select the short offset path. Six instructions reach 0x4e260
 with the two-byte offset and the slot byte loaded from machine memory.
+The [eight-step theorem](../hol4/allocator/vm-root-allocator-size/HeaderReads.sml)
+`realloc_short_header_address` then shifts the unsigned halfword by four
+and subtracts it from register 10. Register 13 holds that address at
+0x4e268. The proof derives the shift bound from the halfword load and
+preserves the intermediate PCs and host frame under the same code and
+bare-state premises. A direct HOL4 build and reload checked this lemma.
+A fresh `make hol-size-candidates` replay also saved both header theorems
+and matched the 12 reviewed candidate results on 21 December 2026.
 This conditional result does not establish object validity or ownership.
 Both successful allocation trace witnesses remain open. These implications
 alone do not establish that allocation succeeds. The size packet is

@@ -1,5 +1,9 @@
 (* Read the low byte of a RV64 data access, as in raisequiet/Proof.sml.
    For the halfword read the alignment premise rules out a word crossing. *)
+val unsigned_halfword_slliw = prove(
+ “!x:word64. x <+ 65536w ==>
+   (sw2sw (((31 >< 0) x:word32) << 4):word64) = x << 4”,
+ gen_tac >> blastLib.BBLAST_TAC);
 val byte_read = prove(
  “!s a. ((7 >< 0) (rawReadData a s):word8) = s.MEM8 a”,
  rpt gen_tac >>
@@ -35,7 +39,7 @@ fun successStep projection pc bits short opDef extra =
            dfn'LUI_def,dfn'ADDIW_def,dfn'SRLI_def,dfn'SD_def,asSImm12_def,
            in32BitMode_def,curArch_def,architecture_def,branchTo_def,
            write'GPR_def,quiet,changed,write_reg,timer_fields,
-           combinTheory.UPDATE_def] @ updates) >>
+           combinTheory.UPDATE_def,unsigned_halfword_slliw] @ updates) >>
     TRY (gen_tac >> Cases_on `r = 0w` >> fs [] >> rw [] >> gvs [] >> metis_tac [n2w_w2n])
  end;
 (* The success side of the unsigned size check starts at 0x4e232.
@@ -61,6 +65,9 @@ val half_read = prove(
    ((2 >< 0) a:word3) = 4w \/ ((2 >< 0) a:word3) = 6w` by (qpat_x_assum `a && 1w = 0w` mp_tac >> blastLib.BBLAST_TAC) >>
  qpat_x_assum `_ + _ = a` (fn th => CONV_TAC (RAND_CONV (ONCE_REWRITE_CONV [SYM th]))) >>
  simp [rawReadData_def,LET_THM,MEM_def,WORD_ADD_ASSOC] >> blastLib.BBLAST_TAC);
+val unsigned_halfword_bound = prove(
+ “!v:word16. (w2w v:word64) <+ 65536w”,
+ gen_tac >> blastLib.BBLAST_TAC);
 val lhu_offset = prove(
  “!s ptr. (MCSR s).mstatus.VM = 0w /\ GPR 10w s = ptr /\ ptr && 15w = 0w ==>
     dfn'LHU (12w,10w,4094w) s =
@@ -98,6 +105,20 @@ val realloc_short = prove(
    bareStateL3021 m regs 0x4e248w st ==>
    bareStateL3021 m regs 0x4e260w (Next st) /\ hostFrameL3021 st (Next st)”,
  successStep (reallocRange 82 2) “0x4e248w:word64” “0xce81w:word16” true dfn'BEQ_def ALL_TAC);
+val realloc_offset_shift = prove(
+ “!m ex regs st. allocatorSizeFullCode021 m ex /\ regs 12 <+ 65536w /\
+   bareStateL3021 m regs 0x4e260w st ==>
+   bareStateL3021 m ((13 =+ (regs 12 << 4)) regs) 0x4e264w (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ successStep (reallocRange 106 4) “0x4e260w:word64” “0x0046169bw:word32”
+   false dfn'SLLIW_def ALL_TAC);
+val realloc_subtract_header = prove(
+ “!m ex regs st. allocatorSizeFullCode021 m ex /\
+   bareStateL3021 m regs 0x4e264w st ==>
+   bareStateL3021 m ((13 =+ (regs 10 - regs 13)) regs) 0x4e268w (Next st) /\
+   hostFrameL3021 st (Next st)”,
+ successStep (reallocRange 110 4) “0x4e264w:word64” “0x40d506b3w:word32”
+   false dfn'SUB_def ALL_TAC);
 local
  val pre = “allocatorSizeFullCode021 m ex /\ bareStateL3021 m regs 0x4e232w st /\
             regs 10 && 15w = 0w /\ st.MEM8 (regs 10 - 4w) = 0w”
@@ -111,7 +132,7 @@ local
        val rules = code::bare::aligned::short::frames
        val req = TAC_PROOF ((map concl rules,fst (dest_imp (concl step))),
          rpt conj_tac >> TRY (first_assum ACCEPT_TAC) >>
-         fs [combinTheory.UPDATE_APPLY])
+         fs [unsigned_halfword_bound,combinTheory.UPDATE_APPLY])
        val (b,h) = CONJ_PAIR (MP step (foldl (fn (h,t) => PROVE_HYP h t) req rules))
        val pc = CONJUNCT1 (PURE_REWRITE_RULE [bareStateL3021_def] b)
        val fields = CONJUNCTS (PURE_REWRITE_RULE [hostFrameL3021_def] h)
@@ -120,9 +141,16 @@ local
  val (final,fields,pcs) = foldl advance (start,[],[])
       [realloc_mask,realloc_aligned,realloc_offset,realloc_offset_flag,realloc_slot,realloc_short]
  val result = GEN_ALL (DISCH pre (LIST_CONJ (rev pcs @ (final::fields))))
+ val (final8,fields8,pcs8) = foldl advance (final,fields,pcs)
+      [realloc_offset_shift,realloc_subtract_header]
+ val result8 = GEN_ALL (DISCH pre (LIST_CONJ (rev pcs8 @ (final8::fields8))))
 in
 val realloc_short_header =
    if null (hyp result) andalso (Tag.isEmpty (Thm.tag result) orelse Tag.isDisk (Thm.tag result))
    then save_thm ("realloc_short_header",result)
-   else raise Fail "unexpected short header assumptions"
+   else raise Fail "unexpected short header assumptions";
+val realloc_short_header_address =
+   if null (hyp result8) andalso (Tag.isEmpty (Thm.tag result8) orelse Tag.isDisk (Thm.tag result8))
+   then save_thm ("realloc_short_header_address",result8)
+   else raise Fail "unexpected short header address assumptions"
 end;
