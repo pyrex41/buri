@@ -27,17 +27,18 @@ and helper fixtures. The helper fixture passed K14 replay with a three-argument 
 General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.
 
-The 21 December 2026 clean K14 replay at `cb847da` checked 14 checker
-results and the generated program equality. Reload rejected changed
-KLambda bytes. The alpha, catch, scope and unbound mutations passed their
-respective expectations. An independent replay with the pinned Atlas HOL4 revision
-checked all 32 v18 targets and both v17 refutations. This covers the
-formal datum model. See the [audit](../migration/atlas-v18.audit). The Atlas CI job is separate from the archive pin check. [Hosted Linux replay](https://github.com/pyrex41/buri/actions/runs/50951186041)
-passed at `d8425bd`. All 28 downloaded manifest entries matched. [A second hosted run](https://github.com/pyrex41/buri/actions/runs/50953886485)
-at `9ff3cae` passed the affine-family audit and swapped argument rejection.
-The local and hosted 33-entry manifests were byte-identical and all
-entries verified independently. These two runs predate history validation
-and the archive CI job. See [replay instructions](ATLAS.md#what-hol4-establishes).
+On 21 December 2026 both [Atlas jobs](https://github.com/pyrex41/buri/actions/runs/50957971233)
+passed at `e8a8c93`. All 38 entries in the K14 replay manifest verified.
+The local and hosted manifests were identical. The archive job rebuilt
+HOL4 and checked all 32 v18 targets and both v17 refutations. See the
+[theorem list](../migration/atlas-v18.audit) and [downloaded artifact
+hashes](../migration/atlas-ci.json). These jobs do not qualify the
+separate repository-wide workflow.
+
+The historical Linux replay at `cb847da` passed `coqchk` with 1,876
+audited theorems, 18 equation bridges and 12 native compiler schemas.
+The historical sources and replay scripts were unchanged through
+`e8a8c93`. Local macOS replay stopped at the stack-limit request.
 
 ## Shen-JIT v0.21 on RV64GC
 

@@ -22,8 +22,8 @@ Track progress in the [package queue](../migration/atlas.json).
 B2 has an all-integer instance proof. A2–A4 have partial implementations
 that support it. The [candidate checker](ATLAS.md#how-to-verify-another-bundle)
 proves the source-to-row obligation separately for each program. General
-derivation soundness remains open. A1 and B1 passed fresh replay. The [joined theorem](../atlas/integration/checked-specialization.sml)
-covers the formal online relation. Continue A2–A5 and the byte-level part of B3. Assign each package
+derivation soundness remains open. A1, A5 and B1 passed [fresh replay](../migration/atlas-ci.json). The [joined theorem](../atlas/integration/checked-specialization.sml)
+covers the formal online relation. Continue A2–A4 and the byte-level part of B3. Assign each package
 one writer in an isolated workspace and a separate semantic reviewer. Agree
 on types and statements before proof work. Apply [scoped G1](shen-jit/scoped-proofs.md)
 to local production dependencies and retain global G1 for historical discharge.

@@ -1,0 +1,41 @@
+{
+  "commit": "e8a8c93a782f20dbb29e56d76794638fd475fe2f",
+  "url": "https://github.com/pyrex41/buri/actions/runs/50957971233",
+  "jobs": [
+    "program-replay",
+    "archive-replay"
+  ],
+  "nixpkgs": {
+    "lastModified": 1751366034,
+    "narHash": "sha256-EjLqzTANsT+CbWv85OOvz6B6C/B/Oj2tS3WBQNHmNKE=",
+    "type": "tarball",
+    "url": "https://releases.nixos.org/nixos/24.11/nixos-24.11.719113.50ab793786d9/nixexprs.tar.xz"
+  },
+  "jit_commit": "264d552e81bbd81e7005620435379cd84c62cadd",
+  "archive_hol_commit": "01abca4c9a7ebc9bb974dcc0f73d76e405606f40",
+  "program_manifest_entries": 38,
+  "artifacts": {
+    "atlas-archive-replay": {
+      "directory": "run.XmlviNnU",
+      "sha256": {
+        "v18.audit": "e2b703495e659346f826b82371dcfbb2da90730ff446ffcd72278d1c435ab218",
+        "v18.log": "7358f16b5910ad97315e6ceb2e9a5cbd14006e0d5f2f846d04d3d906049469d7",
+        "links.log": "e1de6a1775affdbc3e1343a50c5c4b26921dae75bf9665260692fe3604c3e2fc",
+        "link-audit.log": "7ea998d8e6ec1e626ff2bf68751043094a0a236a2140ed3450818d86abd77047",
+        "tools.sha256": "abb555b86d996e0f7721f80ac7d3ea2fde35e49db6cd62c6c5f345c48ecf1b10",
+        "atlas/hol/build/source-link-check.log": "d15d3627c025a5601b6a6e376e189861c964f28172656c09855a58ed539b3973"
+      }
+    },
+    "atlas-program-replay": {
+      "directory": ".",
+      "sha256": {
+        "manifest.json": "e42066a310acc981842e218a976379694245455ab2c92d0d503df83a8108f797",
+        "replay.log": "5320f60a1fbc9ea13b13dbb8a8e26af50f114f8412cfb7b011db983bbfcb9299",
+        "replay-work/replay.sha256": "c067db8549d436abd185424da7dc892add5b1a840da49cb6b0ae8f47453b6c7e",
+        "replay-work/bundle-audit.log": "ec5e38d064c438d58789665755d41e49b67510a5f8dec49c867b5a3a47b64d38",
+        "replay-work/history-audit.log": "f9f9066f93e601a65c46154fa1dc372c640dd348c98467f928723ed3a31b1447"
+      }
+    }
+  },
+  "scope": "Atlas v18, source links, modeled online correctness and K14 expression bundle. Full serialized derivation, Shen-JIT execution and machine-code correctness remain open."
+}
