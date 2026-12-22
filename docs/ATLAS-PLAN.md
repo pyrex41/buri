@@ -7,6 +7,12 @@ the specified result for every integer input. This exercises recursion,
 quotation, multiple definitions and installation order. The [affine replay](ATLAS.md)
 already covers the simpler single-function case.
 
+A4 and B3 now have [two replay paths](ATLAS.md). The next proof must
+relate K14 reconstruction to the archived driver, identify the checker
+witness with the supplied tape and transport residual semantics through
+the emitted definitions. Keep these packages partial until that composition
+works for arbitrary supported inputs.
+
 The long-term claim quantifies over every permitted execution of the actual
 production artifacts. Keep three questions separate throughout the project.
 

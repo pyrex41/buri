@@ -49,3 +49,4 @@ jobs:
             _build/atlas-archive/run.*/v18.audit
             _build/atlas-archive/run.*/atlas/hol/build/*.log
             _build/atlas-archive/run.*/atlas/hol/build/AtlasCheckedScript.sml
+            _build/atlas-archive/run.*/atlas/hol/build/AtlasWireScript.sml

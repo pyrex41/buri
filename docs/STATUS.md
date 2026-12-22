@@ -14,9 +14,14 @@ HOL4 also proves the affine template for arbitrary integer coefficients
 and inputs conditional on source shape, certified rows and output validation.
 The 3,2 files witness the conditions. The ANVIL trace proves argument
 structure only. The row validator compares decoded KLambda definitions with reconstructed
-IR bodies. HOL4 checks the derivation envelope, declared key patterns and
-root reachability for recorded histories. Shen checks the serialized
-derivation itself. The checker source proof covers ten fixed
+IR bodies. K14 reconstructs the flat-pattern derivation from core and
+tape and rejects four mutations that pass the envelope check.
+Archive HOL4 independently proves verified_tree and verified_affine over
+exact source, core, IR and proof bytes. These establish allocationWF,
+online generation and, with unlimited stack, modeled acceptance and equal
+observations for all dynamic inputs. The tape witness is existential.
+The shared hashes do not prove agreement of the two formal decoders.
+The checker source proof covers ten fixed
 definitions. All five source links replayed. Under an unlimited stack
 and allocationWF, AtlasChecked.online_correct proves modeled checker
 acceptance and observational preservation for each specOnline output.

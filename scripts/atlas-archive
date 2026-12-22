@@ -70,3 +70,27 @@ done
 } | (cd hol/build && timeout 300 hol) >"$work/link-audit.log" 2>&1
 grep -x 'PASS allocation witness' "$work/link-audit.log"
 grep -x 'PASS checked specialization audit' "$work/link-audit.log"
+
+# Bind the archived online driver to the same files as the K14 replay.
+(
+ cd "$root"
+ scripts/atlas generate atlas/examples/affine.atlas "$work/atlas/hol/build/artifact"
+ scripts/atlas generate atlas/examples/expression.atlas "$work/atlas/hol/build/tree"
+)
+(cd hol/build && sha256sum -c "$root/migration/atlas-wire.sha256")
+{
+ ./native32/setup | sed 's/val _=new_theory.*//'
+ echo 'open AtlasSourceTheory AtlasSourceLinkTheory AtlasNativeTheory AtlasCheckedTheory;'
+ echo 'val _ = new_theory "AtlasWire";'
+ # Reuse the hash-locked conversion and clock lemma.
+ sed -n '20,100p' hol/PolicyLScript.sml
+ cat "$root"/atlas/integration/wire-{online,decode,tree}.sml
+ echo 'val _=export_theory();'
+} >hol/build/AtlasWireScript.sml
+(cd hol/build && timeout 300 Holmake --no_prereqs -j1 AtlasWireTheory.uo) >"$work/wire.log" 2>&1
+{ echo 'load "AtlasWireTheory";'
+  ./native32/setup | sed 's/val _=new_theory.*//'
+  cat "$root/atlas/integration/wire-audit.sml"
+} | (cd hol/build && timeout 300 hol) >"$work/wire-audit.log" 2>&1
+grep -x 'PASS wire audit' "$work/wire-audit.log"
+(cd hol/build && sha256sum -c "$root/migration/atlas-wire.sha256")

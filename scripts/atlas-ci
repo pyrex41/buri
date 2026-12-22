@@ -60,6 +60,10 @@ for name in ('atlas/examples/affine.atlas', 'atlas/integration/AtlasAffineScript
              'atlas/integration/AtlasTreeScript.sml', 'atlas/integration/tree-audit.sml',
              'atlas/integration/AtlasRowsScript.sml', 'atlas/integration/rows-audit.sml',
              'atlas/integration/tree-mutations','atlas/integration/AtlasProgramScript.sml',
+             'atlas/integration/ReplayPrelude.sml', 'atlas/integration/PrimitiveReplay.sml',
+             'atlas/integration/DispatchReplay.sml', 'atlas/integration/ReplayRows.sml',
+             'atlas/integration/ReplayResult.sml', 'atlas/integration/derivation-mutations',
+             'atlas/integration/derivation-audit.sml', 'migration/atlas-wire.sha256',
              'atlas/integration/AtlasBundleScript.sml', 'atlas/integration/bundle-audit.sml',
              'atlas/integration/AtlasHistoryScript.sml', 'atlas/integration/history-audit.sml',
              'atlas/integration/AtlasFamilyScript.sml', 'atlas/integration/family-audit.sml',
@@ -85,6 +89,7 @@ fi
 if [[ $status -ne 0 ]]; then exit "$status"; fi
 test -s "$evidence/replay-work/replay.sha256"
 (cd "$evidence/replay-work" && sha256sum -c replay.sha256) >"$evidence/replay-checks.log"
+grep -qx 'PASS derivation audit' "$evidence/replay.log"
 grep -qx 'PASS bundle audit' "$evidence/replay.log"
 grep -qx 'PASS history audit' "$evidence/replay.log"
 grep -qx 'PASS family audit' "$evidence/replay.log"

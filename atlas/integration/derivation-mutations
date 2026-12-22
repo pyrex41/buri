@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Only alter the fixed recursive fixture. HOL4 must independently prove
+# that each edited file still passes the envelope and fails derivation replay.
+sed 's/lookup/lit/' tree/program.proof >bad-leaf.proof
+sed 's/(yes /(no /' tree/program.proof >bad-branch.proof
+sed 's/whistle-generalize/drive/' tree/program.ir >bad-reason.ir
+sed 's/(dispatch (hd (tl lookup)) lookup)/(dispatch lookup (hd (tl lookup)))/' tree/program.proof >bad-order.proof

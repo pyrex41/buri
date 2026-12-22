@@ -160,8 +160,26 @@ the source and the generated program on every integer. If allocation
 changes the definitions, this proof rule does not apply. A different
 lowering needs its own correspondence proof.
 
-The full derivation, edge reasons and the selector's use of history
-still rely on the separate Shen check for serialized programs.
+K14 now reconstructs rows and proof nodes from the decoded core and
+supplied tape. `AtlasDerivation.replayed_bundle` combines that check with
+the seven candidate files. The selector handles first-order flat quote
+and hole patterns. The replay checks branch decisions, dispatch argument
+order and edge reasons. Four mutations pass the old envelope check and
+fail reconstruction. Uniqueness holds for fixed decoded core and tape.
+This does not establish equivalence to Shen's selector on arbitrary histories.
+
+The archive replay uses the [wire decoder](../atlas/integration/wire-decode.sml)
+and a fixed injective symbol table with unsigned decimal literals up to nine
+digits. For both fixtures HOL4 parses the actual input, core, IR and proof,
+proves allocationWF and evaluates the archived online driver to those rows
+and proof nodes. `AtlasWire.verified_tree` and `verified_affine` derive
+modeled checker acceptance and equal observations for every dynamic input
+with no stack limit. Acceptance quantifies over a witness tape. It does
+not identify that witness with the supplied serialized tape.
+
+Both jobs check the [same eight file hashes](../migration/atlas-wire.sha256).
+This ensures reproducible inputs. A proof relating the two decoders and
+connecting the archived semantics to emitted KLambda is still required.
 The instance proof establishes equivalence directly. It gives no general
 theorem that every cc.verify success is sound, no guarantee that every
 specification specializes, and no guarantee for the Shen loader or native

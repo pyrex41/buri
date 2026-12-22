@@ -40,7 +40,7 @@ to check a particular bundle or change the coefficients.
 | Layer | Established | Still open |
 | --- | --- | --- |
 | Atlas checker | [32 v18 targets and five source links](docs/ATLAS.md#rebuild-the-imported-proofs), plus modeled checker acceptance for formal online outputs | Connect the serialized program and proof to those formal data |
-| Generated programs | All-integer instance proofs and a reusable row-to-code check | General soundness of the serialized specialization derivation |
+| Generated programs | All-integer instance proofs, [two archived driver replays](docs/ATLAS.md) and a reusable row-to-code check | General soundness of the serialized specialization derivation |
 | Production Shen-JIT | [Scoped RV64GC proofs](docs/STATUS.md#shen-jit-v021-on-rv64gc) tied to selected paths | Compiler coverage, runtime invariants, dynamic code and whole-system refinement |
 
 Start with the [Atlas proof packages](docs/ATLAS-PLAN.md).
