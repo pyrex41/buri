@@ -8,8 +8,8 @@ quotation, multiple definitions and installation order. The [affine replay](ATLA
 already covers the simpler single-function case.
 
 A4 and B3 now have [two replay paths](ATLAS.md). The next proof must
-relate K14 reconstruction to the archived driver, identify the checker
-witness with the supplied tape and transport residual semantics through
+relate K14 reconstruction to the archived driver, generalize the two
+exact tape proofs and transport residual semantics through
 the emitted definitions. Keep these packages partial until that composition
 works for arbitrary supported inputs.
 

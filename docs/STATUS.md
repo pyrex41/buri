@@ -19,7 +19,9 @@ tape and rejects four mutations that pass the envelope check.
 Archive HOL4 independently proves verified_tree and verified_affine over
 exact source, core, IR and proof bytes. These establish allocationWF,
 online generation and, with unlimited stack, modeled acceptance and equal
-observations for all dynamic inputs. The tape witness is existential.
+observations for all dynamic inputs. The accepted_tree
+and accepted_affine theorems also prove modeled checker execution
+with the supplied tape for all sufficiently large fuel budgets.
 The shared hashes do not prove agreement of the two formal decoders.
 The checker source proof covers ten fixed
 definitions. All five source links replayed. Under an unlimited stack

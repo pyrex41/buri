@@ -174,10 +174,13 @@ digits. For both fixtures HOL4 parses the actual input, core, IR and proof,
 proves allocationWF and evaluates the archived online driver to those rows
 and proof nodes. `AtlasWire.verified_tree` and `verified_affine` derive
 modeled checker acceptance and equal observations for every dynamic input
-with no stack limit. Acceptance quantifies over a witness tape. It does
-not identify that witness with the supplied serialized tape.
+with no stack limit. The stronger `accepted_tree`
+and `accepted_affine` theorems decode each actual program.tape, prove
+sc_verify and show that the modeled source checker returns true with
+empty output for every sufficiently large fuel budget under that stack
+condition. This result applies to these two serialized inputs.
 
-Both jobs check the [same eight file hashes](../migration/atlas-wire.sha256).
+Both jobs check the [same ten file hashes](../migration/atlas-wire.sha256).
 This ensures reproducible inputs. A proof relating the two decoders and
 connecting the archived semantics to emitted KLambda is still required.
 The instance proof establishes equivalence directly. It gives no general
