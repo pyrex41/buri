@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Fresh replay with the HOL4 revision recorded by Atlas finish27.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+stage=${1:-links}
+case "$stage" in v18|links) ;; *) echo "usage: $0 [v18|links]" >&2; exit 2;; esac
+rev=01abca4c9a7ebc9bb974dcc0f73d76e405606f40
+export JIT_ROOT=$(realpath "${JIT_ROOT:-$root/_build/jit26-v021}")
+unset ATLAS_HOL_BUILD PYTHONOPTIMIZE
+export PYTHONDONTWRITEBYTECODE=1 JOBS=1
+mkdir -p _build/atlas-archive
+work=$(mktemp -d "$root/_build/atlas-archive/run.XXXXXXXX")
+export HOLDIR="${ATLAS_HOLDIR:-$work/hol}"
+echo "Archive replay directory $work"
+jit_commit=$(python3 -c 'import json; print(json.load(open("ports/shen-jit/v021.lock.json"))["commit"])')
+test "$(git -C "$JIT_ROOT" rev-parse HEAD)" = "$jit_commit"
+git -C "$JIT_ROOT" diff --quiet HEAD --
+echo "$jit_commit" >"$work/jit-commit"
+sed --version | grep -q 'GNU sed' || { echo 'GNU sed required' >&2; exit 2; }
+python3 -B tests/atlas.py --archive-only
+if [[ ! -e "$HOLDIR" ]]; then
+ mkdir -p "$HOLDIR"
+ git -C "$HOLDIR" init -q
+ timeout 300 git -C "$HOLDIR" fetch --depth=1 https://github.com/HOL-Theorem-Prover/HOL.git "$rev"
+ git -C "$HOLDIR" checkout -q --detach FETCH_HEAD
+fi
+HOLDIR=$(cd "$HOLDIR" && pwd)
+test "$(git -C "$HOLDIR" rev-parse HEAD)" = "$rev"
+git -C "$HOLDIR" diff --quiet HEAD --
+if [[ ! -x "$HOLDIR/bin/hol" || ! -f "$HOLDIR/sigobj/wordsTheory.uo" ]]; then
+ (cd "$HOLDIR"
+  timeout 300 poly <tools/smart-configure.sml >"$work/configure.log" 2>&1
+  timeout 3600 bin/build -j 2 --no-helpdocs >"$work/toolchain.log" 2>&1)
+fi
+export PATH="$HOLDIR/bin:$PATH"
+sha256sum "$HOLDIR/bin/hol" "$HOLDIR/bin/Holmake" "$JIT_ROOT/build/shen-jit" >"$work/tools.sha256"
+git -C "$HOLDIR" rev-parse HEAD >"$work/hol-commit"
+"$JIT_ROOT/build/shen-jit" --version >"$work/jit-version"
+grep -Fq '("shen-jit" "0.21")' "$work/jit-version"
+# Resolve the seven pinned Búri dependencies in the disposable workspace.
+cp -R atlas "$work/atlas"
+test ! -e "$work/atlas/hol/build" || { echo "use a clean Atlas source tree" >&2; exit 1; }
+ln -s "$root/hol4" "$work/hol4"
+cd "$work/atlas"
+(cd buri32/upstream && sha256sum -c ../upstream.sha256)
+timeout 14400 ./finish27/bootstrap >"$work/bootstrap.log" 2>&1
+timeout 14400 ./finish31/run --audit >"$work/v18.log" 2>&1
+grep -x 'PASS ledger replay of all 32 migrated manifest targets' "$work/v18.log"
+grep -E '^(PROVED |REFUTED v17 |PASS ATLAS31$|PASS three_projections$)' \
+ hol/build/atlas31-check.log >"$work/v18.audit"
+cmp "$root/migration/atlas-v18.audit" "$work/v18.audit"
+if [[ "$stage" == v18 ]]; then exit 0; fi
+timeout 14400 ./source32/run >"$work/links.log" 2>&1
+for name in checker_bytes compiled_definitions compiled_store source_execution source_acceptance AtlasSourceLink; do
+ grep -x "PASS $name" hol/build/source-link-check.log
+done
+{
+ ./native32/setup | sed 's/val _=new_theory.*//'
+ cat "$root/atlas/integration/checked-specialization.sml"
+} >hol/build/AtlasCheckedScript.sml
+(cd hol/build && timeout 300 Holmake --no_prereqs -j1 AtlasCheckedTheory.uo) >"$work/checked.log" 2>&1 || {
+ tail -20 "$work/checked.log"; exit 1;
+}
+# The upstream audit compares source_acceptance directly. Independently
+# pin the four supporting statements and exhibit an allocationWF input.
+{ echo 'load "AtlasCheckedTheory";'
+  ./native32/setup | sed 's/val _=new_theory.*//'
+  cat "$root/atlas/integration/link-audit.sml"
+} | (cd hol/build && timeout 300 hol) >"$work/link-audit.log" 2>&1
+grep -x 'PASS allocation witness' "$work/link-audit.log"
+grep -x 'PASS checked specialization audit' "$work/link-audit.log"

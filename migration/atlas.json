@@ -2,14 +2,14 @@
   "schema": 1,
   "authority": "HOL4",
   "packages": [
-    {"id":"A1","requires":[],"status":"open","next":"Rebuild v18 with the recorded HOL4 revision and audit 32 targets plus both refutations."},
+    {"id":"A1","requires":[],"status":"replayed","evidence":"migration/atlas-v18.audit","hol4":"01abca4c9a7ebc9bb974dcc0f73d76e405606f40","targets":32,"refuted_v17":[31,32],"replay":"scripts/atlas-archive v18"},
     {"id":"A2","requires":[],"status":"partial","evidence":"AtlasTree.tree_spec","next":"Prove that the complete source reader and allocation lowering agree with Atlas."},
     {"id":"A3","requires":[],"status":"partial","evidence":"AtlasTree.tree_impl","next":"Extend interpretation beyond the current first-order integer fragment and establish the actual loader relation."},
     {"id":"A4","requires":[],"status":"partial","evidence":"AtlasRows.validated_execution","next":"Connect the serialized proof, edge reasons and histories to the formal checker semantics."},
-    {"id":"A5","requires":[],"status":"partial","evidence":"scripts/atlas-ci","next":"Qualify a clean hosted run and independently audit the toolchain and logs."},
-    {"id":"B1","requires":["A1"],"status":"open","next":"Replay the five AtlasSourceLink theorems, review all premises and supply witnesses."},
+    {"id":"A5","requires":[],"status":"partial","evidence":"scripts/atlas-ci","hosted":{"commit":"d8425bd093864076788e09b94520255a71c062fb","run":50951186041,"manifest_entries_checked":28},"next":"Requalify the generalized affine rule and argument trace, then audit the toolchain and logs."},
+    {"id":"B1","requires":["A1"],"status":"replayed","evidence":"AtlasSourceLink.source_acceptance","audit":"atlas/integration/link-audit.sml","replay":"scripts/atlas-archive links","scope":"Five source links, unlimited stack, allocationWF for acceptance, identity witness"},
     {"id":"B2","requires":["A2","A3"],"status":"proved-instance","evidence":"AtlasTree.tree_equivalence","scope":"expression.atlas and its exact five KLambda definitions, all integer inputs, P0 s0 w0 at 600 steps","replay":"make atlas-prove"},
-    {"id":"B3","requires":["A2","A3","A4","B1"],"status":"partial","evidence":"AtlasProgram.specialization_sound","family":"AtlasFamily.affine_family","witness":"AtlasFamily.affine_witness","argument_structure":"AtlasProgram.candidate_arguments","next":"Replace the per-instance semantic proof obligation with general derivation soundness. Retain independent instance replay."},
+    {"id":"B3","requires":["A2","A3","A4","B1"],"status":"partial","evidence":"AtlasProgram.specialization_sound","formal_online":"AtlasChecked.online_correct","formal_production":"AtlasChecked.checked_specialization","family":"AtlasFamily.affine_family","witness":"AtlasFamily.affine_witness","argument_structure":"AtlasProgram.candidate_arguments","next":"Replace the per-instance semantic proof obligation with general derivation soundness. Retain independent instance replay."},
     {"id":"B4","requires":["A5","B2","B3"],"status":"open","next":"Independent fresh replay and release manifest after general soundness."}
   ],
   "production":{"ledger":"migration/campaign.json","scope":"G0-G8","status":"open"}

@@ -149,7 +149,7 @@ execution.
 
 Keep the candidate directory and replay.sha256 with build.log,
 source-check.log, audit.log, tree-audit.log, rows-audit.log,
-program-audit.log, rows-shen.log, negative.log and source-mutations.log.
+program-audit.log, family-audit.log, rows-shen.log, negative.log and source-mutations.log.
 The generation receipt remains unchanged. The [CI workflow](../.github/workflows/atlas.yml)
 builds the locked host, runs regressions and publishes separate replay logs.
 
@@ -166,15 +166,48 @@ Seven pinned Búri inputs link directly to this repository's HOL4 sources.
 CI checks the retained files and v18 statement pins with
 `python3 -B tests/atlas.py --archive-only`. The local `make atlas-test`
 also runs the executable regressions.
-Archived logs describe earlier runs. Original scripts can write into the
-archive tree, so use a disposable checkout for historical reconstruction.
+### Rebuild the imported proofs
 
-1. Replay the full [v18 projection hierarchy](../atlas/finish31/README.md)
-   and the links from the installed checker to its execution contract.
-   Preserve the corrected obligations 31 and 32 and their original counterexamples.
-2. Prove the data reader, allocation and emission correspondence for the
+With GNU sed, Poly/ML 5.9.2 and the locked v0.21 host available, run
+`scripts/atlas-archive v18`. This builds the HOL4 revision pinned by Atlas
+and stages the archive under `_build/atlas-archive`. Keep `atlas/hol/build`
+absent in the source tree. Set `JIT_ROOT` to the host checkout and optionally
+`ATLAS_HOLDIR` to a clean checkout of the recorded HOL4 revision.
+The default builds HOL4 from scratch. An explicit checkout may reuse binaries.
+The driver records tool hashes and checks tracked source revisions. This
+does not establish binary provenance for a supplied host or toolchain.
+The archive uses a different HOL4 release from the K14 candidate replay.
+
+A fresh [v18 audit](../migration/atlas-v18.audit) matched all 32 conclusions.
+The [projection hierarchy](../atlas/finish31/README.md) includes corrected
+claims 31 and 32 and proofs refuting their v17 predecessors. The audit file
+records the observed names. HOL4 checks the actual propositions in a new
+process before the driver compares that list. Preserve the generated
+`atlas/hol/build/atlas31-check.log`, `bootstrap.log` and `v18.log`.
+
+Run `scripts/atlas-archive links` to rebuild through the five source links
+and [AtlasChecked](../atlas/integration/checked-specialization.sml). Retain
+`links.log`, `atlas/hol/build/source-link-check.log`, `checked.log` and
+`link-audit.log`. All five links and both new theorems passed fresh reload.
+
+- `source_execution` requires `specWF` and no stack limit. It distinguishes
+  exhaustion below the fuel threshold from a Boolean result above it.
+- `source_acceptance` uses the stronger `allocationWF` premise and no stack
+  limit. It equates `specCheck` with existence of a store installed from
+  the fixed checker source, witness and fuel yielding true in Búri's model.
+- `checked_specialization` derives existence and uniqueness of the formal
+  online output pair, modeled acceptance and observational equality for
+  every dynamic input. The audit instantiates this with a binary interpreter
+  returning its second argument and arbitrary static data.
+- `online_correct` applies to any supplied pair satisfying `specOnline`.
+  Acceptance alone does not establish this premise. The result concerns
+  [Atlas observations](../atlas/finish29/README.md) at the datum boundary.
+
+### Remaining connections
+
+1. Prove the data reader, allocation and emission correspondence for the
    supported Atlas language, beyond the directly checked recursive instance.
    Connect each serialized certificate to the exact generated definitions.
-3. Compose with [production Shen-JIT verification](SHEN-MACHINE-CODE.md)
+2. Compose with [production Shen-JIT verification](SHEN-MACHINE-CODE.md)
    for loading, runtime services, native code, bootstrap and resources.
    The current model result alone gives no machine-code guarantee.

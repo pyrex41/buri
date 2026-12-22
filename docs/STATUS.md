@@ -16,15 +16,21 @@ The 3,2 files witness the conditions. The ANVIL trace proves argument
 structure only. The row validator compares decoded KLambda definitions with reconstructed
 IR bodies. HOL4 checks the derivation envelope, while Shen checks the
 derivation itself. The checker source proof covers ten fixed
-definitions. General emission, host execution and native refinement remain
+definitions. All five source links replayed. Under an unlimited stack
+and allocationWF, AtlasChecked.online_correct proves modeled checker
+acceptance and observational preservation for each specOnline output.
+The helper fixture passed K14 replay with a three-argument function.
+General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.
 
 The 21 December 2026 clean K14 replay at `cb847da` checked 14 checker
 results and the generated program equality. Reload rejected changed
 KLambda bytes. The alpha, catch, scope and unbound mutations passed their
-respective expectations. The full imported v18 proof graph still needs
-independent replay. The Atlas CI job is separate from the archive pin check. A hosted run
-requires independent confirmation. See [replay instructions](ATLAS.md#what-hol4-establishes).
+respective expectations. An independent replay with the pinned Atlas HOL4 revision
+checked all 32 v18 targets and both v17 refutations. This covers the
+formal datum model. See the [audit](../migration/atlas-v18.audit). The Atlas CI job is separate from the archive pin check. [Hosted Linux replay](https://github.com/pyrex41/buri/actions/runs/50951186041)
+passed at `d8425bd`. All 28 downloaded manifest entries matched. That run
+predates the general affine proof and argument trace. See [replay instructions](ATLAS.md#what-hol4-establishes).
 
 ## Shen-JIT v0.21 on RV64GC
 
