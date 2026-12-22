@@ -34,9 +34,9 @@ and helper fixtures. The helper fixture passed K14 replay with a three-argument 
 General emission, host execution and native refinement remain
 open. These results close no production RV64GC obligations.
 
-On 21 December 2026 both [Atlas jobs](https://github.com/pyrex41/buri/actions/runs/50957971233)
-passed at `e8a8c93`. All 38 entries in the K14 replay manifest verified.
-The local and hosted manifests were identical. The archive job rebuilt
+On 22 December 2026 both [Atlas jobs](https://github.com/pyrex41/buri/actions/runs/50982464739)
+passed at `1593619`. All 48 entries in the K14 replay manifest verified.
+All ten shared input hashes matched. The archive job rebuilt
 HOL4 and checked all 32 v18 targets and both v17 refutations. See the
 [theorem list](../migration/atlas-v18.audit) and [downloaded artifact
 hashes](../migration/atlas-ci.json). These jobs do not qualify the
@@ -45,7 +45,7 @@ separate repository-wide workflow.
 The historical Linux replay at `cb847da` passed `coqchk` with 1,876
 audited theorems, 18 equation bridges and 12 native compiler schemas.
 The historical sources and replay scripts were unchanged through
-`e8a8c93`. Local macOS replay stopped at the stack-limit request.
+`1593619`. Local macOS replay stopped at the stack-limit request.
 
 ## Shen-JIT v0.21 on RV64GC
 

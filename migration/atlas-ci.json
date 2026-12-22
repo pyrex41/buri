@@ -1,6 +1,6 @@
 {
-  "commit": "e8a8c93a782f20dbb29e56d76794638fd475fe2f",
-  "url": "https://github.com/pyrex41/buri/actions/runs/50957971233",
+  "commit": "15936199738fd10af02705bd93807eee230cc36a",
+  "url": "https://github.com/pyrex41/buri/actions/runs/50982464739",
   "jobs": [
     "program-replay",
     "archive-replay"
@@ -13,29 +13,33 @@
   },
   "jit_commit": "264d552e81bbd81e7005620435379cd84c62cadd",
   "archive_hol_commit": "01abca4c9a7ebc9bb974dcc0f73d76e405606f40",
-  "program_manifest_entries": 38,
+  "program_manifest_entries": 48,
   "artifacts": {
     "atlas-archive-replay": {
-      "directory": "run.XmlviNnU",
+      "directory": "run.lLjbqKBM",
       "sha256": {
         "v18.audit": "e2b703495e659346f826b82371dcfbb2da90730ff446ffcd72278d1c435ab218",
         "v18.log": "7358f16b5910ad97315e6ceb2e9a5cbd14006e0d5f2f846d04d3d906049469d7",
         "links.log": "e1de6a1775affdbc3e1343a50c5c4b26921dae75bf9665260692fe3604c3e2fc",
-        "link-audit.log": "7ea998d8e6ec1e626ff2bf68751043094a0a236a2140ed3450818d86abd77047",
-        "tools.sha256": "abb555b86d996e0f7721f80ac7d3ea2fde35e49db6cd62c6c5f345c48ecf1b10",
-        "atlas/hol/build/source-link-check.log": "d15d3627c025a5601b6a6e376e189861c964f28172656c09855a58ed539b3973"
+        "link-audit.log": "f7af713528dda65f040ec3ae8730beb3824a04637caf08e027ce45f89fc8101c",
+        "tools.sha256": "82f7c97cf2a99db76278c6a19488687f50fc5ea73f908df3468743497f2d9a96",
+        "atlas/hol/build/source-link-check.log": "2780b46bc735c560075b89f559e15626639a415aa254c5326f9acbe73ad61cbc",
+        "wire.log": "92e23c5a4ece832050e2cfbb19af69ea9909ed3e6b9dcd42ff95e2ad4375b006",
+        "wire-audit.log": "0c90d016048ad4a704ec0eb3b3e9deb290a50750b3ee1a99885f22cb4a4615c7",
+        "atlas/hol/build/AtlasWireScript.sml": "8d04e7835162c03b363d6179220445cd5aab2b2fcf91bd984915403e1fc23959"
       }
     },
     "atlas-program-replay": {
       "directory": ".",
       "sha256": {
-        "manifest.json": "e42066a310acc981842e218a976379694245455ab2c92d0d503df83a8108f797",
-        "replay.log": "5320f60a1fbc9ea13b13dbb8a8e26af50f114f8412cfb7b011db983bbfcb9299",
-        "replay-work/replay.sha256": "c067db8549d436abd185424da7dc892add5b1a840da49cb6b0ae8f47453b6c7e",
+        "manifest.json": "a1dc0c7c8cd6db1e6dcbb789c37aea8c998f0cc9c6d50f2caaa39802fb5fed54",
+        "replay.log": "035990d7eabfb322e3001406c5d39bf96b9ff7caa158a0442013456d87c51126",
+        "replay-work/replay.sha256": "2b38b18dc232680c80eb5ba30954d21c426eef0ab8b6e5c0f797f9d9deb1e93a",
         "replay-work/bundle-audit.log": "ec5e38d064c438d58789665755d41e49b67510a5f8dec49c867b5a3a47b64d38",
-        "replay-work/history-audit.log": "f9f9066f93e601a65c46154fa1dc372c640dd348c98467f928723ed3a31b1447"
+        "replay-work/history-audit.log": "f9f9066f93e601a65c46154fa1dc372c640dd348c98467f928723ed3a31b1447",
+        "replay-work/derivation-audit.log": "218b5d4f668ccb04cd399c58f5b15eb37d82b4daea6419f26522a67fce82e0fe"
       }
     }
   },
-  "scope": "Atlas v18, source links, modeled online correctness and K14 expression bundle. Full serialized derivation, Shen-JIT execution and machine-code correctness remain open."
+  "scope": "Atlas v18, source links, K14 derivation reconstruction and exact online specialization and tape acceptance for two fixtures. General composition, Shen-JIT execution and machine-code correctness remain open."
 }
