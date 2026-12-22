@@ -140,8 +140,16 @@ Run `scripts/atlas-plan` with ANVIL at `../ANVIL/build/anvil` or set
 argument structure. HOL4 replays the stored trace without ANVIL and
 rejects swapped positions. Equivalence requires a separate proof.
 
-HOL4 checks proof count, entry and tape key alignment. The full derivation,
-edge reasons and history semantics still rely on the separate Shen check.
+HOL4 checks proof count, entry and tape key alignment. It also checks
+each key against the declared function arity and the hole, quote and
+shape patterns. [AtlasHistory](../atlas/integration/AtlasHistoryScript.sml)
+proves that every checked record has a path to it from the root through
+declared calls. Each caller record must carry the remaining history
+suffix. The root has an empty history. A mutation with unchanged row keys
+passes the older envelope check and fails the path check.
+
+The full derivation, edge reasons and the selector's use of history
+still rely on the separate Shen check for serialized programs.
 The instance proof establishes equivalence directly. It gives no general
 theorem that every cc.verify success is sound, no guarantee that every
 specification specializes, and no guarantee for the Shen loader or native
@@ -149,7 +157,7 @@ execution.
 
 Keep the candidate directory and replay.sha256 with build.log,
 source-check.log, audit.log, tree-audit.log, rows-audit.log,
-program-audit.log, family-audit.log, rows-shen.log, negative.log and source-mutations.log.
+program-audit.log, history-audit.log, family-audit.log, rows-shen.log, negative.log and source-mutations.log.
 The generation receipt remains unchanged. The [CI workflow](../.github/workflows/atlas.yml)
 builds the locked host, runs regressions and publishes separate replay logs.
 

@@ -15,6 +15,8 @@ jobs:
         uses: cachix/install-nix-action@2126ae7fc54c9df00dd18f7f18754393182c73cd # v31.9.1
       - name: Replay program proof and mutation checks
         shell: bash
+        env:
+          ATLAS_CI_EVIDENCE: _build/atlas-ci
         run: scripts/atlas-ci
       - name: Publish replay inputs, theorem output, hashes, and logs
         if: always()

@@ -14,7 +14,8 @@ HOL4 also proves the affine template for arbitrary integer coefficients
 and inputs conditional on source shape, certified rows and output validation.
 The 3,2 files witness the conditions. The ANVIL trace proves argument
 structure only. The row validator compares decoded KLambda definitions with reconstructed
-IR bodies. HOL4 checks the derivation envelope, while Shen checks the
+IR bodies. HOL4 checks the derivation envelope, declared key patterns and
+root reachability for recorded histories. Shen checks the serialized
 derivation itself. The checker source proof covers ten fixed
 definitions. All five source links replayed. Under an unlimited stack
 and allocationWF, AtlasChecked.online_correct proves modeled checker
@@ -29,8 +30,11 @@ KLambda bytes. The alpha, catch, scope and unbound mutations passed their
 respective expectations. An independent replay with the pinned Atlas HOL4 revision
 checked all 32 v18 targets and both v17 refutations. This covers the
 formal datum model. See the [audit](../migration/atlas-v18.audit). The Atlas CI job is separate from the archive pin check. [Hosted Linux replay](https://github.com/pyrex41/buri/actions/runs/50951186041)
-passed at `d8425bd`. All 28 downloaded manifest entries matched. That run
-predates the general affine proof and argument trace. See [replay instructions](ATLAS.md#what-hol4-establishes).
+passed at `d8425bd`. All 28 downloaded manifest entries matched. [A second hosted run](https://github.com/pyrex41/buri/actions/runs/50953886485)
+at `9ff3cae` passed the affine-family audit and swapped argument rejection.
+The local and hosted 33-entry manifests were byte-identical and all
+entries verified independently. These two runs predate history validation
+and the archive CI job. See [replay instructions](ATLAS.md#what-hol4-establishes).
 
 ## Shen-JIT v0.21 on RV64GC
 
