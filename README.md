@@ -1,43 +1,60 @@
 # Búri
 
-Búri aims to prove that Shen implementations preserve language semantics
-through execution of machine code. HOL4 checks new production proofs.
-Rocq remains in use for historical replay. See [current evidence](docs/STATUS.md)
-for the scope of each result.
+Búri takes executable specifications, generates specialized programs with
+[Atlas](docs/ATLAS.md), and uses HOL4 to prove what the generated code does.
+The long-term goal is to carry that proof through [Shen-JIT v0.21](ports/shen-jit/v021.lock.json)
+to actual RV64GC execution, including the runtime and bootstrap.
 
-[Generate programs with Atlas](docs/ATLAS.md) from executable specifications.
-Run `make atlas` to specialize the affine example and `make atlas-prove`
-to replay its all-integer KLambda proof.
+**Today the strongest generated-program result covers one affine example
+in Búri’s KLambda model.** The end-to-end machine-code proof remains open.
 
-## Where it is
+## Generate and verify a program
 
-**No Shen implementation is verified yet.** The lead track is [Shen/JIT](https://github.com/tizoc/shen-jit), a small
-native JIT whose exact RISC-V binary looks reachable. It is in Phase 2: proving that Shen/JIT's lowerer, which
-compiles KLambda to bytecode, preserves meaning, by checking its output for all 955 kernel definitions.
+The [affine specification](atlas/examples/affine.atlas) takes coefficients
+and an integer. Fixing the coefficients to `(3 2)` produces this KLambda function.
 
-| Shen/JIT, Phase 2 (`p2/int`, 12 Nov 2026) | |
-|---|---|
-| Pinned upstream | v0.6 (`934cfa5`), kernel 43.4; re-pin to v0.7 or later is next |
-| Kernel definitions accepted by the source judge | 148 of 955 (not re-measured since the new checkers landed) |
-| KRef fundamental property (the central lemma) | proved |
-| Audited Shen/JIT statements | 915, no new axioms (counted; lane re-run pending) |
-| Proof mutations that must be rejected | 306 |
-
-The other tracks (Shen-Scheme on Chez, Shen-CL on SBCL, an Arm foundation) have narrower results. What each number
-means, and what it does not, is in [STATUS](docs/STATUS.md) and [TRUST](docs/TRUST.md). The next piece of work is
-laid out in [TODO.md](TODO.md).
-
-## Run
-
-```sh
-make bootstrap   # pinned toolchain under .tools/, no sudo
-make check       # Shen tests and all proofs
-make report      # every gate, with hashes, into _build/report.json
+```lisp
+(defun atlas.main (x) (+ (* 3 x) 2))
 ```
 
-`make check-shen-jit` runs the Shen/JIT lane (Rocq 9 proofs and the comparison with the pinned binary). It needs the
-container from `spikes/jit-in-model/setup.sh` and the binary from `ports/shen-jit/build.sh`. Details and platforms
-are in [BUILD](docs/BUILD.md).
+With [Shen-JIT v0.21 and HOL4 K14 configured](docs/ATLAS.md#run-the-workflow), run
+
+```sh
+make atlas        # generate _build/atlas/generated or check an existing bundle
+make atlas-check  # regenerate and compare every bundle file
+make atlas-test   # run examples and reject malformed inputs and changed artifacts
+make atlas-prove  # rebuild the affine proof in a fresh directory
+```
+
+HOL4 reads the exact specification and generated KLambda bytes and proves
+that both return `3*x + 2` for **every mathematical integer x** under the
+[model’s execution conditions](docs/ATLAS.md#what-hol4-establishes).
+The default proof run generates its own bundle. See the [Atlas guide](docs/ATLAS.md)
+to check a particular bundle or change the coefficients.
+
+## Evidence by layer
+
+| Layer | Established | Still open |
+| --- | --- | --- |
+| Atlas checker | 14 HOL4 results for a fixed block of ten definitions | Link the installed checker to the general certificate contract |
+| Generated programs | Affine proof and sampled execution of a [recursive interpreter](atlas/examples/expression.atlas) | General correspondence between the specification, certificate and emitted functions |
+| Production Shen-JIT | [Scoped RV64GC proofs](docs/STATUS.md#shen-jit-v021-on-rv64gc) tied to selected paths | Compiler coverage, runtime invariants, dynamic code and whole-system refinement |
+
+Follow the [production campaign](docs/SHEN-JIT-GOAL.md) and
+[execution plan](docs/shen-jit/plan.md). The [earlier Phase 2 backlog](TODO.md)
+records historical work on the lowerer.
+
+## Historical regression suite
+
+```sh
+make bootstrap   # pinned historical toolchain under .tools/
+make check       # Shen tests and historical proofs
+make report      # historical evidence in _build/report.json
+```
+
+Rocq remains in use for historical replay and assumption audits.
+Run the Atlas commands separately. See [BUILD](docs/BUILD.md) for the
+older Shen/JIT comparison and platform requirements.
 
 ## Reading on
 

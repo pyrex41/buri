@@ -1,10 +1,16 @@
 # Pinned and reproducible builds (E2E-03)
 
+For [Atlas generation and proof replay](ATLAS.md#run-the-workflow), use
+`scripts/bootstrap-hol4` with Nix to restore K14. Provide a native Shen-JIT
+v0.21 checkout through `JIT_ROOT`. The Atlas driver checks the reported
+version and records the host binary hash. The [RV64GC release lock](../ports/shen-jit/v021.lock.json)
+identifies the separate production target.
+
 **What this shows and what it doesn't.** Reproducibility gives *identity* evidence:
 independent builds from the same pinned inputs produce the same bytes. It does
 not show that Shen-Scheme, Chez, Coq, OCaml, glibc or any other tool preserves
-semantics. Theorem validity comes only from `coqc`/`coqchk` running under
-`make prove`. Python and Nix orchestrate the builds and package the bytes. Neither
+semantics. The historical lane uses `coqc` and `coqchk` under
+`make prove`. New production and Atlas proofs use HOL4. Python and Nix orchestrate the builds and package the bytes. Neither
 decides whether a theorem holds. Steps 20–32 of END-TO-END-PLAN.md still have to
 close the semantic gap.
 
