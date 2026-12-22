@@ -117,10 +117,28 @@ The example evaluator uses P0, s0 and w0 with exact integers, no modeled
 stack or heap limits and a fixed step budget. The original affine proof
 uses 100 source and 60 target steps. The recursive and candidate proofs
 use 600 steps per side. Candidate support is limited to a binary main,
-an optional binary interp and the first-order operations in treeRead and
+user-defined helpers with declared arities and the first-order operations in treeRead and
 rowExpr. Use spaces and newlines, nonnegative decimal literals of up to
 nine digits and lowercase identifiers. Dynamic inputs may be negative.
 Proof search may fail even for a valid program.
+
+The reader collects declarations before checking calls, including forward
+references. Try a three-argument helper with the following command.
+
+```sh
+make atlas-prove ATLAS_SPEC=atlas/examples/helpers.atlas ATLAS_OUT=_build/three
+```
+
+`AtlasFamily.affine_family` proves the result `a*x+b` for all mathematical
+integers a, b and x whenever the decoded source and certified rows match
+the templates and the output validates. The 3,2 bundle witnesses these
+premises. An independent reload also checks that the same bundle fails
+the 3,9 shape. The parser still limits which coefficients can be written.
+
+Run `scripts/atlas-plan` with ANVIL at `../ANVIL/build/anvil` or set
+`ANVIL` to the executable. THORN searches for the fixed and dynamic
+argument structure. HOL4 replays the stored trace without ANVIL and
+rejects swapped positions. Equivalence requires a separate proof.
 
 HOL4 checks proof count, entry and tape key alignment. The full derivation,
 edge reasons and history semantics still rely on the separate Shen check.

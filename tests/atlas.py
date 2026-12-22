@@ -43,7 +43,7 @@ def archive():
 
 def examples(work):
     driver = ROOT / "scripts/atlas"
-    for name in ("expression", "affine"):
+    for name, a, b in (("expression", 3, 2), ("helpers", 7, 9), ("affine", 3, 2)):
         spec = A / "examples" / (name + ".atlas")
         bundle = work / name
         run(driver, "generate", spec, bundle)
@@ -53,7 +53,7 @@ def examples(work):
         for x in (-7, 0, 5):
             out = run(jit, "eval", "-l", bundle / "program.shen", "-e",
                       f'(output "RESULT ~A~%" (atlas.main {x}))', cwd=work)
-            assert f"RESULT {3*x+2}" in out.splitlines(), out[-400:]
+            assert f"RESULT {a*x+b}" in out.splitlines(), out[-400:]
         print("PASS generated", name)
     run(driver, "generate", spec, bundle, reject="Output already exists")
     for path in bundle.iterdir():

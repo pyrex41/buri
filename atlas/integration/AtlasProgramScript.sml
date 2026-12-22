@@ -3,7 +3,7 @@ open HolKernel Parse boolLib bossLib arithmeticTheory listTheory integerTheory
      buriKLValueTheory buriKLParseTheory buriKLPrimitivesTheory
      buriKLControlTheory buriKLMetatheoryTheory buriKLExamplesTheory
      AtlasSourceTheory AtlasSourceParseTheory;
-open AtlasAffineTheory AtlasTreeTheory AtlasRowsTheory;
+open AtlasArgumentsTheory AtlasAffineTheory AtlasTreeTheory AtlasRowsTheory;
 val _ = new_theory "AtlasProgram";
 
 (* Reject atoms whose Shen and wire classifications could diverge. *)
@@ -25,12 +25,6 @@ End
 Definition canonicalForm_def:
  canonicalForm bytes ⇔ case formsN bytes of SOME v => dataForm v | NONE => F
 End
-Definition noCalls_def:
- (noCalls (VCons a b) ⇔ noCalls a ∧ noCalls b) ∧
- (noCalls (VSym s) ⇔ s ≠ t "call") ∧
- (noCalls _ ⇔ T)
-End
-
 (* This checks key alignment and proof count. Derivation validity still
    requires the Shen checker and its separate semantic link. *)
 Definition alignedTape_def:
@@ -57,9 +51,7 @@ Definition interpretSpec_def:
    case OPTION_MAP numbers (formsN bytes) of
      SOME (VCons ds (VCons data VNil)) =>
        OPTION_BIND (treeDefs ds) (λdefs.
-         if (signatures [(t "main",2)] defs ∧ noCalls ds) ∨
-            signatures [(t "main",2);(t "interp",2)] defs then
-           executeDefs defs (call "main" [datum data;example_int x]) else NONE)
+         executeDefs defs (call "main" [datum data;example_int x]))
    | _ => NONE
 End
 Definition invokeRows_def:
@@ -84,6 +76,31 @@ Proof
  simp [specializes_def,validatesRows_def] >> metis_tac []
 QED
 
+(* The trace supplies only the binary argument shape. Decode the
+   specialization key and the input datum independently. *)
+Definition argumentPattern_def:
+ argumentPattern ir =
+   case OPTION_MAP numbers (formsN ir) of
+    SOME (VCons (VCons (VSym f)
+      (VCons (VCons (VCons (VSym q) (VCons s VNil))
+                    (VCons (VSym h) VNil)) VNil)) _) =>
+      if f = t "main" ∧ q = t "q" ∧ h = t "hole" then
+        SOME (Both (Static s) (Both Hole (Static VNil))) else NONE
+   | _ => NONE
+End
+Definition fixedInput_def:
+ fixedInput src =
+   case OPTION_MAP numbers (formsN src) of
+     SOME (VCons ds (VCons s VNil)) => SOME s
+   | _ => NONE
+End
+Definition argumentContract_def:
+ argumentContract src ir ⇔
+   case (fixedInput src,argumentPattern ir) of
+     (SOME s,SOME pat) => ∀x. fitsArgs pat (VCons s (VCons x VNil))
+   | _ => F
+End
+
 fun bytes path =
  let val f = BinIO.openIn path
  in stringSyntax.fromMLstring (Byte.bytesToString (BinIO.inputAll f before BinIO.closeIn f)) end;
@@ -96,6 +113,12 @@ val tape = bytes "candidate/program.tape";
 val _ = save_thm ("candidate_envelope",prove(
  “canonicalForm ^src ∧ canonicalForm ^ir ∧ canonicalForm ^cert ∧
    canonicalForm ("(" ++ ^dst ++ ")") ∧ envelope ^ir ^pr ^tape”, EVAL_TAC));
+val fixed = EVAL “fixedInput ^src”;
+val pattern = EVAL “argumentPattern ^ir”;
+val _ = save_thm ("candidate_arguments",prove(
+ “argumentContract ^src ^ir”,
+ PURE_REWRITE_TAC [argumentContract_def,fixed,pattern] >>
+ simp [static_dynamic_arguments]));
 val sem = save_thm ("candidate_specializes",prove(
  “specializes ^src ^ir ^cert”, REWRITE_TAC [specializes_def] >> conj_tac
  >- EVAL_TAC >> gen_tac >> EVAL_TAC));

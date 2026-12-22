@@ -52,7 +52,9 @@ for name in ('atlas/examples/affine.atlas', 'atlas/integration/AtlasAffineScript
              'atlas/integration/AtlasTreeScript.sml', 'atlas/integration/tree-audit.sml',
              'atlas/integration/AtlasRowsScript.sml', 'atlas/integration/rows-audit.sml',
              'atlas/integration/tree-mutations','atlas/integration/AtlasProgramScript.sml',
-             'atlas/integration/program-audit.sml'):
+             'atlas/integration/AtlasFamilyScript.sml', 'atlas/integration/family-audit.sml',
+             'atlas/integration/program-audit.sml', 'atlas/integration/planner/arguments.trace',
+             'atlas/integration/planner/AtlasArgumentsScript.sml', 'atlas/integration/rows.shen'):
     p = root / name
     manifest['inputs'][name] = hashlib.sha256(p.read_bytes()).hexdigest()
 (out / 'manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
@@ -71,6 +73,7 @@ if [[ -n "$replay" && -d "$replay" ]]; then
   cp -R "$replay"/. "$evidence/replay-work/"
 fi
 if [[ $status -ne 0 ]]; then exit "$status"; fi
+grep -qx 'PASS family audit' "$evidence/replay.log"
 grep -qx 'PASS tree audit' "$evidence/replay.log"
 grep -qx 'PASS candidate audit' "$evidence/replay.log"
 grep -qx 'PASS rows audit' "$evidence/replay.log"

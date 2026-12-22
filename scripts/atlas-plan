@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Optional discovery. HOL4 replay uses the inert trace and runs offline.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+anvil=$(realpath "${ANVIL:-../ANVIL/build/anvil}")
+mkdir -p _build/atlas
+work=$(mktemp -d "$root/_build/atlas/search.XXXXXXXX")
+echo "Discovery directory $work"
+cd "$work"
+ulimit -f 16384
+timeout 30 "$anvil" prove "$root/atlas/integration/planner/arguments.shen" >search.log 2>&1
+grep -qx true search.log
+python3 -B "$root/atlas/hol/trace.py" prf.txt arguments.trace
+cmp arguments.trace "$root/atlas/integration/planner/arguments.trace"
+sha256sum "$anvil" "$root/atlas/integration/planner/arguments.shen" arguments.trace >inputs.sha256
+echo "THORN trace reproduced. Run make atlas-prove for HOL4 reconstruction."

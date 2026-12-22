@@ -9,7 +9,7 @@
     {"id":"A5","requires":[],"status":"partial","evidence":"scripts/atlas-ci","next":"Qualify a clean hosted run and independently audit the toolchain and logs."},
     {"id":"B1","requires":["A1"],"status":"open","next":"Replay the five AtlasSourceLink theorems, review all premises and supply witnesses."},
     {"id":"B2","requires":["A2","A3"],"status":"proved-instance","evidence":"AtlasTree.tree_equivalence","scope":"expression.atlas and its exact five KLambda definitions, all integer inputs, P0 s0 w0 at 600 steps","replay":"make atlas-prove"},
-    {"id":"B3","requires":["A2","A3","A4","B1"],"status":"partial","evidence":"AtlasProgram.specialization_sound","next":"Replace the per-instance semantic proof obligation with general derivation soundness. Retain independent instance replay."},
+    {"id":"B3","requires":["A2","A3","A4","B1"],"status":"partial","evidence":"AtlasProgram.specialization_sound","family":"AtlasFamily.affine_family","witness":"AtlasFamily.affine_witness","argument_structure":"AtlasProgram.candidate_arguments","next":"Replace the per-instance semantic proof obligation with general derivation soundness. Retain independent instance replay."},
     {"id":"B4","requires":["A5","B2","B3"],"status":"open","next":"Independent fresh replay and release manifest after general soundness."}
   ],
   "production":{"ledger":"migration/campaign.json","scope":"G0-G8","status":"open"}

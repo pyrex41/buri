@@ -10,7 +10,10 @@ static data. The affine instance has a HOL4 proof for every mathematical
 integer input under Búri's KLambda model. The recursive expression interpreter and its five emitted functions
 also have an all-integer HOL4 equality proof under a 600-step model.
 A further three-function square instance passed the candidate proof.
-The row validator compares decoded KLambda definitions with reconstructed
+HOL4 also proves the affine template for arbitrary integer coefficients
+and inputs conditional on source shape, certified rows and output validation.
+The 3,2 files witness the conditions. The ANVIL trace proves argument
+structure only. The row validator compares decoded KLambda definitions with reconstructed
 IR bodies. HOL4 checks the derivation envelope, while Shen checks the
 derivation itself. The checker source proof covers ten fixed
 definitions. General emission, host execution and native refinement remain

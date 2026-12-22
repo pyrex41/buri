@@ -29,7 +29,7 @@ def check(bundle, accepted):
 def main():
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        for name in ("expression", "affine"):
+        for name in ("expression", "helpers", "affine"):
             bundle = root / name
             subprocess.run(("python3", str(ROOT / "scripts/atlas"), "generate",
                             str(A / "examples" / (name + ".atlas")), str(bundle)),

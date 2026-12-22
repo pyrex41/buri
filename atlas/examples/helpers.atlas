@@ -1,0 +1,4 @@
+(((main (p x) (call scale (hd p) x (hd (tl p))))
+  (scale (a x b) (call offset (* a x) b))
+  (offset (v b) (+ v b)))
+ (7 9))

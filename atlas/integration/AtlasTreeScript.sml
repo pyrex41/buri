@@ -17,8 +17,8 @@ End
 
 (* First-order expression fragment. Only parameters are variables. *)
 Definition treeRead_def:
- (treeRead 0 ps v = NONE) ∧
- (treeRead (SUC n) ps v =
+ (treeRead 0 env ps v = NONE) ∧
+ (treeRead (SUC n) env ps v =
   case v of
    VSym s => (if MEM s ps then SOME (EVar s) else NONE)
  | VNum k => SOME (ENum k)
@@ -27,15 +27,15 @@ Definition treeRead_def:
        (case args of VCons a VNil => SOME (datum a) | _ => NONE)
      else if f = t "call" then
        (case args of VCons (VSym name) xs =>
-          (case parse_args (treeRead n ps) xs of
-             SOME [a;b] => if name = t "interp" then SOME (ECall name [a;b]) else NONE
+          (case parse_args (treeRead n env ps) xs of
+             SOME es => if MEM (name,LENGTH es) env then SOME (ECall name es) else NONE
            | _ => NONE)
         | _ => NONE)
      else if f = t "if" then
-       (case parse_args (treeRead n ps) args of
+       (case parse_args (treeRead n env ps) args of
           SOME [a;b;c] => SOME (EIf a b c) | _ => NONE)
      else if MEM f (MAP t ["hd";"tl";"=";"+";"*";"simple-error"]) then
-       (case parse_args (treeRead n ps) args of
+       (case parse_args (treeRead n env ps) args of
           SOME es => if LENGTH es = (if MEM f (MAP t ["+";"*";"="]) then 2 else 1)
                      then SOME (ECall f es) else NONE
         | _ => NONE)
@@ -43,16 +43,35 @@ Definition treeRead_def:
  | _ => NONE)
 End
 
-Definition treeDefs_def:
- (treeDefs VNil = SOME []) ∧
- (treeDefs (VCons (VCons (VSym f) (VCons params (VCons body VNil))) ds) =
-    case (symbols params,treeDefs ds) of
+(* Collect signatures before reading bodies so forward and recursive
+   references are checked against the same table. *)
+Definition declared_def:
+ (declared VNil = SOME []) ∧
+ (declared (VCons row ds) =
+    case row of VCons (VSym f) (VCons params (VCons body VNil)) =>
+      (case (symbols params,declared ds) of
+         (SOME ps,SOME rest) =>
+           if MEM f (MAP FST prim_table) then NONE
+           else SOME ((f,LENGTH ps)::rest)
+       | _ => NONE)
+    | _ => NONE) ∧
+ (declared _ = NONE)
+End
+Definition readDefs_def:
+ (readDefs env VNil = SOME []) ∧
+ (readDefs env (VCons (VCons (VSym f) (VCons params (VCons body VNil))) ds) =
+    case (symbols params,readDefs env ds) of
       (SOME ps,SOME defs) =>
        (if ALL_DISTINCT ps then
-          OPTION_MAP (λe. (f,ps,e)::defs) (treeRead (parse_depth body) ps body)
+          OPTION_MAP (λe. (f,ps,e)::defs) (treeRead (parse_depth body) env ps body)
         else NONE)
      | _ => NONE) ∧
- (treeDefs _ = NONE)
+ (readDefs env _ = NONE)
+End
+
+Definition treeDefs_def:
+ treeDefs ds = OPTION_BIND (declared ds) (λenv.
+   if ALL_DISTINCT (MAP FST env) ∧ MEM (t "main",2) env then readDefs env ds else NONE)
 End
 
 Definition installAll_def:

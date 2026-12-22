@@ -39,7 +39,8 @@ cmp "$spec" "$work/candidate/input.atlas"
  "$JIT_ROOT/build/shen-jit" eval "${args[@]}" -e '(atlas.a4-assert "candidate")' >rows-shen.log 2>&1
  grep -x ATLAS_A4_OK rows-shen.log
 )
-cp atlas/integration/AtlasProgramScript.sml atlas/integration/AtlasRowsScript.sml atlas/integration/AtlasTreeScript.sml "$work/"
+cp atlas/integration/planner/{arguments.trace,AtlasArgumentsScript.sml} "$work/"
+cp atlas/integration/AtlasFamilyScript.sml atlas/integration/AtlasProgramScript.sml atlas/integration/AtlasRowsScript.sml atlas/integration/AtlasTreeScript.sml "$work/"
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
 ./source32/live
@@ -74,7 +75,7 @@ mv "$work/obs" "$work/buriObservationScript.sml"
 sed -e 's/Induct >- simp \[installedS_def\]/Induct >- simp [installedS_def,store_component_equality]/' \
     -e 's/irule install_steps >> simp \[\]/irule install_steps >> fs [EVERY_MEM,MEM_REVERSE]/' \
     source32/execution.sml >"$work/AtlasSourceExecutionScript.sml"
-(cd "$work"; Holmake --no_prereqs -j1 AtlasSourceExecutionTheory.uo AtlasProgramTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+(cd "$work"; Holmake --no_prereqs -j1 AtlasSourceExecutionTheory.uo AtlasFamilyTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
 ./source32/reload
 (cd "$work"
  hol <"$root/atlas/integration/audit.sml" >audit.log 2>&1
@@ -87,6 +88,14 @@ sed -e 's/Induct >- simp \[installedS_def\]/Induct >- simp [installedS_def,store
  grep -x 'PASS rows audit' rows-audit.log
  hol <"$root/atlas/integration/program-audit.sml" >program-audit.log 2>&1
  grep -x 'PASS candidate audit' program-audit.log
+ hol <"$root/atlas/integration/family-audit.sml" >family-audit.log 2>&1
+ grep -x 'PASS family audit' family-audit.log
+ sed -e 's/"AtlasArguments"/"BadArguments"/' -e 's/"arguments.trace"/"wrong.trace"/' \
+   AtlasArgumentsScript.sml >BadArgumentsScript.sml
+ printf 'pair wild pair exact exact\n' >wrong.trace
+ if Holmake --no_prereqs -j1 BadArgumentsTheory.uo >badtrace.log 2>&1; then exit 1; fi
+ grep -q 'different constructors' badtrace.log
+ echo 'PASS swapped argument trace rejected'
  mv program.kl original.kl
  printf '(defun atlas.main (x) 0)\n' >program.kl
  if cmp -s program.kl original.kl; then echo >>program.kl; fi
@@ -111,5 +120,5 @@ for file in input.atlas program.core program.ir program.cert program.kl program.
  cmp "$bundle/$file" "$work/candidate/$file"
 done
 cmp "$spec" "$work/candidate/input.atlas"
-(cd "$work"; sha256sum input.atlas program.kl tree.atlas tree.kl tree.ir tree.cert candidate/* *Script.sml >replay.sha256)
+(cd "$work"; sha256sum input.atlas program.kl tree.atlas tree.kl tree.ir tree.cert candidate/* arguments.trace wrong.trace *Script.sml >replay.sha256)
 echo "HOL4 replay passed for $bundle/program.kl"
