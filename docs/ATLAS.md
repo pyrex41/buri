@@ -211,3 +211,11 @@ and [AtlasChecked](../atlas/integration/checked-specialization.sml). Retain
 2. Compose with [production Shen-JIT verification](SHEN-MACHINE-CODE.md)
    for loading, runtime services, native code, bootstrap and resources.
    The current model result alone gives no machine-code guarantee.
+
+### Continuous replay
+
+The archive job runs `scripts/atlas-archive-ci` on Linux. It builds the
+locked Shen host, provisions Poly/ML from flake.lock and starts a clean
+HOL4 build. The archive and K14 jobs publish separate artifacts. A passing
+job qualifies its own commit and proof scope. The v18 audit list alone
+cannot replace kernel replay.

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p _build .tools
+export JIT_ROOT
+JIT_ROOT=$(mktemp -d "$PWD/_build/atlas-host.XXXXXXXX")
+commit=$(python3 -c 'import json; print(json.load(open("ports/shen-jit/v021.lock.json"))["commit"])')
+git -C "$JIT_ROOT" init -q
+timeout 300 git -C "$JIT_ROOT" fetch --depth=1 https://github.com/tizoc/shen-jit.git "$commit"
+git -C "$JIT_ROOT" checkout --detach FETCH_HEAD
+(cd "$JIT_ROOT" && timeout 600 make deps && timeout 600 make -j2 build/shen-jit)
+nix --extra-experimental-features 'nix-command flakes' build --out-link .tools/atlas-poly \
+  --impure --expr 'let f = builtins.getFlake (toString ./.);
+    in f.inputs.nixpkgs.legacyPackages.${builtins.currentSystem}.polyml'
+export PATH="$PWD/.tools/atlas-poly/bin:$PATH"
+unset ATLAS_HOLDIR
+scripts/atlas-archive links
