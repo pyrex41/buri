@@ -148,6 +148,14 @@ declared calls. Each caller record must carry the remaining history
 suffix. The root has an empty history. A mutation with unchanged row keys
 passes the older envelope check and fails the path check.
 
+[AtlasBundle](../atlas/integration/AtlasBundleScript.sml) binds the seven
+literal files in one conclusion. For first-order programs whose allocation
+pass preserves decoded definitions, HOL4 checks `program.core` against the
+input and proves that invoking that core on the fixed datum agrees with
+the source and the generated program on every integer. If allocation
+changes the definitions, this proof rule does not apply. A different
+lowering needs its own correspondence proof.
+
 The full derivation, edge reasons and the selector's use of history
 still rely on the separate Shen check for serialized programs.
 The instance proof establishes equivalence directly. It gives no general
@@ -157,7 +165,7 @@ execution.
 
 Keep the candidate directory and replay.sha256 with build.log,
 source-check.log, audit.log, tree-audit.log, rows-audit.log,
-program-audit.log, history-audit.log, family-audit.log, rows-shen.log, negative.log and source-mutations.log.
+program-audit.log, bundle-audit.log, history-audit.log, family-audit.log, rows-shen.log, negative.log and source-mutations.log.
 The generation receipt remains unchanged. The [CI workflow](../.github/workflows/atlas.yml)
 builds the locked host, runs regressions and publishes separate replay logs.
 
