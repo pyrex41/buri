@@ -60,10 +60,22 @@ This populates `.tools/hol4-k14/bin` (verified live on Darwin arm64).
   `hops1_chain_equiv` / `hops3_chain_equiv`.
 - `atlas/integration/anvil_audit.sml` — audits every present target's theorem
   conclusion, zero hypotheses, zero axioms, and clean tag.
+- `atlas/integration/AnvilPacketScript.sml` — universal HOL4 K14 verifier for
+  `examples/packet.shen` (`handle-frame`) over raw bytes, modeling
+  ShenOSKernel `sys.kl`'s `append` via `sys_append_edefun` and proving
+  `anvil_packet_handle_frame` for all proper first-order KLambda lists
+  (`∀xs. EVERY fo_val xs ⇒ ...`), including dead-branch elimination and exact
+  empty-list `Error (XPrim PHd)` parity. When `cert.kl` is present, also
+  verifies the 1-hop `sc` chain endpoints (`anvil_packet_hops_ok`).
+- `atlas/integration/anvil_packet_audit.sml` — audits
+  `AnvilPacket.anvil_packet_handle_frame` conclusion, zero hypotheses, zero
+  axioms, and clean tag.
 - `scripts/anvil-hol` — generates the self-contained string-aware
   `AnvilParseScript.sml` (including `str_token_ok`), copies `cert.kl` when
-  present, and runs HOL4 K14 replay + per-target single-function negative
-  mutation tests (`PASS changed residual rejected (<fn>)`).
+  present, dispatches to `AnvilPacketScript.sml` when `handle-frame` is in
+  `certificate.json` targets (otherwise `AnvilFactorScript.sml`), and runs
+  HOL4 K14 replay + per-target single-function negative mutation tests
+  (`PASS changed residual rejected (<fn>)`).
 - `tests/anvil_bundle.py` — unit & negative mutation tests for
   `scripts/anvil-check.py` (including `entry.kl`, `cert.kl`, `(fn eval-kl)`,
   and backslash-terminated Shen strings).

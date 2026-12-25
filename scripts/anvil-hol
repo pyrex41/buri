@@ -13,7 +13,24 @@ cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
 if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
-cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
+suite=$(python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
+factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
+packet_fns = {"handle-frame"}
+if targets and targets.issubset(packet_fns):
+    print("packet")
+elif targets and targets.issubset(factor_fns):
+    print("factor")
+else:
+    raise SystemExit(f"unsupported or mixed target set for anvil-hol: {sorted(targets)!r}")
+' "$work/certificate.json")
+if [[ "$suite" == "packet" ]]; then
+  cp integration/AnvilPacketScript.sml "$work/AnvilPacketScript.sml"
+else
+  cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
+fi
 {
   echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
     buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
@@ -64,6 +81,84 @@ sed '2a\
 val _=temp_remove_rules_for_term "refines";
 ' "$work/buriObservationScript.sml" >"$work/obs"
 mv "$work/obs" "$work/buriObservationScript.sml"
+mutate_defun() {
+  python3 -c '
+import sys
+fn, arity = sys.argv[1], int(sys.argv[2])
+text = open("original.kl", "r", encoding="utf-8").read()
+params = " ".join(f"V{k}" for k in range(arity))
+repl = f"(defun {fn} ({params}) 0)"
+n = len(text)
+i = 0
+in_str = False
+found = None
+while i < n:
+    ch = text[i]
+    if in_str:
+        if ch == "\"":
+            in_str = False
+        i += 1
+        continue
+    if ch == "\"":
+        in_str = True
+        i += 1
+        continue
+    if ch == "(":
+        start = i
+        depth = 0
+        s_in = False
+        end = None
+        for j in range(start, n):
+            cj = text[j]
+            if s_in:
+                if cj == "\"":
+                    s_in = False
+            elif cj == "\"":
+                s_in = True
+            elif cj == "(":
+                depth += 1
+            elif cj == ")":
+                depth -= 1
+                if depth == 0:
+                    end = j + 1
+                    break
+        if end is None:
+            raise SystemExit("unterminated top-level form in original.kl")
+        inner = text[start + 1:end - 1].lstrip()
+        if inner.startswith("defun") and len(inner) > 5 and inner[5] in " \t\r\n":
+            rest = inner[5:].lstrip()
+            k = 0
+            while k < len(rest) and rest[k] not in " \t\r\n()\"":
+                k += 1
+            if rest[:k] == fn:
+                found = (start, end)
+                break
+        i = end
+        continue
+    i += 1
+if found is None:
+    raise SystemExit(f"top-level defun {fn} not found in original.kl")
+s, e = found
+open("residual.kl", "w", encoding="utf-8").write(text[:s] + repl + text[e:])
+' "$1" "$2"
+}
+
+if [[ "$suite" == "packet" ]]; then
+  (cd "$work"; Holmake --no_prereqs -j1 AnvilPacketTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"
+    hol <"$root/atlas/integration/anvil_packet_audit.sml" >audit.log 2>&1
+    grep -x "PASS anvil_packet_handle_frame" audit.log
+    mv residual.kl original.kl
+    mutate_defun "handle-frame" 1
+    if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
+    hol <"$root/atlas/integration/anvil_packet_audit.sml" >negative-handle-frame.log 2>&1 || true
+    grep -q 'anvil packet theorem mismatch' negative-handle-frame.log
+    if grep -qx "PASS anvil_packet_handle_frame" negative-handle-frame.log; then exit 1; fi
+    echo "PASS changed residual rejected (handle-frame)"
+    mv original.kl residual.kl
+    echo 'PASS changed residual rejected'
+  )
+else
 (cd "$work"; Holmake --no_prereqs -j1 AnvilFactorTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
 (cd "$work"
   hol <"$root/atlas/integration/anvil_audit.sml" >audit.log 2>&1
@@ -80,39 +175,7 @@ mv "$work/obs" "$work/buriObservationScript.sml"
   for spec_entry in "factor-expr:anvil_factor_expr:3" "factor-comm:anvil_factor_comm:3" "factor-fold:anvil_factor_fold:1"; do
     IFS=: read -r fn thm arity <<< "$spec_entry"
     if grep -qx "PASS $thm" audit.log; then
-      python3 -c '
-import re, sys
-fn, arity = sys.argv[1], int(sys.argv[2])
-text = open("original.kl", "r", encoding="utf-8").read()
-params = "V0 V1 V2" if arity == 3 else "V0"
-repl = f"(defun {fn} ({params}) 0)"
-pat = re.compile(rf"\(defun\s+{re.escape(fn)}(?=\s)")
-m = pat.search(text)
-if not m:
-    raise SystemExit(f"target {fn} not found in original.kl")
-start = m.start()
-depth = 0
-in_str = False
-end = None
-for i in range(start, len(text)):
-    ch = text[i]
-    if in_str:
-        if ch == "\"":
-            in_str = False
-    else:
-        if ch == "\"":
-            in_str = True
-        elif ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth == 0:
-                end = i + 1
-                break
-if end is None:
-    raise SystemExit(f"unterminated defun for {fn} in original.kl")
-open("residual.kl", "w", encoding="utf-8").write(text[:start] + repl + text[end:])
-' "$fn" "$arity"
+      mutate_defun "$fn" "$arity"
       if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
       hol <"$root/atlas/integration/anvil_audit.sml" >"negative-$fn.log" 2>&1 || true
       grep -q 'anvil factor theorem mismatch' "negative-$fn.log"
@@ -123,6 +186,7 @@ open("residual.kl", "w", encoding="utf-8").write(text[:start] + repl + text[end:
   mv original.kl residual.kl
   echo 'PASS changed residual rejected'
 )
+fi
 cmp "$bundle/spec.kl" "$work/spec.kl"
 cmp "$bundle/residual.kl" "$work/residual.kl"
 (cd "$work"; sha256sum spec.kl residual.kl certificate.json *Script.sml >replay.sha256)

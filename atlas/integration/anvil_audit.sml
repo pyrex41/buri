@@ -29,7 +29,8 @@ val _ = let
                    run3 ^res ^nmTm a b c = run3 ^spec ^nmTm a b c”
       val _ = if aconv (concl th) expected andalso null (hyp th) andalso null (free_vars (concl th))
                  andalso (Tag.isDisk (Thm.tag th) orelse Tag.isEmpty (Thm.tag th))
-                 andalso null (DB.axioms "AnvilFactor") andalso null (DB.axioms "buriKLExamples")
+                 andalso null (DB.axioms "AnvilFactor") andalso null (DB.axioms "AnvilParse")
+                 andalso null (DB.axioms "buriKLExamples")
               then () else raise Fail "anvil factor theorem mismatch"
     in
       print_thm th;
