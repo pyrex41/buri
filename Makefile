@@ -1073,3 +1073,14 @@ ifeq ($(ATLAS_SPEC)|$(ATLAS_OUT),atlas/examples/affine.atlas|_build/atlas/genera
 else
 	timeout 1200 scripts/atlas-hol "$(ATLAS_SPEC)" "$(ATLAS_OUT)"
 endif
+
+ANVIL_BUNDLE ?= _build/anvil/bundle
+.PHONY: anvil-check anvil-test anvil-prove
+anvil-check:
+	python3 -B scripts/anvil-check.py "$(ANVIL_BUNDLE)"
+
+anvil-test:
+	python3 -B tests/anvil_bundle.py
+
+anvil-prove:
+	timeout 1200 scripts/anvil-hol "$(ANVIL_BUNDLE)"

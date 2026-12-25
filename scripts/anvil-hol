@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# != 1 ]]; then echo "usage: anvil-hol BUNDLE_DIR" >&2; exit 2; fi
+bundle=$(realpath "$1")
+cd "$(dirname "$0")/.."
+root=$PWD
+export PATH="${HOL4_ROOT:-$root/.tools/hol4-k14}/bin:$PATH"
+python3 -B scripts/anvil-check.py "$bundle"
+mkdir -p _build/anvil
+work=$(mktemp -d "$root/_build/anvil/replay.XXXXXXXX")
+echo "Replay directory $work"
+cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
+cd atlas
+(cd buri32/upstream && sha256sum -c ../upstream.sha256)
+cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
+cat source32/{reader,pattern,body,compile,proof,rename}.sml >"$work/AtlasSourceScript.sml"
+{
+  echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
+    buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory AtlasSourceTheory;
+  val _=new_theory "AtlasSourceParse";'
+  sed -n '/^val flushN=/,/^val codeN=/{ /^val codeN=/!p; }' replay32/native.sml
+  cat source32/parse.sml
+} >"$work/AtlasSourceParseScript.sml"
+for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
+  dest="$work/${src##*/}"
+  if grep -q '^val goals =' "$src"; then
+    sed '/^val goals =/,$d' "$src" >"$dest"
+    echo 'val _ = export_theory();' >>"$dest"
+  else
+    cp "$src" "$dest"
+  fi
+done
+sed '2a\
+val _=temp_remove_rules_for_term "refines";
+' "$work/buriObservationScript.sml" >"$work/obs"
+mv "$work/obs" "$work/buriObservationScript.sml"
+(cd "$work"; Holmake --no_prereqs -j1 AnvilFactorTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+(cd "$work"
+  hol <"$root/atlas/integration/anvil_audit.sml" >audit.log 2>&1
+  grep -x 'PASS anvil_factor_fold' audit.log
+  mv residual.kl original.kl
+  printf '(defun factor-fold (x) 0)\n' >residual.kl
+  if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
+  hol <"$root/atlas/integration/anvil_audit.sml" >negative.log 2>&1 || true
+  mv original.kl residual.kl
+  grep -q 'anvil factor theorem mismatch' negative.log
+  if grep -qx 'PASS anvil_factor_fold' negative.log; then exit 1; fi
+  echo 'PASS changed residual rejected'
+)
+cmp "$bundle/spec.kl" "$work/spec.kl"
+cmp "$bundle/residual.kl" "$work/residual.kl"
+(cd "$work"; sha256sum spec.kl residual.kl certificate.json *Script.sml >replay.sha256)
+echo "HOL4 replay passed for $bundle/residual.kl"
