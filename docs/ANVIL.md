@@ -52,16 +52,18 @@ This populates `.tools/hol4-k14/bin` (verified live on Darwin arm64).
   symbol token outside strings (catching higher-order references such as
   `(fn eval-kl)`).
 - `atlas/integration/AnvilFactorScript.sml` — multi-`defun` HOL4 K14 verifier
-  using `formsListN`, `parseDefsN`, `installDefs`, and `findDef` to prove
-  `∀x. factorRun residual x = factorRun spec x` over raw bytes. When `cert.kl`
-  is present, also parses `factor-fold` hops and proves `anvil_factor_hops_ok`
-  and `anvil_factor_hops_equiv` via the generic `TRANS` lemma
-  `hops_chain_equiv`.
-- `atlas/integration/anvil_audit.sml` — audits theorem conclusion, zero
-  hypotheses, zero axioms, and rejects tampered `residual.kl`.
+  using `formsListN`, `parseDefsN`, `installDefs`, `findDef`, `run1`, and `run3`
+  to universally prove all present targets in `examples/factor.shen`
+  (`anvil_factor_expr` `∀a b c`, `anvil_factor_comm` `∀a b c`, and
+  `anvil_factor_fold` `∀x`) over raw bytes. When `cert.kl` is present, also
+  verifies per-target hop chains (`hopChain1` / `hopChain3`) via
+  `hops1_chain_equiv` / `hops3_chain_equiv`.
+- `atlas/integration/anvil_audit.sml` — audits every present target's theorem
+  conclusion, zero hypotheses, zero axioms, and clean tag.
 - `scripts/anvil-hol` — generates the self-contained string-aware
   `AnvilParseScript.sml` (including `str_token_ok`), copies `cert.kl` when
-  present, and runs HOL4 K14 replay + negative mutation test.
+  present, and runs HOL4 K14 replay + per-target single-function negative
+  mutation tests (`PASS changed residual rejected (<fn>)`).
 - `tests/anvil_bundle.py` — unit & negative mutation tests for
   `scripts/anvil-check.py` (including `entry.kl`, `cert.kl`, `(fn eval-kl)`,
   and backslash-terminated Shen strings).
