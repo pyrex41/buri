@@ -67,4 +67,13 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     if "Shen bracket" not in out:
         raise SystemExit(f"expected Shen bracket rejection, got:\n{out}")
 
+    # 4. Phase 5 RV64GC subset gate rejects excluded primitives in residual.kl.
+    excluded_res = b"(defun factor-fold (V1) (eval-kl V1))\n"
+    (bundle / "residual.kl").write_bytes(excluded_res)
+    cert["residual_kl_digest"] = sha256_prefixed(excluded_res)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=False)
+    if "excluded from RV64GC verification lane" not in out:
+        raise SystemExit(f"expected RV64GC subset gate rejection, got:\n{out}")
+
 print("PASS tests/anvil_bundle.py")

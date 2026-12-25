@@ -11,6 +11,70 @@ def sha256_prefixed(data: bytes) -> str:
     return f"sha256:{hashlib.sha256(data).hexdigest()}"
 
 
+EXCLUDED_SHEN_JIT_PREFIXES = (
+    "shen-jit.ffi-",
+    "shen-jit.ptr-",
+    "shen-jit.thread-",
+    "shen-jit.mmap-",
+    "shen-jit.handle-",
+    "shen-jit.native-",
+    "shen-jit.save-executable",
+    "shen-jit.save-closed",
+    "shen-jit.s32",
+    "shen-jit.u32",
+    "shen-jit.s64",
+    "shen-jit.u64",
+    "shen-jit.f32",
+    "shen-jit.f64",
+)
+
+EXCLUDED_KL_OPS = frozenset({
+    "eval",
+    "eval-kl",
+    "load",
+    "open",
+    "close",
+    "write-to-file",
+})
+
+
+def check_rv64_subset(text: str, label: str) -> None:
+    """Phase 5 gate: reject primitives excluded from Buri's shen-jit RV64GC verification lane."""
+    # Extract operator heads immediately following '(' outside string literals.
+    in_str = False
+    esc = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            i += 1
+            continue
+        if ch == "(":
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            k = j
+            while k < n and text[k] not in ' \t\r\n()"':
+                k += 1
+            op = text[j:k]
+            if op in EXCLUDED_KL_OPS or any(op.startswith(p) for p in EXCLUDED_SHEN_JIT_PREFIXES):
+                raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
+            i = k
+            continue
+        i += 1
+
+
 def check_kl_sexp(text: str, label: str) -> None:
     if not text.strip():
         raise ValueError(f"{label} is empty")
@@ -75,8 +139,11 @@ def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
         if expected_src != actual_src:
             raise ValueError(f"source digest mismatch: expected {expected_src!r}, got {actual_src!r}")
 
-    check_kl_sexp(spec_bytes.decode("utf-8"), "spec.kl")
-    check_kl_sexp(res_bytes.decode("utf-8"), "residual.kl")
+    spec_text = spec_bytes.decode("utf-8")
+    res_text = res_bytes.decode("utf-8")
+    check_kl_sexp(spec_text, "spec.kl")
+    check_kl_sexp(res_text, "residual.kl")
+    check_rv64_subset(res_text, "residual.kl")
 
     targets = cert.get("targets")
     if not isinstance(targets, list) or not targets:
