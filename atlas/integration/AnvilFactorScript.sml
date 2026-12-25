@@ -2,7 +2,7 @@ open HolKernel Parse boolLib bossLib arithmeticTheory listTheory integerTheory
      stringTheory optionTheory buriObservationTheory buriKLSyntaxTheory
      buriKLValueTheory buriKLParseTheory buriKLPrimitivesTheory
      buriKLControlTheory buriKLMetatheoryTheory buriKLExamplesTheory
-     AtlasSourceTheory AtlasSourceParseTheory;
+     AnvilParseTheory;
 val _ = new_theory "AnvilFactor";
 
 (* Parse unsigned and signed decimal literals before calling Buri's KLambda parser. *)
@@ -42,6 +42,6 @@ val res = bytes "residual.kl";
 val _ = save_thm ("anvil_factor_fold", prove(
   “∀x. (case factorRun ^spec x of SOME (VDone [] (Normal (VNum (NInt z)))) => T | _ => F) ∧
        factorRun ^res x = factorRun ^spec x”,
-  gen_tac >> EVAL_TAC >> simp []));
+  gen_tac >> EVAL_TAC >> simp [] >> intLib.ARITH_TAC));
 
 val _ = export_theory();

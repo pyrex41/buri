@@ -13,14 +13,13 @@ cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
 cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
-cat source32/{reader,pattern,body,compile,proof,rename}.sml >"$work/AtlasSourceScript.sml"
 {
   echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
-    buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory AtlasSourceTheory;
-  val _=new_theory "AtlasSourceParse";'
+    buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
+  val _=new_theory "AnvilParse";'
   sed -n '/^val flushN=/,/^val codeN=/{ /^val codeN=/!p; }' replay32/native.sml
-  cat source32/parse.sml
-} >"$work/AtlasSourceParseScript.sml"
+  echo 'val _=export_theory();'
+} >"$work/AnvilParseScript.sml"
 for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
   dest="$work/${src##*/}"
   if grep -q '^val goals =' "$src"; then
