@@ -1,14 +1,26 @@
 # ANVIL Proof-Carrying Bundle Integration (`anvil-buri-bundle-1`)
 
 Búri verifies proof-carrying bundles emitted by `anvil forge --buri-bundle DIR`
-over raw KLambda bytes (`spec.kl` and `residual.kl`), keeping ANVIL completely
-outside the trusted computing base.
+over raw KLambda bytes (`spec.kl`, `residual.kl`, `entry.kl`, and optional
+`cert.kl`), keeping ANVIL completely outside the trusted computing base.
+
+## Setup
+
+Restore the locked HOL4 K14 toolchain via Búri's Nix flake:
+
+```sh
+scripts/bootstrap-hol4
+```
+
+This populates `.tools/hol4-k14/bin` (verified live on Darwin arm64).
 
 ## Commands
 
-- **Pre-proof integrity check** (SHA-256 digests + parenthesized KLambda check):
+- **Pre-proof integrity check** (SHA-256 digests, parenthesized KLambda,
+  Shen no-backslash-escape string handling, `entry.kl` & `cert.kl` validation,
+  and all-symbol RV64GC subset gate):
   ```sh
-  make anvil-check BUNDLE=/path/to/bundle
+  make anvil-check ANVIL_BUNDLE=/path/to/bundle
   ```
 - **Bundle checker & negative mutation tests**:
   ```sh
@@ -17,17 +29,39 @@ outside the trusted computing base.
 - **HOL4 K14 equivalence replay & negative mutation audit** (requires
   `HOL4_ROOT` / `.tools/hol4-k14/bin`):
   ```sh
-  make anvil-prove BUNDLE=/path/to/bundle
+  make anvil-prove ANVIL_BUNDLE=/path/to/bundle
   ```
+
+## Bundle Contents Checked
+
+- `spec.kl` — alpha-normalized (`V0`, `V1`, ...) pre-supercompilation KLambda
+  definitions closed over transitive user callees.
+- `residual.kl` — alpha-normalized post-supercompilation KLambda definitions
+  closed over residual helpers and transitive user callees.
+- `entry.kl` (optional; checked when `entry_kl` / `entry_kl_digest` is present)
+  — alpha-normalized entrypoint closure excluding symbols in `residual.kl`.
+- `cert.kl` (optional; checked when `cert_kl` / `cert_kl_digest` is present)
+  — canonical S-expression hop chain `(cert-v1 (target <fn> (hop <pass> <from> <to>) ...))`.
+- `certificate.json` — SHA-256 digests and untrusted advice.
 
 ## Files
 
-- `scripts/anvil-check.py` — validates `anvil-buri-bundle-1` digest integrity
-  and KLambda S-expression syntax before invoking HOL4.
-- `atlas/integration/AnvilFactorScript.sml` — HOL4 K14 theorem proving
-  `∀x. factorRun residual x = factorRun spec x` over raw bytes.
+- `scripts/anvil-check.py` — validates `anvil-buri-bundle-1` digest integrity,
+  Shen string-literal tokenization (no backslash escaping), `entry.kl`,
+  `cert.kl` (`(cert-v1 ...)`), and the Phase 5 RV64GC subset gate across every
+  symbol token outside strings (catching higher-order references such as
+  `(fn eval-kl)`).
+- `atlas/integration/AnvilFactorScript.sml` — multi-`defun` HOL4 K14 verifier
+  using `formsListN`, `parseDefsN`, `installDefs`, and `findDef` to prove
+  `∀x. factorRun residual x = factorRun spec x` over raw bytes. When `cert.kl`
+  is present, also parses `factor-fold` hops and proves `anvil_factor_hops_ok`
+  and `anvil_factor_hops_equiv` via the generic `TRANS` lemma
+  `hops_chain_equiv`.
 - `atlas/integration/anvil_audit.sml` — audits theorem conclusion, zero
   hypotheses, zero axioms, and rejects tampered `residual.kl`.
-- `scripts/anvil-hol` — end-to-end HOL4 K14 replay + negative mutation test.
+- `scripts/anvil-hol` — generates the self-contained string-aware
+  `AnvilParseScript.sml` (including `str_token_ok`), copies `cert.kl` when
+  present, and runs HOL4 K14 replay + negative mutation test.
 - `tests/anvil_bundle.py` — unit & negative mutation tests for
-  `scripts/anvil-check.py`.
+  `scripts/anvil-check.py` (including `entry.kl`, `cert.kl`, `(fn eval-kl)`,
+  and backslash-terminated Shen strings).

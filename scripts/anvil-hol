@@ -10,6 +10,7 @@ mkdir -p _build/anvil
 work=$(mktemp -d "$root/_build/anvil/replay.XXXXXXXX")
 echo "Replay directory $work"
 cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
+if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
 cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
@@ -17,11 +18,36 @@ cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
   echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
     buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
   val _=new_theory "AnvilParse";'
-  sed -n '/^val flushN=/,/^val codeN=/{ /^val codeN=/!p; }' replay32/native.sml
   cat <<'EOF'
+val flushN = Define ‘flushN word xs =
+  if word = "" then xs else VCons
+    (if word = "true" then VBool T else if word = "false" then VBool F
+     else VSym (of_string word)) xs’;
+val tokenN = Define ‘
+  (tokenN c NONE = NONE) ∧
+  (tokenN c (SOME (in_str, buf, xs, stk)) =
+    if in_str then
+      if c = #"\"" then SOME (F, "", VCons (VStr (of_string buf)) xs, stk)
+      else SOME (T, c::buf, xs, stk)
+    else if c = #"\"" then SOME (T, "", flushN buf xs, stk)
+    else if c = #" " ∨ c = #"\n" ∨ c = #"\r" ∨ c = #"\t" then SOME (F, "", flushN buf xs, stk)
+    else if c = #")" then SOME (F, "", VNil, flushN buf xs :: stk)
+    else if c = #"(" then (case stk of [] => NONE | z::zs =>
+      SOME (F, "", VCons (flushN buf xs) z, zs))
+    else SOME (F, c::buf, xs, stk))’;
 val readListN = Define ‘formsListN bytes =
-  case FOLDR tokenN (SOME ("",VNil,[])) bytes of
-    SOME ("",xs,[]) => SOME xs | _ => NONE’;
+  case FOLDR tokenN (SOME (F, "", VNil, [])) bytes of
+    SOME (F, "", xs, []) => SOME xs | _ => NONE’;
+val defsN = Define ‘
+  (parseDefsN VNil = SOME []) ∧
+  (parseDefsN (VCons x xs) =
+    case (buriKLParse$parse [] x, parseDefsN xs) of
+      (SOME (EDefun f ps e), SOME ds) => SOME ((f,ps,e)::ds) | _ => NONE) ∧
+  (parseDefsN _ = NONE)’;
+val str_token_ok = store_thm ("str_token_ok",
+  “formsListN "\"frame corrupted\"" =
+     SOME (VCons (VStr (of_string "frame corrupted")) VNil)”,
+  EVAL_TAC);
 EOF
   echo 'val _=export_theory();'
 } >"$work/AnvilParseScript.sml"

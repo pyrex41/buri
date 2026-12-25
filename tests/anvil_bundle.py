@@ -104,4 +104,26 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     if "entry.kl digest mismatch" not in out:
         raise SystemExit(f"expected entry.kl digest mismatch, got:\n{out}")
 
+    # 8. Valid cert.kl passes; tampered cert.kl digest is rejected.
+    write_valid_bundle(bundle)
+    (bundle / "entry.kl").unlink(missing_ok=True)
+    cert_kl = (
+        b"(cert-v1 (target factor-fold "
+        b"(hop sc (defun factor-fold (V1) (+ (* V1 2) (* V1 3))) "
+        b"(defun factor-fold (V1) (+ (* 2 V1) (* 3 V1))))))\n"
+    )
+    (bundle / "cert.kl").write_bytes(cert_kl)
+    cert = json.loads((bundle / "certificate.json").read_text(encoding="utf-8"))
+    cert["cert_kl"] = "cert.kl"
+    cert["cert_kl_digest"] = sha256_prefixed(cert_kl)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check with valid cert.kl, got:\n{out}")
+
+    (bundle / "cert.kl").write_bytes(b"(cert-v1 (target factor-fold))\n")
+    out = run_checker(bundle, expect_ok=False)
+    if "cert.kl digest mismatch" not in out:
+        raise SystemExit(f"expected cert.kl digest mismatch, got:\n{out}")
+
 print("PASS tests/anvil_bundle.py")

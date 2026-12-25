@@ -95,6 +95,35 @@ def check_kl_sexp(text: str, label: str) -> None:
         raise ValueError(f"{label} contains no (defun ...) definitions")
 
 
+def check_cert_kl(text: str) -> None:
+    stripped = text.strip()
+    if not stripped:
+        raise ValueError("cert.kl is empty")
+    if not stripped.startswith("(cert-v1"):
+        raise ValueError("cert.kl must start with (cert-v1")
+    depth = 0
+    in_str = False
+    for ch in text:
+        if in_str:
+            if ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "[":
+            raise ValueError("cert.kl contains Shen bracket '['; expected parenthesized S-expression")
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("cert.kl has unbalanced closing ')'")
+    if in_str:
+        raise ValueError("cert.kl has an unterminated string literal")
+    if depth != 0:
+        raise ValueError(f"cert.kl has unbalanced parentheses (depth={depth})")
+
+
 def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
     spec_path = bundle_dir / "spec.kl"
     res_path = bundle_dir / "residual.kl"
@@ -144,6 +173,17 @@ def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
         entry_text = entry_bytes.decode("utf-8")
         check_kl_sexp(entry_text, "entry.kl")
         check_rv64_subset(entry_text, "entry.kl")
+
+    if "cert_kl" in cert or "cert_kl_digest" in cert:
+        cert_kl_path = bundle_dir / "cert.kl"
+        if not cert_kl_path.is_file():
+            raise ValueError(f"missing required bundle file: {cert_kl_path}")
+        cert_kl_bytes = cert_kl_path.read_bytes()
+        expected_cert_kl = cert.get("cert_kl_digest", "")
+        actual_cert_kl = sha256_prefixed(cert_kl_bytes)
+        if expected_cert_kl != actual_cert_kl:
+            raise ValueError(f"cert.kl digest mismatch: expected {expected_cert_kl!r}, got {actual_cert_kl!r}")
+        check_cert_kl(cert_kl_bytes.decode("utf-8"))
 
     targets = cert.get("targets")
     if not isinstance(targets, list) or not targets:
