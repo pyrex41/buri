@@ -18,6 +18,11 @@ cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
     buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
   val _=new_theory "AnvilParse";'
   sed -n '/^val flushN=/,/^val codeN=/{ /^val codeN=/!p; }' replay32/native.sml
+  cat <<'EOF'
+val readListN = Define ‘formsListN bytes =
+  case FOLDR tokenN (SOME ("",VNil,[])) bytes of
+    SOME ("",xs,[]) => SOME xs | _ => NONE’;
+EOF
   echo 'val _=export_theory();'
 } >"$work/AnvilParseScript.sml"
 for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do

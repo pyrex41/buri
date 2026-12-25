@@ -25,11 +25,16 @@ Definition numbers_def:
   (numbers v = v)
 End
 
+Definition installDefs_def:
+  (installDefs [] body = body) ∧
+  (installDefs ((f,ps,e)::ds) body =
+    ELet (t "installed") (EDefun f ps e) (installDefs ds body))
+End
+
 Definition factorRun_def:
   factorRun bytes x =
-    OPTION_MAP (λe. go 60 (ELet (t "installed") e
-       (call "factor-fold" [example_int x])) w0)
-     (OPTION_BIND (OPTION_MAP numbers (formsN bytes)) (buriKLParse$parse []))
+    OPTION_MAP (λds. go 60 (installDefs ds (call "factor-fold" [example_int x])) w0)
+     (OPTION_BIND (OPTION_MAP numbers (formsListN bytes)) parseDefsN)
 End
 
 fun bytes path =

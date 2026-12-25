@@ -40,19 +40,14 @@ EXCLUDED_KL_OPS = frozenset({
 
 def check_rv64_subset(text: str, label: str) -> None:
     """Phase 5 gate: reject primitives excluded from Buri's shen-jit RV64GC verification lane."""
-    # Extract operator heads immediately following '(' outside string literals.
+    # Check every symbol token outside string literals (in Shen, '\\' is NOT an escape inside strings).
     in_str = False
-    esc = False
     i = 0
     n = len(text)
     while i < n:
         ch = text[i]
         if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
+            if ch == '"':
                 in_str = False
             i += 1
             continue
@@ -60,19 +55,16 @@ def check_rv64_subset(text: str, label: str) -> None:
             in_str = True
             i += 1
             continue
-        if ch == "(":
-            j = i + 1
-            while j < n and text[j] in " \t\r\n":
-                j += 1
-            k = j
-            while k < n and text[k] not in ' \t\r\n()"':
-                k += 1
-            op = text[j:k]
-            if op in EXCLUDED_KL_OPS or any(op.startswith(p) for p in EXCLUDED_SHEN_JIT_PREFIXES):
-                raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
-            i = k
+        if ch in ' \t\r\n()[]':
+            i += 1
             continue
-        i += 1
+        k = i
+        while k < n and text[k] not in ' \t\r\n()[]"':
+            k += 1
+        op = text[i:k]
+        if op in EXCLUDED_KL_OPS or any(op.startswith(p) for p in EXCLUDED_SHEN_JIT_PREFIXES):
+            raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
+        i = k
 
 
 def check_kl_sexp(text: str, label: str) -> None:
@@ -80,14 +72,9 @@ def check_kl_sexp(text: str, label: str) -> None:
         raise ValueError(f"{label} is empty")
     depth = 0
     in_str = False
-    esc = False
     for ch in text:
         if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
+            if ch == '"':
                 in_str = False
             continue
         if ch == '"':
@@ -144,6 +131,19 @@ def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
     check_kl_sexp(spec_text, "spec.kl")
     check_kl_sexp(res_text, "residual.kl")
     check_rv64_subset(res_text, "residual.kl")
+
+    if "entry_kl" in cert or "entry_kl_digest" in cert:
+        entry_path = bundle_dir / "entry.kl"
+        if not entry_path.is_file():
+            raise ValueError(f"missing required bundle file: {entry_path}")
+        entry_bytes = entry_path.read_bytes()
+        expected_entry = cert.get("entry_kl_digest", "")
+        actual_entry = sha256_prefixed(entry_bytes)
+        if expected_entry != actual_entry:
+            raise ValueError(f"entry.kl digest mismatch: expected {expected_entry!r}, got {actual_entry!r}")
+        entry_text = entry_bytes.decode("utf-8")
+        check_kl_sexp(entry_text, "entry.kl")
+        check_rv64_subset(entry_text, "entry.kl")
 
     targets = cert.get("targets")
     if not isinstance(targets, list) or not targets:

@@ -76,4 +76,32 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     if "excluded from RV64GC verification lane" not in out:
         raise SystemExit(f"expected RV64GC subset gate rejection, got:\n{out}")
 
+    # 5. Higher-order reference (fn eval-kl) in residual.kl is rejected.
+    ho_res = b"(defun factor-fold (V1) ((fn eval-kl) V1))\n"
+    (bundle / "residual.kl").write_bytes(ho_res)
+    cert["residual_kl_digest"] = sha256_prefixed(ho_res)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=False)
+    if "excluded from RV64GC verification lane" not in out:
+        raise SystemExit(f"expected higher-order RV64GC rejection, got:\n{out}")
+
+    # 6. Valid Shen string ending in backslash is accepted (backslash is NOT an escape in Shen).
+    bs_res = b'(defun factor-fold (V1) (do "foo\\" (* 5 V1)))\n'
+    (bundle / "residual.kl").write_bytes(bs_res)
+    cert["residual_kl_digest"] = sha256_prefixed(bs_res)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check for backslash-terminated string, got:\n{out}")
+
+    # 7. Tampered entry.kl (when entry_kl_digest is present) is rejected.
+    entry = b"(defun factor-fold (V1) (* 5 V1))\n"
+    (bundle / "entry.kl").write_bytes(b"(defun factor-fold (V1) 0)\n")
+    cert["entry_kl"] = "entry.kl"
+    cert["entry_kl_digest"] = sha256_prefixed(entry)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=False)
+    if "entry.kl digest mismatch" not in out:
+        raise SystemExit(f"expected entry.kl digest mismatch, got:\n{out}")
+
 print("PASS tests/anvil_bundle.py")
