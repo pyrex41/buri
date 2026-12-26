@@ -1,0 +1,18 @@
+{
+  "release": "v0.23",
+  "commit": "558276765525a32867c28a8a8127adfd7a13a1ca",
+  "kernel": "43.9",
+  "runtime": "shen0",
+  "source": "https://github.com/tizoc/shen-jit.git",
+  "targets": [
+    "macos-arm64",
+    "linux-x86_64",
+    "linux-arm64"
+  ],
+  "archive_sha256": {
+    "macos-arm64": "091832577ed3eccd357395756d76bea63859cd9fcd77a3559fc39e4c1b98d762",
+    "linux-x86_64": "acff204e77a8aed6d09e4a92ccdf52bd7aafaae494f4089532c0235fb0b1ed75",
+    "linux-arm64": "4caf9cb40478720d46978c80b26232d49f337488854b02538d1d757ac7106585"
+  },
+  "value_shen0_sha256": "541b3fa32d0e8fa83b20038f65e2f72c51d586140ee8e09cd95e0a01c49cc814"
+}

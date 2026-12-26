@@ -1084,3 +1084,10 @@ anvil-test:
 
 anvil-prove:
 	timeout 1200 scripts/anvil-hol "$(ANVIL_BUNDLE)"
+
+.PHONY: check-shen0
+check-shen0:
+	@HOL_BIN="$${HOL4_ROOT:-$(CURDIR)/.tools/hol4-k14}/bin"; \
+	cd "$(CURDIR)/hol4/shen0" && \
+	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ValueTheory.uo && \
+	"$$HOL_BIN/hol" < audit_shen0.sml

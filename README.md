@@ -83,6 +83,7 @@ older Shen/JIT comparison and platform requirements.
 | Verifying ANVIL proof-carrying bundles | [ANVIL](docs/ANVIL.md) |
 | What is proved, tested or assumed right now | [STATUS](docs/STATUS.md), [TRUST](docs/TRUST.md) |
 | The Shen/JIT track: scope, claim, results | [SHEN-JIT](docs/SHEN-JIT.md), [spikes/GATE.md](spikes/GATE.md) |
+| The Shen/0 `v0.23` value & layout proof track | [SHEN0](docs/SHEN0.md) |
 | Decisions taken, word for word | [docs/decisions/](docs/decisions/) |
 | The whole plan and its ledgers | [END-TO-END-PLAN](docs/END-TO-END-PLAN.md), [spec/](spec/) |
 | How to work on it | [AGENTS.md](AGENTS.md) |
