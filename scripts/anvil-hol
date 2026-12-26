@@ -19,8 +19,14 @@ data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
 targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
 factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
 packet_fns = {"handle-frame"}
+tree_fns = {"fast-sum"}
+futamura_fns = {"fast-pipeline", "run-loop"}
 if targets and targets.issubset(packet_fns):
     print("packet")
+elif targets and targets.issubset(tree_fns):
+    print("tree")
+elif targets and targets.issubset(futamura_fns):
+    print("futamura")
 elif targets and targets.issubset(factor_fns):
     print("factor")
 else:
@@ -28,6 +34,10 @@ else:
 ' "$work/certificate.json")
 if [[ "$suite" == "packet" ]]; then
   cp integration/AnvilPacketScript.sml "$work/AnvilPacketScript.sml"
+elif [[ "$suite" == "tree" ]]; then
+  cp integration/AnvilTreeScript.sml "$work/AnvilTreeScript.sml"
+elif [[ "$suite" == "futamura" ]]; then
+  cp integration/AnvilFutamuraScript.sml "$work/AnvilFutamuraScript.sml"
 else
   cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
 fi
@@ -158,6 +168,40 @@ if [[ "$suite" == "packet" ]]; then
     mv original.kl residual.kl
     echo 'PASS changed residual rejected'
   )
+elif [[ "$suite" == "tree" ]]; then
+  (cd "$work"; Holmake --no_prereqs -j1 AnvilTreeTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"
+    hol <"$root/atlas/integration/anvil_tree_audit.sml" >audit.log 2>&1
+    grep -x "PASS anvil_tree_fast_sum" audit.log
+    mv residual.kl original.kl
+    mutate_defun "fast-sum" 1
+    if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
+    hol <"$root/atlas/integration/anvil_tree_audit.sml" >negative-fast-sum.log 2>&1 || true
+    grep -q 'anvil tree theorem mismatch' negative-fast-sum.log
+    if grep -qx "PASS anvil_tree_fast_sum" negative-fast-sum.log; then exit 1; fi
+    echo "PASS changed residual rejected (fast-sum)"
+    mv original.kl residual.kl
+    echo 'PASS changed residual rejected'
+  )
+elif [[ "$suite" == "futamura" ]]; then
+  (cd "$work"; Holmake --no_prereqs -j1 AnvilFutamuraTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"
+    hol <"$root/atlas/integration/anvil_futamura_audit.sml" >audit.log 2>&1
+    grep -x "PASS anvil_futamura_fast_pipeline" audit.log
+    grep -x "PASS anvil_futamura_run_loop" audit.log
+    mv residual.kl original.kl
+    for spec_entry in "fast-pipeline:anvil_futamura_fast_pipeline:1" "run-loop:anvil_futamura_run_loop:1"; do
+      IFS=: read -r fn thm arity <<< "$spec_entry"
+      mutate_defun "$fn" "$arity"
+      if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
+      hol <"$root/atlas/integration/anvil_futamura_audit.sml" >"negative-$fn.log" 2>&1 || true
+      grep -q 'anvil futamura theorem mismatch' "negative-$fn.log"
+      if grep -qx "PASS $thm" "negative-$fn.log"; then exit 1; fi
+      echo "PASS changed residual rejected ($fn)"
+    done
+    mv original.kl residual.kl
+    echo 'PASS changed residual rejected'
+  )
 else
 (cd "$work"; Holmake --no_prereqs -j1 AnvilFactorTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
 (cd "$work"
@@ -189,5 +233,10 @@ else
 fi
 cmp "$bundle/spec.kl" "$work/spec.kl"
 cmp "$bundle/residual.kl" "$work/residual.kl"
-(cd "$work"; sha256sum spec.kl residual.kl certificate.json *Script.sml >replay.sha256)
+if [[ -f "$bundle/cert.kl" ]]; then cmp "$bundle/cert.kl" "$work/cert.kl"; fi
+(cd "$work"
+  files=(spec.kl residual.kl certificate.json)
+  if [[ -f cert.kl ]]; then files+=(cert.kl); fi
+  sha256sum "${files[@]}" *Script.sml >replay.sha256
+)
 echo "HOL4 replay passed for $bundle/residual.kl"

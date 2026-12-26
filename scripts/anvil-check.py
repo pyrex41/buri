@@ -37,8 +37,208 @@ EXCLUDED_KL_OPS = frozenset({
     "write-to-file",
 })
 
+# Exact 36 primitives from hol4/buriKLSyntaxScript.sml (all_prims_def).
+ALL_KL_PRIMS = frozenset({
+    "intern",
+    "pos", "tlstr", "cn", "str", "string?", "n->string", "string->n",
+    "set", "value",
+    "simple-error", "error-to-string",
+    "cons", "hd", "tl", "cons?",
+    "=", "eval-kl",
+    "absvector", "address->", "<-address", "absvector?",
+    "write-byte", "read-byte", "open", "close",
+    "get-time",
+    "+", "-", "*", "/", ">", "<", ">=", "<=", "number?",
+})
 
-def check_rv64_subset(text: str, label: str) -> None:
+# Exact 10 special forms from hol4/buriKLSyntaxScript.sml (all_specials_def).
+ALL_KL_SPECIALS = frozenset({
+    "if", "and", "or", "cond", "trap-error",
+    "defun", "lambda", "let", "freeze", "type",
+})
+
+# Broad prefixes and runtime I/O/system/eval ops blocked across all tokens in residual.kl.
+EXCLUDED_RESIDUAL_PREFIXES = (
+    "shen-jit.",
+    "shen.",
+)
+
+EXCLUDED_RESIDUAL_OPS = frozenset({
+    "read-file", "delete-file", "pr", "nl", "cd", "destroy",
+    "stinput", "stoutput", "thaw", "eval-without-macros", "system",
+    "open", "close", "write-to-file", "load", "eval", "eval-kl",
+})
+
+# Additional ShenOSKernel/Buri helpers allowed in residual.kl.
+EXTRA_ALLOWED_RESIDUAL_OPS = frozenset({
+    "shen.f-error",
+    "append",
+})
+
+
+def _is_excluded_residual_op(op: str) -> bool:
+    if op == "shen.f-error":
+        return False
+    return op in EXCLUDED_RESIDUAL_OPS or any(op.startswith(p) for p in EXCLUDED_RESIDUAL_PREFIXES)
+
+
+def parse_kl_forms(text: str, label: str) -> list:
+    """Parse parenthesized KLambda into nested lists and ('str'|'sym', val) atoms."""
+    tokens = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in ' \t\r\n':
+            i += 1
+            continue
+        if ch in '[]':
+            raise ValueError(f"{label} contains Shen bracket {ch!r}; expected parenthesized KLambda")
+        if ch == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 1
+            if j >= n:
+                raise ValueError(f"{label} has an unterminated string literal")
+            tokens.append(("str", text[i + 1:j]))
+            i = j + 1
+            continue
+        if ch in '()':
+            tokens.append(("paren", ch))
+            i += 1
+            continue
+        k = i
+        while k < n and text[k] not in ' \t\r\n()[]"':
+            k += 1
+        tokens.append(("sym", text[i:k]))
+        i = k
+
+    stack: list[list] = [[]]
+    for kind, val in tokens:
+        if kind == "paren":
+            if val == "(":
+                node: list = []
+                stack[-1].append(node)
+                stack.append(node)
+            else:
+                if len(stack) == 1:
+                    raise ValueError(f"{label} has unbalanced closing ')'")
+                stack.pop()
+        else:
+            stack[-1].append((kind, val))
+    if len(stack) != 1:
+        raise ValueError(f"{label} has unbalanced parentheses (depth={len(stack) - 1})")
+    return stack[0]
+
+
+def check_residual_allowlist(text: str, label: str) -> None:
+    """Verify every call-head operator in residual.kl is in Buri's verified KLambda allowlist."""
+    forms = parse_kl_forms(text, label)
+    local_defuns: set[str] = set()
+    for form in forms:
+        if (
+            isinstance(form, list)
+            and len(form) == 4
+            and form[0] == ("sym", "defun")
+            and isinstance(form[1], tuple)
+            and form[1][0] == "sym"
+        ):
+            local_defuns.add(form[1][1])
+
+    allowed = (ALL_KL_PRIMS | ALL_KL_SPECIALS | EXTRA_ALLOWED_RESIDUAL_OPS | local_defuns) - EXCLUDED_RESIDUAL_OPS
+
+    def check_op_not_excluded(op: str) -> None:
+        if _is_excluded_residual_op(op) or op in EXCLUDED_KL_OPS or any(op.startswith(p) for p in EXCLUDED_SHEN_JIT_PREFIXES):
+            raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
+
+    def check_expr(node, bound: frozenset[str], *, top_level: bool = False) -> None:
+        if isinstance(node, tuple):
+            return
+        if not node:
+            return
+        head = node[0]
+        args = node[1:]
+        if isinstance(head, tuple) and head[0] == "sym":
+            op = head[1]
+            check_op_not_excluded(op)
+            if op == "defun":
+                if not top_level:
+                    raise ValueError(f"{label} has nested defun form; defun is only allowed at top level")
+                if len(node) != 4:
+                    raise ValueError(f"{label} has malformed defun form")
+                fname_node = args[0]
+                if not (isinstance(fname_node, tuple) and fname_node[0] == "sym"):
+                    raise ValueError(f"{label} has malformed defun name; expected symbol")
+                check_op_not_excluded(fname_node[1])
+                params_node = args[1]
+                if not isinstance(params_node, list):
+                    raise ValueError(f"{label} has malformed defun parameter list")
+                params_list: list[str] = []
+                for p in params_node:
+                    if not (isinstance(p, tuple) and p[0] == "sym"):
+                        raise ValueError(f"{label} has malformed defun parameter; expected symbol")
+                    params_list.append(p[1])
+                check_expr(args[2], bound | frozenset(params_list))
+                return
+            if op == "lambda":
+                if len(node) != 3:
+                    raise ValueError(f"{label} has malformed lambda form")
+                param = args[0]
+                if not (isinstance(param, tuple) and param[0] == "sym"):
+                    raise ValueError(f"{label} has malformed lambda parameter; expected symbol")
+                check_expr(args[1], bound | {param[1]})
+                return
+            if op == "let":
+                if len(node) != 4:
+                    raise ValueError(f"{label} has malformed let form")
+                binder = args[0]
+                if not (isinstance(binder, tuple) and binder[0] == "sym"):
+                    raise ValueError(f"{label} has malformed let binder; expected symbol")
+                check_expr(args[1], bound)
+                check_expr(args[2], bound | {binder[1]})
+                return
+            if op == "cond":
+                for clause in args:
+                    if not isinstance(clause, list) or len(clause) != 2:
+                        raise ValueError(f"{label} has malformed cond clause")
+                    check_expr(clause[0], bound)
+                    check_expr(clause[1], bound)
+                return
+            if op == "trap-error":
+                if len(node) != 3:
+                    raise ValueError(f"{label} has malformed trap-error form")
+                check_expr(args[0], bound)
+                handler = args[1]
+                if isinstance(handler, list) and handler and handler[0] == ("sym", "lambda"):
+                    check_expr(handler, bound)
+                elif isinstance(handler, tuple) and handler[0] == "sym" and (handler[1] in bound or handler[1] in allowed):
+                    check_op_not_excluded(handler[1])
+                else:
+                    raise ValueError(f"{label} has invalid trap-error handler; expected lambda, allowlisted operator, or bound variable")
+                return
+            if op == "type":
+                if len(node) != 3:
+                    raise ValueError(f"{label} has malformed type form")
+                check_expr(args[0], bound)
+                return
+            if op in {"if", "and", "or", "freeze"}:
+                for a in args:
+                    check_expr(a, bound)
+                return
+            if op not in bound and op not in allowed:
+                raise ValueError(f"{label} uses unverified/unknown operator outside RV64GC KLambda allowlist: {op!r}")
+            for a in args:
+                check_expr(a, bound)
+        else:
+            check_expr(head, bound)
+            for a in args:
+                check_expr(a, bound)
+
+    for form in forms:
+        check_expr(form, frozenset(), top_level=True)
+
+
+def check_rv64_subset(text: str, label: str, *, enforce_allowlist: bool = False) -> None:
     """Phase 5 gate: reject primitives excluded from Buri's shen-jit RV64GC verification lane."""
     # Check every symbol token outside string literals (in Shen, '\\' is NOT an escape inside strings).
     in_str = False
@@ -64,7 +264,11 @@ def check_rv64_subset(text: str, label: str) -> None:
         op = text[i:k]
         if op in EXCLUDED_KL_OPS or any(op.startswith(p) for p in EXCLUDED_SHEN_JIT_PREFIXES):
             raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
+        if enforce_allowlist and _is_excluded_residual_op(op):
+            raise ValueError(f"{label} uses primitive excluded from RV64GC verification lane: {op!r}")
         i = k
+    if enforce_allowlist:
+        check_residual_allowlist(text, label)
 
 
 def check_kl_sexp(text: str, label: str) -> None:
@@ -79,8 +283,8 @@ def check_kl_sexp(text: str, label: str) -> None:
             continue
         if ch == '"':
             in_str = True
-        elif ch == "[":
-            raise ValueError(f"{label} contains Shen bracket '['; expected parenthesized KLambda")
+        elif ch in "[]":
+            raise ValueError(f"{label} contains Shen bracket {ch!r}; expected parenthesized KLambda")
         elif ch == "(":
             depth += 1
         elif ch == ")":
@@ -110,8 +314,8 @@ def check_cert_kl(text: str) -> None:
             continue
         if ch == '"':
             in_str = True
-        elif ch == "[":
-            raise ValueError("cert.kl contains Shen bracket '['; expected parenthesized S-expression")
+        elif ch in "[]":
+            raise ValueError(f"cert.kl contains Shen bracket {ch!r}; expected parenthesized S-expression")
         elif ch == "(":
             depth += 1
         elif ch == ")":
@@ -159,7 +363,7 @@ def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
     res_text = res_bytes.decode("utf-8")
     check_kl_sexp(spec_text, "spec.kl")
     check_kl_sexp(res_text, "residual.kl")
-    check_rv64_subset(res_text, "residual.kl")
+    check_rv64_subset(res_text, "residual.kl", enforce_allowlist=True)
 
     if "entry_kl" in cert or "entry_kl_digest" in cert:
         entry_path = bundle_dir / "entry.kl"

@@ -48,9 +48,15 @@ This populates `.tools/hol4-k14/bin` (verified live on Darwin arm64).
 
 - `scripts/anvil-check.py` — validates `anvil-buri-bundle-1` digest integrity,
   Shen string-literal tokenization (no backslash escaping), `entry.kl`,
-  `cert.kl` (`(cert-v1 ...)`), and the Phase 5 RV64GC subset gate across every
-  symbol token outside strings (catching higher-order references such as
-  `(fn eval-kl)`).
+  `cert.kl` (`(cert-v1 ...)`), the Phase 5 RV64GC excluded-symbol denylist
+  across every symbol token outside strings (catching higher-order references
+  such as `(fn eval-kl)`), and an AST call-head allowlist on `residual.kl`
+  enforcing that every operator is in Búri's exact 36 `all_prims` ∪ 10
+  `all_specials` (`hol4/buriKLSyntaxScript.sml`) ∪ `{"shen.f-error", "append"}`
+  ∪ local `defun`s (minus excluded I/O/eval ops). `entry.kl` keeps the denylist
+  so runtime I/O entrypoints remain accepted. Because `intern` is in
+  `all_prims`, full dynamic-dispatch enforcement rests on HOL4 proof discharge
+  and closed-binary reachability rather than static syntax checking alone.
 - `atlas/integration/AnvilFactorScript.sml` — multi-`defun` HOL4 K14 verifier
   using `formsListN`, `parseDefsN`, `installDefs`, `findDef`, `run1`, and `run3`
   to universally prove all present targets in `examples/factor.shen`
@@ -70,12 +76,35 @@ This populates `.tools/hol4-k14/bin` (verified live on Darwin arm64).
 - `atlas/integration/anvil_packet_audit.sml` — audits
   `AnvilPacket.anvil_packet_handle_frame` conclusion, zero hypotheses, zero
   axioms, and clean tag.
+- `atlas/integration/AnvilTreeScript.sml` — universal HOL4 K14 verifier for
+  `examples/tree.shen` (`fast-sum`) over raw bytes, defining `btree`,
+  `kl_tree`, `rev_tree`, and `sum_tree`, and proving `mirror_tau`,
+  `tree_sum_tau_spec`, `tree_sum_tau_res`, `sum_rev_tree` (via
+  `INT_ADD_COMM`), and `anvil_tree_fast_sum` (`∀tr. ...`). When `cert.kl` is
+  present, also verifies the 1-hop `sc` chain endpoints (`anvil_tree_hops_ok`).
+- `atlas/integration/anvil_tree_audit.sml` — audits
+  `AnvilTree.anvil_tree_fast_sum` (and `anvil_tree_hops_ok` when `cert.kl` is
+  present) for exact conclusion, zero hypotheses, zero axioms, and clean tag.
+- `atlas/integration/AnvilFutamuraScript.sml` — universal HOL4 K14 verifier for
+  `examples/futamura.shen` (`fast-pipeline`, `run-loop`) over raw bytes.
+  Dynamically extracts the gensymmed specialized loop helper name from
+  `residual.kl` (no hardcoded suffix), proves `anvil_futamura_fast_pipeline`
+  (`∀x:int. ...` yielding `x + 5`) and `anvil_futamura_run_loop` (`∀n:num. ...`
+  yielding `12 + 3 * &n` by induction on `n`). When `cert.kl` is present, also
+  verifies both 1-hop `sc` chain endpoints (`anvil_futamura_hops_ok`).
+- `atlas/integration/anvil_futamura_audit.sml` — audits
+  `AnvilFutamura.anvil_futamura_fast_pipeline`,
+  `AnvilFutamura.anvil_futamura_run_loop` (and `anvil_futamura_hops_ok` when
+  `cert.kl` is present) for exact conclusion, zero hypotheses, zero axioms, and
+  clean tag.
 - `scripts/anvil-hol` — generates the self-contained string-aware
   `AnvilParseScript.sml` (including `str_token_ok`), copies `cert.kl` when
-  present, dispatches to `AnvilPacketScript.sml` when `handle-frame` is in
-  `certificate.json` targets (otherwise `AnvilFactorScript.sml`), and runs
-  HOL4 K14 replay + per-target single-function negative mutation tests
+  present, dispatches by `certificate.json` targets to `AnvilFactorScript.sml`,
+  `AnvilPacketScript.sml`, `AnvilTreeScript.sml`, or
+  `AnvilFutamuraScript.sml`, and runs HOL4 K14 replay + per-target
+  single-function negative mutation tests
   (`PASS changed residual rejected (<fn>)`).
 - `tests/anvil_bundle.py` — unit & negative mutation tests for
   `scripts/anvil-check.py` (including `entry.kl`, `cert.kl`, `(fn eval-kl)`,
-  and backslash-terminated Shen strings).
+  the `all_prims` residual allowlist, unknown operator rejection, and
+  backslash-terminated Shen strings).

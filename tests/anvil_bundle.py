@@ -86,13 +86,37 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
         raise SystemExit(f"expected higher-order RV64GC rejection, got:\n{out}")
 
     # 6. Valid Shen string ending in backslash is accepted (backslash is NOT an escape in Shen).
-    bs_res = b'(defun factor-fold (V1) (do "foo\\" (* 5 V1)))\n'
+    bs_res = b'(defun factor-fold (V1) (let V0 "foo\\" (* 5 V1)))\n'
     (bundle / "residual.kl").write_bytes(bs_res)
     cert["residual_kl_digest"] = sha256_prefixed(bs_res)
     (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
     out = run_checker(bundle, expect_ok=True)
     if "PASS anvil-check" not in out:
         raise SystemExit(f"expected PASS anvil-check for backslash-terminated string, got:\n{out}")
+
+    # 6b. Unknown/unverified operator in residual.kl is rejected by the all_prims allowlist.
+    unk_res = b"(defun factor-fold (V1) (evil-prim V1))\n"
+    (bundle / "residual.kl").write_bytes(unk_res)
+    cert["residual_kl_digest"] = sha256_prefixed(unk_res)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=False)
+    if "outside RV64GC KLambda allowlist" not in out:
+        raise SystemExit(f"expected allowlist rejection for evil-prim, got:\n{out}")
+
+    # 6c. Valid residual.kl using all_prims, all_specials, binders, cond, and local defuns passes.
+    rich_res = (
+        b"(defun helper (V0) (trap-error (+ V0 1) (lambda E 0)))\n"
+        b"(defun factor-fold (V1) "
+        b"(cond ((= V1 0) (shen.f-error factor-fold)) "
+        b"((and (number? V1) (> V1 0)) (let F (lambda X (helper X)) (F V1))) "
+        b"(true (hd (append (cons V1 ()) ())))))\n"
+    )
+    (bundle / "residual.kl").write_bytes(rich_res)
+    cert["residual_kl_digest"] = sha256_prefixed(rich_res)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check for rich allowlisted residual.kl, got:\n{out}")
 
     # 7. Tampered entry.kl (when entry_kl_digest is present) is rejected.
     entry = b"(defun factor-fold (V1) (* 5 V1))\n"
@@ -125,5 +149,54 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     out = run_checker(bundle, expect_ok=False)
     if "cert.kl digest mismatch" not in out:
         raise SystemExit(f"expected cert.kl digest mismatch, got:\n{out}")
+
+    # 9. Real entry.kl using `pr` (non-allowlisted) still passes because entry.kl keeps the denylist.
+    write_valid_bundle(bundle)
+    entry_pr = b'(defun app-main () (pr "ok" (stoutput)))\n'
+    (bundle / "entry.kl").write_bytes(entry_pr)
+    cert = json.loads((bundle / "certificate.json").read_text(encoding="utf-8"))
+    cert["entry_kl"] = "entry.kl"
+    cert["entry_kl_digest"] = sha256_prefixed(entry_pr)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check with entry.kl using pr/stoutput, got:\n{out}")
+
+    # 10. Check emitted bundles under /tmp when present.
+    for maybe_dir in ("/tmp/anvil_tree_bundle", "/tmp/anvil_fut_bundle"):
+        p = Path(maybe_dir)
+        if p.is_dir():
+            out = run_checker(p, expect_ok=True)
+            if "PASS anvil-check" not in out:
+                raise SystemExit(f"expected PASS anvil-check for {p}, got:\n{out}")
+
+    # 11. Adversarial allowlist & parser tests on residual.kl.
+    def set_res(data: bytes) -> None:
+        (bundle / "residual.kl").write_bytes(data)
+        c = json.loads((bundle / "certificate.json").read_text(encoding="utf-8"))
+        c["residual_kl_digest"] = sha256_prefixed(data)
+        (bundle / "certificate.json").write_text(json.dumps(c), encoding="utf-8")
+
+    write_valid_bundle(bundle)
+    (bundle / "entry.kl").unlink(missing_ok=True)
+    for bad_res, expect_substr, desc in [
+        (b"(defun factor-fold (V1) ] V1)\n", "Shen bracket", "bare closing bracket"),
+        (b'(defun factor-fold (V1) (let F read-file (F "/etc/passwd")))\n', "excluded from RV64GC verification lane", "first-class read-file"),
+        (b"(defun factor-fold (V1) (let F shen-jit.exit (F 0)))\n", "excluded from RV64GC verification lane", "first-class shen-jit.exit"),
+        (b"(defun (evil-prim 1) () 0)\n", "malformed defun name", "compound defun name"),
+        (b"(defun f ((evil-prim 1)) 0)\n", "malformed defun parameter", "compound defun parameter"),
+        (b"(defun f (V0) (let (evil-prim 1) 0 0))\n", "malformed let binder", "compound let binder"),
+        (b"(defun f (V0) (defun g (V1) V1))\n", "nested defun", "nested defun"),
+    ]:
+        set_res(bad_res)
+        out = run_checker(bundle, expect_ok=False)
+        if expect_substr not in out:
+            raise SystemExit(f"expected {expect_substr!r} for {desc}, got:\n{out}")
+
+    # (type E T) accepts non-expression type annotation T.
+    set_res(b"(defun f (V0) (type V0 (list number)))\n")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check for (type V0 (list number)), got:\n{out}")
 
 print("PASS tests/anvil_bundle.py")
