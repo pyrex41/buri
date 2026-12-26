@@ -2,34 +2,8 @@ open HolKernel Parse boolLib bossLib arithmeticTheory listTheory integerTheory
      stringTheory optionTheory buriObservationTheory buriKLSyntaxTheory
      buriKLValueTheory buriKLParseTheory buriKLPrimitivesTheory
      buriKLControlTheory buriKLMetatheoryTheory buriKLExamplesTheory
-     AnvilParseTheory;
+     AnvilParseTheory AnvilBaseTheory AnvilStepLib;
 val _ = new_theory "AnvilFactor";
-
-(* Parse unsigned and signed decimal literals before calling Buri's KLambda parser. *)
-Definition decimal_def:
-  decimal (ds:num list) =
-    FOLDL (λn d. 10*n+(d-48)) 0 ds
-End
-
-Definition numbers_def:
-  (numbers (VCons a b) = VCons (numbers a) (numbers b)) ∧
-  (numbers (VSym s) =
-    case s of
-      [] => VSym []
-    | c::cs =>
-        if c = 45 ∧ cs ≠ [] ∧ EVERY (λd. 48 ≤ d ∧ d ≤ 57) cs
-        then VNum (NInt (-( &(decimal cs) )))
-        else if EVERY (λd. 48 ≤ d ∧ d ≤ 57) (c::cs)
-        then VNum (NInt (&(decimal (c::cs))))
-        else VSym (c::cs)) ∧
-  (numbers v = v)
-End
-
-Definition installDefs_def:
-  (installDefs [] body = body) ∧
-  (installDefs ((f,ps,e)::ds) body =
-    ELet (t "installed") (EDefun f ps e) (installDefs ds body))
-End
 
 Definition run1_def:
   run1 bytes fnName x =
@@ -85,54 +59,8 @@ Proof
   >> Cases_on ‘h’ >> fs [hopChain3_def] >> metis_tac []
 QED
 
-Definition parseDefForm_def:
-  parseDefForm v =
-    case buriKLParse$parse [] (numbers v) of
-      SOME (EDefun f ps e) => SOME (f,ps,e)
-    | _ => NONE
-End
-
-Definition parseHopList_def:
-  (parseHopList VNil = SOME []) ∧
-  (parseHopList (VCons (VCons (VSym p) (VCons (VSym _) (VCons a (VCons b VNil)))) rest) =
-    if p = of_string "hop" then
-      case (parseDefForm a, parseDefForm b, parseHopList rest) of
-        (SOME da, SOME db, SOME hs) => SOME ((da,db)::hs)
-      | _ => NONE
-    else NONE) ∧
-  (parseHopList _ = NONE)
-End
-
-Definition findTargetHops_def:
-  (findTargetHops nm VNil = NONE) ∧
-  (findTargetHops nm (VCons (VCons (VSym tg) (VCons (VSym fn) hops)) rest) =
-    if tg = of_string "target" ∧ fn = of_string nm
-    then parseHopList hops
-    else findTargetHops nm rest) ∧
-  (findTargetHops nm (VCons _ rest) = findTargetHops nm rest) ∧
-  (findTargetHops _ _ = NONE)
-End
-
-Definition parseTargetHops_def:
-  parseTargetHops nm bytes =
-    case formsListN bytes of
-      SOME (VCons (VCons (VSym hdr) targets) VNil) =>
-        if hdr = of_string "cert-v1" then findTargetHops nm targets else NONE
-    | _ => NONE
-End
-
-fun bytes path =
-  let val f = BinIO.openIn path
-  in stringSyntax.fromMLstring (Byte.bytesToString (BinIO.inputAll f before BinIO.closeIn f)) end;
-
 val spec = bytes "spec.kl";
 val res = bytes "residual.kl";
-
-Definition findDef_def:
-  (findDef nm [] = NONE) ∧
-  (findDef nm ((f,ps,e)::ds) =
-    if f = of_string nm then SOME (f,ps,e) else findDef nm ds)
-End
 
 fun hasDef bytesTm nm =
   let
@@ -169,7 +97,7 @@ val _ =
     in () end
   else ();
 
-fun verifyHops1 certBytes nm thmPrefix =
+fun verifyHops certBytes nm thmPrefix is3 =
   let
     val nmTm = stringSyntax.fromMLstring nm
     val hopsTh = EVAL “parseTargetHops ^nmTm ^certBytes”
@@ -187,49 +115,27 @@ fun verifyHops1 certBytes nm thmPrefix =
       case total (optionSyntax.dest_some o rhs o concl) resDefTh of
         SOME d => d
       | NONE => raise Fail ("failed to parse residual.kl def for " ^ nm)
+    val (goal, defTh, eqTh) =
+      if is3 then
+        (“hopChain3 ^nmTm ^specDefTm ^resDefTm ^hopsTm”, hopChain3_def, hops3_chain_equiv)
+      else
+        (“hopChain1 ^nmTm ^specDefTm ^resDefTm ^hopsTm”, hopChain1_def, hops1_chain_equiv)
     val chainTh = prove(
-      “hopChain1 ^nmTm ^specDefTm ^resDefTm ^hopsTm”,
-      REWRITE_TAC [hopChain1_def] >>
-      rpt conj_tac >>
-      (REFL_TAC ORELSE (gen_tac >> EVAL_TAC >> simp [] >> intLib.ARITH_TAC)))
-    val _ = save_thm (thmPrefix ^ "_hops_ok", chainTh)
-    val _ = save_thm (thmPrefix ^ "_hops_equiv", MATCH_MP hops1_chain_equiv chainTh)
-  in () end;
-
-fun verifyHops3 certBytes nm thmPrefix =
-  let
-    val nmTm = stringSyntax.fromMLstring nm
-    val hopsTh = EVAL “parseTargetHops ^nmTm ^certBytes”
-    val specDefTh = EVAL “OPTION_BIND (OPTION_BIND (OPTION_MAP numbers (formsListN ^spec)) parseDefsN) (findDef ^nmTm)”
-    val resDefTh = EVAL “OPTION_BIND (OPTION_BIND (OPTION_MAP numbers (formsListN ^res)) parseDefsN) (findDef ^nmTm)”
-    val hopsTm =
-      case total (optionSyntax.dest_some o rhs o concl) hopsTh of
-        SOME tm => tm
-      | NONE => raise Fail ("failed to parse cert.kl hops for " ^ nm)
-    val specDefTm =
-      case total (optionSyntax.dest_some o rhs o concl) specDefTh of
-        SOME d => d
-      | NONE => raise Fail ("failed to parse spec.kl def for " ^ nm)
-    val resDefTm =
-      case total (optionSyntax.dest_some o rhs o concl) resDefTh of
-        SOME d => d
-      | NONE => raise Fail ("failed to parse residual.kl def for " ^ nm)
-    val chainTh = prove(
-      “hopChain3 ^nmTm ^specDefTm ^resDefTm ^hopsTm”,
-      REWRITE_TAC [hopChain3_def] >>
+      goal,
+      REWRITE_TAC [defTh] >>
       rpt conj_tac >>
       (REFL_TAC ORELSE (rpt gen_tac >> EVAL_TAC >> simp [] >> intLib.ARITH_TAC)))
     val _ = save_thm (thmPrefix ^ "_hops_ok", chainTh)
-    val _ = save_thm (thmPrefix ^ "_hops_equiv", MATCH_MP hops3_chain_equiv chainTh)
+    val _ = save_thm (thmPrefix ^ "_hops_equiv", MATCH_MP eqTh chainTh)
   in () end;
 
 val _ =
   if OS.FileSys.access ("cert.kl", [OS.FileSys.A_READ]) then
     let
       val certBytes = bytes "cert.kl"
-      val _ = if hasDef spec "factor-expr" then verifyHops3 certBytes "factor-expr" "anvil_factor_expr" else ()
-      val _ = if hasDef spec "factor-comm" then verifyHops3 certBytes "factor-comm" "anvil_factor_comm" else ()
-      val _ = if hasDef spec "factor-fold" then verifyHops1 certBytes "factor-fold" "anvil_factor_fold" else ()
+      val _ = if hasDef spec "factor-expr" then verifyHops certBytes "factor-expr" "anvil_factor_expr" true else ()
+      val _ = if hasDef spec "factor-comm" then verifyHops certBytes "factor-comm" "anvil_factor_comm" true else ()
+      val _ = if hasDef spec "factor-fold" then verifyHops certBytes "factor-fold" "anvil_factor_fold" false else ()
     in () end
   else ();
 

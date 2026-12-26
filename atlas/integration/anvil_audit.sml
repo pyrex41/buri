@@ -1,11 +1,9 @@
-load "stringSyntax";
+load "AnvilStepLib";
 load "AnvilFactorTheory";
 open HolKernel Parse boolLib bossLib AnvilFactorTheory buriObservationTheory
-  buriKLSyntaxTheory buriKLValueTheory integerTheory optionTheory AnvilParseTheory;
+  buriKLSyntaxTheory buriKLValueTheory integerTheory optionTheory
+  AnvilParseTheory AnvilBaseTheory AnvilStepLib;
 val _ = let
-  fun bytes path =
-    let val f = BinIO.openIn path
-    in stringSyntax.fromMLstring (Byte.bytesToString (BinIO.inputAll f before BinIO.closeIn f)) end
   val spec = bytes "spec.kl"
   val res = bytes "residual.kl"
   fun hasDef nm =
@@ -27,10 +25,7 @@ val _ = let
         else
           “∀a b c. (case run3 ^spec ^nmTm a b c of SOME (VDone [] (Normal (VNum (NInt z)))) => T | _ => F) ∧
                    run3 ^res ^nmTm a b c = run3 ^spec ^nmTm a b c”
-      val _ = if aconv (concl th) expected andalso null (hyp th) andalso null (free_vars (concl th))
-                 andalso (Tag.isDisk (Thm.tag th) orelse Tag.isEmpty (Thm.tag th))
-                 andalso null (DB.axioms "AnvilFactor") andalso null (DB.axioms "AnvilParse")
-                 andalso null (DB.axioms "buriKLExamples")
+      val _ = if clean_thm "AnvilFactor" th expected
               then () else raise Fail "anvil factor theorem mismatch"
     in
       print_thm th;

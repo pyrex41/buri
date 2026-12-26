@@ -8,44 +8,18 @@ export PATH="${HOL4_ROOT:-$root/.tools/hol4-k14}/bin:$PATH"
 python3 -B scripts/anvil-check.py "$bundle"
 mkdir -p _build/anvil
 work=$(mktemp -d "$root/_build/anvil/replay.XXXXXXXX")
+base_dir="$root/_build/anvil/base"
 echo "Replay directory $work"
 cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
 if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
-suite=$(python3 -c '
-import json, sys
-data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
-targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
-factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
-packet_fns = {"handle-frame"}
-tree_fns = {"fast-sum"}
-futamura_fns = {"fast-pipeline", "run-loop"}
-if targets and targets.issubset(packet_fns):
-    print("packet")
-elif targets and targets.issubset(tree_fns):
-    print("tree")
-elif targets and targets.issubset(futamura_fns):
-    print("futamura")
-elif targets and targets.issubset(factor_fns):
-    print("factor")
-else:
-    raise SystemExit(f"unsupported or mixed target set for anvil-hol: {sorted(targets)!r}")
-' "$work/certificate.json")
-if [[ "$suite" == "packet" ]]; then
-  cp integration/AnvilPacketScript.sml "$work/AnvilPacketScript.sml"
-elif [[ "$suite" == "tree" ]]; then
-  cp integration/AnvilTreeScript.sml "$work/AnvilTreeScript.sml"
-elif [[ "$suite" == "futamura" ]]; then
-  cp integration/AnvilFutamuraScript.sml "$work/AnvilFutamuraScript.sml"
-else
-  cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
-fi
-{
-  echo 'open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
-    buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
-  val _=new_theory "AnvilParse";'
+
+emit_anvil_parse() {
   cat <<'EOF'
+open HolKernel Parse boolLib bossLib listTheory arithmeticTheory stringTheory optionTheory
+  buriKLSyntaxTheory buriKLValueTheory buriKLParseTheory;
+val _=new_theory "AnvilParse";
 val flushN = Define ‘flushN word xs =
   if word = "" then xs else VCons
     (if word = "true" then VBool T else if word = "false" then VBool F
@@ -75,22 +49,89 @@ val str_token_ok = store_thm ("str_token_ok",
   “formsListN "\"frame corrupted\"" =
      SOME (VCons (VStr (of_string "frame corrupted")) VNil)”,
   EVAL_TAC);
+val _=export_theory();
 EOF
-  echo 'val _=export_theory();'
-} >"$work/AnvilParseScript.sml"
-for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
-  dest="$work/${src##*/}"
-  if grep -q '^val goals =' "$src"; then
-    sed '/^val goals =/,$d' "$src" >"$dest"
-    echo 'val _ = export_theory();' >>"$dest"
-  else
-    cp "$src" "$dest"
-  fi
-done
-sed '2a\
+}
+
+parse_hash=$(emit_anvil_parse | sha256sum | awk '{print $1}')
+base_hash=$(
+  {
+    printf '%s  AnvilParseScript.sml\n' "$parse_hash"
+    sha256sum buri32/upstream.sha256 ../hol4/buriKLExamplesScript.sml \
+              integration/AnvilBaseScript.sml integration/AnvilStepLib.sml
+  } | sha256sum | awk '{print $1}'
+)
+
+if [[ ! -f "$base_dir/base.stamp" \
+   || "$(cat "$base_dir/base.stamp")" != "$base_hash" \
+   || ! -f "$base_dir/AnvilBaseTheory.uo" \
+   || ! -f "$base_dir/AnvilStepLib.uo" ]]; then
+  echo "Building cached ANVIL HOL4 base in $base_dir"
+  rm -rf "$base_dir"
+  mkdir -p "$base_dir"
+  for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
+    dest="$base_dir/${src##*/}"
+    if grep -q '^val goals =' "$src"; then
+      sed '/^val goals =/,$d' "$src" >"$dest"
+      echo 'val _ = export_theory();' >>"$dest"
+    else
+      cp "$src" "$dest"
+    fi
+  done
+  sed '2a\
 val _=temp_remove_rules_for_term "refines";
-' "$work/buriObservationScript.sml" >"$work/obs"
-mv "$work/obs" "$work/buriObservationScript.sml"
+' "$base_dir/buriObservationScript.sml" >"$base_dir/obs"
+  mv "$base_dir/obs" "$base_dir/buriObservationScript.sml"
+  emit_anvil_parse >"$base_dir/AnvilParseScript.sml"
+  cp integration/AnvilBaseScript.sml "$base_dir/AnvilBaseScript.sml"
+  cp integration/AnvilStepLib.sml "$base_dir/AnvilStepLib.sml"
+  (cd "$base_dir"; Holmake --no_prereqs -j1 AnvilBaseTheory.uo AnvilStepLib.uo) >"$base_dir/build.log" 2>&1 || { tail -30 "$base_dir/build.log"; exit 1; }
+  printf '%s\n' "$base_hash" >"$base_dir/base.stamp"
+else
+  echo "Using cached ANVIL HOL4 base in $base_dir ($base_hash)"
+fi
+
+suite=$(python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
+factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
+packet_fns = {"handle-frame"}
+tree_fns = {"fast-sum"}
+futamura_fns = {"fast-pipeline", "run-loop"}
+if targets and targets.issubset(packet_fns):
+    print("packet")
+elif targets and targets.issubset(tree_fns):
+    print("tree")
+elif targets and targets.issubset(futamura_fns):
+    print("futamura")
+elif targets and targets.issubset(factor_fns):
+    print("factor")
+elif targets:
+    print("generic")
+else:
+    raise SystemExit(f"empty target set for anvil-hol: {sorted(targets)!r}")
+' "$work/certificate.json")
+if [[ "$suite" == "packet" ]]; then
+  cp integration/AnvilPacketScript.sml "$work/AnvilPacketScript.sml"
+elif [[ "$suite" == "tree" ]]; then
+  cp integration/AnvilTreeScript.sml "$work/AnvilTreeScript.sml"
+elif [[ "$suite" == "futamura" ]]; then
+  cp integration/AnvilFutamuraScript.sml "$work/AnvilFutamuraScript.sml"
+elif [[ "$suite" == "generic" ]]; then
+  cp integration/AnvilGenericScript.sml "$work/AnvilGenericScript.sml"
+else
+  cp integration/AnvilFactorScript.sml "$work/AnvilFactorScript.sml"
+fi
+
+run_hol_audit() {
+  local audit_sml="$1"
+  {
+    printf 'val _ = loadPath := "%s" :: !loadPath;\n' "$base_dir"
+    cat "$audit_sml"
+  } | hol
+}
+
 mutate_defun() {
   python3 -c '
 import sys
@@ -154,14 +195,14 @@ open("residual.kl", "w", encoding="utf-8").write(text[:s] + repl + text[e:])
 }
 
 if [[ "$suite" == "packet" ]]; then
-  (cd "$work"; Holmake --no_prereqs -j1 AnvilPacketTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"; Holmake -I "$base_dir" --no_prereqs -j1 AnvilPacketTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
   (cd "$work"
-    hol <"$root/atlas/integration/anvil_packet_audit.sml" >audit.log 2>&1
+    run_hol_audit "$root/atlas/integration/anvil_packet_audit.sml" >audit.log 2>&1
     grep -x "PASS anvil_packet_handle_frame" audit.log
     mv residual.kl original.kl
     mutate_defun "handle-frame" 1
     if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
-    hol <"$root/atlas/integration/anvil_packet_audit.sml" >negative-handle-frame.log 2>&1 || true
+    run_hol_audit "$root/atlas/integration/anvil_packet_audit.sml" >negative-handle-frame.log 2>&1 || true
     grep -q 'anvil packet theorem mismatch' negative-handle-frame.log
     if grep -qx "PASS anvil_packet_handle_frame" negative-handle-frame.log; then exit 1; fi
     echo "PASS changed residual rejected (handle-frame)"
@@ -169,14 +210,14 @@ if [[ "$suite" == "packet" ]]; then
     echo 'PASS changed residual rejected'
   )
 elif [[ "$suite" == "tree" ]]; then
-  (cd "$work"; Holmake --no_prereqs -j1 AnvilTreeTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"; Holmake -I "$base_dir" --no_prereqs -j1 AnvilTreeTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
   (cd "$work"
-    hol <"$root/atlas/integration/anvil_tree_audit.sml" >audit.log 2>&1
+    run_hol_audit "$root/atlas/integration/anvil_tree_audit.sml" >audit.log 2>&1
     grep -x "PASS anvil_tree_fast_sum" audit.log
     mv residual.kl original.kl
     mutate_defun "fast-sum" 1
     if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
-    hol <"$root/atlas/integration/anvil_tree_audit.sml" >negative-fast-sum.log 2>&1 || true
+    run_hol_audit "$root/atlas/integration/anvil_tree_audit.sml" >negative-fast-sum.log 2>&1 || true
     grep -q 'anvil tree theorem mismatch' negative-fast-sum.log
     if grep -qx "PASS anvil_tree_fast_sum" negative-fast-sum.log; then exit 1; fi
     echo "PASS changed residual rejected (fast-sum)"
@@ -184,9 +225,9 @@ elif [[ "$suite" == "tree" ]]; then
     echo 'PASS changed residual rejected'
   )
 elif [[ "$suite" == "futamura" ]]; then
-  (cd "$work"; Holmake --no_prereqs -j1 AnvilFutamuraTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"; Holmake -I "$base_dir" --no_prereqs -j1 AnvilFutamuraTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
   (cd "$work"
-    hol <"$root/atlas/integration/anvil_futamura_audit.sml" >audit.log 2>&1
+    run_hol_audit "$root/atlas/integration/anvil_futamura_audit.sml" >audit.log 2>&1
     grep -x "PASS anvil_futamura_fast_pipeline" audit.log
     grep -x "PASS anvil_futamura_run_loop" audit.log
     mv residual.kl original.kl
@@ -194,7 +235,7 @@ elif [[ "$suite" == "futamura" ]]; then
       IFS=: read -r fn thm arity <<< "$spec_entry"
       mutate_defun "$fn" "$arity"
       if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
-      hol <"$root/atlas/integration/anvil_futamura_audit.sml" >"negative-$fn.log" 2>&1 || true
+      run_hol_audit "$root/atlas/integration/anvil_futamura_audit.sml" >"negative-$fn.log" 2>&1 || true
       grep -q 'anvil futamura theorem mismatch' "negative-$fn.log"
       if grep -qx "PASS $thm" "negative-$fn.log"; then exit 1; fi
       echo "PASS changed residual rejected ($fn)"
@@ -202,34 +243,128 @@ elif [[ "$suite" == "futamura" ]]; then
     mv original.kl residual.kl
     echo 'PASS changed residual rejected'
   )
-else
-(cd "$work"; Holmake --no_prereqs -j1 AnvilFactorTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
-(cd "$work"
-  hol <"$root/atlas/integration/anvil_audit.sml" >audit.log 2>&1
-  checked=0
-  for spec_entry in "factor-expr:anvil_factor_expr:3" "factor-comm:anvil_factor_comm:3" "factor-fold:anvil_factor_fold:1"; do
-    IFS=: read -r fn thm arity <<< "$spec_entry"
-    if grep -qx "PASS $thm" audit.log; then
-      grep -x "PASS $thm" audit.log
-      checked=$((checked + 1))
-    fi
-  done
-  if [[ "$checked" -eq 0 ]]; then echo "no PASS lines in audit.log" >&2; exit 1; fi
-  mv residual.kl original.kl
-  for spec_entry in "factor-expr:anvil_factor_expr:3" "factor-comm:anvil_factor_comm:3" "factor-fold:anvil_factor_fold:1"; do
-    IFS=: read -r fn thm arity <<< "$spec_entry"
-    if grep -qx "PASS $thm" audit.log; then
+elif [[ "$suite" == "generic" ]]; then
+  (cd "$work"; Holmake -I "$base_dir" --no_prereqs -j1 AnvilGenericTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"
+    run_hol_audit "$root/atlas/integration/anvil_generic_audit.sml" >audit.log 2>&1
+    target_specs=$(python3 -c '
+import json, sys
+data = json.load(open("certificate.json", "r", encoding="utf-8"))
+seen = []
+for t in data.get("targets", []):
+    if isinstance(t, dict) and t.get("fn"):
+        fn = t["fn"]
+        if fn not in seen:
+            seen.append(fn)
+if not seen:
+    raise SystemExit("no targets in certificate.json")
+text = open("residual.kl", "r", encoding="utf-8").read()
+n = len(text)
+def parse_arities(src):
+    arities = {}
+    i = 0
+    in_str = False
+    while i < n:
+        ch = src[i]
+        if in_str:
+            if ch == "\"":
+                in_str = False
+            i += 1
+            continue
+        if ch == "\"":
+            in_str = True
+            i += 1
+            continue
+        if ch == "(":
+            start = i
+            depth = 0
+            s_in = False
+            end = None
+            for j in range(start, n):
+                cj = src[j]
+                if s_in:
+                    if cj == "\"":
+                        s_in = False
+                elif cj == "\"":
+                    s_in = True
+                elif cj == "(":
+                    depth += 1
+                elif cj == ")":
+                    depth -= 1
+                    if depth == 0:
+                        end = j + 1
+                        break
+            if end is None:
+                raise SystemExit("unterminated top-level form in residual.kl")
+            inner = src[start + 1:end - 1].lstrip()
+            if inner.startswith("defun") and len(inner) > 5 and inner[5] in " \t\r\n":
+                rest = inner[5:].lstrip()
+                k = 0
+                while k < len(rest) and rest[k] not in " \t\r\n()\"":
+                    k += 1
+                fn = rest[:k]
+                params_src = rest[k:].lstrip()
+                if not params_src.startswith("("):
+                    raise SystemExit(f"expected parameter list for defun {fn}")
+                p_end = params_src.find(")")
+                if p_end < 0:
+                    raise SystemExit(f"unterminated parameter list for defun {fn}")
+                params = params_src[1:p_end].split()
+                arities[fn] = len(params)
+            i = end
+            continue
+        i += 1
+    return arities
+arities = parse_arities(text)
+for fn in seen:
+    if fn not in arities:
+        raise SystemExit(f"target defun {fn} not found in residual.kl")
+    print(f"{fn}:{arities[fn]}")
+')
+    while IFS=: read -r fn arity; do
+      grep -qx "PASS anvil_generic $fn" audit.log
+      echo "PASS anvil_generic $fn"
+    done <<< "$target_specs"
+    mv residual.kl original.kl
+    while IFS=: read -r fn arity; do
       mutate_defun "$fn" "$arity"
       if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
-      hol <"$root/atlas/integration/anvil_audit.sml" >"negative-$fn.log" 2>&1 || true
-      grep -q 'anvil factor theorem mismatch' "negative-$fn.log"
-      if grep -qx "PASS $thm" "negative-$fn.log"; then exit 1; fi
+      run_hol_audit "$root/atlas/integration/anvil_generic_audit.sml" >"negative-$fn.log" 2>&1 || true
+      grep -q 'anvil generic theorem mismatch' "negative-$fn.log"
+      if grep -qx "PASS anvil_generic $fn" "negative-$fn.log"; then exit 1; fi
       echo "PASS changed residual rejected ($fn)"
-    fi
-  done
-  mv original.kl residual.kl
-  echo 'PASS changed residual rejected'
-)
+    done <<< "$target_specs"
+    mv original.kl residual.kl
+    echo 'PASS changed residual rejected'
+  )
+else
+  (cd "$work"; Holmake -I "$base_dir" --no_prereqs -j1 AnvilFactorTheory.uo) >"$work/build.log" 2>&1 || { tail -30 "$work/build.log"; exit 1; }
+  (cd "$work"
+    run_hol_audit "$root/atlas/integration/anvil_audit.sml" >audit.log 2>&1
+    checked=0
+    for spec_entry in "factor-expr:anvil_factor_expr:3" "factor-comm:anvil_factor_comm:3" "factor-fold:anvil_factor_fold:1"; do
+      IFS=: read -r fn thm arity <<< "$spec_entry"
+      if grep -qx "PASS $thm" audit.log; then
+        grep -x "PASS $thm" audit.log
+        checked=$((checked + 1))
+      fi
+    done
+    if [[ "$checked" -eq 0 ]]; then echo "no PASS lines in audit.log" >&2; exit 1; fi
+    mv residual.kl original.kl
+    for spec_entry in "factor-expr:anvil_factor_expr:3" "factor-comm:anvil_factor_comm:3" "factor-fold:anvil_factor_fold:1"; do
+      IFS=: read -r fn thm arity <<< "$spec_entry"
+      if grep -qx "PASS $thm" audit.log; then
+        mutate_defun "$fn" "$arity"
+        if cmp -s residual.kl original.kl; then echo >>residual.kl; fi
+        run_hol_audit "$root/atlas/integration/anvil_audit.sml" >"negative-$fn.log" 2>&1 || true
+        grep -q 'anvil factor theorem mismatch' "negative-$fn.log"
+        if grep -qx "PASS $thm" "negative-$fn.log"; then exit 1; fi
+        echo "PASS changed residual rejected ($fn)"
+      fi
+    done
+    mv original.kl residual.kl
+    echo 'PASS changed residual rejected'
+  )
 fi
 cmp "$bundle/spec.kl" "$work/spec.kl"
 cmp "$bundle/residual.kl" "$work/residual.kl"
@@ -237,6 +372,6 @@ if [[ -f "$bundle/cert.kl" ]]; then cmp "$bundle/cert.kl" "$work/cert.kl"; fi
 (cd "$work"
   files=(spec.kl residual.kl certificate.json)
   if [[ -f cert.kl ]]; then files+=(cert.kl); fi
-  sha256sum "${files[@]}" *Script.sml >replay.sha256
+  sha256sum "${files[@]}" *Script.sml "$base_dir/base.stamp" "$base_dir/AnvilBaseScript.sml" "$base_dir/AnvilParseScript.sml" "$base_dir/AnvilStepLib.sml" >replay.sha256
 )
 echo "HOL4 replay passed for $bundle/residual.kl"
