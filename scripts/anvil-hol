@@ -62,31 +62,48 @@ base_hash=$(
   } | sha256sum | awk '{print $1}'
 )
 
+base_lock="$root/_build/anvil/.base.lock"
 if [[ ! -f "$base_dir/base.stamp" \
    || "$(cat "$base_dir/base.stamp")" != "$base_hash" \
    || ! -f "$base_dir/AnvilBaseTheory.uo" \
    || ! -f "$base_dir/AnvilStepLib.uo" ]]; then
-  echo "Building cached ANVIL HOL4 base in $base_dir"
-  rm -rf "$base_dir"
-  mkdir -p "$base_dir"
-  for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
-    dest="$base_dir/${src##*/}"
-    if grep -q '^val goals =' "$src"; then
-      sed '/^val goals =/,$d' "$src" >"$dest"
-      echo 'val _ = export_theory();' >>"$dest"
-    else
-      cp "$src" "$dest"
-    fi
+  while ! mkdir "$base_lock" 2>/dev/null; do
+    sleep 1
   done
-  sed '2a\
+  trap 'rmdir "$base_lock" 2>/dev/null || true' EXIT
+  if [[ ! -f "$base_dir/base.stamp" \
+     || "$(cat "$base_dir/base.stamp")" != "$base_hash" \
+     || ! -f "$base_dir/AnvilBaseTheory.uo" \
+     || ! -f "$base_dir/AnvilStepLib.uo" ]]; then
+    echo "Building cached ANVIL HOL4 base in $base_dir"
+    rm -rf "$base_dir"
+    mkdir -p "$base_dir"
+    for src in buri32/upstream/*.sml ../hol4/buriKLExamplesScript.sml; do
+      dest="$base_dir/${src##*/}"
+      if grep -q '^val goals =' "$src"; then
+        sed '/^val goals =/,$d' "$src" >"$dest"
+        echo 'val _ = export_theory();' >>"$dest"
+      else
+        cp "$src" "$dest"
+      fi
+    done
+    sed '2a\
 val _=temp_remove_rules_for_term "refines";
 ' "$base_dir/buriObservationScript.sml" >"$base_dir/obs"
-  mv "$base_dir/obs" "$base_dir/buriObservationScript.sml"
-  emit_anvil_parse >"$base_dir/AnvilParseScript.sml"
-  cp integration/AnvilBaseScript.sml "$base_dir/AnvilBaseScript.sml"
-  cp integration/AnvilStepLib.sml "$base_dir/AnvilStepLib.sml"
-  (cd "$base_dir"; Holmake --no_prereqs -j1 AnvilBaseTheory.uo AnvilStepLib.uo) >"$base_dir/build.log" 2>&1 || { tail -30 "$base_dir/build.log"; exit 1; }
-  printf '%s\n' "$base_hash" >"$base_dir/base.stamp"
+    mv "$base_dir/obs" "$base_dir/buriObservationScript.sml"
+    emit_anvil_parse >"$base_dir/AnvilParseScript.sml"
+    cp integration/AnvilBaseScript.sml "$base_dir/AnvilBaseScript.sml"
+    cp integration/AnvilStepLib.sml "$base_dir/AnvilStepLib.sml"
+    if ! (cd "$base_dir"; Holmake --no_prereqs -j1 AnvilBaseTheory.uo AnvilStepLib.uo) >"$base_dir/build.log" 2>&1; then
+      tail -30 "$base_dir/build.log"
+      exit 1
+    fi
+    printf '%s\n' "$base_hash" >"$base_dir/base.stamp"
+  else
+    echo "Using cached ANVIL HOL4 base in $base_dir ($base_hash)"
+  fi
+  rmdir "$base_lock" 2>/dev/null || true
+  trap - EXIT
 else
   echo "Using cached ANVIL HOL4 base in $base_dir ($base_hash)"
 fi
