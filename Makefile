@@ -1085,6 +1085,10 @@ anvil-test:
 anvil-prove:
 	timeout 1200 scripts/anvil-hol "$(ANVIL_BUNDLE)"
 
+.PHONY: anvil-prove-legacy
+anvil-prove-legacy:
+	ANVIL_LEGACY_SUITE=1 timeout 1200 scripts/anvil-hol "$(ANVIL_BUNDLE)"
+
 .PHONY: anvil-prove-metal
 anvil-prove-metal:
 	@test -n "$(ANVIL_BUNDLE)" || (echo "usage: make anvil-prove-metal ANVIL_BUNDLE=DIR [BINARY=PATH]" >&2; exit 2)

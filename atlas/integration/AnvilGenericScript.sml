@@ -2,7 +2,8 @@ open HolKernel Parse boolLib bossLib arithmeticTheory listTheory integerTheory
      stringTheory optionTheory buriObservationTheory buriKLSyntaxTheory
      buriKLValueTheory buriKLParseTheory buriKLPrimitivesTheory
      buriKLControlTheory buriKLMetatheoryTheory buriKLExamplesTheory
-     AnvilParseTheory AnvilBaseTheory AnvilStepLib;
+     AnvilParseTheory AnvilBaseTheory AnvilStepLib
+     AnvilRewriteLib AnvilInductLib AnvilSimTheory AnvilSimLib;
 val _ = new_theory "AnvilGeneric";
 
 (* Generic runner for pure-integer KLambda targets across arbitrary arities. *)
@@ -73,7 +74,37 @@ fun defArity dsTm nm =
         end
   end;
 
-val targets = readTargetNames "certificate.json";
+val _ = AnvilRewriteLib.init_default_rules ();
+
+val cert_path =
+  if OS.FileSys.access ("cert.kl", [OS.FileSys.A_READ]) then "cert.kl"
+  else "certificate.json";
+
+val targets = readTargetNames cert_path;
+
+(* Parse optional cert.kl advice sections for unified dispatch reporting. *)
+val cert_text =
+  if OS.FileSys.access ("cert.kl", [OS.FileSys.A_READ]) then
+    let val ins = TextIO.openIn "cert.kl"
+        val s = TextIO.inputAll ins
+        val _ = TextIO.closeIn ins
+    in SOME s end
+  else NONE;
+
+val cert_rw_pairs =
+  case cert_text of
+    SOME s => (AnvilRewriteLib.parse_egraph_rewrites_bytes s handle _ => [])
+  | NONE => [];
+
+val cert_datatypes =
+  case cert_text of
+    SOME s => (AnvilInductLib.parse_datatypes_from_cert_bytes s handle _ => [])
+  | NONE => [];
+
+val _ = print ("AnvilGeneric: cert=" ^ cert_path ^
+               " targets=" ^ Int.toString (length targets) ^
+               " rewrites=" ^ Int.toString (length cert_rw_pairs) ^
+               " datatypes=" ^ Int.toString (length cert_datatypes) ^ "\n");
 
 val target_specs =
   map (fn nm =>
@@ -82,7 +113,7 @@ val target_specs =
       val ra = defArity res_ds_tm nm
       val _ = if sa = ra then ()
               else raise Fail ("AnvilGeneric: arity mismatch for " ^ nm)
-      val _ = if sa >= 0 andalso sa <= 4 then ()
+      val _ = if sa >= 0 andalso sa <= 6 then ()
               else raise Fail ("AnvilGeneric: unsupported arity " ^ Int.toString sa ^ " for " ^ nm)
     in (nm, sa) end) targets;
 
@@ -270,7 +301,7 @@ val int_poly_tac =
   (integerRingLib.INT_RING_TAC
    ORELSE intLib.ARITH_TAC
    ORELSE (rpt (IF_CASES_TAC >> simp []) >>
-           (integerRingLib.INT_RING_TAC ORELSE intLib.ARITH_TAC ORELSE simp [])));
+           (integerRingLib.INT_RING_TAC ORELSE intLib.ARITH_TAC ORELSE simp [] ORELSE gvs [])));
 
 val exists_eq_int = prove(
   “∀x:int. ∃v. x = v”,

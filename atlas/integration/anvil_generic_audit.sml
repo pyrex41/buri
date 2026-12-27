@@ -46,14 +46,14 @@ val _ = let
       list_mk_forall (vars, mk_conj (eq_tm, val_tm))
     end
 
-  val targets = readTargetNames "certificate.json"
+  val targets = readTargetNames (if OS.FileSys.access ("cert.kl", [OS.FileSys.A_READ]) then "cert.kl" else "certificate.json")
 
   fun checkTargets [] _ = ()
     | checkTargets (nm :: rest) idx =
         let
           val sa = defArity spec_ds_tm nm
           val ra = defArity res_ds_tm nm
-          val _ = if sa = ra andalso sa >= 0 andalso sa <= 4 then ()
+          val _ = if sa = ra andalso sa >= 0 andalso sa <= 6 then ()
                   else raise Fail "anvil generic theorem mismatch"
           val thmName = "anvil_generic_" ^ Int.toString idx
           val th = DB.fetch "AnvilGeneric" thmName

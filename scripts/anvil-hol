@@ -59,7 +59,9 @@ base_hash=$(
   {
     printf '%s  AnvilParseScript.sml\n' "$parse_hash"
     sha256sum buri32/upstream.sha256 ../hol4/buriKLExamplesScript.sml \
-              integration/AnvilBaseScript.sml integration/AnvilStepLib.sml
+              integration/AnvilBaseScript.sml integration/AnvilStepLib.sml \
+              integration/AnvilRewriteLib.sml integration/AnvilInductLib.sml \
+              integration/AnvilSimScript.sml integration/AnvilSimLib.sml
   } | sha256sum | awk '{print $1}'
 )
 
@@ -95,7 +97,11 @@ val _=temp_remove_rules_for_term "refines";
     emit_anvil_parse >"$base_dir/AnvilParseScript.sml"
     cp integration/AnvilBaseScript.sml "$base_dir/AnvilBaseScript.sml"
     cp integration/AnvilStepLib.sml "$base_dir/AnvilStepLib.sml"
-    if ! (cd "$base_dir"; Holmake --no_prereqs -j1 AnvilBaseTheory.uo AnvilStepLib.uo) >"$base_dir/build.log" 2>&1; then
+    cp integration/AnvilRewriteLib.sml "$base_dir/AnvilRewriteLib.sml"
+    cp integration/AnvilInductLib.sml "$base_dir/AnvilInductLib.sml"
+    cp integration/AnvilSimScript.sml "$base_dir/AnvilSimScript.sml"
+    cp integration/AnvilSimLib.sml "$base_dir/AnvilSimLib.sml"
+    if ! (cd "$base_dir"; Holmake --no_prereqs -j1 AnvilBaseTheory.uo AnvilStepLib.uo AnvilRewriteLib.uo AnvilInductLib.uo AnvilSimTheory.uo AnvilSimLib.uo) >"$base_dir/build.log" 2>&1; then
       tail -30 "$base_dir/build.log"
       exit 1
     fi
@@ -178,14 +184,21 @@ factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
 packet_fns = {"handle-frame"}
 tree_fns = {"fast-sum"}
 futamura_fns = {"fast-pipeline", "run-loop"}
-if targets and targets.issubset(packet_fns):
+legacy = os.environ.get("ANVIL_LEGACY_SUITE", "0") == "1"
+if legacy and targets and targets.issubset(packet_fns):
+    print("packet")
+elif legacy and targets and targets.issubset(tree_fns):
+    print("tree")
+elif legacy and targets and targets.issubset(futamura_fns):
+    print("futamura")
+elif legacy and targets and targets.issubset(factor_fns):
+    print("factor")
+elif targets and targets.issubset(packet_fns):
     print("packet")
 elif targets and targets.issubset(tree_fns):
     print("tree")
 elif targets and targets.issubset(futamura_fns):
     print("futamura")
-elif targets and targets.issubset(factor_fns):
-    print("factor")
 elif targets:
     print("generic")
 else:
