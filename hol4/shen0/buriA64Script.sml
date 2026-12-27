@@ -2,7 +2,7 @@
    semantics for the instruction subset emitted by shen-jit v0.23's
    tools/shen0/lib/encode-arm.shen0. *)
 open HolKernel Parse boolLib bossLib;
-open wordsTheory optionTheory arithmeticTheory;
+open wordsTheory integerTheory integer_wordTheory optionTheory arithmeticTheory;
 
 val _ = new_theory "buriA64";
 
@@ -49,6 +49,8 @@ End
 Type word19 = “:19 word”;
 Type word21 = “:21 word”;
 Type word26 = “:26 word”;
+Type word7 = “:7 word”;
+Type word9 = “:9 word”;
 
 Datatype:
   a64_instr =
@@ -65,6 +67,16 @@ Datatype:
   | A64AluReg bool a64_alu_op word5 word5 word5
   | A64Msub bool word5 word5 word5 word5
   | A64Ret word5
+  | A64Smulh word5 word5 word5
+  | A64CmpAsr word5 word5 word6
+  | A64BCond word4 word19
+  | A64Brk word16
+  | A64AddsReg word5 word5 word5
+  | A64SubsReg word5 word5 word5
+  | A64StpPre word5 word5 word5 word7
+  | A64LdpPost word5 word5 word5 word7
+  | A64StrPre word5 word5 word9
+  | A64AddImm word5 word5 word12
 End
 
 (* --- Decoder (32-bit instruction word -> a64_instr option) --- *)
@@ -156,6 +168,36 @@ Definition a64_decode_def:
     else if (w && 0x7FE00000w) = 0x1AC00000w then
       OPTION_MAP (λop. A64AluReg sf op rd rn rm)
                  (a64_decode_dp2_op ((15 >< 10) w : word6))
+    (* SMULH Xd, Xn, Xm: 1001 1011 010 Rm 0 11111 Rn Rd *)
+    else if (w && 0xFFE0FC00w) = 0x9B407C00w then
+      SOME (A64Smulh rd rn rm)
+    (* CMP Xn, Xm, ASR #imm6 (SUBS XZR, Xn, Xm, ASR #imm6): 1110 1011 100 Rm imm6 Rn 11111 *)
+    else if (w && 0xFFE0001Fw) = 0xEB80001Fw then
+      SOME (A64CmpAsr rn rm ((15 >< 10) w : word6))
+    (* B.cond imm19: 0101 0100 imm19 0 cond *)
+    else if (w && 0xFF000010w) = 0x54000000w then
+      SOME (A64BCond ((3 >< 0) w : word4) imm19)
+    (* BRK #imm16: 1101 0100 001 imm16 00000 *)
+    else if (w && 0xFFE0001Fw) = 0xD4200000w then
+      SOME (A64Brk imm16)
+    (* ADDS Xd, Xn, Xm: 1010 1011 000 Rm 000000 Rn Rd *)
+    else if (w && 0xFFE0FC00w) = 0xAB000000w then
+      SOME (A64AddsReg rd rn rm)
+    (* SUBS Xd, Xn, Xm: 1110 1011 000 Rm 000000 Rn Rd *)
+    else if (w && 0xFFE0FC00w) = 0xEB000000w then
+      SOME (A64SubsReg rd rn rm)
+    (* STP Xt1, Xt2, [Xn, #imm7*8]! *)
+    else if (w && 0xFFC00000w) = 0xA9800000w then
+      SOME (A64StpPre rd ra rn ((21 >< 15) w : word7))
+    (* LDP Xt1, Xt2, [Xn], #imm7*8 *)
+    else if (w && 0xFFC00000w) = 0xA8C00000w then
+      SOME (A64LdpPost rd ra rn ((21 >< 15) w : word7))
+    (* STR Xt, [Xn, #imm9]! *)
+    else if (w && 0xFFE00C00w) = 0xF8000C00w then
+      SOME (A64StrPre rd rn ((20 >< 12) w : word9))
+    (* ADD Xd|SP, Xn|SP, #imm12 *)
+    else if (w && 0xFFC00000w) = 0x91000000w then
+      SOME (A64AddImm rd rn imm12)
     else
       NONE
 End
@@ -274,6 +316,21 @@ End
 
 (* --- Operational step semantics --- *)
 
+Definition a64_add_flags_def:
+  a64_add_flags (a:word64) (b:word64) : a64_flags =
+    let res = a + b in
+      a64_flags
+        (word_bit 63 res)
+        (res = 0w)
+        (w2n a + w2n b >= 2n ** 64)
+        ((word_bit 63 a = word_bit 63 b) ∧ (word_bit 63 res ≠ word_bit 63 a))
+End
+
+Definition a64_smulh_val_def:
+  a64_smulh_val (a:word64) (b:word64) : word64 =
+    (i2w ((w2i a * w2i b) / (2i ** 64)) : word64)
+End
+
 Definition a64_step_def:
   a64_step (s:a64_state) (A64Movz sf rd imm16 hw) =
     (let v = (w2w imm16 : word64) << (w2n hw * 16) in
@@ -340,7 +397,53 @@ Definition a64_step_def:
      let m = a64_read_reg s rm in
        a64_write_sized s sf rd (a - n * m) with pc := s.pc + 4w) ∧
   a64_step s (A64Ret rn) =
-    (s with pc := a64_read_reg s rn)
+    (s with pc := a64_read_reg s rn) ∧
+  a64_step s (A64Smulh rd rn rm) =
+    (a64_write_reg s rd (a64_smulh_val (a64_read_reg s rn) (a64_read_reg s rm))
+       with pc := s.pc + 4w) ∧
+  a64_step s (A64CmpAsr rn rm sh) =
+    (let a = a64_read_reg s rn in
+     let b = a64_read_reg s rm >> w2n sh in
+       s with <| flags := a64_sub_flags T a b; pc := s.pc + 4w |>) ∧
+  a64_step s (A64BCond cond imm19) =
+    (let next_pc = if a64_cond_holds s.flags cond
+                   then s.pc + (sw2sw imm19 << 2)
+                   else s.pc + 4w in
+       s with pc := next_pc) ∧
+  a64_step s (A64Brk imm16) = s ∧
+  a64_step s (A64AddsReg rd rn rm) =
+    (let a = a64_read_reg s rn in
+     let b = a64_read_reg s rm in
+     let fl = a64_add_flags a b in
+       a64_write_reg s rd (a + b) with <| flags := fl; pc := s.pc + 4w |>) ∧
+  a64_step s (A64SubsReg rd rn rm) =
+    (let a = a64_read_reg s rn in
+     let b = a64_read_reg s rm in
+     let fl = a64_sub_flags T a b in
+       a64_write_reg s rd (a - b) with <| flags := fl; pc := s.pc + 4w |>) ∧
+  a64_step s (A64StpPre rt1 rt2 rn imm7) =
+    (let addr = a64_read_base s rn + (sw2sw imm7 << 3) in
+     let m1 = a64_store_le s.mem addr (a64_read_reg s rt1) 8 in
+     let m2 = a64_store_le m1 (addr + 8w) (a64_read_reg s rt2) 8 in
+     let s1 = if rn = 31w then s with sp := addr else a64_write_reg s rn addr in
+       s1 with <| mem := m2; pc := s.pc + 4w |>) ∧
+  a64_step s (A64LdpPost rt1 rt2 rn imm7) =
+    (let addr = a64_read_base s rn in
+     let v1 = a64_load_le s.mem addr 8 in
+     let v2 = a64_load_le s.mem (addr + 8w) 8 in
+     let naddr = addr + (sw2sw imm7 << 3) in
+     let s1 = a64_write_reg (a64_write_reg s rt1 v1) rt2 v2 in
+     let s2 = if rn = 31w then s1 with sp := naddr else a64_write_reg s1 rn naddr in
+       s2 with pc := s.pc + 4w) ∧
+  a64_step s (A64StrPre rt rn imm9) =
+    (let addr = a64_read_base s rn + sw2sw imm9 in
+     let m1 = a64_store_le s.mem addr (a64_read_reg s rt) 8 in
+     let s1 = if rn = 31w then s with sp := addr else a64_write_reg s rn addr in
+       s1 with <| mem := m1; pc := s.pc + 4w |>) ∧
+  a64_step s (A64AddImm rd rn imm12) =
+    (let v = a64_read_base s rn + w2w imm12 in
+       if rd = 31w then s with <| sp := v; pc := s.pc + 4w |>
+       else a64_write_reg s rd v with pc := s.pc + 4w)
 End
 
 (* --- Basic sanity lemmas on processor state --- *)
