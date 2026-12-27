@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-proof integrity checker for ANVIL -> Buri proof-carrying bundles (anvil-buri-bundle-1)."""
+"""Pre-proof integrity checker for ANVIL -> Buri proof-carrying bundles (cert-v3 / legacy bundle-1)."""
 import argparse
 import hashlib
 import json
@@ -306,9 +306,9 @@ def check_cert_kl(text: str) -> None:
     if not any(
         stripped.startswith(hdr)
         and (len(stripped) == len(hdr) or stripped[len(hdr)] in " \t\r\n()")
-        for hdr in ("(cert-v1", "(cert-v2")
+        for hdr in ("(cert-v1", "(cert-v2", "(cert-v3")
     ):
-        raise ValueError("cert.kl must start with (cert-v1 or (cert-v2")
+        raise ValueError("cert.kl must start with (cert-v1, (cert-v2, or (cert-v3")
     depth = 0
     in_str = False
     for ch in text:
@@ -332,13 +332,214 @@ def check_cert_kl(text: str) -> None:
         raise ValueError(f"cert.kl has unbalanced parentheses (depth={depth})")
 
 
+def _sym_val(node) -> str | None:
+    return node[1] if isinstance(node, tuple) and node[0] == "sym" else None
+
+
+def _str_val(node) -> str | None:
+    return node[1] if isinstance(node, tuple) and node[0] == "str" else None
+
+
+def parse_cert_v3(text: str) -> tuple[str, dict[str, str], list[str]]:
+    """Strictly parse and validate a cert-v3 S-expression.
+
+    Returns (format_str, digests_dict, target_names).
+    """
+    forms = parse_kl_forms(text, "cert.kl")
+    if len(forms) != 1 or not isinstance(forms[0], list) or not forms[0]:
+        raise ValueError("cert.kl must contain a single top-level (cert-v3 ...) form")
+    top = forms[0]
+    hdr = _sym_val(top[0])
+    if hdr != "cert-v3":
+        raise ValueError(f"expected cert-v3 header, got {hdr!r}")
+
+    allowed_sections = frozenset({"meta", "targets", "datatypes", "laws", "b-theory"})
+    allowed_target_children = frozenset({"hop", "sim", "egraph-rewrites"})
+    allowed_digest_keys = frozenset({"source", "spec", "residual", "entry"})
+
+    fmt: str | None = None
+    digests: dict[str, str] = {}
+    saw_meta = False
+    saw_targets = False
+    target_names: list[str] = []
+
+    for section in top[1:]:
+        if not isinstance(section, list) or not section:
+            raise ValueError("cert-v3 sections must be non-empty lists")
+        tag = _sym_val(section[0])
+        if tag is None or tag not in allowed_sections:
+            raise ValueError(f"cert-v3 contains unexpected section {tag!r}")
+        if tag == "meta":
+            if saw_meta:
+                raise ValueError("cert-v3 contains duplicate (meta ...) section")
+            saw_meta = True
+            for item in section[1:]:
+                if not isinstance(item, list) or not item:
+                    raise ValueError("cert-v3 (meta ...) entries must be non-empty lists")
+                mtag = _sym_val(item[0])
+                if mtag == "format":
+                    if fmt is not None:
+                        raise ValueError("cert-v3 (meta ...) contains duplicate (format ...)")
+                    if len(item) != 2 or _str_val(item[1]) is None:
+                        raise ValueError("cert-v3 (format ...) must contain a single string literal")
+                    fmt = _str_val(item[1])
+                elif mtag == "digests":
+                    if digests:
+                        raise ValueError("cert-v3 (meta ...) contains duplicate (digests ...)")
+                    for dig in item[1:]:
+                        if not isinstance(dig, list) or len(dig) != 2:
+                            raise ValueError("cert-v3 digest entry must be (key \"sha256:...\")")
+                        dk = _sym_val(dig[0])
+                        dv = _str_val(dig[1])
+                        if dk is None or dk not in allowed_digest_keys:
+                            raise ValueError(f"cert-v3 contains unexpected digest key {dk!r}")
+                        if dv is None:
+                            raise ValueError(f"cert-v3 digest {dk!r} must be a string literal")
+                        if dk in digests:
+                            raise ValueError(f"cert-v3 contains duplicate digest key {dk!r}")
+                        digests[dk] = dv
+                else:
+                    raise ValueError(f"cert-v3 (meta ...) contains unexpected entry {mtag!r}")
+        elif tag == "targets":
+            if saw_targets:
+                raise ValueError("cert-v3 contains duplicate (targets ...) section")
+            saw_targets = True
+            for entry in section[1:]:
+                if not isinstance(entry, list) or len(entry) < 2 or _sym_val(entry[0]) != "target":
+                    raise ValueError("cert-v3 (targets ...) entries must be (target <name> ...)")
+                tname = _sym_val(entry[1])
+                if tname is None:
+                    raise ValueError("cert-v3 (target ...) name must be a symbol")
+                for child in entry[2:]:
+                    if not isinstance(child, list) or not child:
+                        raise ValueError(f"cert-v3 target {tname!r} contains malformed child entry")
+                    ctag = _sym_val(child[0])
+                    if ctag is None or ctag not in allowed_target_children:
+                        raise ValueError(f"cert-v3 target {tname!r} contains unexpected entry {ctag!r}")
+                target_names.append(tname)
+        elif tag == "b-theory":
+            for entry in section[1:]:
+                if not isinstance(entry, list) or not entry:
+                    raise ValueError("cert-v3 (b-theory ...) entries must be non-empty lists")
+                btag = _sym_val(entry[0])
+                if btag not in ("ac", "assoc", "comm"):
+                    raise ValueError(f"cert-v3 (b-theory ...) contains unexpected entry {btag!r}")
+
+    if not saw_meta:
+        raise ValueError("cert-v3 missing required (meta ...) section")
+    if fmt != "anvil-buri-bundle-3":
+        raise ValueError(f"unsupported cert-v3 format: {fmt!r}")
+    if "spec" not in digests:
+        raise ValueError("cert-v3 missing required (spec ...) digest")
+    if "residual" not in digests:
+        raise ValueError("cert-v3 missing required (residual ...) digest")
+    if not saw_targets or not target_names:
+        raise ValueError("cert-v3 (targets ...) must list at least one target")
+    return fmt, digests, target_names
+
+
+def check_bundle_v3(
+    bundle_dir: Path,
+    spec_path: Path,
+    res_path: Path,
+    cert_kl_path: Path,
+    cert_kl_bytes: bytes,
+    cert_kl_text: str,
+    source_override: Path | None = None,
+) -> dict:
+    fmt, digests, target_names = parse_cert_v3(cert_kl_text)
+
+    spec_bytes = spec_path.read_bytes()
+    res_bytes = res_path.read_bytes()
+
+    expected_spec = digests["spec"]
+    actual_spec = sha256_prefixed(spec_bytes)
+    if expected_spec != actual_spec:
+        raise ValueError(f"spec.kl digest mismatch: expected {expected_spec!r}, got {actual_spec!r}")
+
+    expected_res = digests["residual"]
+    actual_res = sha256_prefixed(res_bytes)
+    if expected_res != actual_res:
+        raise ValueError(f"residual.kl digest mismatch: expected {expected_res!r}, got {actual_res!r}")
+
+    if source_override is not None:
+        expected_src = digests.get("source", "")
+        actual_src = sha256_prefixed(source_override.read_bytes())
+        if expected_src != actual_src:
+            raise ValueError(f"source digest mismatch: expected {expected_src!r}, got {actual_src!r}")
+
+    spec_text = spec_bytes.decode("utf-8")
+    res_text = res_bytes.decode("utf-8")
+    check_kl_sexp(spec_text, "spec.kl")
+    check_kl_sexp(res_text, "residual.kl")
+    check_rv64_subset(res_text, "residual.kl", enforce_allowlist=True)
+
+    entry_path = bundle_dir / "entry.kl"
+    if "entry" in digests or entry_path.is_file():
+        if not entry_path.is_file():
+            raise ValueError(f"missing required bundle file: {entry_path}")
+        if "entry" not in digests:
+            raise ValueError("cert-v3 missing (entry ...) digest for entry.kl")
+        entry_bytes = entry_path.read_bytes()
+        expected_entry = digests["entry"]
+        actual_entry = sha256_prefixed(entry_bytes)
+        if expected_entry != actual_entry:
+            raise ValueError(f"entry.kl digest mismatch: expected {expected_entry!r}, got {actual_entry!r}")
+        entry_text = entry_bytes.decode("utf-8")
+        check_kl_sexp(entry_text, "entry.kl")
+        check_rv64_subset(entry_text, "entry.kl")
+
+    # If a legacy certificate.json sidecar is also present, cross-check its digests.
+    cert_json_path = bundle_dir / "certificate.json"
+    if cert_json_path.is_file():
+        sidecar = json.loads(cert_json_path.read_text(encoding="utf-8"))
+        if sidecar.get("spec_kl_digest") != actual_spec:
+            raise ValueError(f"certificate.json spec.kl digest mismatch: expected {sidecar.get('spec_kl_digest')!r}, got {actual_spec!r}")
+        if sidecar.get("residual_kl_digest") != actual_res:
+            raise ValueError(f"certificate.json residual.kl digest mismatch: expected {sidecar.get('residual_kl_digest')!r}, got {actual_res!r}")
+        if "cert_kl_digest" in sidecar:
+            actual_cert_kl = sha256_prefixed(cert_kl_bytes)
+            if sidecar.get("cert_kl_digest") != actual_cert_kl:
+                raise ValueError(f"cert.kl digest mismatch: expected {sidecar.get('cert_kl_digest')!r}, got {actual_cert_kl!r}")
+        if "entry_kl_digest" in sidecar and entry_path.is_file():
+            actual_entry = sha256_prefixed(entry_path.read_bytes())
+            if sidecar.get("entry_kl_digest") != actual_entry:
+                raise ValueError(f"certificate.json entry.kl digest mismatch: expected {sidecar.get('entry_kl_digest')!r}, got {actual_entry!r}")
+        if source_override is not None and "source_digest" in sidecar:
+            actual_src = sha256_prefixed(source_override.read_bytes())
+            if sidecar.get("source_digest") != actual_src:
+                raise ValueError(f"certificate.json source digest mismatch: expected {sidecar.get('source_digest')!r}, got {actual_src!r}")
+
+    return {
+        "format": fmt,
+        "cert_version": "cert-v3",
+        "digests": digests,
+        "targets": [{"fn": name} for name in target_names],
+    }
+
+
 def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
     spec_path = bundle_dir / "spec.kl"
     res_path = bundle_dir / "residual.kl"
-    cert_path = bundle_dir / "certificate.json"
-    for p in (spec_path, res_path, cert_path):
+    for p in (spec_path, res_path):
         if not p.is_file():
             raise ValueError(f"missing required bundle file: {p}")
+
+    cert_kl_path = bundle_dir / "cert.kl"
+    if cert_kl_path.is_file():
+        cert_kl_bytes = cert_kl_path.read_bytes()
+        cert_kl_text = cert_kl_bytes.decode("utf-8")
+        check_cert_kl(cert_kl_text)
+        stripped = cert_kl_text.strip()
+        if stripped.startswith("(cert-v3") and (len(stripped) == 8 or stripped[8] in " \t\r\n()"):
+            return check_bundle_v3(
+                bundle_dir, spec_path, res_path, cert_kl_path,
+                cert_kl_bytes, cert_kl_text, source_override,
+            )
+
+    cert_path = bundle_dir / "certificate.json"
+    if not cert_path.is_file():
+        raise ValueError(f"missing required bundle file: {cert_kl_path} (or legacy {cert_path})")
 
     cert = json.loads(cert_path.read_text(encoding="utf-8"))
     if cert.get("format") != "anvil-buri-bundle-1":
@@ -402,7 +603,7 @@ def check_bundle(bundle_dir: Path, source_override: Path | None = None) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify an ANVIL -> Buri proof-carrying bundle.")
-    parser.add_argument("bundle", type=Path, help="Path to anvil-buri-bundle-1 directory")
+    parser.add_argument("bundle", type=Path, help="Path to ANVIL -> Buri bundle directory")
     parser.add_argument("--source", type=Path, default=None, help="Optional source .shen file to verify digest")
     args = parser.parse_args()
     try:

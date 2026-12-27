@@ -177,11 +177,12 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     cert["cert_kl_digest"] = sha256_prefixed(cert_v99)
     (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
     out = run_checker(bundle, expect_ok=False)
-    if "cert-v1 or (cert-v2" not in out:
+    if "cert-v1, (cert-v2, or (cert-v3" not in out:
         raise SystemExit(f"expected cert-v99 rejection, got:\n{out}")
 
     # 9. Real entry.kl using `pr` (non-allowlisted) still passes because entry.kl keeps the denylist.
     write_valid_bundle(bundle)
+    (bundle / "cert.kl").unlink(missing_ok=True)
     entry_pr = b'(defun app-main () (pr "ok" (stoutput)))\n'
     (bundle / "entry.kl").write_bytes(entry_pr)
     cert = json.loads((bundle / "certificate.json").read_text(encoding="utf-8"))
@@ -228,5 +229,99 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     out = run_checker(bundle, expect_ok=True)
     if "PASS anvil-check" not in out:
         raise SystemExit(f"expected PASS anvil-check for (type V0 (list number)), got:\n{out}")
+
+    # 12. Pure S-expr cert-v3 bundle without certificate.json (plus tamper tests).
+    v3_bundle = Path(tmp) / "v3-bundle"
+    v3_bundle.mkdir(parents=True, exist_ok=True)
+    v3_src = b"(define factor-fold X -> (+ (* X 2) (* X 3)))\n"
+    v3_spec = b"(defun factor-fold (V0) (+ (* V0 2) (* V0 3)))\n"
+    v3_res = b"(defun factor-fold (V0) (* 5 V0))\n"
+    v3_entry = b'(defun app-main () (pr "ok" (stoutput)))\n'
+    (v3_bundle / "spec.kl").write_bytes(v3_spec)
+    (v3_bundle / "residual.kl").write_bytes(v3_res)
+    (v3_bundle / "entry.kl").write_bytes(v3_entry)
+    v3_src_file = Path(tmp) / "v3_src.shen"
+    v3_src_file.write_bytes(v3_src)
+    src_dig = sha256_prefixed(v3_src)
+    spec_dig = sha256_prefixed(v3_spec)
+    res_dig = sha256_prefixed(v3_res)
+    entry_dig = sha256_prefixed(v3_entry)
+    cert_v3 = (
+        "(cert-v3\n"
+        "  (meta\n"
+        '    (format "anvil-buri-bundle-3")\n'
+        "    (digests\n"
+        f'      (source "{src_dig}")\n'
+        f'      (spec "{spec_dig}")\n'
+        f'      (residual "{res_dig}")\n'
+        f'      (entry "{entry_dig}")))\n'
+        "  (targets\n"
+        "    (target factor-fold\n"
+        "      (hop sc (defun factor-fold (V0) (+ (* V0 2) (* V0 3))) "
+        "(defun factor-fold (V0) (* 5 V0)))))\n"
+        "  (datatypes)\n"
+        "  (laws)\n"
+        "  (b-theory\n"
+        "    (ac + *)\n"
+        "    (assoc)\n"
+        "    (comm)))\n"
+    )
+    (v3_bundle / "cert.kl").write_text(cert_v3, encoding="utf-8")
+    out = run_checker(v3_bundle, "--source", v3_src_file, expect_ok=True)
+    if "PASS anvil-check" not in out or "factor-fold" not in out:
+        raise SystemExit(f"expected PASS anvil-check for pure cert-v3 bundle, got:\n{out}")
+
+    # Flip one hex digit in the residual digest inside cert.kl -> must fail loudly.
+    flipped_last = "0" if res_dig[-1] != "0" else "1"
+    bad_res_dig = res_dig[:-1] + flipped_last
+    (v3_bundle / "cert.kl").write_text(cert_v3.replace(res_dig, bad_res_dig), encoding="utf-8")
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "residual.kl digest mismatch" not in out:
+        raise SystemExit(f"expected residual.kl digest mismatch for tampered cert-v3, got:\n{out}")
+
+    # Flip one hex digit in the source digest inside cert.kl with --source -> must fail loudly.
+    flipped_src = "0" if src_dig[-1] != "0" else "1"
+    bad_src_dig = src_dig[:-1] + flipped_src
+    (v3_bundle / "cert.kl").write_text(cert_v3.replace(src_dig, bad_src_dig), encoding="utf-8")
+    out = run_checker(v3_bundle, "--source", v3_src_file, expect_ok=False)
+    if "source digest mismatch" not in out:
+        raise SystemExit(f"expected source digest mismatch for tampered cert-v3, got:\n{out}")
+
+    # Flip one hex digit in the entry digest inside cert.kl -> must fail loudly.
+    flipped_ent = "0" if entry_dig[-1] != "0" else "1"
+    bad_ent_dig = entry_dig[:-1] + flipped_ent
+    (v3_bundle / "cert.kl").write_text(cert_v3.replace(entry_dig, bad_ent_dig), encoding="utf-8")
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "entry.kl digest mismatch" not in out:
+        raise SystemExit(f"expected entry.kl digest mismatch for tampered cert-v3, got:\n{out}")
+
+    # Bracket inside cert-v3 is rejected.
+    (v3_bundle / "cert.kl").write_text(cert_v3.replace("(ac + *)", "(ac [+ *])"), encoding="utf-8")
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "Shen bracket" not in out:
+        raise SystemExit(f"expected Shen bracket rejection in cert-v3, got:\n{out}")
+
+    # Malformed cert-v3 without (meta ...) is rejected.
+    (v3_bundle / "cert.kl").write_text("(cert-v3 (targets (target factor-fold)))\n", encoding="utf-8")
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "missing required (meta" not in out:
+        raise SystemExit(f"expected missing meta rejection in cert-v3, got:\n{out}")
+
+    # Wrong cert-v3 format string is rejected.
+    (v3_bundle / "cert.kl").write_text(
+        cert_v3.replace("anvil-buri-bundle-3", "anvil-buri-bundle-99"), encoding="utf-8"
+    )
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "unsupported cert-v3 format" not in out:
+        raise SystemExit(f"expected unsupported cert-v3 format rejection, got:\n{out}")
+
+    # Allowlist check still runs on residual.kl for cert-v3 bundles.
+    evil_res = b"(defun factor-fold (V0) (evil-prim V0))\n"
+    evil_dig = sha256_prefixed(evil_res)
+    (v3_bundle / "residual.kl").write_bytes(evil_res)
+    (v3_bundle / "cert.kl").write_text(cert_v3.replace(res_dig, evil_dig), encoding="utf-8")
+    out = run_checker(v3_bundle, expect_ok=False)
+    if "outside RV64GC KLambda allowlist" not in out:
+        raise SystemExit(f"expected allowlist rejection on cert-v3 residual.kl, got:\n{out}")
 
 print("PASS tests/anvil_bundle.py")

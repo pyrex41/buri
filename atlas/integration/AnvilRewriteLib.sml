@@ -588,7 +588,8 @@ struct
              | _ => raise Fail "AnvilRewriteLib: malformed (rw <from> <to>) entry")
           else if is_vsym "egraph-rewrites" head then
             List.concat (map collect_rw_pairs_val rest)
-          else if is_vsym "cert-v2" head orelse is_vsym "cert-v1" head orelse
+          else if is_vsym "cert-v3" head orelse is_vsym "cert-v2" head orelse
+                  is_vsym "cert-v1" head orelse is_vsym "targets" head orelse
                   is_vsym "target" head then
             List.concat (map (fn x =>
               collect_rw_pairs_val x handle Fail _ => []) rest)

@@ -5,6 +5,7 @@ open HolKernel Parse boolLib bossLib wordsTheory integerTheory integer_wordTheor
      optionTheory buriObservationTheory buriKLSyntaxTheory buriKLValueTheory
      AnvilParseTheory AnvilBaseTheory AnvilStepLib AnvilFactorTheory
      buriShen0ValueTheory buriShen0MemTheory buriShen0HeapTheory
+     buriShen0ValBridgeTheory
      buriShen0BytecodeTheory buriA64Theory buriShen0EncodeArmTheory
      buriShen0Arm64JitTheory AnvilArm64ValTheory AnvilMetalTheory;
 
@@ -18,6 +19,7 @@ val _ = let
     "AnvilArm64Val",
     "buriShen0Arm64Jit",
     "buriShen0Bytecode",
+    "buriShen0ValBridge",
     "buriShen0Heap",
     "buriShen0Mem",
     "buriShen0Value",
@@ -59,14 +61,14 @@ val _ = let
        (base && 3w) = 0w ∧
        st.regs 0w = vfix x ∧
        st.regs 30w = ret_pc ⇒
-       ∃st'.
+       ∃st' (v:buriKLValue$value).
          a64_run_words 8 factor_fold_arm64_words st = SOME st' ∧
          st'.pc = ret_pc ∧
          st'.mem = st.mem ∧
          st'.regs 0w = vfix (5w * x) ∧
-         val_rel h (st'.regs 0w) (buriShen0Heap$VNum (buriShen0Heap$NInt (5 * w2i x))) ∧
-         run1 ^spec "factor-fold" (w2i x) =
-           SOME (VDone [] (Normal (buriKLValue$VNum (buriKLSyntax$NInt (5 * w2i x))))) ∧
+         v = buriKLValue$VNum (buriKLSyntax$NInt (5 * w2i x)) ∧
+         buri_val_rel h (st'.regs 0w) v ∧
+         run1 ^spec "factor-fold" (w2i x) = SOME (VDone [] (Normal v)) ∧
          run1 ^res "factor-fold" (w2i x) = run1 ^spec "factor-fold" (w2i x)”
 
   val exp_expr =
@@ -83,15 +85,14 @@ val _ = let
        st.regs 1w = vfix b ∧
        st.regs 2w = vfix c ∧
        st.regs 30w = ret_pc ⇒
-       ∃st'.
+       ∃st' (v:buriKLValue$value).
          a64_run_words 8 factor_expr_arm64_words st = SOME st' ∧
          st'.pc = ret_pc ∧
          st'.mem = st.mem ∧
          st'.regs 0w = vfix (a * (b + c)) ∧
-         val_rel h (st'.regs 0w)
-           (buriShen0Heap$VNum (buriShen0Heap$NInt (w2i a * (w2i b + w2i c)))) ∧
-         run3 ^spec "factor-expr" (w2i a) (w2i b) (w2i c) =
-           SOME (VDone [] (Normal (buriKLValue$VNum (buriKLSyntax$NInt (w2i a * (w2i b + w2i c)))))) ∧
+         v = buriKLValue$VNum (buriKLSyntax$NInt (w2i a * (w2i b + w2i c))) ∧
+         buri_val_rel h (st'.regs 0w) v ∧
+         run3 ^spec "factor-expr" (w2i a) (w2i b) (w2i c) = SOME (VDone [] (Normal v)) ∧
          run3 ^res "factor-expr" (w2i a) (w2i b) (w2i c) =
            run3 ^spec "factor-expr" (w2i a) (w2i b) (w2i c)”
 

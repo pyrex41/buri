@@ -90,10 +90,10 @@ struct
     andalso null (DB.axioms "AnvilParse")
     andalso null (DB.axioms "buriKLExamples");
 
-  (* Shared minimal JSON scanner for extracting target names from certificate.json. *)
+  (* S-expression reader for extracting target names from cert.kl (cert-v3/v2/v1),
+     with a minimal fallback for legacy certificate.json-only bundles. *)
   local
-    datatype jtok = LBrace | RBrace | LBrack | RBrack | Colon | Comma
-                  | JStr of string | Other
+    datatype sexp = SAtom of string | SStr of string | SList of sexp list
 
     fun readAll path =
       let
@@ -102,169 +102,218 @@ struct
         val _ = TextIO.closeIn ins
       in txt end
 
-    fun hexVal c =
-      if #"0" <= c andalso c <= #"9" then SOME (Char.ord c - Char.ord #"0")
-      else if #"a" <= c andalso c <= #"f" then SOME (10 + Char.ord c - Char.ord #"a")
-      else if #"A" <= c andalso c <= #"F" then SOME (10 + Char.ord c - Char.ord #"A")
-      else NONE
+    fun isWs c = c = #" " orelse c = #"\t" orelse c = #"\r" orelse c = #"\n"
 
-    fun encodeUtf8Bmp cp acc =
-      if cp < 128 then Char.chr cp :: acc
-      else if cp < 2048 then
-        Char.chr (128 + (cp mod 64)) :: Char.chr (192 + (cp div 64)) :: acc
-      else
-        Char.chr (128 + (cp mod 64)) ::
-        Char.chr (128 + ((cp div 64) mod 64)) ::
-        Char.chr (224 + (cp div 4096)) :: acc
-
-    fun lexJson s =
+    fun parseSexp s =
       let
         val n = String.size s
-        fun isWs c = c = #" " orelse c = #"\t" orelse c = #"\r" orelse c = #"\n"
-        fun isDelim c =
-          isWs c orelse c = #"{" orelse c = #"}" orelse c = #"[" orelse
-          c = #"]" orelse c = #":" orelse c = #"," orelse c = #"\""
         fun scanStr i acc =
+          if i >= n then raise Fail "AnvilStepLib: unterminated string in cert.kl"
+          else
+            let val c = String.sub (s, i) in
+              if c = #"\"" then (String.implode (List.rev acc), i + 1)
+              else scanStr (i + 1) (c :: acc)
+            end
+        fun scanAtom i =
+          if i >= n then i
+          else
+            let val c = String.sub (s, i) in
+              if isWs c orelse c = #"(" orelse c = #")" orelse c = #"\"" then i
+              else if c = #"[" orelse c = #"]" then
+                raise Fail "AnvilStepLib: unexpected Shen bracket in cert.kl"
+              else scanAtom (i + 1)
+            end
+        fun parseList i acc =
+          if i >= n then raise Fail "AnvilStepLib: unbalanced '(' in cert.kl"
+          else
+            let val c = String.sub (s, i) in
+              if isWs c then parseList (i + 1) acc
+              else if c = #")" then (SList (List.rev acc), i + 1)
+              else
+                let val (item, j) = parseOne i in
+                  parseList j (item :: acc)
+                end
+            end
+        and parseOne i =
+          if i >= n then raise Fail "AnvilStepLib: unexpected EOF in cert.kl"
+          else
+            let val c = String.sub (s, i) in
+              if isWs c then parseOne (i + 1)
+              else if c = #"(" then parseList (i + 1) []
+              else if c = #")" then raise Fail "AnvilStepLib: unexpected ')' in cert.kl"
+              else if c = #"[" orelse c = #"]" then
+                raise Fail "AnvilStepLib: unexpected Shen bracket in cert.kl"
+              else if c = #"\"" then
+                let val (str, j) = scanStr (i + 1) [] in (SStr str, j) end
+              else
+                let val j = scanAtom i in
+                  (SAtom (String.substring (s, i, j - i)), j)
+                end
+            end
+        fun parseAll i acc =
+          if i >= n then List.rev acc
+          else if isWs (String.sub (s, i)) then parseAll (i + 1) acc
+          else
+            let val (form, j) = parseOne i in
+              parseAll j (form :: acc)
+            end
+      in parseAll 0 [] end
+
+    fun collectTargetsFromItems [] acc = List.rev acc
+      | collectTargetsFromItems (SList (SAtom "target" :: SAtom nm :: _) :: rest) acc =
+          collectTargetsFromItems rest (nm :: acc)
+      | collectTargetsFromItems (_ :: rest) acc =
+          collectTargetsFromItems rest acc
+
+    fun extractCertTargets s =
+      case parseSexp s of
+        [SList (SAtom "cert-v3" :: sections)] =>
+          let
+            fun findTargets [] = raise Fail "AnvilStepLib: cert-v3 missing (targets ...) section"
+              | findTargets (SList (SAtom "targets" :: items) :: _) =
+                  collectTargetsFromItems items []
+              | findTargets (_ :: rest) = findTargets rest
+          in
+            ("cert-v3", findTargets sections)
+          end
+      | [SList (SAtom hdr :: items)] =>
+          if hdr = "cert-v2" orelse hdr = "cert-v1" then
+            (hdr, collectTargetsFromItems items [])
+          else raise Fail ("AnvilStepLib: unsupported cert.kl header: " ^ hdr)
+      | _ => raise Fail "AnvilStepLib: cert.kl must contain a single (cert-v3/v2/v1 ...) form"
+
+    (* Minimal fallback scanner for legacy certificate.json-only bundles. *)
+    fun readJsonTargets s =
+      let
+        val n = String.size s
+        fun skipWs i = if i < n andalso isWs (String.sub (s, i)) then skipWs (i + 1) else i
+        fun scanJStr i acc =
           if i >= n then raise Fail "AnvilStepLib: unterminated JSON string"
           else
             let val c = String.sub (s, i) in
               if c = #"\"" then (String.implode (List.rev acc), i + 1)
-              else if c = #"\\" then
-                if i + 1 >= n then raise Fail "AnvilStepLib: trailing backslash in JSON string"
-                else
-                  let val e = String.sub (s, i + 1) in
-                    if e = #"u" then
-                      if i + 5 >= n then raise Fail "AnvilStepLib: short \\uXXXX escape"
-                      else
-                        (case (hexVal (String.sub (s, i + 2)),
-                               hexVal (String.sub (s, i + 3)),
-                               hexVal (String.sub (s, i + 4)),
-                               hexVal (String.sub (s, i + 5))) of
-                           (SOME d0, SOME d1, SOME d2, SOME d3) =>
-                             let val cp = ((d0 * 16 + d1) * 16 + d2) * 16 + d3 in
-                               scanStr (i + 6) (encodeUtf8Bmp cp acc)
-                             end
-                         | _ => raise Fail "AnvilStepLib: invalid \\uXXXX escape")
-                    else
-                      let
-                        val ch =
-                          case e of
-                            #"\"" => #"\""
-                          | #"\\" => #"\\"
-                          | #"/"  => #"/"
-                          | #"b"  => #"\b"
-                          | #"f"  => #"\f"
-                          | #"n"  => #"\n"
-                          | #"r"  => #"\r"
-                          | #"t"  => #"\t"
-                          | _     => e
-                      in scanStr (i + 2) (ch :: acc) end
-                  end
-              else scanStr (i + 1) (c :: acc)
+              else if c = #"\\" andalso i + 1 < n then
+                scanJStr (i + 2) (String.sub (s, i + 1) :: acc)
+              else scanJStr (i + 1) (c :: acc)
             end
-        fun skipOther i =
-          if i >= n orelse isDelim (String.sub (s, i)) then i
-          else skipOther (i + 1)
-        fun loop i acc =
-          if i >= n then List.rev acc
+        fun skipJVal i =
+          let val j = skipWs i in
+            if j >= n then raise Fail "AnvilStepLib: unexpected EOF in JSON"
+            else
+              let val c = String.sub (s, j) in
+                if c = #"\"" then #2 (scanJStr (j + 1) [])
+                else if c = #"{" then skipBalanced (j + 1) 1 #"{" #"}"
+                else if c = #"[" then skipBalanced (j + 1) 1 #"[" #"]"
+                else skipAtom j
+              end
+          end
+        and skipBalanced i 0 _ _ = i
+          | skipBalanced i d openC closeC =
+              if i >= n then raise Fail "AnvilStepLib: unbalanced delimiter in JSON"
+              else
+                let val c = String.sub (s, i) in
+                  if c = #"\"" then skipBalanced (#2 (scanJStr (i + 1) [])) d openC closeC
+                  else if c = openC then skipBalanced (i + 1) (d + 1) openC closeC
+                  else if c = closeC then skipBalanced (i + 1) (d - 1) openC closeC
+                  else skipBalanced (i + 1) d openC closeC
+                end
+        and skipAtom i =
+          if i >= n then i
           else
             let val c = String.sub (s, i) in
-              if isWs c then loop (i + 1) acc
-              else if c = #"{" then loop (i + 1) (LBrace :: acc)
-              else if c = #"}" then loop (i + 1) (RBrace :: acc)
-              else if c = #"[" then loop (i + 1) (LBrack :: acc)
-              else if c = #"]" then loop (i + 1) (RBrack :: acc)
-              else if c = #":" then loop (i + 1) (Colon :: acc)
-              else if c = #"," then loop (i + 1) (Comma :: acc)
-              else if c = #"\"" then
-                let val (str, j) = scanStr (i + 1) [] in loop j (JStr str :: acc) end
-              else loop (skipOther (i + 1)) (Other :: acc)
+              if isWs c orelse c = #"," orelse c = #"}" orelse c = #"]" then i
+              else skipAtom (i + 1)
             end
-      in loop 0 [] end
-
-    fun skipVal [] = raise Fail "AnvilStepLib: unexpected EOF in JSON value"
-      | skipVal (LBrace :: rest) = skipObj rest
-      | skipVal (LBrack :: rest) = skipArr rest
-      | skipVal (_ :: rest) = rest
-    and skipObj (RBrace :: rest) = rest
-      | skipObj (JStr _ :: Colon :: rest) =
-          (case skipVal rest of
-             Comma :: rest' => skipObj rest'
-           | RBrace :: rest' => rest'
-           | _ => raise Fail "AnvilStepLib: malformed JSON object")
-      | skipObj _ = raise Fail "AnvilStepLib: malformed JSON object"
-    and skipArr (RBrack :: rest) = rest
-      | skipArr rest =
-          (case skipVal rest of
-             Comma :: rest' => skipArr rest'
-           | RBrack :: rest' => rest'
-           | _ => raise Fail "AnvilStepLib: malformed JSON array")
-
-    fun parseTargetObj (RBrace :: rest) fnOpt = (fnOpt, rest)
-      | parseTargetObj (JStr k :: Colon :: rest) fnOpt =
-          let
-            val (fnOpt', rest1) =
-              if k = "fn" then
-                (case rest of
-                   JStr v :: rest' => (SOME v, rest')
-                 | _ => (fnOpt, skipVal rest))
-              else (fnOpt, skipVal rest)
-          in
-            case rest1 of
-              Comma :: rest2 => parseTargetObj rest2 fnOpt'
-            | RBrace :: rest2 => (fnOpt', rest2)
-            | _ => raise Fail "AnvilStepLib: malformed target object in certificate.json"
+        fun scanObjForFn i fnOpt =
+          let val j = skipWs i in
+            if j >= n then raise Fail "AnvilStepLib: malformed target object in certificate.json"
+            else if String.sub (s, j) = #"}" then (fnOpt, j + 1)
+            else if String.sub (s, j) = #"," then scanObjForFn (j + 1) fnOpt
+            else if String.sub (s, j) = #"\"" then
+              let
+                val (k, kEnd) = scanJStr (j + 1) []
+                val cPos = skipWs kEnd
+                val _ = if cPos < n andalso String.sub (s, cPos) = #":" then ()
+                        else raise Fail "AnvilStepLib: expected ':' in certificate.json"
+                val vPos = skipWs (cPos + 1)
+              in
+                if k = "fn" andalso vPos < n andalso String.sub (s, vPos) = #"\"" then
+                  let val (v, vEnd) = scanJStr (vPos + 1) [] in
+                    scanObjForFn vEnd (SOME v)
+                  end
+                else scanObjForFn (skipJVal vPos) fnOpt
+              end
+            else raise Fail "AnvilStepLib: malformed target object in certificate.json"
           end
-      | parseTargetObj _ _ =
-          raise Fail "AnvilStepLib: malformed target object in certificate.json"
-
-    fun parseTargetsArr (RBrack :: rest) acc = (List.rev acc, rest)
-      | parseTargetsArr (LBrace :: rest) acc =
-          let
-            val (fnOpt, rest1) = parseTargetObj rest NONE
-            val acc' = case fnOpt of SOME nm => nm :: acc | NONE => acc
-          in
-            case rest1 of
-              Comma :: rest2 => parseTargetsArr rest2 acc'
-            | RBrack :: rest2 => (List.rev acc', rest2)
-            | _ => raise Fail "AnvilStepLib: malformed targets array in certificate.json"
+        fun scanArr i acc =
+          let val j = skipWs i in
+            if j >= n then raise Fail "AnvilStepLib: malformed targets array in certificate.json"
+            else if String.sub (s, j) = #"]" then List.rev acc
+            else if String.sub (s, j) = #"," then scanArr (j + 1) acc
+            else if String.sub (s, j) = #"{" then
+              let
+                val (fnOpt, nextPos) = scanObjForFn (j + 1) NONE
+                val acc' = case fnOpt of SOME nm => nm :: acc | NONE => acc
+              in scanArr nextPos acc' end
+            else raise Fail "AnvilStepLib: malformed targets array in certificate.json"
           end
-      | parseTargetsArr _ _ =
-          raise Fail "AnvilStepLib: malformed targets array in certificate.json"
-
-    fun parseTopObj (RBrace :: rest) acc = (acc, rest)
-      | parseTopObj (JStr k :: Colon :: rest) acc =
-          let
-            val (acc', rest1) =
-              if k = "targets" then
-                (case rest of
-                   LBrack :: rest' =>
-                     let val (names, rest'') = parseTargetsArr rest' [] in (names, rest'') end
-                 | _ => raise Fail "AnvilStepLib: targets field must be a JSON array")
-              else (acc, skipVal rest)
-          in
-            case rest1 of
-              Comma :: rest2 => parseTopObj rest2 acc'
-            | RBrace :: rest2 => (acc', rest2)
-            | _ => raise Fail "AnvilStepLib: malformed top-level object in certificate.json"
+        fun findTargetsKey i =
+          let val j = skipWs i in
+            if j >= n orelse String.sub (s, j) = #"}" then []
+            else if String.sub (s, j) = #"," then findTargetsKey (j + 1)
+            else if String.sub (s, j) = #"\"" then
+              let
+                val (k, kEnd) = scanJStr (j + 1) []
+                val cPos = skipWs kEnd
+                val _ = if cPos < n andalso String.sub (s, cPos) = #":" then ()
+                        else raise Fail "AnvilStepLib: expected ':' in certificate.json"
+                val vPos = skipWs (cPos + 1)
+              in
+                if k = "targets" andalso vPos < n andalso String.sub (s, vPos) = #"[" then
+                  scanArr (vPos + 1) []
+                else findTargetsKey (skipJVal vPos)
+              end
+            else raise Fail "AnvilStepLib: certificate.json must be a JSON object"
           end
-      | parseTopObj _ _ =
-          raise Fail "AnvilStepLib: malformed top-level object in certificate.json"
+        val start = skipWs 0
+      in
+        if start < n andalso String.sub (s, start) = #"{" then findTargetsKey (start + 1)
+        else raise Fail "AnvilStepLib: certificate.json must be a JSON object"
+      end
 
     fun dedup [] seen = List.rev seen
       | dedup (x :: xs) seen =
           if List.exists (fn y => y = x) seen then dedup xs seen
           else dedup xs (x :: seen)
+
+    fun siblingCertKl path =
+      let val dir = OS.Path.dir path in
+        if dir = "" then "cert.kl" else OS.Path.joinDirFile {dir = dir, file = "cert.kl"}
+      end
   in
     fun readTargetNames path =
-      case lexJson (readAll path) of
-        LBrace :: rest =>
-          let val (names, _) = parseTopObj rest []
-              val uniq = dedup names []
-          in
-            if null uniq then raise Fail "AnvilStepLib: no targets found in certificate.json"
-            else uniq
-          end
-      | _ => raise Fail "AnvilStepLib: certificate.json must be a JSON object"
+      let
+        val file = OS.Path.file path
+        val isJson = file = "certificate.json"
+        val certPath = if isJson then siblingCertKl path else path
+        val hasCert = OS.FileSys.access (certPath, [OS.FileSys.A_READ])
+        val names =
+          if not isJson then
+            #2 (extractCertTargets (readAll path))
+          else if hasCert then
+            let val (hdr, cnames) = extractCertTargets (readAll certPath) in
+              if hdr = "cert-v3" orelse not (null cnames) then cnames
+              else if OS.FileSys.access (path, [OS.FileSys.A_READ]) then
+                readJsonTargets (readAll path)
+              else cnames
+            end
+          else if OS.FileSys.access (path, [OS.FileSys.A_READ]) then
+            readJsonTargets (readAll path)
+          else raise Fail ("AnvilStepLib: neither cert.kl nor certificate.json found for " ^ path)
+        val uniq = dedup names []
+      in
+        if null uniq then raise Fail "AnvilStepLib: no targets found in cert.kl"
+        else uniq
+      end
   end;
 end;

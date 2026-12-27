@@ -7,6 +7,7 @@ val _ = (let
     "buriShen0EncodeArm",
     "buriShen0Mem",
     "buriShen0Heap",
+    "buriShen0ValBridge",
     "buriShen0Bytecode",
     "buriShen0Arm64Jit",
     "AnvilArm64Val"
@@ -387,6 +388,20 @@ val _ = (let
       Parse.Term [QUOTE "∀to_hp h w to_hp' h' w' v. spaces_disjoint h ∧ (w2n to_hp - w2n h.to_base) MOD 16 = 0 ∧ h.to_base <=+ to_hp ∧ s0_gc_copy_root to_hp h w = SOME (to_hp', h', w') ∧ val_rel_in h (live_region h to_hp) w v ⇒ spaces_disjoint h' ∧ h'.from_base = h.from_base ∧ h'.from_end = h.from_end ∧ h'.to_base = h.to_base ∧ h'.to_end = h.to_end ∧ h'.hp = h.hp ∧ (w2n to_hp' - w2n h'.to_base) MOD 16 = 0 ∧ h'.to_base <=+ to_hp' ∧ to_hp <=+ to_hp' ∧ (∀w2 v2. val_rel_in h (live_region h to_hp) w2 v2 ⇒ val_rel_in h' (live_region h' to_hp') w2 v2) ∧ val_rel_in h' (live_region h' to_hp') w' v"]),
     ("buriShen0Heap", "gc_copy_roots_preserves_val_rel",
       Parse.Term [QUOTE "∀ws vs to_hp h0 to_hp' h' ws'. spaces_disjoint h0 ∧ (w2n to_hp - w2n h0.to_base) MOD 16 = 0 ∧ h0.to_base <=+ to_hp ∧ s0_gc_copy_roots to_hp h0 ws = SOME (to_hp', h', ws') ∧ LIST_REL (val_rel_in h0 (live_region h0 to_hp)) ws vs ⇒ spaces_disjoint h' ∧ h'.from_base = h0.from_base ∧ h'.from_end = h0.from_end ∧ h'.to_base = h0.to_base ∧ h'.to_end = h0.to_end ∧ h'.hp = h0.hp ∧ (w2n to_hp' - w2n h'.to_base) MOD 16 = 0 ∧ h'.to_base <=+ to_hp' ∧ to_hp <=+ to_hp' ∧ (∀w2 v2. val_rel_in h0 (live_region h0 to_hp) w2 v2 ⇒ val_rel_in h' (live_region h' to_hp') w2 v2) ∧ LIST_REL (val_rel_in h' (live_region h' to_hp')) ws' vs ∧ EVERY (λ(w, v). val_rel_in h' (live_region h' to_hp') w v) (ZIP (ws', vs))"]),
+
+    (* --- buriShen0ValBridge (6) --- *)
+    ("buriShen0ValBridge", "s0_kl_to_buri_11",
+      Parse.Term [QUOTE "∀k1 k2:buriShen0Heap$kl_val. s0_kl_to_buri k1 = s0_kl_to_buri k2 ⇔ k1 = k2"]),
+    ("buriShen0ValBridge", "buri_val_rel_fixnum",
+      Parse.Term [QUOTE "∀h n. fix_fits n ⇒ buri_val_rel h (vfix n) (buriKLValue$VNum (buriKLSyntax$NInt (w2i n)))"]),
+    ("buriShen0ValBridge", "alloc_pair_preserves_buri_val_rel",
+      Parse.Term [QUOTE "∀h wa wd h' wnew va vd. spaces_disjoint h ∧ s0_alloc_pair h wa wd = SOME (h', wnew) ∧ buri_val_rel h wa va ∧ buri_val_rel h wd vd ⇒ (∀w v. buri_val_rel h w v ⇒ buri_val_rel h' w v) ∧ buri_val_rel h' wnew (buriKLValue$VCons va vd)"]),
+    ("buriShen0ValBridge", "write_forward_preserves_buri_val_rel",
+      Parse.Term [QUOTE "∀h to_hp p dst h'. (w2n p - w2n h.from_base) MOD 16 = 0 ∧ p + 16w <=+ h.hp ∧ (w2n dst - w2n h.to_base) MOD 16 = 0 ∧ h.mem p ≠ VM_FORWARD ∧ h.mem dst = h.mem p ∧ h.mem (dst + 8w) = h.mem (p + 8w) ∧ s0_write_forward h p dst = SOME h' ⇒ (∀w v. buri_val_rel_in h (live_region h to_hp) w v ⇒ buri_val_rel h' w v) ∧ (∀v. buri_val_rel_in h (live_region h to_hp) (p || TAG_PAIR) v ⇒ buri_val_rel h' (dst || TAG_PAIR) v ∧ buri_val_rel h' (p || TAG_PAIR) v)"]),
+    ("buriShen0ValBridge", "gc_copy_roots_preserves_buri_val_rel",
+      Parse.Term [QUOTE "∀ws vs to_hp h0 to_hp' h' ws'. spaces_disjoint h0 ∧ (w2n to_hp - w2n h0.to_base) MOD 16 = 0 ∧ h0.to_base <=+ to_hp ∧ s0_gc_copy_roots to_hp h0 ws = SOME (to_hp', h', ws') ∧ LIST_REL (buri_val_rel_in h0 (live_region h0 to_hp)) ws vs ⇒ spaces_disjoint h' ∧ h'.from_base = h0.from_base ∧ h'.from_end = h0.from_end ∧ h'.to_base = h0.to_base ∧ h'.to_end = h0.to_end ∧ h'.hp = h0.hp ∧ (w2n to_hp' - w2n h'.to_base) MOD 16 = 0 ∧ h'.to_base <=+ to_hp' ∧ to_hp <=+ to_hp' ∧ (∀w2 v2. buri_val_rel_in h0 (live_region h0 to_hp) w2 v2 ⇒ buri_val_rel_in h' (live_region h' to_hp') w2 v2) ∧ LIST_REL (buri_val_rel_in h' (live_region h' to_hp')) ws' vs ∧ EVERY (λ(w, v). buri_val_rel_in h' (live_region h' to_hp') w v) (ZIP (ws', vs))"]),
+    ("buriShen0ValBridge", "s0_kl_to_buri_vok",
+      Parse.Term [QUOTE "∀(kv:buriShen0Heap$kl_val) (n:num). buriKLValue$vok n (s0_kl_to_buri kv)"]),
 
     (* --- buriShen0Bytecode (14) --- *)
     ("buriShen0Bytecode", "bc_eval_mono",

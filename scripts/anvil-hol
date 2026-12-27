@@ -10,8 +10,9 @@ mkdir -p _build/anvil
 work=$(mktemp -d "$root/_build/anvil/replay.XXXXXXXX")
 base_dir="$root/_build/anvil/base"
 echo "Replay directory $work"
-cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
+cp "$bundle/"{spec.kl,residual.kl} "$work/"
 if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
+if [[ -f "$bundle/certificate.json" ]]; then cp "$bundle/certificate.json" "$work/"; fi
 cd atlas
 (cd buri32/upstream && sha256sum -c ../upstream.sha256)
 
@@ -109,9 +110,70 @@ else
 fi
 
 suite=$(python3 -c '
-import json, sys
-data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
-targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
+import json, os, sys
+work = sys.argv[1]
+cert_kl = os.path.join(work, "cert.kl")
+cert_json = os.path.join(work, "certificate.json")
+
+def targets_from_cert_kl(path):
+    text = open(path, "r", encoding="utf-8").read()
+    tokens = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+        elif ch in "()":
+            tokens.append(ch)
+            i += 1
+        elif ch == "\"":
+            j = text.find("\"", i + 1)
+            if j == -1:
+                raise SystemExit("unterminated string in cert.kl")
+            tokens.append(text[i:j + 1])
+            i = j + 1
+        else:
+            j = i
+            while j < n and not text[j].isspace() and text[j] not in "()\"[]":
+                j += 1
+            tokens.append(text[i:j])
+            i = j
+    pos = 0
+    def parse_one():
+        nonlocal pos
+        tok = tokens[pos]
+        pos += 1
+        if tok == "(":
+            items = []
+            while tokens[pos] != ")":
+                items.append(parse_one())
+            pos += 1
+            return items
+        return tok
+    form = parse_one()
+    if not isinstance(form, list) or not form:
+        return set()
+    hdr = form[0]
+    found = set()
+    def scan_items(items):
+        for item in items:
+            if isinstance(item, list) and len(item) >= 2 and item[0] == "target" and isinstance(item[1], str):
+                found.add(item[1])
+    if hdr == "cert-v3":
+        for sec in form[1:]:
+            if isinstance(sec, list) and sec and sec[0] == "targets":
+                scan_items(sec[1:])
+    elif hdr in ("cert-v1", "cert-v2"):
+        scan_items(form[1:])
+    return found
+
+targets = set()
+if os.path.isfile(cert_kl):
+    targets = targets_from_cert_kl(cert_kl)
+if not targets and os.path.isfile(cert_json):
+    data = json.load(open(cert_json, "r", encoding="utf-8"))
+    targets = {t.get("fn") for t in data.get("targets", []) if isinstance(t, dict) and t.get("fn")}
+
 factor_fns = {"factor-expr", "factor-comm", "factor-fold"}
 packet_fns = {"handle-frame"}
 tree_fns = {"fast-sum"}
@@ -128,7 +190,7 @@ elif targets:
     print("generic")
 else:
     raise SystemExit(f"empty target set for anvil-hol: {sorted(targets)!r}")
-' "$work/certificate.json")
+' "$work")
 if [[ "$suite" == "packet" ]]; then
   cp integration/AnvilPacketScript.sml "$work/AnvilPacketScript.sml"
 elif [[ "$suite" == "tree" ]]; then
@@ -265,16 +327,69 @@ elif [[ "$suite" == "generic" ]]; then
   (cd "$work"
     run_hol_audit "$root/atlas/integration/anvil_generic_audit.sml" >audit.log 2>&1
     target_specs=$(python3 -c '
-import json, sys
-data = json.load(open("certificate.json", "r", encoding="utf-8"))
+import json, os, sys
 seen = []
-for t in data.get("targets", []):
-    if isinstance(t, dict) and t.get("fn"):
-        fn = t["fn"]
-        if fn not in seen:
-            seen.append(fn)
+def targets_from_cert_kl(path):
+    text = open(path, "r", encoding="utf-8").read()
+    tokens = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+        elif ch in "()":
+            tokens.append(ch)
+            i += 1
+        elif ch == "\"":
+            j = text.find("\"", i + 1)
+            if j == -1:
+                raise SystemExit("unterminated string in cert.kl")
+            tokens.append(text[i:j + 1])
+            i = j + 1
+        else:
+            j = i
+            while j < n and not text[j].isspace() and text[j] not in "()\"[]":
+                j += 1
+            tokens.append(text[i:j])
+            i = j
+    pos = 0
+    def parse_one():
+        nonlocal pos
+        tok = tokens[pos]
+        pos += 1
+        if tok == "(":
+            items = []
+            while tokens[pos] != ")":
+                items.append(parse_one())
+            pos += 1
+            return items
+        return tok
+    form = parse_one()
+    out = []
+    def scan(items):
+        for item in items:
+            if isinstance(item, list) and len(item) >= 2 and item[0] == "target" and isinstance(item[1], str):
+                if item[1] not in out:
+                    out.append(item[1])
+    if isinstance(form, list) and form:
+        if form[0] == "cert-v3":
+            for sec in form[1:]:
+                if isinstance(sec, list) and sec and sec[0] == "targets":
+                    scan(sec[1:])
+        elif form[0] in ("cert-v1", "cert-v2"):
+            scan(form[1:])
+    return out
+if os.path.isfile("cert.kl"):
+    seen = targets_from_cert_kl("cert.kl")
+if not seen and os.path.isfile("certificate.json"):
+    data = json.load(open("certificate.json", "r", encoding="utf-8"))
+    for t in data.get("targets", []):
+        if isinstance(t, dict) and t.get("fn"):
+            fn = t["fn"]
+            if fn not in seen:
+                seen.append(fn)
 if not seen:
-    raise SystemExit("no targets in certificate.json")
+    raise SystemExit("no targets in cert.kl or certificate.json")
 text = open("residual.kl", "r", encoding="utf-8").read()
 n = len(text)
 def parse_arities(src):
@@ -387,8 +502,9 @@ cmp "$bundle/spec.kl" "$work/spec.kl"
 cmp "$bundle/residual.kl" "$work/residual.kl"
 if [[ -f "$bundle/cert.kl" ]]; then cmp "$bundle/cert.kl" "$work/cert.kl"; fi
 (cd "$work"
-  files=(spec.kl residual.kl certificate.json)
+  files=(spec.kl residual.kl)
   if [[ -f cert.kl ]]; then files+=(cert.kl); fi
+  if [[ -f certificate.json ]]; then files+=(certificate.json); fi
   sha256sum "${files[@]}" *Script.sml "$base_dir/base.stamp" "$base_dir/AnvilBaseScript.sml" "$base_dir/AnvilParseScript.sml" "$base_dir/AnvilStepLib.sml" >replay.sha256
 )
 echo "HOL4 replay passed for $bundle/residual.kl"

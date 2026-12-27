@@ -107,7 +107,9 @@ struct
     case dest_kl_list item_tm of
       head_tm :: rest =>
         let val tag = dest_vsym head_tm in
-          if tag = "target" then
+          if tag = "targets" then
+            List.concat (map parse_target_items rest)
+          else if tag = "target" then
             (case rest of
                fn_v :: entries =>
                  let val target_name = dest_vsym fn_v in
@@ -132,9 +134,9 @@ struct
           (case dest_kl_list cert_form of
              hdr_v :: body_items =>
                let val hdr = dest_vsym hdr_v in
-                 if hdr = "cert-v2" orelse hdr = "cert-v1" then
+                 if hdr = "cert-v3" orelse hdr = "cert-v2" orelse hdr = "cert-v1" then
                    List.concat (map parse_target_items body_items)
-                 else raise Fail ("AnvilSimLib: expected cert-v2/cert-v1 header, got " ^ hdr)
+                 else raise Fail ("AnvilSimLib: expected cert-v3/cert-v2/cert-v1 header, got " ^ hdr)
                end
            | [] => raise Fail "AnvilSimLib: empty certificate form")
       | _ => raise Fail "AnvilSimLib: certificate must contain a single top-level form"

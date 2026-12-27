@@ -99,12 +99,27 @@ Definition findTargetHops_def:
   (findTargetHops _ _ = NONE)
 End
 
+Definition findTargetHopsV3_def:
+  (findTargetHopsV3 nm VNil = NONE) ∧
+  (findTargetHopsV3 nm (VCons (VCons (VSym tg) rest_item) rest) =
+    if tg = of_string "meta" ∨ tg = of_string "datatypes" ∨
+       tg = of_string "laws" ∨ tg = of_string "b-theory" then
+      findTargetHopsV3 nm rest
+    else if tg = of_string "targets" then
+      findTargetHops nm rest_item
+    else NONE) ∧
+  (findTargetHopsV3 _ (VCons _ _) = NONE) ∧
+  (findTargetHopsV3 _ _ = NONE)
+End
+
 Definition parseTargetHops_def:
   parseTargetHops nm bytes =
     case formsListN bytes of
-      SOME (VCons (VCons (VSym hdr) targets) VNil) =>
+      SOME (VCons (VCons (VSym hdr) body) VNil) =>
         if hdr = of_string "cert-v1" ∨ hdr = of_string "cert-v2"
-        then findTargetHops nm targets
+        then findTargetHops nm body
+        else if hdr = of_string "cert-v3"
+        then findTargetHopsV3 nm body
         else NONE
     | _ => NONE
 End

@@ -37,8 +37,9 @@ fi
 mkdir -p "$root/_build/anvil"
 work=$(mktemp -d "$root/_build/anvil/metal.XXXXXXXX")
 echo "Metal replay directory $work"
-cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
+cp "$bundle/"{spec.kl,residual.kl} "$work/"
 if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
+if [[ -f "$bundle/certificate.json" ]]; then cp "$bundle/certificate.json" "$work/"; fi
 cp "$root/atlas/integration/AnvilFactorScript.sml" "$work/AnvilFactorScript.sml"
 cp "$root/atlas/integration/AnvilMetalScript.sml" "$work/AnvilMetalScript.sml"
 

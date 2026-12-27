@@ -110,7 +110,7 @@ struct
       hdr :: rest =>
         if is_vsym "datatype" hdr then [parse_datatype_val tm]
         else if is_vsym "datatypes" hdr then map parse_datatype_val rest
-        else if is_vsym "cert-v2" hdr orelse is_vsym "cert-v1" hdr then
+        else if is_vsym "cert-v3" hdr orelse is_vsym "cert-v2" hdr orelse is_vsym "cert-v1" hdr then
           List.concat (map (fn x => collect_datatypes_val x handle Fail _ => []) rest)
         else []
     | [] => [];

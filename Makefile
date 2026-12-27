@@ -1093,6 +1093,7 @@ anvil-prove-metal:
 .PHONY: check-shen0
 check-shen0:
 	@HOL_BIN="$${HOL4_ROOT:-$(CURDIR)/.tools/hol4-k14}/bin"; \
+	BASE_DIR="$(CURDIR)/_build/anvil/base"; \
 	cd "$(CURDIR)/hol4/shen0" && \
-	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ParseTheory.uo buriShen0ValueTheory.uo buriA64Theory.uo buriShen0EncodeArmTheory.uo buriShen0MemTheory.uo buriShen0HeapTheory.uo buriShen0BytecodeTheory.uo buriShen0Arm64JitTheory.uo AnvilArm64ValTheory.uo && \
-	"$$HOL_BIN/hol" < audit_shen0.sml
+	"$$HOL_BIN/Holmake" -I "$$BASE_DIR" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ParseTheory.uo buriShen0ValueTheory.uo buriA64Theory.uo buriShen0EncodeArmTheory.uo buriShen0MemTheory.uo buriShen0HeapTheory.uo buriShen0ValBridgeTheory.uo buriShen0BytecodeTheory.uo buriShen0Arm64JitTheory.uo AnvilArm64ValTheory.uo && \
+	{ printf 'val _ = loadPath := "%s" :: !loadPath;\n' "$$BASE_DIR"; cat audit_shen0.sml; } | "$$HOL_BIN/hol"
