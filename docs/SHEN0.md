@@ -22,7 +22,7 @@ With HOL4 K14 installed (`scripts/bootstrap-hol4`, or via `HOL4_ROOT`), run:
 make check-shen0
 ```
 
-This compiles all five theories (`buriShen0CoreTheory`, `buriShen0ParseTheory`, `buriShen0ValueTheory`, `buriA64Theory`, `buriShen0EncodeArmTheory`) with `Holmake` and runs [audit_shen0.sml](../hol4/shen0/audit_shen0.sml), loading every theory inside exception handling and verifying exact conclusion `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms across all five theories.
+This compiles all eight theories (`buriShen0CoreTheory`, `buriShen0ParseTheory`, `buriShen0ValueTheory`, `buriA64Theory`, `buriShen0EncodeArmTheory`, `buriShen0MemTheory`, `buriShen0HeapTheory`, `buriShen0BytecodeTheory`) with `Holmake` and runs [audit_shen0.sml](../hol4/shen0/audit_shen0.sml), loading every theory inside exception handling and verifying exact conclusion `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms across all eight theories.
 
 ## Verified theorems
 
@@ -41,13 +41,16 @@ This compiles all five theories (`buriShen0CoreTheory`, `buriShen0ParseTheory`, 
 | [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `decode_enc_movz`, `decode_enc_movk`, `decode_enc_cset`, `decode_enc_stack_load`, `decode_enc_stack_load_second`, `decode_enc_stack_load_tag`, `decode_enc_stack_replace`, `decode_enc_stack_replace_second`, `decode_enc_adr`, `decode_enc_test_zero`, `decode_enc_jump`, `decode_enc_ret` | Exact round-trip decode proofs for `arm-movz`, `arm-movk`, `arm-cset`, all 5 `arm-stack` wrappers (`0w <= slot ∧ slot <= 2047w`), `arm-adr`, `arm-test-zero` (`cbz`/`cbnz`), `arm-jump` (`b`/`bl`), and `arm-ret` under the exact range and alignment guards of `encode-arm.shen0`. |
 | [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `decode_enc_cmp`, `decode_enc_sdiv_temp`, `decode_enc_udiv_temp`, `decode_enc_msub`, `decode_enc_add`, `decode_enc_sub`, `decode_enc_mul`, `decode_enc_band`, `decode_enc_bor`, `decode_enc_bxor`, `decode_enc_shl`, `decode_enc_sar`, `decode_enc_shr`, `decode_enc_rotr`, `decode_enc_sdiv`, `decode_enc_udiv` | Exact 32-bit/64-bit (`w = 0w ∨ w = 1w`) round-trip decode proofs for all 16 `arm-sized` ALU encoders. |
 | [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `step_enc_adr`, `step_enc_jump_b`, `step_enc_jump_bl`, `step_enc_ret` | Operational `a64_step` execution theorems recovering exact `s.pc + d` target addresses and link-register updates for encoded PC-relative/control instructions. |
+| [buriShen0Mem](../hol4/shen0/buriShen0MemScript.sml) | `aligned8_*`, `aligned16_*`, `pair_no_wrap_*`, `non_overlapping_pair_disjoint`, `from_to_pair_disjoint`, `forward_fits_object`, `alloc_pair_*`, `forward_*`, `copy_pair_*` (22) | Word-addressed semispace heap model (`s0_heap`), 8/16-byte alignment & non-aliasing/no-wrap lemmas, Cheney forwarding width justified by `words_ge_2`, bump allocation, and pair copy/forward frame theorems. |
+| [buriShen0Heap](../hol4/shen0/buriShen0HeapScript.sml) | `fix_fits_*`, `w2i_bounds_fix_fits`, `fix_eq_iff`, `imm_tags_disjoint`, `val_rel_in_*`, `val_rel_fixnum`, `stride16_disjoint`, `live_region_non_overlapping`, `s0_alloc_pair_inv`, `s0_copy_pair_inv`, `alloc_pair_preserves_val_rel*`, `forward_pair_preserves_val_rel*`, `gc_copy_root_preserves_val_rel`, `gc_copy_roots_preserves_val_rel` (34) | Inductive heap representation relation `val_rel_in`/`val_rel` (with `VM_FORWARD` indirection) connecting Shen/0 `word64` values to a self-contained pure subset (`kl_num`/`kl_val`) mirroring `buriKLValue`, signed 62-bit fixnum exactness, and allocation/forwarding/multi-root GC preservation proofs. |
+| [buriShen0Bytecode](../hol4/shen0/buriShen0BytecodeScript.sml) | `bc_eval_mono`, `bc_mov_refines`, `bc_lit_fix_refines`, `bc_add_fix_refines`, `bc_sub_fix_refines`, `bc_mul_fix_refines`, `bc_mul_fix_refines_int`, `bc_cons_refines`, `bc_hd_refines`, `bc_tl_refines`, `bc_eq_refines`, `factor_fold_bc_refines`, `factor_expr_bc_refines`, `handle_frame_bc_refines` (14) | Register bytecode core (`bc_instr`, `bc_step`, `bc_eval`), per-instruction `val_rel`-preserving refinement theorems (with overflow guard on multiplication), and concrete end-to-end `kl_refines_bc` theorems for `(* 5 x)`, `(* a (+ b c))`, and `(hd v)`. |
 
-All 109 audited theorems have zero `cheat`, zero `mk_thm`, zero `oracle`, and zero axioms.
+All 179 audited theorems have zero `cheat`, zero `mk_thm`, zero `oracle`, and zero axioms.
 
 ## Scope
 
-`hol4/shen0/` currently covers the pure Shen/0 expression/word core semantics, live `value.shen0` parsing, unshared and shared `value.shen0` layout/GC-slot invariants, and bit-accurate ARM64 decoding/stepping for the instruction subset emitted by `encode-arm.shen0`. It does not yet prove:
+`hol4/shen0/` currently covers the pure Shen/0 expression/word core semantics, live `value.shen0` parsing, unshared and shared `value.shen0` layout/GC-slot invariants, bit-accurate ARM64 decoding/stepping for the instruction subset emitted by `encode-arm.shen0`, a semispace heap/forwarding/GC-copying `val_rel` layer (over a self-contained `kl_num`/`kl_val` pure subset mirroring `buriKLValue` so `hol4/shen0/` stays buildable via `Holmake --no_prereqs` without emitting artifacts in `hol4/`), and a register bytecode validator with concrete end-to-end `kl_refines_bc` refinements. It does not yet prove:
 
-- the full heap/collector runtime (`heap.shen0`, `promote.shen0`, `objects.shen0`, `storage.shen0`);
+- the full heap/collector runtime AST parsed directly from `heap.shen0`/`promote.shen0`/`objects.shen0`/`storage.shen0`;
 - `encode-arm.shen0` byte-buffer emission (`branch-le`) or non-parameterized fixed-word helpers; or
-- end-to-end JIT emitter and bytecode-lowering correctness.
+- end-to-end ARM64 JIT emission from register bytecode.
