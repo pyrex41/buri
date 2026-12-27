@@ -1,7 +1,7 @@
 (* Exact formalization of shen-jit v0.23 src/runtime/core/value.shen0.
    Source SHA-256: 541b3fa32d0e8fa83b20038f65e2f72c51d586140ee8e09cd95e0a01c49cc814 *)
 open HolKernel Parse boolLib bossLib;
-open wordsTheory blastLib optionTheory listTheory stringTheory buriShen0CoreTheory;
+open wordsTheory blastLib optionTheory listTheory stringTheory buriShen0CoreTheory buriShen0ParseTheory;
 
 val _ = new_theory "buriShen0Value";
 
@@ -675,6 +675,195 @@ Theorem pair_slots_in_bounds:
     vfirst h + vcount h <=+ vwords h
 Proof
   simp layout_rws >> BBLAST_TAC
+QED
+
+(* --- Shared-header invariants (bit 7 = VM_SHARED = 128w) --- *)
+
+Theorem header_shared_is_header:
+  ∀t n:word64. vis_header (vheader t n || VM_SHARED)
+Proof
+  simp (VM_SHARED_def :: layout_rws) >> BBLAST_TAC
+QED
+
+Theorem header_shared_not_pointer:
+  ∀t n:word64. ¬vis_pointer (vheader t n || VM_SHARED)
+Proof
+  simp (VM_SHARED_def :: layout_rws) >> BBLAST_TAC
+QED
+
+Theorem header_shared_not_fix:
+  ∀t n:word64. ¬vis_fix (vheader t n || VM_SHARED)
+Proof
+  simp (VM_SHARED_def :: layout_rws) >> BBLAST_TAC
+QED
+
+Theorem type_header_shared:
+  ∀t n:word64. t <+ 16w ⇒ vtype (vheader t n || VM_SHARED) = t
+Proof
+  simp (VM_SHARED_def :: layout_rws) >> BBLAST_TAC
+QED
+
+Theorem size_header_shared:
+  ∀t n:word64. t <+ 32w ∧ n <+ (1w << 56) ⇒ vsize (vheader t n || VM_SHARED) = n
+Proof
+  rpt strip_tac >>
+  simp[vsize_def, vheader_def, TAG_HEADER_def, VM_SHARED_def] >>
+  ‘(t << 3) >>> 8 = 0w’ by
+    (qpat_x_assum ‘t <+ 32w’ mp_tac >> BBLAST_TAC) >>
+  ‘(n << 8) >>> 8 = n’ by
+    (qpat_x_assum ‘n <+ _’ mp_tac >> BBLAST_TAC) >>
+  ‘∀a b:word64. (a || b) >>> 8 = (a >>> 8) || (b >>> 8)’ by BBLAST_TAC >>
+  simp[]
+QED
+
+Theorem words_ge_2_shared:
+  ∀t n:word64.
+    1w <=+ t ∧ t <+ 12w ∧ n <+ (1w << 55) ⇒
+    2w <=+ vwords (vheader t n || VM_SHARED)
+Proof
+  rpt strip_tac >>
+  ‘t <+ 16w ∧ t <+ 32w ∧ n <+ (1w << 56)’ by
+    (rpt (pop_assum mp_tac) >> simp[WORD_LO, WORD_LS] >> decide_tac) >>
+  simp[vwords_def, header_shared_is_header, type_header_shared, size_header_shared] >>
+  ‘vwords (vheader t n) = vextent t n’ by
+    simp[vwords_def, header_is_header, type_header, size_header] >>
+  metis_tac[words_ge_2]
+QED
+
+Theorem managed_slots_in_bounds_shared:
+  ∀t n:word64.
+    1w <=+ t ∧ t <+ 12w ∧ n <+ (1w << 55) ⇒
+    vfirst (vheader t n || VM_SHARED) + vcount (vheader t n || VM_SHARED) <=+
+    vwords (vheader t n || VM_SHARED)
+Proof
+  rpt strip_tac >>
+  ‘t <+ 16w ∧ t <+ 32w ∧ n <+ (1w << 56)’ by
+    (rpt (pop_assum mp_tac) >> simp[WORD_LO, WORD_LS] >> decide_tac) >>
+  ‘vfirst (vheader t n || VM_SHARED) = vfirst (vheader t n) ∧
+   vcount (vheader t n || VM_SHARED) = vcount (vheader t n) ∧
+   vwords (vheader t n || VM_SHARED) = vwords (vheader t n)’ by
+    simp[vfirst_def, vcount_def, vwords_def,
+         header_shared_is_header, type_header_shared, size_header_shared,
+         header_is_header, type_header, size_header] >>
+  metis_tac[managed_slots_in_bounds]
+QED
+
+(* --- Exact verbatim v0.23 src/runtime/core/value.shen0 (lines 25-98) --- *)
+
+Definition value_const_table_def:
+  value_const_table : s0_const_table = [
+    ("tag.object",     TAG_OBJECT);
+    ("tag.pair",       TAG_PAIR);
+    ("tag.proc",       TAG_PROC);
+    ("tag.symbol",     TAG_SYMBOL);
+    ("tag.header",     TAG_HEADER);
+    ("type.string",    T_STRING);
+    ("type.bytes",     T_BYTES);
+    ("type.symbol",    T_SYMBOL);
+    ("type.float",     T_FLOAT);
+    ("type.vector",    T_VECTOR);
+    ("type.closure",   T_CLOSURE);
+    ("type.foreign",   T_FOREIGN);
+    ("type.code",      T_CODE);
+    ("type.exception", T_EXCEPTION);
+    ("type.stream",    T_STREAM);
+    ("type.pointer",   T_POINTER);
+    ("sym.words",      SYM_WORDS);
+    ("float.words",    FLOAT_WORDS);
+    ("clo.code",       CLO_CODE);
+    ("clo.caps",       CLO_CAPS);
+    ("foreign.desc",   FOREIGN_DESC);
+    ("foreign.words",  FOREIGN_WORDS);
+    ("code.name",      CODE_NAME);
+    ("code.words",     CODE_WORDS);
+    ("exc.words",      EXC_WORDS);
+    ("stream.words",   STREAM_WORDS);
+    ("pointer.words",  POINTER_WORDS)
+  ]
+End
+
+Definition value_src_def:
+  value_src : string =
+    "(define tag {value --> usize}\n" ++
+    "  X -> (bit-and X 7))\n" ++
+    "\n" ++
+    "(define ptr {value --> value}\n" ++
+    "  X -> (shl (shr X 3) 3))\n" ++
+    "\n" ++
+    "(define pointer? {value --> boolean}\n" ++
+    "  X -> (let T (tag X)\n" ++
+    "         (or (= T #tag.object) (= T #tag.pair) (= T #tag.proc) (= T #tag.symbol))))\n" ++
+    "\n" ++
+    "(define fix? {value --> boolean}\n" ++
+    "  X -> (= (bit-and X 3) 0))\n" ++
+    "\n" ++
+    "\\\\ The caller checks the signed 62-bit range before encoding.\n" ++
+    "(define fix {i64 --> usize}\n" ++
+    "  N -> (shl (usize.bits-i64 N) 2))\n" ++
+    "\n" ++
+    "(define fixval {usize --> i64}\n" ++
+    "  X -> (i64.shr (i64.bits-usize X) 2))\n" ++
+    "\n" ++
+    "\\\\ Size occupies the upper 56 bits. Bit 7 marks shared vectors and buffers.\n" ++
+    "(define header {usize --> usize --> usize}\n" ++
+    "  T N -> (bit-or (shl N 8) (bit-or (shl T 3) #tag.header)))\n" ++
+    "\n" ++
+    "(define header? {usize --> boolean}\n" ++
+    "  H -> (= (bit-and H 7) #tag.header))\n" ++
+    "\n" ++
+    "(define type {usize --> usize}\n" ++
+    "  H -> (bit-and (shr H 3) 15))\n" ++
+    "\n" ++
+    "(define size {usize --> usize}\n" ++
+    "  H -> (shr H 8))\n" ++
+    "\n" ++
+    "\\\\ At an object boundary a non-header is the head of a pair. Every\n" ++
+    "\\\\ object has room for a forwarding marker and its new address.\n" ++
+    "(define words {usize --> usize}\n" ++
+    "  H -> (if (header? H) (extent (type H) (size H)) 2))\n" ++
+    "\n" ++
+    "(define extent {usize --> usize --> usize}\n" ++
+    "  T N ->\n" ++
+    "    (jump-table T\n" ++
+    "      K -> (if (= N 0) 2 (wrap+ 1 (shr (wrap+ N 7) 3)))\n" ++
+    "        where (one-of K #type.string #type.bytes)\n" ++
+    "      #type.symbol -> #sym.words\n" ++
+    "      #type.float -> #float.words\n" ++
+    "      #type.vector -> (if (= N 0) 2 (wrap+ 1 N))\n" ++
+    "      #type.closure -> (wrap+ #clo.caps N)\n" ++
+    "      #type.foreign -> #foreign.words\n" ++
+    "      #type.code -> #code.words\n" ++
+    "      #type.exception -> #exc.words\n" ++
+    "      #type.stream -> #stream.words\n" ++
+    "      #type.pointer -> #pointer.words\n" ++
+    "      _ -> 0))\n" ++
+    "\n" ++
+    "\\\\ Only this consecutive run of words contains managed values.\n" ++
+    "(define first {usize --> usize}\n" ++
+    "  H -> (if (header? H)\n" ++
+    "           (jump-table (type H)\n" ++
+    "             #type.closure -> #clo.code\n" ++
+    "             #type.foreign -> #foreign.desc\n" ++
+    "             #type.code -> #code.name\n" ++
+    "             _ -> 1)\n" ++
+    "           0))\n" ++
+    "\n" ++
+    "(define count {usize --> usize}\n" ++
+    "  H -> (if (header? H)\n" ++
+    "           (jump-table (type H)\n" ++
+    "             T -> 1 where (one-of T #type.symbol #type.foreign)\n" ++
+    "             #type.vector -> (size H)\n" ++
+    "             #type.closure -> (wrap+ 1 (size H))\n" ++
+    "             #type.code -> 3\n" ++
+    "             T -> 2 where (one-of T #type.exception #type.pointer)\n" ++
+    "             _ -> 0)\n" ++
+    "           2))\n"
+End
+
+Theorem value_src_parses_to_value_prog:
+  s0_parse_prog value_const_table value_src = SOME value_prog
+Proof
+  EVAL_TAC
 QED
 
 val _ = export_theory ();

@@ -1089,5 +1089,5 @@ anvil-prove:
 check-shen0:
 	@HOL_BIN="$${HOL4_ROOT:-$(CURDIR)/.tools/hol4-k14}/bin"; \
 	cd "$(CURDIR)/hol4/shen0" && \
-	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ValueTheory.uo && \
+	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ParseTheory.uo buriShen0ValueTheory.uo buriA64Theory.uo buriShen0EncodeArmTheory.uo && \
 	"$$HOL_BIN/hol" < audit_shen0.sml

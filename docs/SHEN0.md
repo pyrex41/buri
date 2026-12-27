@@ -1,14 +1,20 @@
 # Shen/0 Verification Track (`shen-jit` v0.23)
 
-Búri’s `hol4/shen0/` track opens direct HOL4 K14 verification of `shen-jit` `v0.23`’s self-hosted Shen/0 runtime (`src/runtime/core/value.shen0`).
+Búri’s `hol4/shen0/` track provides direct HOL4 K14 verification of `shen-jit` `v0.23`’s self-hosted Shen/0 runtime (`src/runtime/core/value.shen0`) and ARM64 machine-code encoder (`tools/shen0/lib/encode-arm.shen0`, plus `arm-imm19`/`arm-imm26` from `tools/shen0/lib/branch.shen0`).
 
 ## Why Shen/0 simplifies the proof stack
 
-The earlier [v0.21 track](SHEN-JIT.md) had to bridge a C runtime, SLJIT, and compiled RV64GC machine code. In `v0.23`, the runtime and JIT compiler are written directly in Shen/0 — a small, typed, first-order 64-bit word language with explicit integer shifts (`shr` logical, `i64.shr` arithmetic), wrapping addition (`wrap+`), enums, layouts, and `jump-table` dispatch. That eliminates C undefined behavior and SLJIT translation from the value/GC-layout proof boundary and lets HOL4 K14 verify the exact runtime definitions directly over `word64`.
+The earlier [v0.21 track](SHEN-JIT.md) had to bridge a C runtime, SLJIT, and compiled RV64GC machine code. In `v0.23`, the runtime and JIT compiler are written directly in Shen/0 — a small, typed, first-order 64-bit word language with explicit integer shifts (`shr` logical, `i64.shr` arithmetic), wrapping addition (`wrap+`), enums, layouts, and `jump-table` dispatch. That eliminates C undefined behavior and SLJIT translation from the value/GC-layout proof boundary and lets HOL4 K14 parse and verify the exact runtime definitions and ARM64 instruction encodings directly over `word32`/`word64`.
 
 ## Lockfile and replay command
 
-The upstream release and file digest are pinned in [ports/shen-jit/v023.lock.json](../ports/shen-jit/v023.lock.json) (`v0.23`, commit `558276765525a32867c28a8a8127adfd7a13a1ca`, kernel `43.9`, `value.shen0` SHA-256 `541b3fa32d0e8fa83b20038f65e2f72c51d586140ee8e09cd95e0a01c49cc814`).
+The upstream release and `value.shen0` digest are pinned in [ports/shen-jit/v023.lock.json](../ports/shen-jit/v023.lock.json) (`v0.23`, commit `558276765525a32867c28a8a8127adfd7a13a1ca`, kernel `43.9`).
+
+Source SHA-256 digests verified against `origin/main`:
+
+- `src/runtime/core/value.shen0`: `541b3fa32d0e8fa83b20038f65e2f72c51d586140ee8e09cd95e0a01c49cc814`
+- `tools/shen0/lib/encode-arm.shen0`: `92ba651ca15c96485b1f6d8ffa7f76c0bc8da8a1d7b45e71cc4ce89390468d46`
+- `tools/shen0/lib/branch.shen0`: `8669e15d87fe4bc9ec817b86dd668085a847eb0bfe9418af057209a2d1fb582e`
 
 With HOL4 K14 installed (`scripts/bootstrap-hol4`, or via `HOL4_ROOT`), run:
 
@@ -16,28 +22,32 @@ With HOL4 K14 installed (`scripts/bootstrap-hol4`, or via `HOL4_ROOT`), run:
 make check-shen0
 ```
 
-This compiles `buriShen0CoreTheory` and `buriShen0ValueTheory` with `Holmake` and runs [audit_shen0.sml](../hol4/shen0/audit_shen0.sml), verifying exact conclusion `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms in both theories.
+This compiles all five theories (`buriShen0CoreTheory`, `buriShen0ParseTheory`, `buriShen0ValueTheory`, `buriA64Theory`, `buriShen0EncodeArmTheory`) with `Holmake` and runs [audit_shen0.sml](../hol4/shen0/audit_shen0.sml), loading every theory inside exception handling and verifying exact conclusion `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms across all five theories.
 
 ## Verified theorems
 
 | Theory | Theorem(s) | Statement |
 | --- | --- | --- |
 | [buriShen0Core](../hol4/shen0/buriShen0CoreScript.sml) | `s0_eval_mono` | Fuel monotonicity for the 64-bit word/expression big-step evaluator (including `S0JumpTable` and `S0Ashr`). |
+| [buriShen0Parse](../hol4/shen0/buriShen0ParseScript.sml) | `s0_skip_brace_len`, `s0_read_ident_len`, `s0_read_digits_len`, `s0_skip_comment_len`, `s0_parse_prog_empty`, `s0_parse_sexps_all_empty`, `s0_tokenize_skip_comment_nl`, `s0_resolve_const_found` | Pure HOL4 Shen/0 subset tokenizer (`\\` comments, `{...}` nested type annotations, `#enum.field` constants, integers, identifiers), S-expression parser, and AST lowering (`define`, bitwise ops, shifts, `wrap+`, `=`, n-ary `or`, `if`, `let`, `jump-table`/`one-of`/`_`, calls, constant-table resolution). |
+| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `value_src_parses_to_value_prog` | `s0_parse_prog value_const_table value_src = SOME value_prog` on the exact verbatim lines 25–98 (2,309 bytes) of `v0.23` `src/runtime/core/value.shen0`. |
 | [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `eval_tag`, `eval_ptr`, `eval_pointerp`, `eval_fixp`, `eval_fix`, `eval_fixval`, `eval_header`, `eval_headerp`, `eval_type`, `eval_size`, `eval_extent`, `eval_words`, `eval_first`, `eval_count` | Exact `s0_eval` correspondence between the `value.shen0` AST (`value_prog`) and closed-form HOL4 `word64` definitions for all 14 functions. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `fix_is_fix`, `fix_not_pointer`, `fix_not_header` | Fixnums have tag `..00` and are disjoint from heap pointers and object headers. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `fixval_fix`, `fix_fits_iff` | Exact signed 62-bit round-trip (`vfixval (vfix n) = n`) and equivalence with `-2^61 ≤ n < 2^61`. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `header_is_header`, `header_not_pointer`, `header_not_fix` | Headers carry tag `7w` and are disjoint from heap pointers and fixnums. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `type_header`, `size_header` | Field extraction recovers `t <+ 16w` and `n <+ (1w << 56)` (with `t <+ 32w`, admitting bit 7 `vm-shared`) from `vheader t n`. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `ptr_aligned`, `ptr_idem` | `vptr` clears the low 3 tag bits (8-byte alignment) and is idempotent. |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `words_ge_2` | Every managed object type `1..11` with `n <+ (1w << 55)` has size `≥ 2` words (room for Cheney forwarding marker and target address). |
-| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `managed_slots_in_bounds`, `pair_slots_in_bounds` | For every managed object type `1..11` (`n <+ (1w << 55)`) and every pair boundary (`¬vis_header h`), `first + count ≤+ words`. |
+| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `fix_is_fix`, `fix_not_pointer`, `fix_not_header`, `fixval_fix`, `fix_fits_iff` | Fixnum disjointness, signed 62-bit round-trip (`vfixval (vfix n) = n`), and equivalence with `-2^61 ≤ n < 2^61`. |
+| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `header_is_header`, `header_not_pointer`, `header_not_fix`, `type_header`, `size_header`, `ptr_aligned`, `ptr_idem` | Header disjointness, field extraction (`t <+ 16w`, `n <+ (1w << 56)`), and `vptr` 8-byte alignment/idempotence. |
+| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `words_ge_2`, `managed_slots_in_bounds`, `pair_slots_in_bounds` | Cheney forwarding (`words ≥ 2`) and GC slot bounds (`first + count ≤+ words`) for managed object types `1..11` (`n <+ (1w << 55)`) and pair boundaries. |
+| [buriShen0Value](../hol4/shen0/buriShen0ValueScript.sml) | `header_shared_is_header`, `header_shared_not_pointer`, `header_shared_not_fix`, `type_header_shared`, `size_header_shared`, `words_ge_2_shared`, `managed_slots_in_bounds_shared` | Disjointness, field extraction, Cheney forwarding (`words ≥ 2`), and GC slot bounds extended to shared object headers (`vheader t n \|\| VM_SHARED`, bit 7 set). |
+| [buriA64](../hol4/shen0/buriA64Script.sml) | `a64_read_xzr`, `a64_write_xzr` | Bit-accurate ARM64 (AArch64) instruction AST (`a64_instr`), `word32` decoder (`a64_decode`), and operational step semantics (`a64_step`) over 31 GPRs, `sp`, `pc`, NZCV flags, and byte-addressed memory. |
+| [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `a64_decode_*` (10), `narrow_*` (5), `imm*_offset_exact` (3), `decode_*_n` (11) | Decode inversion lemmas, operand-range narrowing, exact sign-extended displacement recovery (`imm19`, `imm21`, `imm26`), and unconstrained narrow-word round-trip proofs. |
+| [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `decode_enc_movz`, `decode_enc_movk`, `decode_enc_cset`, `decode_enc_stack_load`, `decode_enc_stack_load_second`, `decode_enc_stack_load_tag`, `decode_enc_stack_replace`, `decode_enc_stack_replace_second`, `decode_enc_adr`, `decode_enc_test_zero`, `decode_enc_jump`, `decode_enc_ret` | Exact round-trip decode proofs for `arm-movz`, `arm-movk`, `arm-cset`, all 5 `arm-stack` wrappers (`0w <= slot ∧ slot <= 2047w`), `arm-adr`, `arm-test-zero` (`cbz`/`cbnz`), `arm-jump` (`b`/`bl`), and `arm-ret` under the exact range and alignment guards of `encode-arm.shen0`. |
+| [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `decode_enc_cmp`, `decode_enc_sdiv_temp`, `decode_enc_udiv_temp`, `decode_enc_msub`, `decode_enc_add`, `decode_enc_sub`, `decode_enc_mul`, `decode_enc_band`, `decode_enc_bor`, `decode_enc_bxor`, `decode_enc_shl`, `decode_enc_sar`, `decode_enc_shr`, `decode_enc_rotr`, `decode_enc_sdiv`, `decode_enc_udiv` | Exact 32-bit/64-bit (`w = 0w ∨ w = 1w`) round-trip decode proofs for all 16 `arm-sized` ALU encoders. |
+| [buriShen0EncodeArm](../hol4/shen0/buriShen0EncodeArmScript.sml) | `step_enc_adr`, `step_enc_jump_b`, `step_enc_jump_bl`, `step_enc_ret` | Operational `a64_step` execution theorems recovering exact `s.pc + d` target addresses and link-register updates for encoded PC-relative/control instructions. |
 
-All 30 audited theorems have zero `cheat`, zero `mk_thm`, and zero axioms.
+All 109 audited theorems have zero `cheat`, zero `mk_thm`, zero `oracle`, and zero axioms.
 
 ## Scope
 
-`v023.lock.json` and `hol4/shen0/` currently cover the pure Shen/0 expression/word core semantics and `value.shen0` layout and GC-slot invariants. They do not yet prove:
+`hol4/shen0/` currently covers the pure Shen/0 expression/word core semantics, live `value.shen0` parsing, unshared and shared `value.shen0` layout/GC-slot invariants, and bit-accurate ARM64 decoding/stepping for the instruction subset emitted by `encode-arm.shen0`. It does not yet prove:
 
 - the full heap/collector runtime (`heap.shen0`, `promote.shen0`, `objects.shen0`, `storage.shen0`);
-- `encode-arm.shen0` instruction encoding against an L3 ARMv8 model; or
+- `encode-arm.shen0` byte-buffer emission (`branch-le`) or non-parameterized fixed-word helpers; or
 - end-to-end JIT emitter and bytecode-lowering correctness.

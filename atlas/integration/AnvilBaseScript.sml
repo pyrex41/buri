@@ -66,22 +66,36 @@ End
 
 Definition parseHopList_def:
   (parseHopList VNil = SOME []) ∧
-  (parseHopList (VCons (VCons (VSym p) (VCons (VSym _) (VCons a (VCons b VNil)))) rest) =
-    if p = of_string "hop" then
-      case (parseDefForm a, parseDefForm b, parseHopList rest) of
-        (SOME da, SOME db, SOME hs) => SOME ((da,db)::hs)
-      | _ => NONE
-    else NONE) ∧
+  (parseHopList (VCons item rest) =
+    case item of
+      VCons (VSym p) args =>
+        if p = of_string "hop" then
+          case args of
+            VCons (VSym _) (VCons a (VCons b VNil)) =>
+              (case (parseDefForm a, parseDefForm b, parseHopList rest) of
+                 (SOME da, SOME db, SOME hs) => SOME ((da,db)::hs)
+               | _ => NONE)
+          | _ => NONE
+        else if p = of_string "sim" ∨ p = of_string "egraph-rewrites" then
+          parseHopList rest
+        else NONE
+    | _ => NONE) ∧
   (parseHopList _ = NONE)
 End
 
 Definition findTargetHops_def:
   (findTargetHops nm VNil = NONE) ∧
-  (findTargetHops nm (VCons (VCons (VSym tg) (VCons (VSym fn) hops)) rest) =
-    if tg = of_string "target" ∧ fn = of_string nm
-    then parseHopList hops
-    else findTargetHops nm rest) ∧
-  (findTargetHops nm (VCons _ rest) = findTargetHops nm rest) ∧
+  (findTargetHops nm (VCons (VCons (VSym tg) rest_item) rest) =
+    if tg = of_string "datatypes" ∨ tg = of_string "laws" then
+      findTargetHops nm rest
+    else if tg = of_string "target" then
+      case rest_item of
+        VCons (VSym fn) hops =>
+          if fn = of_string nm then parseHopList hops
+          else findTargetHops nm rest
+      | _ => NONE
+    else NONE) ∧
+  (findTargetHops _ (VCons _ _) = NONE) ∧
   (findTargetHops _ _ = NONE)
 End
 
@@ -89,9 +103,30 @@ Definition parseTargetHops_def:
   parseTargetHops nm bytes =
     case formsListN bytes of
       SOME (VCons (VCons (VSym hdr) targets) VNil) =>
-        if hdr = of_string "cert-v1" then findTargetHops nm targets else NONE
+        if hdr = of_string "cert-v1" ∨ hdr = of_string "cert-v2"
+        then findTargetHops nm targets
+        else NONE
     | _ => NONE
 End
+
+(* Generic relational hop-chain composition for arbitrary equivalence/refinement relations. *)
+Definition hopChainRel_def:
+  (hopChainRel R s e [] ⇔ (s = e)) ∧
+  (hopChainRel R s e ((a,b)::hs) ⇔
+    (s = a) ∧ R a b ∧ hopChainRel R b e hs)
+End
+
+Theorem hopChainRel_trans:
+  ∀R hs s e.
+    (∀x. R x x) ∧
+    (∀x y z. R x y ∧ R y z ⇒ R x z) ∧
+    hopChainRel R s e hs ⇒
+    R s e
+Proof
+  gen_tac >> Induct_on ‘hs’ >> rpt strip_tac
+  >- fs [hopChainRel_def]
+  >> Cases_on ‘h’ >> fs [hopChainRel_def] >> metis_tac []
+QED
 
 (* ------------------------------------------------------------------ *)
 (* Tau-reachability infrastructure                                     *)

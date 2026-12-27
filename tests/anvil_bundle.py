@@ -150,6 +150,36 @@ with tempfile.TemporaryDirectory(prefix="buri-anvil-test-") as tmp:
     if "cert.kl digest mismatch" not in out:
         raise SystemExit(f"expected cert.kl digest mismatch, got:\n{out}")
 
+    # 8b. Valid cert-v2 with advice forms passes; cert-v99 is rejected.
+    write_valid_bundle(bundle)
+    (bundle / "entry.kl").unlink(missing_ok=True)
+    cert_v2 = (
+        b"(cert-v2\n"
+        b"  (datatypes (bool (true) (false)))\n"
+        b"  (laws (comm-add (+ A B) (+ B A)))\n"
+        b"  (target factor-fold\n"
+        b"    (sim (bisim factor-fold))\n"
+        b"    (egraph-rewrites (rule add-comm))\n"
+        b"    (hop sc (defun factor-fold (V1) (+ (* V1 2) (* V1 3))) "
+        b"(defun factor-fold (V1) (+ (* 2 V1) (* 3 V1))))))\n"
+    )
+    (bundle / "cert.kl").write_bytes(cert_v2)
+    cert = json.loads((bundle / "certificate.json").read_text(encoding="utf-8"))
+    cert["cert_kl"] = "cert.kl"
+    cert["cert_kl_digest"] = sha256_prefixed(cert_v2)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=True)
+    if "PASS anvil-check" not in out:
+        raise SystemExit(f"expected PASS anvil-check with valid cert-v2, got:\n{out}")
+
+    cert_v99 = b"(cert-v99 (target factor-fold))\n"
+    (bundle / "cert.kl").write_bytes(cert_v99)
+    cert["cert_kl_digest"] = sha256_prefixed(cert_v99)
+    (bundle / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+    out = run_checker(bundle, expect_ok=False)
+    if "cert-v1 or (cert-v2" not in out:
+        raise SystemExit(f"expected cert-v99 rejection, got:\n{out}")
+
     # 9. Real entry.kl using `pr` (non-allowlisted) still passes because entry.kl keeps the denylist.
     write_valid_bundle(bundle)
     entry_pr = b'(defun app-main () (pr "ok" (stoutput)))\n'

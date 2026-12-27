@@ -40,8 +40,8 @@ val _ = let
       val vars = List.tabulate (arity, fn i => mk_var ("x" ^ Int.toString i, intSyntax.int_ty))
       val argsTm = listSyntax.mk_list (vars, intSyntax.int_ty)
       val v = mk_var ("v", intSyntax.int_ty)
-      val eq_tm = “runGen 120 ^res ^nmTm ^argsTm = runGen 120 ^spec ^nmTm ^argsTm”
-      val val_tm = mk_exists (v, “runGen 120 ^spec ^nmTm ^argsTm = SOME (VDone [] (Normal (VNum (NInt ^v))))”)
+      val eq_tm = “runGen 2000 ^res ^nmTm ^argsTm = runGen 2000 ^spec ^nmTm ^argsTm”
+      val val_tm = mk_exists (v, “runGen 2000 ^spec ^nmTm ^argsTm = SOME (VDone [] (Normal (VNum (NInt ^v))))”)
     in
       list_mk_forall (vars, mk_conj (eq_tm, val_tm))
     end

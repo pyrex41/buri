@@ -303,8 +303,12 @@ def check_cert_kl(text: str) -> None:
     stripped = text.strip()
     if not stripped:
         raise ValueError("cert.kl is empty")
-    if not stripped.startswith("(cert-v1"):
-        raise ValueError("cert.kl must start with (cert-v1")
+    if not any(
+        stripped.startswith(hdr)
+        and (len(stripped) == len(hdr) or stripped[len(hdr)] in " \t\r\n()")
+        for hdr in ("(cert-v1", "(cert-v2")
+    ):
+        raise ValueError("cert.kl must start with (cert-v1 or (cert-v2")
     depth = 0
     in_str = False
     for ch in text:
