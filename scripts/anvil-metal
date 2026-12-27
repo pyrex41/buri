@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  echo "usage: anvil-metal BUNDLE_DIR [BINARY]" >&2
+  exit 2
+fi
+
+bundle=$(realpath "$1")
+binary=""
+if [[ $# -eq 2 && -n "$2" ]]; then
+  binary=$(realpath "$2")
+fi
+
+cd "$(dirname "$0")/.."
+root=$PWD
+export PATH="${HOL4_ROOT:-$root/.tools/hol4-k14}/bin:$PATH"
+base_dir="$root/_build/anvil/base"
+shen0_dir="$root/hol4/shen0"
+
+# 1. Build and audit hol4/shen0 theories (Bridge 2).
+make -C "$root" check-shen0
+
+# 2. Build _build/anvil/base and verify spec.kl ≡ residual.kl + negative mutations (Bridge 1).
+"$root/scripts/anvil-hol" "$bundle"
+
+# 3. Optional native binary ARM64 text extraction (and SHA-256 verification if sidecar present).
+if [[ -n "$binary" ]]; then
+  if [[ -f "$binary.code.sha256" ]]; then
+    expected_sha=$(awk '{print $1}' "$binary.code.sha256")
+    python3 -B "$root/scripts/extract-arm64-code.py" "$binary" --verify-sha256 "$expected_sha"
+  else
+    python3 -B "$root/scripts/extract-arm64-code.py" "$binary"
+  fi
+fi
+
+# 4. Build AnvilFactorTheory + AnvilMetalTheory in a fresh work dir linking both tracks.
+mkdir -p "$root/_build/anvil"
+work=$(mktemp -d "$root/_build/anvil/metal.XXXXXXXX")
+echo "Metal replay directory $work"
+cp "$bundle/"{spec.kl,residual.kl,certificate.json} "$work/"
+if [[ -f "$bundle/cert.kl" ]]; then cp "$bundle/cert.kl" "$work/"; fi
+cp "$root/atlas/integration/AnvilFactorScript.sml" "$work/AnvilFactorScript.sml"
+cp "$root/atlas/integration/AnvilMetalScript.sml" "$work/AnvilMetalScript.sml"
+
+if ! (cd "$work" && Holmake -I "$base_dir" -I "$shen0_dir" --no_prereqs -j1 AnvilFactorTheory.uo AnvilMetalTheory.uo) >"$work/build.log" 2>&1; then
+  tail -40 "$work/build.log" >&2
+  exit 1
+fi
+
+# 5. Audit composed theorems and zero-axiom closure across both tracks.
+(
+  cd "$work"
+  {
+    printf 'val _ = loadPath := "%s" :: "%s" :: !loadPath;\n' "$base_dir" "$shen0_dir"
+    cat "$root/atlas/integration/anvil_metal_audit.sml"
+  } | hol >audit.log 2>&1 || { tail -40 audit.log >&2; exit 1; }
+  grep -x "PASS anvil_metal_factor_fold" audit.log
+  grep -x "PASS anvil_metal_factor_expr" audit.log
+  grep -x "ANVIL_METAL_OK" audit.log
+)

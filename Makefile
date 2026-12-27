@@ -1085,9 +1085,14 @@ anvil-test:
 anvil-prove:
 	timeout 1200 scripts/anvil-hol "$(ANVIL_BUNDLE)"
 
+.PHONY: anvil-prove-metal
+anvil-prove-metal:
+	@test -n "$(ANVIL_BUNDLE)" || (echo "usage: make anvil-prove-metal ANVIL_BUNDLE=DIR [BINARY=PATH]" >&2; exit 2)
+	timeout 1200 scripts/anvil-metal "$(ANVIL_BUNDLE)" $(if $(BINARY),"$(BINARY)",)
+
 .PHONY: check-shen0
 check-shen0:
 	@HOL_BIN="$${HOL4_ROOT:-$(CURDIR)/.tools/hol4-k14}/bin"; \
 	cd "$(CURDIR)/hol4/shen0" && \
-	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ParseTheory.uo buriShen0ValueTheory.uo buriA64Theory.uo buriShen0EncodeArmTheory.uo buriShen0MemTheory.uo buriShen0HeapTheory.uo buriShen0BytecodeTheory.uo && \
+	"$$HOL_BIN/Holmake" --no_prereqs -j1 buriShen0CoreTheory.uo buriShen0ParseTheory.uo buriShen0ValueTheory.uo buriA64Theory.uo buriShen0EncodeArmTheory.uo buriShen0MemTheory.uo buriShen0HeapTheory.uo buriShen0BytecodeTheory.uo buriShen0Arm64JitTheory.uo AnvilArm64ValTheory.uo && \
 	"$$HOL_BIN/hol" < audit_shen0.sml
