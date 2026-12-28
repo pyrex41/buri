@@ -47,18 +47,18 @@ This compiles all ten theories (`buriShen0CoreTheory`, `buriShen0ParseTheory`, `
 | [buriShen0Arm64Jit](../hol4/shen0/buriShen0Arm64JitScript.sml) | `decode_a64_enc_*` (11), `vfix_*`/`movk64_build_word`/`aligned8_add_lt8_neq`/`a64_*_le_8`/`read_u64_write_u64*` (9), `n2w5_lt16_*`/`arm64_state_rel_update` (4), `arm64_mov_refines`, `arm64_lit_fix_refines`, `arm64_add_fix_refines`, `arm64_sub_fix_refines`, `arm64_mul_fix_refines`, `arm64_hd_refines`, `arm64_ret_refines` (7) | Word32 instruction-buffer executor (`a64_run_words`), little-endian 64-bit memory accessors (`read_u64`/`write_u64`), `arm64_state_rel` connecting `bc_state` to `a64_state` (`x0..x15`, aligned little-endian heap), and per-instruction/per-block ARM64 simulation theorems over exact `word32` encodings via `a64_decode` + `a64_step`. |
 | [AnvilArm64Val](../hol4/shen0/AnvilArm64ValScript.sml) | `a64_run_step_nonret`, `a64_run_step_ret`, `n2w_4k_off`, `a64_run_words_from_trace`, `step_*` (9), `factor_fold_exec`, `factor_expr_exec`, `handle_frame_exec`, `factor_fold_arm64_refines`, `factor_expr_arm64_refines`, `handle_frame_arm64_refines` (19) | Concrete `word32 list` ARM64 machine-code sequences (`factor_fold_arm64_words`, `factor_expr_arm64_words`, `handle_frame_arm64_words`) and end-to-end native translation-validation theorems composing `a64_decode` + `a64_step` with `bc_eval`, `kl_eval`, and `val_rel` (returning results in `x0`). |
 
-All 229 audited theorems have zero `cheat`, zero `mk_thm`, zero `oracle`, and zero axioms.
+All 235 audited theorems (including the 6 `buriShen0ValBridge` audit checks) have zero `cheat`, zero `mk_thm`, zero `oracle`, and zero axioms.
 
 ## Native binary text extraction
 
-[scripts/extract-arm64-code.py](../scripts/extract-arm64-code.py) is a stdlib-only Python 3 utility that parses ARM64 Mach-O (`__TEXT,__text`) or ELF64 AArch64 (`.text`) binaries/dylibs, emits JSON with `format`, `text_offset`, `text_size`, `word_count`, and `text_sha256`, and supports `--verify-sha256 EXPECTED` (exiting non-zero on any mismatch or bit flip).
+[scripts/extract-arm64-code.py](../scripts/extract-arm64-code.py) is a stdlib-only Python 3 utility that parses ARM64 Mach-O (`__TEXT,__text`) or ELF64 AArch64 (`.text`) binaries/dylibs, emits JSON with `format`, `text_offset`, `text_size`, `word_count`, and `text_sha256`, and supports `--verify-sha256 EXPECTED` (exiting non-zero on any mismatch or bit flip), and supports `--symbol <c_name> --emit-sexp OUT.arm64.kl` to slice individual exported functions' exact `word32` instruction sequences from Mach-O `LC_SYMTAB` or ELF64 `.symtab`/`.dynsym`.
 
 ## Composed end-to-end metal theorem
 
 [atlas/integration/AnvilMetalScript.sml](../atlas/integration/AnvilMetalScript.sml) composes Bridge 1 (`AnvilFactorTheory` over exact raw `spec.kl`/`residual.kl` bytes) and Bridge 2 (`AnvilArm64ValTheory` over exact `word32` ARM64 machine-code buffers `factor_fold_arm64_words` and `factor_expr_arm64_words`) into single closed HOL4 K14 theorems:
 
-- `anvil_metal_factor_fold`: for every 62-bit signed `x : word64` under `fix_fits`, connects `a64_run_words 8 factor_fold_arm64_words st`, `x0 = vfix (5w * x)`, `val_rel h (st'.regs 0w) (VNum (NInt (5 * w2i x)))`, `run1 spec "factor-fold" (w2i x)`, and `run1 residual "factor-fold" (w2i x)`.
-- `anvil_metal_factor_expr`: for every 62-bit signed `a b c : word64` under `fix_fits`, connects `a64_run_words 8 factor_expr_arm64_words st`, `x0 = vfix (a * (b + c))`, `val_rel h (st'.regs 0w) (VNum (NInt (w2i a * (w2i b + w2i c))))`, `run3 spec "factor-expr" (w2i a) (w2i b) (w2i c)`, and `run3 residual "factor-expr" (w2i a) (w2i b) (w2i c)`.
+- `anvil_metal_factor_fold`: for every 62-bit signed `x : word64` under `fix_fits`, connects `a64_run_words 8 factor_fold_arm64_words st`, `x0 = vfix (5w * x)`, a single unified `buriKLValue$value` term `v` via `buri_val_rel h (st'.regs 0w) v` and `run1 spec "factor-fold" (w2i x) = SOME (VDone [] (Normal v))`, and `run1 residual "factor-fold" (w2i x)`.
+- `anvil_metal_factor_expr`: for every 62-bit signed `a b c : word64` under `fix_fits`, connects `a64_run_words 8 factor_expr_arm64_words st`, `x0 = vfix (a * (b + c))`, a single unified `buriKLValue$value` term `v` via `buri_val_rel h (st'.regs 0w) v` and `run3 spec "factor-expr" (w2i a) (w2i b) (w2i c) = SOME (VDone [] (Normal v))`, and `run3 residual "factor-expr" (w2i a) (w2i b) (w2i c)`.
 
 Replay and audit both theorems (plus optional binary `.text`/`__TEXT,__text` extraction and `.code.sha256` verification) with:
 
@@ -66,7 +66,7 @@ Replay and audit both theorems (plus optional binary `.text`/`__TEXT,__text` ext
 make anvil-prove-metal ANVIL_BUNDLE=DIR [BINARY=PATH]
 ```
 
-[scripts/anvil-metal](../scripts/anvil-metal) runs `make check-shen0`, `scripts/anvil-hol`, optional `scripts/extract-arm64-code.py`, builds `AnvilFactorTheory` and `AnvilMetalTheory` against both `_build/anvil/base` and `hol4/shen0`, and runs [atlas/integration/anvil_metal_audit.sml](../atlas/integration/anvil_metal_audit.sml) checking exact `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms across all 14 theories (`ANVIL_METAL_OK`).
+[scripts/anvil-metal](../scripts/anvil-metal) runs `make check-shen0`, `scripts/anvil-hol`, optional `scripts/extract-arm64-code.py`, builds `AnvilFactorTheory` and `AnvilMetalTheory` against both `_build/anvil/base` and `hol4/shen0`, and runs [atlas/integration/anvil_metal_audit.sml](../atlas/integration/anvil_metal_audit.sml) checking exact `aconv`, empty hypotheses, no free variables, disk/empty tags, and zero axioms across all 16 theories including `buriShen0ValBridge` (`ANVIL_METAL_OK`).
 
 ## Scope
 
@@ -75,3 +75,9 @@ make anvil-prove-metal ANVIL_BUNDLE=DIR [BINARY=PATH]
 - the full heap/collector runtime AST parsed directly from `heap.shen0`/`promote.shen0`/`objects.shen0`/`storage.shen0`;
 - `encode-arm.shen0` byte-buffer emission (`branch-le`) or non-parameterized fixed-word helpers; or
 - end-to-end verification of the full compiler binary's emitted machine code beyond the extracted text-section integrity check.
+
+## Actual `.dylib` Byte Verification (`AnvilBinaryVerify`)
+
+[hol4/shen0/buriA64Script.sml](../hol4/shen0/buriA64Script.sml) covers the additional ARM64 instructions emitted by `shen-jit`'s `tools/shen0/shared.shen` (`SMULH`, `CMP ... ASR`, `B.cond`, `BRK`, `ADDS`, `SUBS`, `STP`, `LDP`, `STR` pre-index, `ADD` imm).
+
+[atlas/integration/AnvilBinaryVerifyScript.sml](../atlas/integration/AnvilBinaryVerifyScript.sml) ingests the exact `word32` instructions extracted from disk via `scripts/extract-arm64-code.py --symbol anvil_fn_factor_fold --emit-sexp factor_fold.arm64.kl`, proves every word decodes cleanly (`factor_fold_bin_all_decode`, `factor_fold_bin_decoded`), proves normal execution returns `5w * x` (`factor_fold_bin_exec_ok`), and proves signed 64-bit overflow hits `BRK #0` (`factor_fold_bin_exec_overflow_traps`). Audited by [atlas/integration/anvil_binary_audit.sml](../atlas/integration/anvil_binary_audit.sml) (`ANVIL_BINARY_VERIFY_OK`, zero axioms); flipping 1 bit in `__TEXT,__text` causes proof failure.
